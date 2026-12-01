@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+"""Failure reflection memory: persist lessons and retrieve them before new tasks."""
+from __future__ import annotations
+import hashlib, json, re, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LESSONS = ROOT / 'dgtf_memory' / 'learning' / 'failure_lessons.jsonl'
+
+
+def _now():
+    return time.strftime('%Y-%m-%dT%H:%M:%S')
+
+
+def _rows():
+    out = []
+    try:
+        if LESSONS.is_file():
+            for line in LESSONS.read_text(encoding='utf-8', errors='replace').splitlines():
+                try:
+                    r = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(r, dict):
+                    out.append(r)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _sig(symptom: str, cause: str) -> str:
+    raw = (str(symptom or '') + '|' + str(cause or ''))[:600]
+    return hashlib.sha1(raw.encode('utf-8', 'replace')).hexdigest()[:16]
+
+
+def record(symptom: str, cause: str, fix: str, verify: str,
+           source: str = '', source_id: str = '', tags=None) -> dict:
+    symptom = str(symptom or '').strip()[:600]
+    cause = str(cause or '').strip()[:600]
+    fix = str(fix or '').strip()[:800]
+    verify = str(verify or '').strip()[:500]
+    if not symptom:
+        return {'ok': False, 'error': 'symptom_required'}
+    sig = _sig(symptom, cause)
+    for r in _rows():
+        if r.get('signature') == sig:
+            return {'ok': True, 'deduplicated': True, 'lesson': r}
+    rec = {'id': 'lesson-' + sig, 'signature': sig,
+           'symptom': symptom, 'cause': cause, 'fix': fix,
+           'verify': verify, 'source': str(source)[:80],
+           'source_id': str(source_id)[:120],
+           'tags': [str(x)[:40] for x in (tags or [])][:8],
+           'at': _now(), 'uses': 0}
+    LESSONS.parent.mkdir(parents=True, exist_ok=True)
+    with LESSONS.open('a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    return {'ok': True, 'lesson': rec}
+
+
+def _tokens(text: str) -> set:
+    low = str(text or '').lower()
+    toks = set(re.findall(r'[a-z0-9_]+', low))
+    for seq in re.findall(r'[\u4e00-\u9fff]+', low):
+        for n in (2, 3):
+            toks.update(seq[i:i + n] for i in range(max(0, len(seq) - n + 1)))
+    return toks
+
+
+def lessons(goal: str = '', limit: int = 3) -> list:
+    rows = _rows()
+    if not rows:
+        return []
+    toks = _tokens(goal)
+    scored = []
+    for r in rows:
+        _tag_text = ' '.join(str(x) for x in (r.get('tags') or []))
+        score = len(toks & _tokens(str(r.get('symptom') or '') + ' ' + _tag_text)) * 2
+        score += len(toks & _tokens(str(r.get('fix') or '')))
+        score += min(2, int(r.get('uses') or 0))
+        scored.append((score, str(r.get('at') or ''), r))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    if toks:
+        _pos = [x for x in scored if x[0] > 0]
+        if not _pos:
+            return []
+        scored = _pos
+    return [r for _, _, r in scored[:max(1, int(limit or 3))]]
+
+
+def prompt_block(goal: str = '', limit: int = 3) -> str:
+    rows = lessons(goal, limit)
+    if not rows:
+        return ''
+    lines = ['【失败教训参考（来自真实失败轨迹，必须验证后再用）】']
+    for r in rows:
+        lines.append('- 症状：%s' % str(r.get('symptom') or '')[:220])
+        if r.get('cause'):
+            lines.append('  原因：%s' % str(r.get('cause'))[:220])
+        if r.get('fix'):
+            lines.append('  修复：%s' % str(r.get('fix'))[:300])
+        if r.get('verify'):
+            lines.append('  验证：%s' % str(r.get('verify'))[:200])
+    return chr(10).join(lines) + chr(10)
+
+
+def summary(limit: int = 200) -> dict:
+    rows = _rows()
+    return {'total': len(rows), 'lessons': rows[-max(1, int(limit)):]}
+
+
+__all__ = ['record', 'lessons', 'prompt_block', 'summary', 'LESSONS']

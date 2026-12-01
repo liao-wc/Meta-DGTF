@@ -1,0 +1,216 @@
+{
+ "schema": "dgtf.failure_lessons.v1",
+ "at": "2026-12-01T15:04:33",
+ "derived": [
+  {
+   "kind": "iteration",
+   "id": "iter-20261130-133039-c11ec7",
+   "status": "rejected",
+   "lesson": "lesson-7cd4a980f53ae8dc",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261130-133021-089eef",
+   "status": "failed",
+   "lesson": "lesson-d03b826da0dcd85c",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261130-132947-4489e8",
+   "status": "failed",
+   "lesson": "lesson-8c50d5b06191b2fa",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261130-083544-a69a71",
+   "status": "rejected",
+   "lesson": "lesson-d2286db8e434c0d1",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261123-202344-6a7384",
+   "status": "rejected",
+   "lesson": "lesson-a897118597e36095",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261123-202219-4c7780",
+   "status": "failed",
+   "lesson": "lesson-ddba53ef37164b4f",
+   "deduplicated": true
+  },
+  {
+   "kind": "iteration",
+   "id": "iter-20261123-201911-e5d880",
+   "status": "failed",
+   "lesson": "lesson-328a6ba20395eff7",
+   "deduplicated": true
+  }
+ ],
+ "skills": [
+  {
+   "lesson": "lesson-7cd4a980f53ae8dc",
+   "skill": "skill-06ef5b4039",
+   "deduplicated": false,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-d03b826da0dcd85c",
+   "skill": "skill-7b3572ed9c",
+   "deduplicated": false,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-8c50d5b06191b2fa",
+   "skill": "skill-7b3572ed9c",
+   "deduplicated": true,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-d2286db8e434c0d1",
+   "skill": "skill-e1e9b8ef5a",
+   "deduplicated": false,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-a897118597e36095",
+   "skill": "skill-6161331239",
+   "deduplicated": false,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-ddba53ef37164b4f",
+   "skill": "skill-066ec9861b",
+   "deduplicated": false,
+   "status": "candidate"
+  },
+  {
+   "lesson": "lesson-328a6ba20395eff7",
+   "skill": "skill-066ec9861b",
+   "deduplicated": true,
+   "status": "candidate"
+  }
+ ],
+ "summary": {
+  "total": 7,
+  "lessons": [
+   {
+    "id": "lesson-7cd4a980f53ae8dc",
+    "signature": "7cd4a980f53ae8dc",
+    "symptom": "rejected：App184 self-iteration probe 20261130 (harmless)",
+    "cause": "",
+    "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+    "verify": "新提案有明确差异与验收",
+    "source": "iteration",
+    "source_id": "iter-20261130-133039-c11ec7",
+    "tags": [
+     "iteration",
+     "rejected"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-d03b826da0dcd85c",
+    "signature": "d03b826da0dcd85c",
+    "symptom": "failed：App184 self-iteration probe 20261130",
+    "cause": "tests_failed",
+    "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+    "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+    "source": "iteration",
+    "source_id": "iter-20261130-133021-089eef",
+    "tags": [
+     "iteration",
+     "failed"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-8c50d5b06191b2fa",
+    "signature": "8c50d5b06191b2fa",
+    "symptom": "failed：App184 self-iteration probe 20261130",
+    "cause": "apply_failed:ValueError: bad_path",
+    "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+    "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+    "source": "iteration",
+    "source_id": "iter-20261130-132947-4489e8",
+    "tags": [
+     "iteration",
+     "failed"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-d2286db8e434c0d1",
+    "signature": "d2286db8e434c0d1",
+    "symptom": "rejected：reject path e2e",
+    "cause": "",
+    "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+    "verify": "新提案有明确差异与验收",
+    "source": "iteration",
+    "source_id": "iter-20261130-083544-a69a71",
+    "tags": [
+     "iteration",
+     "rejected"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-a897118597e36095",
+    "signature": "a897118597e36095",
+    "symptom": "rejected：M3 API probe: add harmless evidence note",
+    "cause": "",
+    "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+    "verify": "新提案有明确差异与验收",
+    "source": "iteration",
+    "source_id": "iter-20261123-202344-6a7384",
+    "tags": [
+     "iteration",
+     "rejected"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-ddba53ef37164b4f",
+    "signature": "ddba53ef37164b4f",
+    "symptom": "failed：M3 API probe: add harmless evidence note",
+    "cause": "commit_failed",
+    "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+    "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+    "source": "iteration",
+    "source_id": "iter-20261123-202219-4c7780",
+    "tags": [
+     "iteration",
+     "failed"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   },
+   {
+    "id": "lesson-328a6ba20395eff7",
+    "signature": "328a6ba20395eff7",
+    "symptom": "failed：M3 API probe: add harmless evidence note",
+    "cause": "worktree_failed:\n准备工作区（新分支 'autonomy/20261123-201911-5b0e3e'）\n正在更新文件:  10% (1195/11538)\n正在更新文件:  11% (1270/11538)\n正在更新文件:  12% (1385/11538)\n正在更新文件:  13% (1500/11538)\n正在更新文件:  14% (1616/11538)\n正在更新文件:  15% (1731/11538)\n正在更新文件:  16% (1847/11538)\n正在更新文件:  17% (1962/11538)\n正在更新文件:  18% (2077/11538)\n正在更新",
+    "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+    "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+    "source": "iteration",
+    "source_id": "iter-20261123-201911-e5d880",
+    "tags": [
+     "iteration",
+     "failed"
+    ],
+    "at": "2026-12-01T15:04:08",
+    "uses": 0
+   }
+  ]
+ }
+}

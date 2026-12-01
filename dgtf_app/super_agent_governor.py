@@ -57,7 +57,13 @@ def _memory_block(task):
         skill_text = _sl.prompt_block(task)
     except Exception:
         skill_text = ""
-    if not rows and not skill_text:
+    fail_text = ""
+    try:
+        from dgtf_super_agent.src import failure_reflection as _fr
+        fail_text = _fr.prompt_block(task)
+    except Exception:
+        fail_text = ""
+    if not rows and not skill_text and not fail_text:
         return "", 0
     lines = []
     for i, r in enumerate(rows, 1):
@@ -67,7 +73,8 @@ def _memory_block(task):
             continue
         lines.append("%d. 任务：%s\n   结论：%s" % (i, t or "-", a or "-"))
     mem = ("【长期记忆参考（只作提示，需重新验证）】\n" + "\n".join(lines) + "\n") if lines else ""
-    return (mem + skill_text), (len(lines) + (1 if skill_text else 0))
+    return ((mem + skill_text + fail_text),
+            (len(lines) + (1 if skill_text else 0) + (1 if fail_text else 0)))
 
 
 def build(task, root=None):

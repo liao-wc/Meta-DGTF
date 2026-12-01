@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from dgtf_super_agent.src import failure_reflection as fr  # noqa: E402
+
+
+def test_record_dedup_and_retrieve(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
+    r1 = fr.record('取消任务后状态悬挂', 'cancelled 状态未收敛',
+                   'cancel 后轮询 terminal，看门狗强制 cancelled',
+                   'retry 成功', tags=['task', 'cancelled'])
+    assert r1['ok'] and not r1.get('deduplicated')
+    r2 = fr.record('取消任务后状态悬挂', 'cancelled 状态未收敛', 'x', 'y')
+    assert r2.get('deduplicated') is True
+    block = fr.prompt_block('任务取消 retry 状态', 3)
+    assert '失败教训参考' in block
+    assert '取消任务后状态悬挂' in block
+
+
+def test_empty(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'none.jsonl')
+    assert fr.prompt_block('x') == ''
+
+
+def test_no_relevant_lesson_returns_empty(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
+    fr.record('缓存击穿导致超时', 'cache miss', '加锁', '命中缓存', tags=['cache'])
+    assert fr.prompt_block('完全无关的硬件盘点任务') == ''

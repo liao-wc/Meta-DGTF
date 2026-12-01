@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-01T14:44:39",
+ "at": "2026-12-01T15:07:28",
  "iterations_considered": 11,
  "derived": [
   {
@@ -38,9 +38,9 @@
  ],
  "skills": {
   "ok": true,
-  "total": 31,
+  "total": 36,
   "active": 9,
-  "candidate": 4,
+  "candidate": 9,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -117,14 +117,14 @@
     ],
     "created": 1795439803.6248045,
     "updated": "2026-11-23T23:14:50",
-    "last_used": 1796103401.3720818,
+    "last_used": 1796108834.2822957,
     "last_validation": {
      "passed": true,
      "note": "host scan completed",
      "at": "2026-11-23T23:14:50"
     },
     "promoted_at": "2026-11-23T21:16:45",
-    "use_count": 161
+    "use_count": 163
    },
    {
     "id": "skill-5942114588",
@@ -159,14 +159,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796103401.3573558,
+    "last_used": 1796108834.3960924,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 161
+    "use_count": 164
    },
    {
     "id": "skill-e79448ffc4",
@@ -200,14 +200,14 @@
     ],
     "created": 1795441715.7145226,
     "updated": "2026-11-23T21:48:44",
-    "last_used": 1796103363.8405416,
+    "last_used": 1796108834.3138463,
     "last_validation": {
      "passed": true,
      "note": "project map scan",
      "at": "2026-11-23T21:48:44"
     },
     "promoted_at": "2026-11-23T21:48:35",
-    "use_count": 160
+    "use_count": 162
    },
    {
     "id": "skill-0c8f02803b",
@@ -249,13 +249,14 @@
     ],
     "created": 1795442012.4282951,
     "updated": "2026-11-23T21:54:08",
-    "last_used": 0,
+    "last_used": 1796108751.381159,
     "last_validation": {
      "passed": true,
      "note": "deep module governor",
      "at": "2026-11-23T21:54:08"
     },
-    "promoted_at": "2026-11-23T21:53:47"
+    "promoted_at": "2026-11-23T21:53:47",
+    "use_count": 1
    },
    {
     "id": "skill-4b31f9ceb4",
@@ -2147,21 +2148,149 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "candidate",
-    "success_count": 0,
-    "fail_count": 1,
+    "success_count": 1,
+    "fail_count": 2,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-01T14:39:12",
+    "updated": "2026-12-01T14:59:15",
     "last_used": 0,
     "last_validation": {
-     "passed": false,
+     "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T14:39:12"
+     "at": "2026-12-01T14:59:15"
     }
+   },
+   {
+    "id": "skill-06ef5b4039",
+    "name": "失败教训：rejected：App184 self-iteration probe 20261130 (harmless)",
+    "signature": "a24cb78556b5868b",
+    "goal_pattern": "rejected：App184 self-iteration probe 20261130 (harmless)",
+    "preconditions": [],
+    "steps": [
+     "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "新提案有明确差异与验收",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-7cd4a980f53ae8dc",
+     "iter-20261130-133039-c11ec7"
+    ],
+    "created": 1796108673.2694411,
+    "updated": "2026-12-01T15:04:33",
+    "last_used": 0
+   },
+   {
+    "id": "skill-7b3572ed9c",
+    "name": "失败教训：failed：App184 self-iteration probe 20261130",
+    "signature": "37fd1c668a430816",
+    "goal_pattern": "failed：App184 self-iteration probe 20261130",
+    "preconditions": [],
+    "steps": [
+     "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "iteration 终态 failed/rolled_back 且主分支干净",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-d03b826da0dcd85c",
+     "iter-20261130-133021-089eef"
+    ],
+    "created": 1796108673.3068013,
+    "updated": "2026-12-01T15:04:33",
+    "last_used": 0
+   },
+   {
+    "id": "skill-e1e9b8ef5a",
+    "name": "失败教训：rejected：reject path e2e",
+    "signature": "b45bf3360c6fd85c",
+    "goal_pattern": "rejected：reject path e2e",
+    "preconditions": [],
+    "steps": [
+     "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "新提案有明确差异与验收",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-d2286db8e434c0d1",
+     "iter-20261130-083544-a69a71"
+    ],
+    "created": 1796108673.370929,
+    "updated": "2026-12-01T15:04:33",
+    "last_used": 0
+   },
+   {
+    "id": "skill-6161331239",
+    "name": "失败教训：rejected：M3 API probe: add harmless evidence note",
+    "signature": "846483ec98c78dc2",
+    "goal_pattern": "rejected：M3 API probe: add harmless evidence note",
+    "preconditions": [],
+    "steps": [
+     "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "新提案有明确差异与验收",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-a897118597e36095",
+     "iter-20261123-202344-6a7384"
+    ],
+    "created": 1796108673.4162798,
+    "updated": "2026-12-01T15:04:33",
+    "last_used": 0
+   },
+   {
+    "id": "skill-066ec9861b",
+    "name": "失败教训：failed：M3 API probe: add harmless evidence note",
+    "signature": "ba3ccd1198690d71",
+    "goal_pattern": "failed：M3 API probe: add harmless evidence note",
+    "preconditions": [],
+    "steps": [
+     "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "iteration 终态 failed/rolled_back 且主分支干净",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-ddba53ef37164b4f",
+     "iter-20261123-202219-4c7780"
+    ],
+    "created": 1796108673.5520034,
+    "updated": "2026-12-01T15:04:33",
+    "last_used": 1796108833.9217198,
+    "use_count": 1
    }
   ]
  }
