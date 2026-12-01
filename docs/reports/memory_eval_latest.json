@@ -1,0 +1,216 @@
+{
+ "schema": "dgtf.memory_eval.v2",
+ "at": "2026-12-01T18:30:05",
+ "total": 12,
+ "recall_at_1": 1.0,
+ "recall_at_3": 1.0,
+ "answer_accuracy": 1.0,
+ "cases": [
+  {
+   "question": "项目有多少个 Python 文件？",
+   "keys": [
+    "code.file_count",
+    "project.architecture"
+   ],
+   "expected": 359,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "project.architecture",
+   "top_keys": [
+    "project.architecture",
+    "code.file_count",
+    "dgtf.code_files"
+   ]
+  },
+  {
+   "question": "项目里一共有多少个 API 接口？",
+   "keys": [
+    "project.api_map"
+   ],
+   "expected": 417,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "project.api_map",
+   "top_keys": [
+    "project.api_map",
+    "api_semantics.routes",
+    "api_semantics.groups"
+   ]
+  },
+  {
+   "question": "项目有多少个测试用例文件？",
+   "keys": [
+    "code.tests"
+   ],
+   "expected": 116,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "code.tests",
+   "top_keys": [
+    "code.tests",
+    "project.tests",
+    "project.architecture"
+   ]
+  },
+  {
+   "question": "本机操作系统是什么？",
+   "keys": [
+    "hardware.os"
+   ],
+   "expected": "Windows 11",
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "hardware.os",
+   "top_keys": [
+    "hardware.os",
+    "cross_flow.tool_flow",
+    "code_deep.host_profile"
+   ]
+  },
+  {
+   "question": "本机有多少个逻辑 CPU？",
+   "keys": [
+    "hardware.cpu"
+   ],
+   "expected": 12,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "hardware.cpu",
+   "top_keys": [
+    "hardware.cpu",
+    "body.cpu_count",
+    "process_detail.top_cpu"
+   ]
+  },
+  {
+   "question": "本机总内存是多少 GB？",
+   "keys": [
+    "hardware.memory"
+   ],
+   "expected": 34.23,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "hardware.memory",
+   "top_keys": [
+    "hardware.memory",
+    "body.memory_gb",
+    "memory.facts"
+   ]
+  },
+  {
+   "question": "本机显卡型号是什么？",
+   "keys": [
+    "hardware.gpu",
+    "body.gpu"
+   ],
+   "expected": "GTX 1660 Ti",
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "hardware.gpu",
+   "top_keys": [
+    "hardware.gpu",
+    "hardware_detail.gpu_driver",
+    "body.gpu"
+   ]
+  },
+  {
+   "question": "当前 Python 版本是多少？",
+   "keys": [
+    "dev.python"
+   ],
+   "expected": "3.13",
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "dev.python",
+   "top_keys": [
+    "dev.python",
+    "project.features",
+    "apps_catalog.catalog"
+   ]
+  },
+  {
+   "question": "当前 Git 版本是多少？",
+   "keys": [
+    "dev.git"
+   ],
+   "expected": "2.55",
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "dev.git",
+   "top_keys": [
+    "dev.git",
+    "dgtf.git_log",
+    "project.features"
+   ]
+  },
+  {
+   "question": "项目 README 有多少字符？",
+   "keys": [
+    "project.overview"
+   ],
+   "expected": 17277,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "project.overview",
+   "top_keys": [
+    "project.overview",
+    "code.tests",
+    "code.classes"
+   ]
+  },
+  {
+   "question": "项目累计有多少个 App 发布版本？",
+   "keys": [
+    "project.overview"
+   ],
+   "expected": 792,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "project.overview",
+   "top_keys": [
+    "project.overview",
+    "project.features",
+    "docs_inventory.release_notes"
+   ]
+  },
+  {
+   "question": "项目证据里有多少份报告？",
+   "keys": [
+    "project.evidence"
+   ],
+   "expected": 222,
+   "result_pos": 0,
+   "recall_at_1": true,
+   "recall_at_3": true,
+   "answer_ok": true,
+   "answer_key": "project.evidence",
+   "top_keys": [
+    "project.evidence",
+    "self.evidence_json_bad",
+    "self.evidence_json_checked"
+   ]
+  }
+ ]
+}

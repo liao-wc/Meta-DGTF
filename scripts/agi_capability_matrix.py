@@ -57,6 +57,11 @@ def main() -> int:
     caps = st.get('capabilities') or []
     cap_ids = {str(c.get('id')) for c in caps if c.get('available')}
     fb = _feedback()
+    try:
+        from dgtf_super_agent.src import local_vision as _lv
+        lv_av = _lv.available()
+    except Exception:  # noqa: BLE001
+        lv_av = {}
     practice = fb.get('last_practice') or {}
     checks = {str(c.get('name')): bool(c.get('ok'))
               for c in (practice.get('checks') or [])}
@@ -88,11 +93,13 @@ def main() -> int:
     # 1 perception
     p_items = sum(1 for x in ('shell', 'files', 'desktop', 'ocr', 'uia', 'vision',
                               'browser', 'record') if x in cap_ids)
+    _ocr_ok = bool(lv_av.get('local_ocr')) or bool(eyes.get('local_ocr'))
     add('perception', min(1.0, 0.4 + 0.05 * p_items
-                           + (0.1 if eyes.get('eyes') else 0)
-                           + (0.05 if eyes.get('local_ocr') else 0)),
-        {'capabilities': p_items, 'eyes': eyes.get('eyes'), 'local_ocr': eyes.get('local_ocr')},
-        ['local_ocr_missing' if not eyes.get('local_ocr') else ''])
+                           + (0.1 if (eyes.get('eyes') or lv_av.get('eyes')) else 0)
+                           + (0.05 if _ocr_ok else 0)),
+        {'capabilities': p_items, 'eyes': eyes.get('eyes'),
+         'local_ocr': _ocr_ok, 'modules': lv_av.get('modules')},
+        ['local_ocr_missing' if not _ocr_ok else ''])
     # 2 memory
     know = ROOT / 'dgtf_memory' / 'agent_knowledge.jsonl'
     know_n = 0
@@ -101,8 +108,14 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         know_n = 0
     fmem = fb.get('runs') or 0
-    add('memory', min(1.0, 0.3 + (0.2 if know_n > 100 else 0) + (0.2 if fmem > 500 else 0) + (0.2 if 'memory' in str(st) else 0)),
-        {'knowledge_rows': know_n, 'feedback_runs': fmem}, ['knowledge_base_small' if know_n < 100 else ''])
+    mem_eval = _read_json(ROOT / 'docs' / 'reports' / 'memory_eval_latest.json')
+    mem_acc = float(mem_eval.get('answer_accuracy') or 0)
+    mem_r1 = float(mem_eval.get('recall_at_1') or 0)
+    mem_score = min(1.0, 0.4 + 0.35 * mem_acc + 0.25 * mem_r1)
+    add('memory', mem_score,
+        {'knowledge_rows': know_n, 'feedback_runs': fmem,
+         'memory_answer_accuracy': mem_acc, 'memory_recall_at_1': mem_r1},
+        ['knowledge_base_small' if know_n < 100 else '']) 
     # 3 reasoning
     add('reasoning', min(1.0, max(0.0, audit_score / 100.0)), {'audit_score': audit_score}, [])
     # 4 planning

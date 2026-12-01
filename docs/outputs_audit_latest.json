@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generated_at": 1796113756.7857924,
+ "generated_at": 1796120970.3222938,
  "counts": {
   "packed": 249,
   "md": 1590,
-  "run_json": 574,
+  "run_json": 575,
   "verified": 49,
   "needs_evidence": 5,
   "unverified": 195,
@@ -115,7 +115,8 @@
   "cancelled": 74,
   "interrupted": 66,
   "?": 1,
-  "paused": 3
+  "paused": 3,
+  "running": 1
  },
  "duplicate_questions": 23,
  "missing_md_n": 7,
@@ -127,7 +128,7 @@
   "window": {
    "packed": 249,
    "md": 1590,
-   "run": 574
+   "run": 575
   }
  },
  "strata": {
@@ -139,7 +140,7 @@
     "2026": 1590
    },
    "run": {
-    "2026": 574
+    "2026": 575
    }
   },
   "by_origin": {
@@ -150,7 +151,7 @@
     "root": 1590
    },
    "run": {
-    "root": 574
+    "root": 575
    }
   },
   "by_source": {
@@ -322,7 +323,7 @@
     "run:Meta-DGTF-V2.4.0.py/daosheng": 2,
     "run:Meta-DGTF-V2.4.1.py": 8,
     "run:Meta-DGTF-V2.4.1.py/daosheng": 76,
-    "run:Meta-DGTF-V2.4.5.py": 5,
+    "run:Meta-DGTF-V2.4.5.py": 6,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 41,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,

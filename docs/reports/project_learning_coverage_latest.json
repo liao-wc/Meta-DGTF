@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T18:09:31",
+ "at": "2026-12-01T18:30:06",
  "domains": [
   {
    "domain": "app_health",
@@ -16,11 +16,11 @@
    "ok": true,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 12,
+    "backend_native_available": 11,
     "backend_effective_available": 12,
     "backend_active": 12,
     "backend_unavailable": 0,
-    "backend_native_unavailable": 0,
+    "backend_native_unavailable": 1,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -33,7 +33,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 6,
+    "cycles": 0,
     "last_error": ""
    },
    "gap": "autopilot not running"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 368,
-    "last_run": "2026-12-01T17:58:38"
+    "runs": 369,
+    "last_run": "2026-12-01T18:28:38"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 920
+    "runs": 924
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-10273c6a81",
+    "latest_id": "sa-4161589036",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 2196.1
+    "storage_age_s": 3430.1
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 16.61,
+     "amount_cny": 13.82,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -176,7 +176,7 @@
     "counts": {
      "packed": 249,
      "md": 1590,
-     "run_json": 574,
+     "run_json": 575,
      "verified": 49,
      "needs_evidence": 5,
      "unverified": 195,
@@ -201,7 +201,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 981
+    "scripts_py": 983
    },
    "gap": "no scripts"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2866
+    "docs_md": 2873
    },
    "gap": "no docs"
   },
@@ -218,7 +218,7 @@
    "ok": true,
    "evidence": {
     "packed": 249,
-    "md": 1590
+    "md": 1592
    },
    "gap": "no packed artifacts"
   },
