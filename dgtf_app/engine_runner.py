@@ -822,6 +822,37 @@ def _archive_layers(task: dict, stamp: str, status: str | None = None) -> None:
 
 
 # ── 任务生命周期 ─────────────────────────────────────────────────
+def start_local_answer_task(question: str, opts: dict | None = None,
+                             answer: str = "", lane: str = "fast_local") -> str:
+    """Create an already-completed task with a local markdown artifact."""
+    question = (question or "").strip()
+    answer = str(answer or "").strip()
+    opts = dict(opts or {})
+    tid = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
+    safe = "".join(ch for ch in question[:40] if ch.isalnum() or ch in "-_") or "task"
+    name = "%s_%s.md" % (tid, safe)
+    body = ("# %s\n\n## 答案\n\n%s\n\n> 本地快车道：%s；未进入完整引擎。\n"
+            % (question, answer, lane))
+    try:
+        oi.OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+        (oi.OUTPUTS_DIR / name).write_text(body, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        name = None
+    now = time.time()
+    task = {
+        "id": tid, "question": question, "session_id": str(opts.get("session_id") or ""),
+        "opts": opts, "mode": {"id": lane, "source": "fast_lane",
+                               "reason": "deterministic_local_answer"},
+        "status": "done", "mock": False, "created_at": now,
+        "started_at": now, "ended_at": now, "exit_code": 0,
+        "cancelled": False, "partial": False, "log": "",
+        "output_name": name, "error": "", "_fast_lane": True,
+    }
+    with _tasks_lock:
+        _tasks[tid] = task
+    return tid
+
+
 def start_task(question: str, opts: dict | None = None,
                mode_info: dict | None = None) -> str:
     question = (question or "").strip()

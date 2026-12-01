@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.256"
+APP_VERSION = "2.16.257"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -32129,6 +32129,17 @@ class Handler(BaseHTTPRequestHandler):
             opts = data.get("opts") or {}
             if not isinstance(opts, dict):
                 opts = {}
+            # 确定性算术快车道：不进入完整引擎。
+            try:
+                from dgtf_app.task_fast_lane import answer as _fast_ans
+                _fa = _fast_ans(question)
+                if _fa is not None:
+                    _ftid = runner.start_local_answer_task(question, opts, _fa)
+                    return self._json({"ok": True, "id": _ftid,
+                                       "task": runner.get_task(_ftid),
+                                       "fast_lane": "local_arithmetic"})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ [Round 125] no_cache / force_rerun 别名：显式要求跑新任务（e2e 复跑）
             if _no_cache_requested(opts):
                 opts["use_cache"] = False
