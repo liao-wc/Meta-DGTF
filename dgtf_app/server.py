@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.310"
+APP_VERSION = "2.16.314"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4221,6 +4221,26 @@ def _dsh_health_probe_once_impl():
     if not out["port_ok"]:
         out["state"] = "down"
         return out
+    # ★ 性能：session/list 在 2800+ 会话时单次 3-5s；健康探针若每轮都打
+    #   会长期占住 DSH 单通道，把真正的 prompt 饿死（实测 dsh_rpc_busy）。
+    #   有 60s 内缓存时直接用缓存判定，RPC 只留给任务提交。
+    try:
+        _lc_items = (globals().get("_DSH_RPC_LIST_CACHE") or {}).get("items")
+        _lc_t = float((globals().get("_DSH_RPC_LIST_CACHE") or {}).get("t") or 0)
+    except Exception:  # noqa: BLE001
+        _lc_items, _lc_t = None, 0.0
+    if _lc_items is not None and _t.time() - _lc_t < 60.0:
+        _sid = ""
+        try:
+            _sid = str(_dsh_pick_session(_lc_items) or "")
+        except Exception:  # noqa: BLE001
+            _sid = ""
+        out["rpc"] = {"ok": True, "ms": 0, "error": "cached_session_list"}
+        out["session"]["id"] = _sid
+        if _sid:
+            out["ok"] = True
+            out["state"] = "ok"
+            return out
     _ok, _ms, _err = False, 0, ""
     # DSH 单进程同时承载 GUI / App 探针 / 执行会话，负载下 RPC 实测可达 3~5s；
     # 固定 3s 超时会把「忙」误判为「不可用」，因此按次递增超时。
@@ -4524,12 +4544,11 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
     # ★ 性能（2026-11-20 第十一轮）：DSH 当前有 2400+ 会话，session/list 单次
     #   RPC 实测 1-3s，且多个面板端点各自调一次（叠加成 3-9s）。这里在 RPC
     #   入口统一做 3s 结果缓存，所有调用点共享（事件/状态/探活）。
-    _list_cached = (endpoint == "session/list"
-                    and args == {"_request": {}})
+    _list_cached = (endpoint == "session/list")
     if _list_cached:
         _lc = globals().get("_DSH_RPC_LIST_CACHE") or {}
         if (_lc.get("items") is not None
-                and _t.time() - float(_lc.get("t") or 0) < 3.0):
+                and _t.time() - float(_lc.get("t") or 0) < 60.0):
             return {"items": _lc["items"]}
     _now = _t.time()
     _busy_until = float(globals().get("_DSH_RPC_BUSY_UNTIL") or 0)
@@ -4833,7 +4852,7 @@ _DSH_PAGE_TIMEOUT = {"v": 8.0}
 _DSH_SESSION_LIST_CACHE = {"t": 0.0, "items": []}
 
 
-def _dsh_session_list_cached(ttl: float = 3.0, timeout: float = 6.0,
+def _dsh_session_list_cached(ttl: float = 30.0, timeout: float = 8.0,
                              priority: bool = False) -> list:
     import time as _t
     _c = _DSH_SESSION_LIST_CACHE
@@ -6537,6 +6556,41 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                                            str(_exc_direct)[:180]))
             except Exception:
                 pass
+        # ── 本地只读工具快路：简单读文件/列目录不依赖 DSH ──────────
+        try:
+            from dgtf_super_agent.src import chat_orchestrator as _co_local
+            _lt = _co_local.try_local_task(text)
+            if _lt and _lt.get("ok"):
+                final = str(_lt.get("answer") or "")
+                status = "done"
+                last = 0
+                steps = [{"type": "local_tool",
+                          "backend": _lt.get("backend") or "local_fs",
+                          "path": _lt.get("path") or "",
+                          "detail": _lt.get("detail") or ""}]
+                try:
+                    def _local_tool_mut(_e):
+                        _e.update({"final": final, "ts": _time.time(),
+                                   "executor": "sa_tool",
+                                   "backend": _lt.get("backend") or "local_fs",
+                                   "steps": steps, "status": status})
+                        _e.pop("progress", None)
+                    _local_history_update(
+                        local_sid,
+                        matcher=lambda e: (str(e.get("status") or "") == "running"
+                                           and _entry_match(e)),
+                        mutator=_local_tool_mut,
+                        append={"task": text, "final": final,
+                                "ts": _time.time(), "session_id": local_sid,
+                                "executor": "sa_tool",
+                                "backend": _lt.get("backend") or "local_fs",
+                                "steps": steps, "ticket_id": ticket_id,
+                                "status": status})
+                except Exception:
+                    pass
+                return
+        except Exception:
+            pass
         if not dsh_sid:
             _resolved_fb = _agent_local_resolve_dsh(local_sid, allow_main=True)
             _acl_trace("chat_fallback_resolve", sid=local_sid,
@@ -6616,7 +6670,12 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             _ticket_lease_heartbeat(ticket_id)
             if not _job_active():
                 return
-            msg = _dsh_session_messages(dsh_sid, 100)
+            try:
+                msg = _dsh_session_messages(dsh_sid, 100)
+            except Exception:
+                # 轮询让路/瞬态忙不应终止任务；下一轮再读。
+                _time.sleep(0.8)
+                continue
             for m in (msg.get("messages") or []):
                 seq = int(m.get("seq") or 0)
                 if (str(m.get("role")) == "assistant" and seq > before

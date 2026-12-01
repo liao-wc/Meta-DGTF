@@ -64,3 +64,25 @@ def test_bad_remote_answer_uses_local(monkeypatch):
     r = co.run_direct_chat('你好', timeout=10)
     assert r['ok'] and r['backend'] == 'mission'
     assert r['answer'] == '本地有效回答'
+
+def test_answer_relevance_guards():
+    assert co.answer_relevance('"量子纠缠"是什么', '量子纠缠是一种关联') == (True, 'quoted_anchor_hit')
+    assert co.answer_relevance('"量子纠缠"是什么', '我不知道') [0] is False
+    assert co.answer_relevance('1+1等于几', '二') [0] is False
+    assert co.answer_relevance('1+1等于几', '2') [0] is True
+    assert co.answer_relevance('Python decorator 怎么用', '用 @ 语法') [0] is False
+
+def test_local_task_readme_title():
+    r = co.try_local_task('读取 README.md 第一行标题')
+    assert r and r['ok'] and r['backend'] == 'local_fs'
+    assert r['answer']
+
+
+def test_local_task_line_count():
+    r = co.try_local_task('读取 README.md 行数')
+    assert r and r['ok'] and r['answer'].isdigit()
+
+
+def test_local_task_rejects_outside_path():
+    r = co.try_local_task('读取 ../../etc/passwd 第一行')
+    assert r is None or r.get('ok') is False

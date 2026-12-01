@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796132283.7229533,
+ "ts": 1796139520.6204998,
  "pending": 1,
  "pending_observations": 0,
  "total": 278,
@@ -37,7 +37,7 @@
  "items": [
   {
    "id": "prop-audit-ecf787090a",
-   "title": "产物配对缺口需人工确认：md 无 packed=1358，packed 无 md=7",
+   "title": "产物配对缺口需人工确认：md 无 packed=1354，packed 无 md=8",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -45,11 +45,11 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796132283.5365138,
+   "reviewed_at": 1796139520.5644453,
    "source": "general"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_2138.md",
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_2338.md",
  "report_written": true,
- "report_fingerprint": "12bb8bd28ace4a224da7bd06921c8bfb8914d7aa"
+ "report_fingerprint": "2446f0d0b8446debb7a1edc5027fecc03a33683c"
 }

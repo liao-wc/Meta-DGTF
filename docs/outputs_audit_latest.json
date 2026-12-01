@@ -1,20 +1,20 @@
 {
  "ok": true,
- "generated_at": 1796132180.4573038,
+ "generated_at": 1796139386.1757958,
  "counts": {
-  "packed": 250,
-  "md": 1601,
-  "run_json": 588,
+  "packed": 252,
+  "md": 1598,
+  "run_json": 580,
   "verified": 49,
   "needs_evidence": 5,
-  "unverified": 196,
-  "answer_ready_false": 210,
+  "unverified": 198,
+  "answer_ready_false": 212,
   "missing_quality": 0,
-  "stale_30d": 30
+  "stale_30d": 34
  },
  "qualities": {
   "verified": 49,
-  "unverified": 196,
+  "unverified": 198,
   "needs_evidence": 5
  },
  "top_flags": [
@@ -24,7 +24,7 @@
   ],
   [
    "all_closure_unavailable",
-   130
+   132
   ],
   [
    "core_audit_gaps",
@@ -105,60 +105,59 @@
   "1": 1,
   "0": 1,
   "0,1": 22,
-  "1,0": 66,
+  "1,0": 67,
   "0,1,0,both,all": 4,
   "1,0,1,both,all": 6
  },
  "run_status": {
   "error": 27,
   "done": 407,
-  "cancelled": 75,
+  "cancelled": 74,
   "interrupted": 68,
   "?": 1,
-  "paused": 3,
-  "running": 7
+  "paused": 3
  },
- "duplicate_questions": 23,
- "missing_md_n": 7,
- "missing_pack_n": 1358,
+ "duplicate_questions": 24,
+ "missing_md_n": 8,
+ "missing_pack_n": 1354,
  "filters": {
   "since": "",
   "limit": 20,
   "first_pack_ts": "2026-10-27T06:17:18",
   "window": {
-   "packed": 250,
-   "md": 1601,
-   "run": 588
+   "packed": 252,
+   "md": 1598,
+   "run": 580
   }
  },
  "strata": {
   "by_year": {
    "packed": {
-    "2026": 250
+    "2026": 252
    },
    "md": {
-    "2026": 1601
+    "2026": 1598
    },
    "run": {
-    "2026": 588
+    "2026": 580
    }
   },
   "by_origin": {
    "packed": {
-    "root": 250
+    "root": 252
    },
    "md": {
-    "root": 1601
+    "root": 1598
    },
    "run": {
-    "root": 588
+    "root": 580
    }
   },
   "by_source": {
    "packed": {
     "direct": 130,
     "other": 1,
-    "patrol": 15,
+    "patrol": 16,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
     "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
     "run:Meta-DGTF-V2.2.124.py": 1,
@@ -174,10 +173,10 @@
     "run:Meta-DGTF-V2.4.1.py/daosheng": 4,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 1,
     "run:_dev_Meta-DGTF-V2.4.0.py": 1,
-    "run_task": 54
+    "run_task": 55
    },
    "md": {
-    "direct": 1349,
+    "direct": 1345,
     "other": 3,
     "patrol": 12,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -198,12 +197,11 @@
     "run:Meta-DGTF-V2.4.5.py": 3,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 18,
     "run:_dev_Meta-DGTF-V2.4.0.py": 1,
-    "run:mock_engine/daosheng": 1,
     "run:元DGTF-V1.23.22.py": 1,
     "run:元DGTF-V1.23.58.py": 1,
     "run:元DGTF-V1.30.0.py": 1,
     "run:元DGTF-V1.30.4.py": 2,
-    "run_task": 135
+    "run_task": 137
    },
    "run": {
     "direct": 6,
@@ -328,7 +326,6 @@
     "run:Meta-DGTF-V2.4.5.py/daosheng": 41,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,
-    "run:mock_engine/daosheng": 8,
     "run:元DGTF-V1.23.22.py": 9,
     "run:元DGTF-V1.23.23.py": 1,
     "run:元DGTF-V1.23.29.py": 1,
@@ -339,7 +336,7 @@
    }
   },
   "by_engine": {
-   "unknown": 200,
+   "unknown": 202,
    "Meta-DGTF-V2.3.0.py": 19,
    "Meta-DGTF-V2.4.1.py": 7,
    "Meta-DGTF-V2.2.124.py": 6,
@@ -355,15 +352,15 @@
    "Meta-DGTF-V2.4.5.py": 1
   },
   "by_pairing": {
-   "both": 243,
-   "md_only": 1358,
-   "packed_only": 7
+   "both": 244,
+   "md_only": 1354,
+   "packed_only": 8
   },
   "gap_reasons": {
-   "packed_missing_current": 876,
+   "packed_missing_current": 872,
    "legacy_before_packed": 428,
    "run_without_packed": 54,
-   "answer_not_ready": 5,
+   "answer_not_ready": 6,
    "md_missing": 2
   },
   "gap_by_year": {
@@ -374,13 +371,13 @@
     "2026": 54
    },
    "packed_missing_current": {
-    "2026": 876
+    "2026": 872
    },
    "md_missing": {
     "2026": 2
    },
    "answer_not_ready": {
-    "2026": 5
+    "2026": 6
    }
   },
   "gap_by_source": {
@@ -404,26 +401,25 @@
     "run:元DGTF-V1.30.4.py": 2
    },
    "packed_missing_current": {
-    "direct": 793,
+    "direct": 789,
     "other": 1,
-    "run:mock_engine/daosheng": 1,
-    "run_task": 81
+    "run_task": 82
    },
    "md_missing": {
     "direct": 2
    },
    "answer_not_ready": {
     "direct": 2,
-    "patrol": 3
+    "patrol": 4
    }
   },
   "answer_ready_false_by_year": {
-   "2026": 210
+   "2026": 212
   },
   "answer_ready_false_by_source": {
    "direct": 105,
    "other": 1,
-   "patrol": 15,
+   "patrol": 16,
    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
    "run:Meta-DGTF-V2.2.123.py/daosheng": 3,
    "run:Meta-DGTF-V2.2.124.py/daosheng": 2,
@@ -437,12 +433,12 @@
    "run:Meta-DGTF-V2.4.1.py/daosheng": 3,
    "run:Meta-DGTF-V2.4.5.py/daosheng": 1,
    "run:_dev_Meta-DGTF-V2.4.0.py": 1,
-   "run_task": 54
+   "run_task": 55
   },
   "answer_ready_false_reasons": {
    "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。": 36,
    "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件": 35,
-   "路线回答契约缺失：整合后的回答": 23,
+   "路线回答契约缺失：整合后的回答": 25,
    "回答契约已补齐；内容仍需外部验证": 19,
    "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。": 18,
    "答案未针对本题（答案为空）": 10,
@@ -462,7 +458,7 @@
    "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=boundary": 1
   },
   "answer_ready_false_flags": {
-   "all_closure_unavailable": 128,
+   "all_closure_unavailable": 130,
    "duty_short": 121,
    "core_audit_gaps": 92,
    "all_closure_gaps": 49,
@@ -1415,6 +1411,17 @@
     "engine": "unknown"
    },
    {
+    "file": "patrol_20261201_environment.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-12-01T00:00:00",
+    "mtime": "2026-12-01T21:43:27",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
     "file": "patrol_20261201_verify_changjiang.packed.json",
     "kind": "packed_only",
     "reason": "answer_not_ready",
@@ -1429,12 +1436,12 @@
  },
  "issues": [],
  "warnings": [
-  "packed 无 md：7 条",
-  "md 无 packed：1358 条",
+  "packed 无 md：8 条",
+  "md 无 packed：1354 条",
   "异常 run 状态：error=27, interrupted=68",
-  "重复题目：23 组",
+  "重复题目：24 组",
   "needs_evidence：5",
-  "answer_ready=false：210"
+  "answer_ready=false：212"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

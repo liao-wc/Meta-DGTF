@@ -8,6 +8,7 @@ left to the DSH agent (which can actually execute tools).
 """
 from __future__ import annotations
 import concurrent.futures as cf
+import re
 import time
 
 from . import backend_dispatch as bd
@@ -39,6 +40,50 @@ def answer_quality(question: str, answer: str) -> tuple:
         uniq = len(set(a))
         if uniq / float(len(a)) < 0.12:
             return False, "repetitive"
+    rel, rel_why = answer_relevance(q, a)
+    if not rel:
+        return False, rel_why
+    return True, "ok"
+
+
+_EN_STOP = {"what", "why", "how", "the", "and", "for", "with", "you",
+           "your", "can", "does", "this", "that", "are", "is", "please",
+           "tell", "explain", "about", "from", "have", "would", "could"}
+
+
+def _quoted_anchors(q: str) -> list:
+    out = []
+    for pat in (r'"([^"]{2,80})"', r'“([^”]{2,80})”',
+                r'`([^`]{2,80})`', r"'([^']{2,80})'"):
+        out.extend(re.findall(pat, q))
+    return [x.strip() for x in out if x.strip()]
+
+
+def answer_relevance(question: str, answer: str) -> tuple:
+    """Cheap semantic guard: quoted entities / expected number / EN terms.
+
+    Conservative by design: only rejects when the question carries explicit
+    anchors and the answer ignores all of them.
+    """
+    q = str(question or "")
+    a = str(answer or "")
+    qquoted = _quoted_anchors(q)
+    if qquoted:
+        for anchor in qquoted:
+            if anchor.lower() in a.lower():
+                return True, "quoted_anchor_hit"
+        return False, "missing_quoted_anchor:" + qquoted[0][:40]
+    if re.search(r"\d", q) and any(k in q for k in
+                                    ("等于", "多少", "几", "计算", "+ ", "+=")):
+        if not re.search(r"\d", a):
+            return False, "expected_number"
+        return True, "number_ok"
+    ens = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9_]{3,}", q)
+           if w.lower() not in _EN_STOP]
+    if len(ens) >= 2:
+        hits = sum(1 for w in set(ens) if w in a.lower())
+        if hits == 0:
+            return False, "missing_en_terms:" + ",".join(sorted(set(ens))[:4])
     return True, "ok"
 
 
@@ -145,3 +190,84 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     return {"ok": False, "error": "all_chat_workers_failed",
             "quality_reasons": {"remote": _rwhy, "local": _lwhy},
             "workers": workers, "plan_chain": chain}
+
+_ROOT = None
+
+
+def _root() -> "Path":
+    from pathlib import Path
+    globals()["_ROOT"] = Path(__file__).resolve().parents[2]
+    return globals()["_ROOT"]
+
+
+def _safe_path(raw: str):
+    from pathlib import Path
+    root = _root().resolve()
+    p = (root / str(raw or "").strip().strip('"\'')).resolve()
+    try:
+        p.relative_to(root)
+    except Exception:
+        return None
+    return p
+
+
+_READ_VERB = r"(读取|查看|打开|看看|读一下)"
+_FILE_RE = r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|ini|cfg|log|js|ts|css|html))"
+
+
+def try_local_task(text: str) -> dict:
+    """Fast, safe local tool fallback for simple read-only tasks."""
+    import re
+    t = str(text or "").strip()
+    if not t:
+        return None
+    m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
+    if m:
+        p = _safe_path(m.group(2))
+        if p is None or not p.is_file():
+            return {"ok": False, "backend": "local_fs",
+                    "error": "file_not_found", "path": m.group(2)}
+        try:
+            data = p.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "backend": "local_fs",
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+        lines = data.splitlines()
+        if ("标题" in t or "第一行" in t or "第1行" in t):
+            first = next((x.strip() for x in lines if x.strip()), "")
+            first = first.lstrip("#").strip() if first.startswith("#") else first
+            return {"ok": True, "answer": first,
+                    "backend": "local_fs", "path": str(p.name),
+                    "detail": "first_nonempty_line"}
+        mline = re.search(r"第\s*(\d+)\s*行", t)
+        if mline:
+            n = int(mline.group(1))
+            if 1 <= n <= len(lines):
+                return {"ok": True, "answer": lines[n - 1].strip(),
+                        "backend": "local_fs", "path": str(p.name),
+                        "detail": "line_%d" % n}
+            return {"ok": False, "backend": "local_fs",
+                    "error": "line_out_of_range"}
+        mchars = re.search(r"前\s*(\d+)\s*字", t)
+        if mchars:
+            n = int(mchars.group(1))
+            return {"ok": True, "answer": data[:n].strip(),
+                    "backend": "local_fs", "path": str(p.name),
+                    "detail": "first_%d_chars" % n}
+        if ("行数" in t or "多少行" in t):
+            return {"ok": True, "answer": str(len(lines)),
+                    "backend": "local_fs", "path": str(p.name),
+                    "detail": "line_count"}
+        excerpt = data.strip()[:600]
+        return {"ok": True, "answer": excerpt or "(空文件)",
+                "backend": "local_fs", "path": str(p.name),
+                "detail": "excerpt"}
+    mdir = re.search(r"(列出|查看|看看)\s*([\w./\\-]+)\s*(目录|文件夹)", t)
+    if mdir:
+        p = _safe_path(mdir.group(2))
+        if p is not None and p.is_dir():
+            names = sorted([x.name for x in p.iterdir()])[:40]
+            return {"ok": True, "answer": "\n".join(names),
+                    "backend": "local_fs", "path": str(p.name),
+                    "detail": "list_dir"}
+    return None

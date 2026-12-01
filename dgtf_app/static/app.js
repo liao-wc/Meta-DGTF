@@ -8911,11 +8911,12 @@ async function startUnifiedSaChat(question) {
   if (_unifiedDshSid) {
     _unifiedStreamTimer = setInterval(async function () {
       try {
+        // 200ms 会持续抢占 DSH 单通道；1s 足够显示进度且不饿死 prompt。
         const _sr = await api('/api/dsh/current/stream?sid='
           + encodeURIComponent(_unifiedDshSid));
         if (_sr && _sr.ok) _dshRenderPartial(_sr.stream || {});
       } catch (_) {}
-    }, 200);
+    }, 1000);
   }
   try {
     const _body = JSON.stringify({local_session_id: sid, text: question});
