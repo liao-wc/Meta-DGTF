@@ -80,6 +80,50 @@ def main() -> int:
             'no iteration evidence')
     except Exception as exc:  # noqa: BLE001
         add('self_iteration', False, {'error': str(exc)[:200]})
+    # explicit project domains from the goal
+    try:
+        _cov = c.get('summary') or c
+        add('conversation',
+            bool(_cov.get('conversation_unified')) and bool(_cov.get('conversation_dsh')),
+            {'unified': _cov.get('conversation_unified'),
+             'dsh': _cov.get('conversation_dsh')}, 'conversation flags false')
+        add('guard', bool(_cov.get('guard_enabled')),
+            {'guard_enabled': _cov.get('guard_enabled')}, 'guard disabled')
+        add('xiaosa', bool(_cov.get('xiaosa_ok')),
+            {'xiaosa_ok': _cov.get('xiaosa_ok')}, 'xiaosa not ok')
+    except Exception as exc:  # noqa: BLE001
+        add('conversation', False, {'error': str(exc)[:200]})
+    try:
+        _us = get('/api/super_agent/unified/status')
+        _lat = _us.get('latest') or {}
+        add('routing', bool(_lat.get('owner')) and str(_lat.get('status')) == 'done',
+            {'latest_id': _lat.get('id'), 'owner': _lat.get('owner'),
+             'status': _lat.get('status')}, 'no recent successful dispatched route')
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        _stc = h.get('storage_consistency') or {}
+        _recovery_ok = bool(_stc.get('ok')) and float(_stc.get('age_s') or 999999) <= 3600
+        add('health_recovery', _recovery_ok and not h.get('warnings'),
+            {'health_ok': bool(h.get('ok')), 'warnings': h.get('warnings'),
+             'storage_ok': _stc.get('ok'), 'storage_age_s': _stc.get('age_s')},
+            'health/storage recovery not current')
+    except Exception as exc:  # noqa: BLE001
+        add('health_recovery', False, {'error': str(exc)[:200]})
+    try:
+        _bal = h.get('balance_guard') or {}
+        add('external_links', not bool(_bal.get('low')) and 'error' not in _bal,
+            {'balance': _bal}, 'balance/external link issue')
+    except Exception as exc:  # noqa: BLE001
+        add('external_links', False, {'error': str(exc)[:200]})
+    try:
+        _audit = ROOT / 'docs' / 'outputs_audit_latest.json'
+        _ad = json.loads(_audit.read_text(encoding='utf-8')) if _audit.is_file() else {}
+        add('data_products', bool(_ad.get('counts')) and bool(_ad.get('ok', True)),
+            {'counts': _ad.get('counts'), 'missing_md_n': _ad.get('missing_md_n'),
+             'missing_pack_n': _ad.get('missing_pack_n')}, 'outputs audit unavailable')
+    except Exception as exc:  # noqa: BLE001
+        add('data_products', False, {'error': str(exc)[:200]})
     # project file domains
     eng = count_glob('dgtf_engine/dgtf_v2/*.py')
     add('engine', eng > 0, {'engine_py': eng}, 'no engine files')

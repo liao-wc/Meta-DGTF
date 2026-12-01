@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T13:21:57",
+ "at": "2026-12-01T13:46:56",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.246",
+    "version": "2.16.254",
     "warnings": []
    },
    "gap": "health warnings"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 358,
-    "last_run": "2026-12-01T12:56:51"
+    "runs": 359,
+    "last_run": "2026-12-01T13:26:53"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 891
+    "runs": 894
    },
    "gap": "no feedback runs"
   },
@@ -96,20 +96,98 @@
    "evidence": {
     "recent": [
      {
+      "id": "iter-20261201-134348-db5cae",
+      "status": "rolled_back"
+     },
+     {
       "id": "iter-20261201-004415-468129",
       "status": "rolled_back"
      },
      {
       "id": "iter-20261201-004149-f8e449",
       "status": "merged"
-     },
-     {
-      "id": "iter-20261130-140613-b29091",
-      "status": "merged"
      }
     ]
    },
    "gap": "no iteration evidence"
+  },
+  {
+   "domain": "conversation",
+   "ok": true,
+   "evidence": {
+    "unified": true,
+    "dsh": true
+   },
+   "gap": "conversation flags false"
+  },
+  {
+   "domain": "guard",
+   "ok": true,
+   "evidence": {
+    "guard_enabled": true
+   },
+   "gap": "guard disabled"
+  },
+  {
+   "domain": "xiaosa",
+   "ok": true,
+   "evidence": {
+    "xiaosa_ok": true
+   },
+   "gap": "xiaosa not ok"
+  },
+  {
+   "domain": "routing",
+   "ok": true,
+   "evidence": {
+    "latest_id": "sa-9242d77926",
+    "owner": "sa_fast_lane",
+    "status": "done"
+   },
+   "gap": "no recent successful dispatched route"
+  },
+  {
+   "domain": "health_recovery",
+   "ok": true,
+   "evidence": {
+    "health_ok": true,
+    "warnings": [],
+    "storage_ok": true,
+    "storage_age_s": 1181.4
+   },
+   "gap": "health/storage recovery not current"
+  },
+  {
+   "domain": "external_links",
+   "ok": true,
+   "evidence": {
+    "balance": {
+     "amount_cny": 9.83,
+     "threshold_cny": 1.0,
+     "low": false
+    }
+   },
+   "gap": "balance/external link issue"
+  },
+  {
+   "domain": "data_products",
+   "ok": true,
+   "evidence": {
+    "counts": {
+     "packed": 244,
+     "md": 1576,
+     "run_json": 567,
+     "verified": 49,
+     "needs_evidence": 5,
+     "unverified": 190,
+     "answer_ready_false": 204,
+     "missing_quality": 0,
+     "stale_30d": 26
+    },
+    "missing_md_n": 6,
+    "missing_pack_n": 1338
+   },
+   "gap": "outputs audit unavailable"
   },
   {
    "domain": "engine",
@@ -123,7 +201,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 965
+    "scripts_py": 971
    },
    "gap": "no scripts"
   },
@@ -131,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2748
+    "docs_md": 2774
    },
    "gap": "no docs"
   },
@@ -164,8 +242,8 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 13,
- "total": 14,
- "coverage_ratio": 0.929,
+ "passed": 20,
+ "total": 21,
+ "coverage_ratio": 0.952,
  "ok": false
 }
