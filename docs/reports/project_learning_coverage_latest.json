@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T23:04:24",
+ "at": "2026-12-01T23:18:30",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.307",
+    "version": "2.16.310",
     "warnings": [
      "health_warming"
     ]
@@ -88,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 950
+    "runs": 952
    },
    "gap": "no feedback runs"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2904
+    "docs_md": 2908
    },
    "gap": "no docs"
   },
@@ -218,7 +218,7 @@
    "ok": true,
    "evidence": {
     "packed": 252,
-    "md": 1609
+    "md": 1598
    },
    "gap": "no packed artifacts"
   },

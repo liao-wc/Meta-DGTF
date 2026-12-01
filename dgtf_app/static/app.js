@@ -8962,8 +8962,13 @@ async function startUnifiedSaChat(question) {
         if (_pel && _pr.waiting_slot) {
           _pel.textContent = '等待执行槽位…';
         } else if (_pel && _pr.elapsed_s != null) {
-          _pel.textContent = 'DSH 执行中 · 已运行 ' + String(_pr.elapsed_s) + 's'
-            + ' · 消息 ' + String(_pr.messages || 0) + ' 条';
+          const _isDirectRun = String(_entry.executor || '') === 'sa_direct';
+          _pel.textContent = (_isDirectRun
+            ? 'SA 直连 remote 并行中 · 已运行 '
+            : 'DSH 执行中 · 已运行 ') + String(_pr.elapsed_s) + 's'
+            + (_isDirectRun ? '' : (' · 消息 ' + String(_pr.messages || 0) + ' 条'));
+        } else if (_pel && String(_entry.executor || '') === 'sa_direct') {
+          _pel.textContent = 'SA 直连 remote 并行中…';
         }
         continue;
       }

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.307"
+APP_VERSION = "2.16.310"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4507,6 +4507,9 @@ def _dsh_rpc_mark_timeout(err: str = "") -> None:
     _DSH_RPC_STATS["last_error"] = str(err or "")[:200]
 
 
+_DSH_RPC_PRIORITY_WAITERS = 0
+
+
 def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
                     priority: bool = False) -> dict:
     """单飞 + 快速失败 + 熔断的 DSH RPC 客户端。
@@ -4534,10 +4537,23 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
         _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
         raise RuntimeError("dsh_rpc_busy: circuit open for %.1fs" %
                            (_busy_until - _now))
+    # 优先级闸门：有 prompt 在等锁时，状态/面板轮询快速让路，避免
+    # 「每 1.5s 轮询一次」把单通道持续占满，任务提交连续 2s 超时。
+    global _DSH_RPC_PRIORITY_WAITERS
+    _prio_here = False
+    if priority:
+        _DSH_RPC_PRIORITY_WAITERS = int(_DSH_RPC_PRIORITY_WAITERS or 0) + 1
+        _prio_here = True
+    elif int(_DSH_RPC_PRIORITY_WAITERS or 0) > 0:
+        _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
+        raise RuntimeError("dsh_rpc_busy: priority waiter pending")
     _lock = _dsh_rpc_client_lock()
-    _wait = (min(12.0, max(3.0, float(timeout or 1) * 0.5))
+    _wait = (min(25.0, max(5.0, float(timeout or 1) * 0.5))
              if priority else min(2.0, max(0.2, float(timeout or 1) * 0.1)))
     if not _lock.acquire(timeout=_wait):
+        if _prio_here:
+            _DSH_RPC_PRIORITY_WAITERS = max(
+                0, int(_DSH_RPC_PRIORITY_WAITERS or 0) - 1)
         _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
         raise RuntimeError("dsh_rpc_busy: client queue timeout")
     try:
@@ -4575,6 +4591,9 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
             raise RuntimeError("dsh_rpc_busy: %s" % str(_exc_rpc)[:240]) from _exc_rpc
         raise
     finally:
+        if _prio_here:
+            _DSH_RPC_PRIORITY_WAITERS = max(
+                0, int(_DSH_RPC_PRIORITY_WAITERS or 0) - 1)
         _lock.release()
 
 
@@ -6518,6 +6537,34 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                                            str(_exc_direct)[:180]))
             except Exception:
                 pass
+        if not dsh_sid:
+            _resolved_fb = _agent_local_resolve_dsh(local_sid, allow_main=True)
+            _acl_trace("chat_fallback_resolve", sid=local_sid,
+                       ok=bool(_resolved_fb.get("ok")),
+                       dsh=str(_resolved_fb.get("dsh_session_id") or ""),
+                       error=str(_resolved_fb.get("error") or ""))
+            if not _resolved_fb.get("ok"):
+                final = "DSH 会话不可用，任务未执行；请稍后重试。"
+                status = "error"
+                steps = []
+                try:
+                    _local_history_update(
+                        local_sid,
+                        matcher=lambda e: (str(e.get("status") or "") == "running"
+                                           and _entry_match(e)),
+                        mutator=lambda e: e.update({
+                            "final": final, "ts": _time.time(),
+                            "executor": "dsh", "steps": [],
+                            "status": status}),
+                        append={"task": text, "final": final,
+                                "ts": _time.time(), "session_id": local_sid,
+                                "executor": "dsh", "steps": [],
+                                "ticket_id": ticket_id, "status": status})
+                except Exception:
+                    pass
+                return
+            dsh_sid = str(_resolved_fb.get("dsh_session_id") or "")
+            local_sid = str(_resolved_fb.get("local_session_id") or local_sid)
         _pre_running = False
         try:
             pre = _dsh_session_messages(dsh_sid, 100)
@@ -6676,7 +6723,19 @@ def _agent_local_chat_async(payload: dict) -> dict:
     local_sid = str((payload or {}).get("local_session_id") or "").strip()
     _explicit_dsh = str((payload or {}).get("dsh_session_id") or "").strip()
     _isolation = (payload or {}).get("isolation") or {}
-    if _explicit_dsh:
+    # 纯对话直连不需要 DSH 会话；先跳过 bind（冷启动建会话可能 ~20s）。
+    try:
+        from dgtf_super_agent.src import backend_dispatch as _bd_pre2
+        _pure_chat = (not _bd_pre2.needs_tools(text)
+                      and not _bd_pre2.write_intent(text))
+    except Exception:
+        _pure_chat = False
+    if _pure_chat and not _explicit_dsh:
+        bound = {"ok": True, "local_session_id": local_sid,
+                 "dsh_session_id": "", "created": False,
+                 "auto_executor": "sa_direct"}
+        _acl_trace("pure_chat_skip_bind", sid=local_sid)
+    elif _explicit_dsh:
         bound = {"ok": True, "local_session_id": local_sid,
                  "dsh_session_id": _explicit_dsh, "created": False,
                  "auto_executor": "worktree"}
@@ -6720,7 +6779,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
                    error=str((bound or {}).get("error") or ""))
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
-    if not dsh_sid:
+    if not dsh_sid and not _pure_chat:
         _resolved = _agent_local_resolve_dsh(local_sid, allow_main=True)
         _acl_trace("resolve_dsh", sid=local_sid,
                    ok=bool(_resolved.get("ok")),
@@ -6807,10 +6866,19 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _SA_WATCHDOG.setdefault("job_progress", {}).pop(local_sid, None)
     except Exception:
         pass
+    _direct_mode = False
+    try:
+        from dgtf_super_agent.src import backend_dispatch as _bd_pre
+        _direct_mode = (not _bd_pre.needs_tools(text)
+                        and not _bd_pre.write_intent(text))
+    except Exception:
+        _direct_mode = False
     try:
         _local_history_update(local_sid, append={
             "task": text, "final": "", "ts": _time.time(),
-            "session_id": local_sid, "executor": "dsh",
+            "session_id": local_sid,
+            "executor": ("sa_direct" if _direct_mode else "dsh"),
+            "backend": ("remote" if _direct_mode else None),
             "dsh_session_id": dsh_sid, "steps": [],
             "ticket_id": _ticket_id,
             "isolation": _isolation,

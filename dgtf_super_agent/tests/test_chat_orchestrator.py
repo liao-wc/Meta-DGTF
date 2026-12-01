@@ -39,3 +39,28 @@ def test_local_fallback(monkeypatch):
     r = co.run_direct_chat('你好', timeout=10)
     assert r['ok'] and r['backend'] == 'mission'
     assert r['answer'] == 'local-answer'
+
+def test_answer_quality_rejects_bad():
+    assert co.answer_quality('你好', '') == (False, 'empty')
+    assert co.answer_quality('你好', '你好') == (False, 'question_echo')
+    assert co.answer_quality('你好', 'DSH 执行失败：x')[0] is False
+    assert co.answer_quality('你好', '好的，我是 SA。')[0] is True
+
+
+def test_bad_remote_answer_uses_local(monkeypatch):
+    calls = {'n': 0}
+
+    def fake(task, ctx, reg, planned=None):
+        chain = (planned or {}).get('chain') or []
+        if chain and chain[0] == 'remote':
+            calls['n'] += 1
+            return {'ok': True, 'answer': '你好', 'backend': 'remote',
+                    'attempts': []}
+        return {'ok': True, 'answer': '本地有效回答', 'backend': 'mission',
+                'attempts': []}
+    monkeypatch.setattr(co.bd, 'dispatch', fake)
+    monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
+    monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
+    r = co.run_direct_chat('你好', timeout=10)
+    assert r['ok'] and r['backend'] == 'mission'
+    assert r['answer'] == '本地有效回答'
