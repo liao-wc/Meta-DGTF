@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.self_repair_eval.v1",
- "at": "2026-12-01T18:51:44",
- "source_log": "D:\\Meta-DGTF-道生三阶模型\\tmp\\pytest_all2.log",
- "passed": 875,
+ "at": "2026-12-01T19:50:57",
+ "source_log": "tmp\\pytest_round2c.log",
+ "passed": 890,
  "skipped": 1,
  "failed": 0,
  "before_failed": 8,

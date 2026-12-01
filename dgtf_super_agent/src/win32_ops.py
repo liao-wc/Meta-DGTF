@@ -176,7 +176,12 @@ def _focus(hwnd) -> bool:
 def practice(force: bool = False) -> dict:
     try:
         _prev = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        if not force and _prev.get("_at_epoch") and time.time() - float(_prev["_at_epoch"]) < 1800:
+        # Only cache SUCCESS for 30 minutes. A transient failure (test window
+        # not found / clipboard race) must be retried, otherwise the failure is
+        # frozen for half an hour and poisons self-tooling checks.
+        if (not force and _prev.get("ok") is True
+                and _prev.get("_at_epoch")
+                and time.time() - float(_prev["_at_epoch"]) < 1800):
             _prev["cached"] = True
             return _prev
     except Exception:
@@ -201,6 +206,10 @@ def practice(force: bool = False) -> dict:
         time.sleep(1.2)
         wins = list_windows(120)
         target = next((w for w in wins if "SA WIN32 TEST" in w["title"]), None)
+        if not target:
+            time.sleep(0.9)
+            wins = list_windows(120)
+            target = next((w for w in wins if "SA WIN32 TEST" in w["title"]), None)
         out["checks"].append({"name": "enum_windows", "ok": len(wins) > 0,
                               "count": len(wins)})
         if not target:

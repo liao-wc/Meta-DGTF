@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.295"
+APP_VERSION = "2.16.297"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1592,7 +1592,14 @@ def _autopilot_storage_consistency(force=False):
     except Exception:  # noqa: BLE001
         age = None
     if not force and age is not None and age < 3600:
-        return {"ok": True, "skipped": True, "age_s": round(age, 1)}
+        # 只跳过「新鲜且通过」的快照；上次失败必须立即重跑，
+        # 否则一次瞬态失败会把 storage_consistency 告警冻结一小时。
+        try:
+            _prev = json.loads(latest.read_text(encoding="utf-8"))
+        except Exception:
+            _prev = {}
+        if _prev.get("ok") is True:
+            return {"ok": True, "skipped": True, "age_s": round(age, 1)}
     try:
         cp = _sp.run([_sys.executable,
                       str(root / "scripts" / "storage_consistency_check.py")],

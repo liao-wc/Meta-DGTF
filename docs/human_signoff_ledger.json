@@ -28133,5 +28133,548 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "eGoEvCtslB6pzpcgnOJpkrRcYQxqWbrfXExM9iAKgP31MZLF572BAX+bxZcMKphfo4czkbqCaGXpM5sZDChCCg=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261201_181859",
+    "answer_sha": "1fc984e45f90c1a5",
+    "answer_excerpt": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+    "answer_summary": {
+      "answer": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。",
+        "residual_risk": "若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。",
+        "falsifier": "在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。"
+      },
+      "answer_ready_reason": "路线回答契约缺失：整合后的回答",
+      "answer_generated_at": "2026-12-01T18:35:12",
+      "has_answer": true,
+      "no_answer": false
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。",
+      "residual_risk": "若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。",
+      "falsifier": "在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 3 · 线头 4\n\n【锚点】当下要处理：一个只该由持有目录通路的一方产出的数字，此刻被要求在这侧给出；这侧能交出的只有口径与失败形态，数字本身仍悬着\n\n【候选】\n  [0×0] 这个数字有保质期：`find` 输出到贴回之间文件可能被增删，贴回的数属于那一刻，不属于提问那一刻（依据：悬空线头「计数窗口内文件是否被改动」）  属性◈阴展开\n  [0×0] `find … | wc -l` 的退出码是 `wc` 的，`find` 失败被管道吞掉；上一层「保留退出码区分 0 与没跑成」在管道下不成立（依据：池里未带走的自问）  属性◈阴展开\n  [0×0] 命令缺 `-type f`，名为 `*.py` 的符号链接会被算进去；「符号链接不计入」只写在话里，没落到参数上（依据：同一自问）  属性◈阴展开\n  [0×1] `dgtf_memory` 里有没有 `.py` 至今无数据——若里面是零个，排除它的「理由空缺」就空转（依据：悬空线头）  ⚡& 属性◈阴展开\n  [0×0] 提问方会不会去跑、何时贴回输出，这一支在池里记为空，本侧推演到不了（依据：悬空线头）  属性◈阴展开\n  [1×1] 统计规则已封口：根目录及任意层级 `.py`，排除任意层级的 `.git` 与 `dgtf_memory`（依据：研究层「可判定部分 · 直接回答」[2][3]）  属性◈阳展开\n  [1×0] 本侧无目录通路已核为「无」而非「尚未核」，凡假设能读目录的推演不再成立（依据：同一节 [1]）  ⚡& 属性◈阳展开\n  [1×0] 可判读条件三件：绝对路径、排除项写正面理由、留退出码区分「0 个」与「没跑成」（依据：同一节 [5]，但见阴侧对退出码的修正）  ⚡& 属性◈阳展开\n  [1×0] 子问题 4 已从「延迟」升级为「不可判定」，回访只剩提问方贴回输出一支（依据：研究层「暂缓处理」）  ⚡& 属性◈阳展开\n  [1×0] 两轮外部检索落点为空：无 Meta-DGTF 官方文档，`dgtf` 命中是 R 统计包，与本题无关（依据：工具预检证据）  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、0 和 1 各自说完，露出的不是数量差，是发言资格差。\n0 说：我不需要任何前提就能被写下。闭着眼也能写我，我到来时不带证物，也没有证物能反驳我。1 说：写下我就得同时说出一个文件名、一条路径；我不是\"数量为一\"，我是\"有一次指名成立\"。\n依据在候选里：那几条 [0×0] 全是失败形态——失败形态之所以列得出来，正因为 0 不需要通路就能被描述；而 [1×1]\"统计规则已封口\"是唯一确定项，它确定的是规则，不是数。\n\n二、两端各自推到顶，都不通向\"把数字交出来\"。\n0 推到顶：既然 0 无需举证，任何一次没跑都可以对外说成\"0 个\"。0 于是不再是计数，是所有失败的统称。1 推到顶：每个 1 都要指名，报一个大 n 等于交出 n 份证物，报数变成清点劳动。\n候选里\"命令缺 `-type f`，符号链接被算进去\"就是 1 端的实例——被计入的那个 1 若指不到实体文件，就把不在全集里的对象混进了计数。\n\n三、反转在两处显出来，且都不在管道层面。\n第一处：写 0 最便宜，证 0 最贵——证 0 要求覆盖它否定的全集；写 1 最贵，证 1 最便宜——指出那一个就够。所以\"没跑成\"与\"跑到零个\"共用一个字符，根子在 0 的本性：它是唯一无需证据即可成立的断言，因而与\"没有断言\"同形。\n第二处：写作次序与判读次序相反。落笔时 0 先到，判读时 1 必须先成立，才轮得到 0 或 n。\n候选里\"`find … | wc -l` 的退出码是 `wc` 的\"，只有先接受\"0 无证\"才成为问题；0 若天然带证，退出码吞不吞都不影响判读。\n\n四、撞出来的新东西是两条口径修正，不是折中。\n其一，可判读的 0 不是字符 0，是一份清单的末尾：搜过哪些根、覆盖哪些层级、排除哪些目录及各自理由。0 要写成这份清单才成立；n≥1 要收成 n 个指名才成立。据此，\"保留退出码\"降为最弱的一个字段——它只覆盖进程层面，不覆盖范围层面；该补的是\"计数必须自带上界声明\"。\n其二，0 与 1 的举证条件",
+          "answer_sha": "9b359542e764f3e3",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 20,
+            "amps": 6,
+            "threads": 9,
+            "suspensions": 2
+          },
+          "stop_reason": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖），螺旋停止\n  本轮显形：& 3 / 线头 4 / 悬置 1 / 探针 2\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 7 · & 2 · 线头 2\n\n【锚点】当下要处理：这个 .py 文件计数到底卡在哪个词上——是「统计」这个动作没被执行，还是「根目录」这个对象没被绑定\n\n【候选】\n  [1×1] `find` 命令在池里出现三次、结果栏三次为空，卡点不是命令写法而是执行权：这条命令没有一次落到真实目录上  属性◈阳展开\n  [0×0] 排除清单里 `dgtf_memory` 与 `.git` 并列，但 `.git` 是版本库元数据、`dgtf_memory` 只是名字带 memory，两者被同一条规则处理没有给出依据\n  [1×1] 「根目录」指哪台机器上的哪个路径，一次都没绑定；提出方身份未出现，数字就没有落点  属性◈阳展开\n  [0×1] 本会话是否持有文件系统工具（读目录或跑 shell）这件事，池里只当假设，从没被当成已核事实确认过——它决定后面所有条目是继续推还是直接交人  ⚡& 属性◈阴展开\n  [0×0] 排除规则若真写成可勾选表，`__pycache__` 与 `build` 会立刻暴露一个前置问题：它们是不是 `.py` 源文件的容器，还是本身就是产物；这一点口径未定\n  [0×0] `dgtf_memory` 是代理运行时写入的持久化目录吗——若是，排除它等于排除运行产物；若否，排除理由空缺。这个判断至今没有依据  属性◈阴展开\n  [0×0] 若执行权确实不在本会话，唯一能推进的动作是让提出方在自己机器上跑一次并把输出贴回；这一步谁来做、什么时候做，尚未出现  属性◈阴展开\n\n【ing 对撞】\n一、两端先各自说完。\n「统计」这一端的处境是：它是一个缺定义域的动作，从未被求值，而不是被求值后失败——依据是候选 [1×1]：`find` 出现三次，结果栏三次为空；空结果栏是没有调用记录的样子，不是报错的样子。「根目录」这一端则是：它一直被当成一个待写下的字符串，而不是一个已存在的值；并且它的边界靠否定式定义，即「除了 `.git`、`dgtf_memory` 之外的地方」，从未被正面指出；依据是候选 [1×1] 中「一次都没绑定」和 [0×0] 中排除并列未给理由这两条。\n\n二、各推到极端。\n给足执行权、命令照写 `find .`——`.` 依然绑到执行那一刻的当前工作目录，可能落在别人家目录里，于是得到一个数字，但不是所问的那个数字；所以「给执行权」这一项单独补上不成立。反方向：写下绝对路径 `/home/x/proj`，但这一侧无通路，得到一条可复现的字符串，仍然没有数。两端各自到底都停在同一处：缺一次跨侧交接，这不是折中，而是两端都用完了自己那一半。\n\n三、反转点。\n`find .` 里的 `.` 本身已经是一个绑定——所以「根目录没绑定」是假命题。绑定发生了，只是绑到了「命令执行时所在进程的工作目录」，而不是绑到提问者心里那个目录。真卡点是绑定的**时机**被推迟到执行那一刻，而执行不在这侧。第二个反转：整套核查对准的空缺错了。证据清单核的是「世界上有没有 Meta-DGTF 的官方文档」，而问题卡的是「这一侧有没有目录通路」；把前一个空缺写成结论，会让人以为已经查过真正卡住的地方，这两件事一件也没替代另一件。\n\n四、对撞生成的东西。\n不是「动作没做」也不是「对象没定」，而是这两个词之间少了一项：**失败长什么样**。命令、路径、排除项都写了，唯独没规定「0 个文件」和「没跑成」在输出上如何区分——`find … | wc -l` 在两种情况下都可能只给出一个 0。所以要三件一起带：命令里写绝对路径、排除项写正面理由、输出带退出码（`find … -print0 | wc -l` 并保留 `$?`）。缺第三件，即使执行了，数字也不可判读。\n\n五、撞不动的地方。\n& 排除 `dgtf_memory` 到底该不该排——不知道它是不是代理运行时写出的持久化目录，这一侧没有据，判不了。顺带一条结构判断：它与 `.git` 并列不成立，`.git` 的排除理由可陈述（版本库元数据里的 `.py` 不是源码），`dgtf_memory` 的理由是空缺；但「空缺」与「错误」是两件事，不能并成一条。\n& 数字本身：不在这侧，任何推理只能给流程，不能",
+          "answer_sha": "a1d83f2fe302b2a0",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 28,
+            "amps": 7,
+            "threads": 4,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（结构饱和度判定连续无新维度 + 连续 3 轮无新结构维度（结构饱和度判定，不是新增停滞）），是被截断不是自然停止）",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 16 · & 2 · 线头 0\n\n【锚点】统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。\n\n【候选】\n  [0×1] 两边对「退出码能不能拆开 0 与没跑成」各说各话：修行层说它只管进程不管范围、是弱字段；研究层仍把它列为可判读三条件之一，两处判据没同步（依据：研究层 [5] 与修行层 & 印记 [逻辑性]）  ⚡& 属性◈阴展开\n  [0×0] 排除清单要不要补 `.venv`/`site-packages`/`__pycache__`，只有研究层挂着；修行层整条链没碰，因为它不改变「数字不在这侧产生」这个结论——这不是漏，是两边关切不同轴  属性◈阴展开\n  [0×both] 贴回一个数字和贴回一份清单，能证的不是同一件事：数字证数量，清单证范围。若提问方只贴数字，本侧判不了它是数出来的还是抄来的——这一点两边都没定判据  属性◈阴展开\n  [0×0] 「0 与 n 的举证成本不对称」是修行层独有的推演，研究层没接；研究层止于「规则可封口、数字不可」，没走到「证 0 要全集、证 n 要指名」这一步  属性◈阴展开\n  [0×1] 排除项的理由只能由出题人给出，执行方无权补——修行层说范围可由提问方封口，研究层说执行方补齐三件即可判读；这两句在「理由空缺该谁补」上对不上  ⚡& 属性◈阴展开\n  [0×0] 答出来之后按什么判对，两端都没碰：没有基准值、没有历史计数，n 支无法验真，0 支无对象可数——这是比「能不能数」更后面的一层空缺\n  [0×0] `dgtf_memory` 里到底有没有 `.py`，两边都记为悬空；但没人写下这两种结局各自要改什么：若零个，排除规则空转；若非零，理由空缺是笔债  属性◈阴展开\n  [0×0] 修行层撤回「命令+时刻+输出三元组」，理由是加时刻不改问题形态；研究层没跟这条撤回，仍把「绝对路径」写进可判读条件——撤回是否也该波及路径要求，两边没对齐  属性◈阴展开\n  [1×0] 两边一致确认：本侧无目录通路，这是核完的否定结论，不是待核；凡以「假设能读目录」为前提的推演都不再成立（依据：研究层 [1] 与修行层 & 印记 [存在论]）  ⚡& 属性◈阳展开\n  [0×0] 统计规则两边共同封口：任意层级的 `.py`，排除任意层级的 `.git` 与 `dgtf_memory`，符号链接默认不计入（依据：研究层 [2][3][5]）\n  [1×0] 数字只能由持有目录通路的执行方产生，本侧能给的只有流程规格；规格再完整也不产生数字（依据：研究层「不可判定部分」其一，修行层同向）  ⚡& 属性◈阳展开\n  [1×1] 子问题4 从「延迟」升级为「不可判定」，回访只剩提出方贴回输出一支，而这一步至今没出现，账未销（依据：研究层延迟债务段）  属性◈阳展开\n  [1×1] 可判读的 0 不是字符而是清单末尾：搜过哪些根、覆盖哪些层级、排除哪些目录及理由——两边都朝这个方向收（依据：修行层首段与研究层失败形态）  属性◈阳展开\n  [1×0] 两边共同悬置、一起不碰：`dgtf_memory` 内有无 `.py`、计数窗口内文件是否变动、提问方会不会跑并贴回——这三支都缺通路，谁都推不动  ⚡& 属性◈阳展开\n  [1×1] `find … | wc -l` 在「零个文件」和「没跑成」两种情况下都可能只吐一个 0，这一项不补，即使执行了数字也不可判读（依据：研究层螺旋轨迹与修行层同形论）  属性◈阳展开\n  [0×0] 两轮外部检索落点为空，`dgtf` 命中的是 R 统计包，与本题无关——检索与问题不同轴，两边都已判为不再查（依据：工具预检证据与修行层「决定不碰」第 1 条）\n\n【ing 对撞】\n一、让两端各自把话说完——把各自最后半句补到底。\n\nview 0 的末句停在「不写那个裸的 0」。补完：这条约束其实不归本侧的笔所有，它管的是提问方给的格式。一旦格式只许交一个数字，这条约束就把「交得出」和「交得对」顶到了同一只角上。（依据：view 0 第六段「不写裸的 0」与那句「0 恰是本侧唯一写得出的计数」并置）\n\nview 1 的末句停在「写绝对路径」",
+          "answer_sha": "fcb67276df7dc915",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 40,
+            "amps": 8,
+            "threads": 5,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（结构饱和度判定连续无新维度 + 连续 3 轮无新结构维度（结构饱和度判定，不是新增停滞）），是被截断不是自然停止）",
+          "trace_id": "layer-both"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+        "answer_sha": "9952a604dde1dd94",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.75,
+          "missing": [
+            "整合后的回答"
+          ],
+          "checked_chars": 254,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-12-01T18:37:01",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+        "answer_sha": "9952a604dde1dd94",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": false,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-12-01T18:37:01",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+        "answer_sha": "9952a604dde1dd94",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "both",
+          "action": "jump_request",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 9,
+          "layer": "both",
+          "action": "auto_reentry",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 10,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 11,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 13,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 15,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 16,
+          "layer": "both",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 17,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 18,
+          "layer": null,
+          "action": "jump_policy",
+          "why": "dialectic：到达 0 后转 ascend 重建",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 19,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 20,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-12-01T18:37:01",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 21,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-12-01T18:37:01",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 22,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-12-01T18:37:01",
+          "answer_sha": "9b359542e764f3e3",
+          "counts": {
+            "candidates": 20,
+            "amps": 6,
+            "threads": 9,
+            "suspensions": 2
+          }
+        },
+        {
+          "seq": 23,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-12-01T18:37:01",
+          "answer_sha": "a1d83f2fe302b2a0",
+          "counts": {
+            "candidates": 28,
+            "amps": 7,
+            "threads": 4,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 24,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-12-01T18:37:01",
+          "answer_sha": "fcb67276df7dc915",
+          "counts": {
+            "candidates": 40,
+            "amps": 8,
+            "threads": 5,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 25,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-12-01T18:37:01",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "9952a604dde1dd94"
+        },
+        {
+          "seq": 26,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-12-01T18:37:01",
+          "status": "solved",
+          "answer_sha": "9952a604dde1dd94"
+        }
+      ],
+      "trace_n": 26,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-12-01T18:37:01"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.75,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "unsolved",
+    "comment": "",
+    "signed_at": "2026-12-01T19:39:26",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261201_181859",
+      "md": "20261201_183558_统计项目根目录含子目录排除git.md",
+      "md_sha256": "b55cdb350e47686a673a7ae5b3e643cacdb3bc086d6f4b699f715101e8e07762",
+      "packed": "20261201_183558_统计项目根目录含子目录排除git.packed.json",
+      "packed_sha256": "d63c0f99af6b9b194eca610e38306c9bf46b8c2309e2767b0d7459547e8e23b7",
+      "git_sha": "39984197",
+      "engine_version": "V2.4.5"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_unsolved",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "30fa1d7af47387c952d69872fa0b2b9c9e23f8846814b75cc6e1cedc0f8b2b2a",
+    "record_hash": "572408cae3bebe4b1fae94b6c4c82419a5cedde0ac4c5ccad9e0c5d0785b6ad4",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "572408cae3bebe4b1fae94b6c4c82419a5cedde0ac4c5ccad9e0c5d0785b6ad4",
+      "timestamp_utc": "2026-12-01T11:39:30+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "LAH0iuxYCkmfKNGTBswykEknnWlWX75y/NvJLs///Iw5bpnEOpO3tOQm2Gw0EYnWCNP2XTlMwrWnPltUjNmFAA=="
+    }
   }
 ]

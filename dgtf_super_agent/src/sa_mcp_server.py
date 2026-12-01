@@ -11,11 +11,29 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+# Runtime freshness: compare this process's boot time with the source mtime so
+# clients can detect a healthy-but-stale MCP server that needs a restart.
+_BOOT_TS = time.time()
+try:
+    _SOURCE_MTIME = Path(__file__).stat().st_mtime
+except Exception:  # noqa: BLE001
+    _SOURCE_MTIME = _BOOT_TS
+
+
+def _runtime_freshness() -> dict:
+    fresh = _SOURCE_MTIME <= _BOOT_TS + 1.0
+    return {"boot_ts": round(_BOOT_TS, 3),
+            "source_mtime": round(_SOURCE_MTIME, 3),
+            "stale": (not fresh),
+            "hint": ("restart DSH/MCP to load newer source" if not fresh
+                     else "current")}
 
 
 def _browser_timeout(fn, args: dict, seconds: float = 20.0) -> dict:
@@ -172,6 +190,7 @@ def _status() -> dict:
         return {"ok": True, "feedback": self_feedback.status(),
                 "facts_count": len(facts),
                 "version": _ver, "app": "Meta-DGTF " + (_ver or "?"),
+                "runtime_freshness": _runtime_freshness(),
                 "pending_actions": len(_pending),
                 "next_actions": [{"id": a.get("id"), "status": a.get("status"),
                                   "title": a.get("title")} for a in _acts[:10]]}

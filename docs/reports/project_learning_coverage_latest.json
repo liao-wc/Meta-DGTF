@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T19:27:38",
+ "at": "2026-12-01T19:44:42",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.295",
+    "version": "2.16.297",
     "warnings": [
      "health_warming"
     ]
@@ -79,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 370,
-    "last_run": "2026-12-01T18:58:43"
+    "runs": 371,
+    "last_run": "2026-12-01T19:28:47"
    },
    "gap": "learning not active"
   },
@@ -88,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 929
+    "runs": 931
    },
    "gap": "no feedback runs"
   },
@@ -142,8 +142,8 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-24c352d4c8",
-    "owner": "sa_fast_lane",
+    "latest_id": "sa-af37d3146e",
+    "owner": "backend_dispatch",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2883
+    "docs_md": 2886
    },
    "gap": "no docs"
   },

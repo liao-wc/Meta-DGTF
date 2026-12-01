@@ -1,18 +1,18 @@
 {
  "schema": "dgtf.learning_loop_report.v1",
- "at": "2026-12-01T19:27:39",
+ "at": "2026-12-01T19:44:43",
  "summary": {
-  "lessons": 10,
-  "validated": 10,
+  "lessons": 11,
+  "validated": 11,
   "recurring": 0,
   "observing": 0,
-  "skills": 27,
-  "skills_active": 19,
+  "skills": 28,
+  "skills_active": 20,
   "skills_candidate": 3,
-  "retrieval_total": 33,
-  "retrieval_hit_ratio": 0.939,
-  "retrieval_relevant_ratio": 0.939,
-  "repair_receipts": 2,
+  "retrieval_total": 39,
+  "retrieval_hit_ratio": 0.949,
+  "retrieval_relevant_ratio": 0.949,
+  "repair_receipts": 3,
   "repair_verified": 1,
   "open_remediations": 0,
   "resolved_remediations": 1,
@@ -20,27 +20,6 @@
   "failed_remediations": 0
  },
  "lessons_recent": [
-  {
-   "id": "lesson-7cd4a980f53ae8dc",
-   "signature": "7cd4a980f53ae8dc",
-   "symptom": "rejected：App184 self-iteration probe 20261130 (harmless)",
-   "cause": "",
-   "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
-   "verify": "新提案有明确差异与验收",
-   "source": "iteration",
-   "source_id": "iter-20261130-133039-c11ec7",
-   "tags": [
-    "iteration",
-    "rejected"
-   ],
-   "at": "2026-12-01T15:04:08",
-   "uses": 0,
-   "recurrence": 0,
-   "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
-   "skill_id": "skill-06ef5b4039"
-  },
   {
    "id": "lesson-d03b826da0dcd85c",
    "signature": "d03b826da0dcd85c",
@@ -58,8 +37,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-7b3572ed9c"
   },
   {
@@ -79,8 +58,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-7b3572ed9c"
   },
   {
@@ -100,8 +79,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-e1e9b8ef5a"
   },
   {
@@ -121,8 +100,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-6161331239"
   },
   {
@@ -142,8 +121,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -163,8 +142,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T19:27:27",
-   "checks": 43,
+   "last_checked": "2026-12-01T19:44:30",
+   "checks": 45,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -183,9 +162,9 @@
    "at": "2026-12-01T17:39:42",
    "uses": 0,
    "status": "validated",
-   "checks": 18,
+   "checks": 20,
    "recurrence": 0,
-   "last_checked": "2026-12-01T19:27:27",
+   "last_checked": "2026-12-01T19:44:30",
    "skill_id": "skill-605e0b4d50",
    "last_remediated": "2026-12-01T17:43:08",
    "recurrence_total": 2
@@ -206,9 +185,9 @@
    "at": "2026-12-01T17:53:44",
    "uses": 0,
    "status": "validated",
-   "checks": 13,
+   "checks": 15,
    "recurrence": 0,
-   "last_checked": "2026-12-01T19:27:27",
+   "last_checked": "2026-12-01T19:44:30",
    "skill_id": "skill-ac0164e5b7"
   },
   {
@@ -227,10 +206,31 @@
    "at": "2026-12-01T19:04:27",
    "uses": 0,
    "status": "validated",
-   "checks": 6,
+   "checks": 8,
    "recurrence": 0,
-   "last_checked": "2026-12-01T19:27:27",
+   "last_checked": "2026-12-01T19:44:30",
    "skill_id": "skill-305704c371"
+  },
+  {
+   "id": "lesson-968cf4afc83d40e0",
+   "signature": "968cf4afc83d40e0",
+   "symptom": "MCP stdio 中文参数与回复乱码",
+   "cause": "sa_mcp_server 使用 sys.stdin/stdout 默认系统编码，MCP JSON-RPC 要求 UTF-8",
+   "fix": "main() 启动时对 stdin/stdout/stderr reconfigure(encoding=utf-8, errors=replace)",
+   "verify": "test_mcp_stdio_utf8 通过：query 原样、tokens 含内存、top=hardware.memory",
+   "source": "repair_loop",
+   "source_id": "mcp-stdio-utf8",
+   "tags": [
+    "mcp",
+    "encoding"
+   ],
+   "at": "2026-12-01T19:33:51",
+   "uses": 0,
+   "status": "validated",
+   "checks": 4,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T19:44:31",
+   "skill_id": "skill-7f157d4d9c"
   }
  ],
  "receipts_recent": [
@@ -255,6 +255,22 @@
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-01T19:10:02",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-01T19:42:23",
    "remediation": "rem-lesson-cae61e40fce68f85",
    "lesson": "lesson-cae61e40fce68f85",
    "handler": "manual_review",

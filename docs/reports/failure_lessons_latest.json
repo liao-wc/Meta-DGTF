@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lessons.v1",
- "at": "2026-12-01T19:27:27",
+ "at": "2026-12-01T19:44:30",
  "derived": [
   {
    "kind": "iteration",
@@ -97,7 +97,7 @@
   }
  ],
  "summary": {
-  "total": 10,
+  "total": 11,
   "lessons": [
    {
     "id": "lesson-7cd4a980f53ae8dc",
@@ -116,8 +116,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-06ef5b4039"
    },
    {
@@ -137,8 +137,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -158,8 +158,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -179,8 +179,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-e1e9b8ef5a"
    },
    {
@@ -200,8 +200,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-6161331239"
    },
    {
@@ -221,8 +221,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-066ec9861b"
    },
    {
@@ -242,8 +242,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T19:22:20",
-    "checks": 42,
+    "last_checked": "2026-12-01T19:36:33",
+    "checks": 44,
     "skill_id": "skill-066ec9861b"
    },
    {
@@ -262,9 +262,9 @@
     "at": "2026-12-01T17:39:42",
     "uses": 0,
     "status": "validated",
-    "checks": 17,
+    "checks": 19,
     "recurrence": 0,
-    "last_checked": "2026-12-01T19:22:20",
+    "last_checked": "2026-12-01T19:36:33",
     "skill_id": "skill-605e0b4d50",
     "last_remediated": "2026-12-01T17:43:08",
     "recurrence_total": 2
@@ -285,9 +285,9 @@
     "at": "2026-12-01T17:53:44",
     "uses": 0,
     "status": "validated",
-    "checks": 12,
+    "checks": 14,
     "recurrence": 0,
-    "last_checked": "2026-12-01T19:22:20",
+    "last_checked": "2026-12-01T19:36:33",
     "skill_id": "skill-ac0164e5b7"
    },
    {
@@ -306,10 +306,31 @@
     "at": "2026-12-01T19:04:27",
     "uses": 0,
     "status": "validated",
-    "checks": 5,
+    "checks": 7,
     "recurrence": 0,
-    "last_checked": "2026-12-01T19:22:20",
+    "last_checked": "2026-12-01T19:36:33",
     "skill_id": "skill-305704c371"
+   },
+   {
+    "id": "lesson-968cf4afc83d40e0",
+    "signature": "968cf4afc83d40e0",
+    "symptom": "MCP stdio 中文参数与回复乱码",
+    "cause": "sa_mcp_server 使用 sys.stdin/stdout 默认系统编码，MCP JSON-RPC 要求 UTF-8",
+    "fix": "main() 启动时对 stdin/stdout/stderr reconfigure(encoding=utf-8, errors=replace)",
+    "verify": "test_mcp_stdio_utf8 通过：query 原样、tokens 含内存、top=hardware.memory",
+    "source": "repair_loop",
+    "source_id": "mcp-stdio-utf8",
+    "tags": [
+     "mcp",
+     "encoding"
+    ],
+    "at": "2026-12-01T19:33:51",
+    "uses": 0,
+    "status": "validated",
+    "checks": 3,
+    "recurrence": 0,
+    "last_checked": "2026-12-01T19:36:33",
+    "skill_id": "skill-7f157d4d9c"
    }
   ]
  }

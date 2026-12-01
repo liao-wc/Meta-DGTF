@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-01T19:27:30",
+ "at": "2026-12-01T19:44:33",
  "candidates": 0,
  "results": [],
  "skills": {
   "ok": true,
-  "total": 27,
-  "active": 19,
+  "total": 28,
+  "active": 20,
   "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -126,14 +126,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796123400.5435913,
+    "last_used": 1796125393.5496998,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 179
+    "use_count": 181
    },
    {
     "id": "skill-e79448ffc4",
@@ -629,8 +629,8 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 10,
-    "fail_count": 3,
+    "success_count": 12,
+    "fail_count": 7,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
@@ -646,15 +646,21 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-01T19:21:15",
+    "updated": "2026-12-01T19:44:01",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T19:21:15"
+     "at": "2026-12-01T19:44:01"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -721,14 +727,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796123400.5130615,
+    "last_used": 1796125393.5190144,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 25
+    "use_count": 27
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -825,8 +831,8 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796123400.5286064,
-    "use_count": 23,
+    "last_used": 1796125393.5348659,
+    "use_count": 25,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
@@ -987,14 +993,14 @@
     ],
     "created": 1796123067.1433544,
     "updated": "2026-12-01T19:04:27",
-    "last_used": 1796123400.5997393,
+    "last_used": 1796125393.5915916,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T19:04:27"
     },
     "promoted_at": "2026-12-01T19:04:27",
-    "use_count": 1
+    "use_count": 3
    },
    {
     "id": "skill-2da85312dc",
@@ -1025,14 +1031,49 @@
     ],
     "created": 1796123121.2993474,
     "updated": "2026-12-01T19:05:21",
-    "last_used": 1796123400.580712,
+    "last_used": 1796125393.5783575,
     "last_validation": {
      "passed": true,
      "note": "second release evidence",
      "at": "2026-12-01T19:05:21"
     },
     "promoted_at": "2026-12-01T19:05:21",
-    "use_count": 1
+    "use_count": 3
+   },
+   {
+    "id": "skill-7f157d4d9c",
+    "name": "修复教训：MCP stdio 必须强制 UTF-8",
+    "signature": "df4dedfc955b4c38",
+    "goal_pattern": "MCP stdio 编码 UTF-8 中文乱码",
+    "preconditions": [],
+    "steps": [
+     "启动时 reconfigure stdin/stdout/stderr",
+     "子进程协议测试中文往返",
+     "验证 query/tokens/result"
+    ],
+    "tools": [
+     "sa_mcp_server",
+     "pytest"
+    ],
+    "verifier": "unicode roundtrip + top key correct",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-968cf4afc83d40e0",
+     "dgtf_super_agent/tests/test_mcp_stdio_utf8.py",
+     "{\"lesson\": \"lesson-968cf4afc83d40e0\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-968cf4afc83d40e0\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
+    ],
+    "created": 1796124831.5070953,
+    "updated": "2026-12-01T19:33:52",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T19:33:52"
+    },
+    "promoted_at": "2026-12-01T19:33:52"
    }
   ]
  }
