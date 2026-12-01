@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.242"
+APP_VERSION = "2.16.243"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1613,6 +1613,36 @@ def _autopilot_storage_consistency(force=False):
                 "error": type(exc).__name__ + ": " + str(exc)[:300]}
 
 
+def _autopilot_knowledge_housekeeping(max_age_days=7):
+    """知识提案超过7天仍未达到切换门 → SA 自主 supersede，保留复核记录。"""
+    import time as _t_kh
+    now = _t_kh.time()
+    closed = []
+    for p in _list_proposals(None):
+        if str(p.get("status")) != "pending":
+            continue
+        _origin = str(p.get("origin") or "")
+        _pid = str(p.get("id") or "")
+        if "knowledge" not in _origin and not _pid.startswith("prop-kn-"):
+            continue
+        _ts = float(p.get("ts") or p.get("created_ts") or 0)
+        if not _ts or (now - _ts) < float(max_age_days) * 86400:
+            continue
+        _reason = ("SA 知识策略：超过%d天仍未达到模型/配置切换门，保持现状；"
+                   "保留知识条目与复核记录，新证据变化时再进入评估。" % int(max_age_days))
+        try:
+            _rr = _resolve_proposal(_pid, "superseded", _reason,
+                                    resolved_by="sa_autopilot")
+            if _rr and _rr[0]:
+                closed.append(_pid)
+        except Exception:  # noqa: BLE001
+            continue
+    if closed:
+        _sa_guard_feedback("SA 自主关闭%d条超期知识提案（保持现状，保留复核记录）。"
+                           % len(closed), kind="知识提案自治")
+    return {"ok": True, "closed": closed, "count": len(closed)}
+
+
 def _autopilot_dsh_mcp_gate():
     """批准后检测 DSH 是否已重启，并验证 sa_* MCP；成功自动关单。"""
     import subprocess as _sp_g
@@ -1724,6 +1754,13 @@ def _autopilot_cycle(force=False):
         _save_proposal(p)
     if _auto_n:
         _guard_actions.append("自动确认了 %d 个安全提案" % _auto_n)
+    # 知识提案超期自动 supersede（可逆、留痕）
+    try:
+        _kh = _autopilot_knowledge_housekeeping()
+        if _kh.get("count"):
+            _guard_actions.append("自主关闭%d条超期知识提案" % _kh["count"])
+    except Exception:  # noqa: BLE001
+        pass
     # 2) 只修 confirmed；自动修复内部仍会 fast_gate + 针对性验收
     confirmed = [p for p in _list_proposals(None)
                  if str(p.get("status")) == "confirmed"]
@@ -1880,6 +1917,9 @@ def _autopilot_action(action):
     if action == "dsh_gate":
         return {"ok": True, "action": action,
                 "result": _autopilot_dsh_mcp_gate()}
+    if action == "knowledge_housekeeping":
+        return {"ok": True, "action": action,
+                "result": _autopilot_knowledge_housekeeping()}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th
