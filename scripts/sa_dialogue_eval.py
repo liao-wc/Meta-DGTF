@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""SA dialogue E2E eval (live App): pure chat, memory, local tools."""
+import json, secrets, ssl, time, urllib.parse, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "https://127.0.0.1:8765"
+CTX = ssl._create_unverified_context()
+TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+
+
+def _get(path):
+    url = BASE + path + ("&" if "?" in path else "?") + "t=" + urllib.parse.quote(TOKEN)
+    with urllib.request.urlopen(url, context=CTX, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _post(path, body):
+    req = urllib.request.Request(
+        BASE + path + "?t=" + urllib.parse.quote(TOKEN),
+        data=json.dumps(body, ensure_ascii=False).encode(), headers={"Content-Type": "application/json"},
+        method="POST")
+    with urllib.request.urlopen(req, context=CTX, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def ask(sid, text, wait_s=10):
+    t0 = time.time()
+    try:
+        r = _post("/api/agent/local/chat/async", {"local_session_id": sid, "text": text})
+    except Exception as exc:
+        return {"ok": False, "final": "", "executor": "", "backend": "",
+                "elapsed": round(time.time() - t0, 2), "error": type(exc).__name__ + ":" + str(exc)[:100]}
+    if not r.get("ok"):
+        return {"ok": False, "final": "", "executor": "", "backend": "",
+                "elapsed": round(time.time() - t0, 2), "error": str(r.get("error"))[:120]}
+    entry = {}
+    while time.time() - t0 < wait_s:
+        time.sleep(0.3)
+        try:
+            st = _get("/api/agent/local/chat/status?local_session_id=" + urllib.parse.quote(sid))
+        except Exception:
+            continue
+        entry = st.get("entry") or {}
+        if str(entry.get("status") or "") in ("done", "error", "timeout", "interrupted"):
+            break
+    return {"ok": str(entry.get("status") or "") == "done",
+            "final": str(entry.get("final") or ""),
+            "executor": str(entry.get("executor") or ""),
+            "backend": str(entry.get("backend") or ""),
+            "status": str(entry.get("status") or ""),
+            "elapsed": round(time.time() - t0, 2)}
+
+
+def main() -> int:
+    sid = "local-eval-" + secrets.token_hex(4)
+    rows = []
+
+    def run(case, text, check, expect=""):
+        r = ask(sid, text)
+        ok = bool(r.get("ok") and check(r.get("final") or ""))
+        rows.append({"case": case, "pass": ok, "expect": expect, **r})
+        print(("PASS " if ok else "FAIL ") + case + " %.2fs %s/%s" % (
+            r.get("elapsed", 0), r.get("executor"), r.get("backend")), flush=True)
+        if not ok:
+            print("  final:", str(r.get("final"))[:180], flush=True)
+        return r
+
+    run("pure_chat", "用一句话说明你能帮我做什么。", lambda f: len(f) >= 5,
+        "非空回答")
+    ok1 = run("memory_store", "请记住：我的代号是蓝鲸七号。只回复收到。", lambda f: True)
+    run("multi_turn_memory", "我的代号是什么？只回答代号。", lambda f: "蓝鲸七号" in f,
+        "蓝鲸七号")
+    run("local_file_title", "读取 README.md 第一行标题，只回答标题。",
+        lambda f: "Meta-DGTF" in f, "Meta-DGTF-道生三阶模型")
+    run("local_python_exec", '运行 python -c "print(2+3)" 并只回答数字。',
+        lambda f: f.strip() == "5", "5")
+    run("local_git", '运行 "git status --short" 并只给输出。', lambda f: bool(f.strip()),
+        "git 输出")
+
+    passed = sum(1 for x in rows if x.get("pass"))
+    out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
+           "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
+           "passed": passed, "failed": len(rows) - passed,
+           "ok": passed == len(rows), "rows": rows}
+    p = ROOT / "docs" / "reports" / "sa_dialogue_eval_latest.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("DIALOGUE EVAL: %d/%d PASS" % (passed, len(rows)), flush=True)
+    return 0 if passed == len(rows) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,77 @@
+{
+ "schema": "sa.dialogue_eval.v1",
+ "ts": 1796142664.4939163,
+ "iso": "2026-12-02T00:31:04",
+ "total": 6,
+ "passed": 0,
+ "failed": 6,
+ "ok": false,
+ "rows": [
+  {
+   "case": "pure_chat",
+   "pass": false,
+   "expect": "非空回答",
+   "ok": false,
+   "final": "",
+   "executor": "sa_direct",
+   "backend": "remote",
+   "status": "running",
+   "elapsed": 10.23
+  },
+  {
+   "case": "memory_store",
+   "pass": false,
+   "expect": "",
+   "ok": false,
+   "final": "",
+   "executor": "sa_direct",
+   "backend": "remote",
+   "status": "running",
+   "elapsed": 10.17
+  },
+  {
+   "case": "multi_turn_memory",
+   "pass": false,
+   "expect": "蓝鲸七号",
+   "ok": false,
+   "final": "",
+   "executor": "sa_direct",
+   "backend": "remote",
+   "status": "running",
+   "elapsed": 10.17
+  },
+  {
+   "case": "local_file_title",
+   "pass": false,
+   "expect": "Meta-DGTF-道生三阶模型",
+   "ok": false,
+   "final": "",
+   "executor": "dsh",
+   "backend": "",
+   "status": "running",
+   "elapsed": 10.15
+  },
+  {
+   "case": "local_python_exec",
+   "pass": false,
+   "expect": "5",
+   "ok": false,
+   "final": "",
+   "executor": "dsh",
+   "backend": "",
+   "status": "running",
+   "elapsed": 10.22
+  },
+  {
+   "case": "local_git",
+   "pass": false,
+   "expect": "git 输出",
+   "ok": false,
+   "final": "",
+   "executor": "dsh",
+   "backend": "",
+   "status": "running",
+   "elapsed": 10.03
+  }
+ ]
+}
