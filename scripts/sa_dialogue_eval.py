@@ -138,6 +138,24 @@ def main() -> int:
     except Exception:
         pass
 
+    _w_file = ROOT / "docs" / "reports" / "_sa_create_eval.md"
+    try:
+        if _w_file.exists(): _w_file.unlink()
+    except Exception: pass
+    _r1 = ask(sid, '新建 docs/reports/_sa_create_eval.md，内容："hello create"')
+    _r2 = ask(sid, '追加到 docs/reports/_sa_create_eval.md 内容："hello append"')
+    _wc = _w_file.read_text(encoding="utf-8") if _w_file.exists() else ""
+    _w_ok = bool(_r1.get("ok") and _r2.get("ok")
+                 and "已创建" in _r1.get("final", "")
+                 and "已追加" in _r2.get("final", "")
+                 and "hello create" in _wc and "hello append" in _wc)
+    rows.append({"case": "file_create_append", "pass": _w_ok,
+                 "expect": "create+append", **(_r2 or {})})
+    print(("PASS " if _w_ok else "FAIL ") + "file_create_append %.2fs %s/%s" % (
+        _r2.get("elapsed", 0), _r2.get("executor"), _r2.get("backend")), flush=True)
+    try: _w_file.unlink()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

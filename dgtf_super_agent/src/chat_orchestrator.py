@@ -272,6 +272,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _fw = _safe_file_write_task(t)
+    if _fw is not None:
+        return _fw
     _rb = _safe_file_rollback_task(t)
     if _rb is not None:
         return _rb
@@ -478,6 +481,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:改成|改为|替换为|替换成).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:回滚|撤销|恢复).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:内存|CPU|处理器|磁盘|硬盘|进程数|多少进程|现在几点|当前时间|今天几号)"
+    r"|(?:新建|创建|追加).*[\w./\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|log|csv)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -917,3 +921,70 @@ def _safe_system_info_task(text: str):
                         "%Y-%m-%d %H:%M:%S"),
                     "backend": "local_sys", "detail": "clock"}
     return None
+
+def _extract_quoted(text: str):
+    import re
+    vals = re.findall(r"[\"“'']([^\"“”'']{1,2000})[\"“”'']", str(text or ""))
+    return vals[-1] if vals else ""
+
+
+def _safe_file_write_task(text: str):
+    """Create a new file or append content (append backs up first)."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t:
+        return None
+    mf = re.search(r"([\w./\\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|log|csv))", t)
+    if not mf:
+        return None
+    is_create = any(k in t for k in ("新建", "创建"))
+    is_append = any(k in t for k in ("追加", "添加内容", "写入内容"))
+    if not (is_create or is_append):
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None:
+        return {"ok": False, "backend": "local_edit", "error": "path_outside_workspace"}
+    body = _extract_quoted(t)
+    if not body:
+        mb = re.search(r"内容\s*[：:]\s*(.{1,1500})$", t, re.S)
+        body = mb.group(1).strip() if mb else ""
+    if not body:
+        return {"ok": False, "backend": "local_edit", "error": "content_required"}
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if is_create:
+            if p.exists() and "覆盖" not in t:
+                return {"ok": False, "backend": "local_edit",
+                        "error": "file_exists:" + p.name}
+            backup = ""
+            if p.exists():
+                bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+                bdir.mkdir(parents=True, exist_ok=True)
+                bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+                bak.write_text(p.read_text(encoding="utf-8", errors="replace"),
+                               encoding="utf-8")
+                backup = str(bak.relative_to(_root()))
+            p.write_text(body, encoding="utf-8")
+            return {"ok": True, "answer": "已创建 %s（%d 字符）" % (p.name, len(body)),
+                    "backend": "local_edit", "detail": "file_create",
+                    "path": str(p.relative_to(_root())), "backup": backup}
+        if not p.exists():
+            return {"ok": False, "backend": "local_edit",
+                    "error": "file_not_found:" + p.name}
+        raw = p.read_text(encoding="utf-8", errors="replace")
+        bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+        bdir.mkdir(parents=True, exist_ok=True)
+        bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+        bak.write_text(raw, encoding="utf-8")
+        sep = "" if (not raw or raw.endswith("\n")) else "\n"
+        p.write_text(raw + sep + body + "\n", encoding="utf-8")
+        return {"ok": True,
+                "answer": "已追加到 %s（+%d 字符）；备份 %s" % (
+                    p.name, len(body), str(bak.relative_to(_root()))),
+                "backend": "local_edit", "detail": "file_append",
+                "path": str(p.relative_to(_root())),
+                "backup": str(bak.relative_to(_root()))}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}

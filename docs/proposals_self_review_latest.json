@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796139520.6204998,
+ "ts": 1796146740.0371635,
  "pending": 1,
  "pending_observations": 0,
  "total": 278,
@@ -45,11 +45,11 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796139520.5644453,
+   "reviewed_at": 1796146739.975342,
    "source": "general"
   }
  ],
  "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_2338.md",
- "report_written": true,
+ "report_written": false,
  "report_fingerprint": "2446f0d0b8446debb7a1edc5027fecc03a33683c"
 }

@@ -1,13 +1,15 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-02T01:36:03",
+ "at": "2026-12-02T01:39:31",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.343",
-    "warnings": []
+    "version": "2.16.344",
+    "warnings": [
+     "health_warming"
+    ]
    },
    "gap": "health warnings"
   },
@@ -148,12 +150,14 @@
   },
   {
    "domain": "health_recovery",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "warnings": [],
-    "storage_ok": true,
-    "storage_age_s": 3138.2
+    "warnings": [
+     "health_warming"
+    ],
+    "storage_ok": null,
+    "storage_age_s": null
    },
    "gap": "health/storage recovery not current"
   },
@@ -161,11 +165,7 @@
    "domain": "external_links",
    "ok": true,
    "evidence": {
-    "balance": {
-     "amount_cny": 17.73,
-     "threshold_cny": 1.0,
-     "low": false
-    }
+    "balance": {}
    },
    "gap": "balance/external link issue"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2962
+    "docs_md": 2964
    },
    "gap": "no docs"
   },
@@ -244,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 20,
+ "passed": 19,
  "total": 21,
- "coverage_ratio": 0.952,
+ "coverage_ratio": 0.905,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.952,
+ "actionable_ratio": 0.905,
  "ok": false
 }

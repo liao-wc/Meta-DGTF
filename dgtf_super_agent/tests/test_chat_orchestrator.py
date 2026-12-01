@@ -262,3 +262,31 @@ def test_system_info_memory():
 def test_system_info_clock():
     r = co.try_local_task('现在几点了？')
     assert r and r['ok'] and ':' in r['answer']
+
+def test_file_create_and_append():
+    import uuid
+    name = '_write_test_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    try:
+        r = co.try_local_task('新建 dgtf_memory/%s，内容："hello create"' % name)
+        assert r and r['ok'] and dst.read_text(encoding='utf-8').startswith('hello create')
+        r2 = co.try_local_task('追加到 dgtf_memory/%s 内容："hello append"' % name)
+        assert r2 and r2['ok'] and 'hello append' in dst.read_text(encoding='utf-8')
+        assert r2.get('backup')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_file_create_no_overwrite():
+    import uuid
+    name = '_write_test_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('old', encoding='utf-8')
+    try:
+        r = co.try_local_task('新建 dgtf_memory/%s，内容："new"' % name)
+        assert r and r['ok'] is False and 'file_exists' in str(r.get('error'))
+        assert dst.read_text(encoding='utf-8') == 'old'
+    finally:
+        try: dst.unlink()
+        except Exception: pass

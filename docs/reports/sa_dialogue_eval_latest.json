@@ -1,9 +1,9 @@
 {
  "schema": "sa.dialogue_eval.v1",
- "ts": 1796146586.9720676,
- "iso": "2026-12-02T01:36:26",
- "total": 18,
- "passed": 18,
+ "ts": 1796146796.0869563,
+ "iso": "2026-12-02T01:39:56",
+ "total": 19,
+ "passed": 19,
  "failed": 0,
  "ok": true,
  "rows": [
@@ -12,11 +12,11 @@
    "pass": true,
    "expect": "非空回答",
    "ok": true,
-   "final": "我能结合上下文连续对话，帮你解答问题、分析信息、处理文本与任务，并在需要时调用工具完成操作。",
+   "final": "我可以帮你解答问题、分析信息、处理文本与数据，并结合上下文连续协助你完成各类任务。",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.96
+   "elapsed": 2.06
   },
   {
    "case": "memory_store",
@@ -27,7 +27,7 @@
    "executor": "sa_direct",
    "backend": "local_memory",
    "status": "done",
-   "elapsed": 0.71
+   "elapsed": 0.42
   },
   {
    "case": "multi_turn_memory",
@@ -38,7 +38,7 @@
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 2.57
+   "elapsed": 1.53
   },
   {
    "case": "local_file_title",
@@ -49,7 +49,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.4
+   "elapsed": 0.41
   },
   {
    "case": "followup_line_count",
@@ -60,7 +60,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.36
+   "elapsed": 0.52
   },
   {
    "case": "local_python_exec",
@@ -71,14 +71,14 @@
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 1.05
+   "elapsed": 1.25
   },
   {
    "case": "local_git",
    "pass": true,
    "expect": "git 输出",
    "ok": true,
-   "final": "位于分支 main\n您的分支领先 'origin/main' 共 876 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/sa_dialogue_eval_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\t修改：     scripts/sa_dialogue_eval.py\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.342.md\n\tdocs/releases/app-V2.16.343.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"",
+   "final": "位于分支 main\n您的分支领先 'origin/main' 共 877 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/proposals_self_review_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\t修改：     scripts/sa_dialogue_eval.py\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.344.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"git commit -a\"）",
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
@@ -89,11 +89,11 @@
    "pass": true,
    "expect": "数字",
    "ok": true,
-   "final": "5035",
+   "final": "5000",
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 3.01
+   "elapsed": 3.46
   },
   {
    "case": "local_find_file",
@@ -104,7 +104,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.69
+   "elapsed": 1.46
   },
   {
    "case": "local_latest_file",
@@ -115,18 +115,18 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 3.55
+   "elapsed": 3.2
   },
   {
    "case": "file_summary",
    "pass": true,
    "expect": "文件总结",
    "ok": true,
-   "final": "Meta-DGTF-道生三阶模型是一个单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，采用 Apache-2.0 开源，可跑出可审计、可回放、可融合的产物。",
+   "final": "README.md 介绍了 Meta-DGTF-道生三阶模型——一个单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，采用 Apache-2.0 开源，强调可审计、可回放、可融合，并附有详细的验证门与测试结果。",
    "executor": "sa_tool",
    "backend": "local_file_remote",
    "status": "done",
-   "elapsed": 1.28
+   "elapsed": 1.0
   },
   {
    "case": "code_search",
@@ -137,25 +137,25 @@
    "executor": "sa_tool",
    "backend": "local_code_remote",
    "status": "done",
-   "elapsed": 4.24
+   "elapsed": 3.59
   },
   {
    "case": "multi_file_summary",
    "pass": true,
    "expect": "跨文件总结",
    "ok": true,
-   "final": "README.md 是面向使用者的项目门户，介绍项目定位、核心能力、版本状态、快速开始与验收证据，侧重“这是什么、怎么用、当前能验证什么”。PROJECT_LAYOUT.md 是面向维护者的仓库结构说明，聚焦顶层目录如何组织、根目录文件如何分类与迁移、版本边界及不入库清单，侧重“文件放在哪、为什么这样放”。",
+   "final": "README.md 是面向使用者的项目门户，介绍项目定位、核心能力、版本状态与快速开始，强调“能被验证的事”并链接到详细文档。PROJECT_LAYOUT.md 是面向维护者的仓库结构说明，聚焦顶层目录物理布局、根目录文件分类与迁移记录，回答“文件放在哪、属于哪一类”。",
    "executor": "sa_tool",
    "backend": "local_file_remote",
    "status": "done",
-   "elapsed": 1.69
+   "elapsed": 1.75
   },
   {
    "case": "multi_step_parallel",
    "pass": true,
    "expect": "并行多工具结果",
    "ok": true,
-   "final": "1) 5035\n2) Meta-DGTF-道生三阶模型",
+   "final": "1) 5000\n2) Meta-DGTF-道生三阶模型",
    "executor": "sa_tool",
    "backend": "local_multi",
    "status": "done",
@@ -166,44 +166,55 @@
    "pass": true,
    "expect": "alpha→beta",
    "ok": true,
-   "final": "已修改 _sa_edit_eval.md：alpha → beta（1 处）；备份 dgtf_memory\\backups\\file_edit\\20261202_013624__sa_edit_eval.md",
+   "final": "已修改 _sa_edit_eval.md：alpha → beta（1 处）；备份 dgtf_memory\\backups\\file_edit\\20261202_013953__sa_edit_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 0.66
+   "elapsed": 0.97
   },
   {
    "case": "system_memory",
    "pass": true,
    "expect": "内存",
    "ok": true,
-   "final": "总内存 31.9 GB，可用 14.5 GB，使用率 54%。",
-   "executor": "sa_tool",
-   "backend": "local_sys",
-   "status": "done",
-   "elapsed": 0.36
-  },
-  {
-   "case": "system_clock",
-   "pass": true,
-   "expect": "时间",
-   "ok": true,
-   "final": "当前时间：2026-12-02 01:36:25（Asia/Shanghai）。",
+   "final": "总内存 31.9 GB，可用 14.4 GB，使用率 55%。",
    "executor": "sa_tool",
    "backend": "local_sys",
    "status": "done",
    "elapsed": 0.34
   },
   {
+   "case": "system_clock",
+   "pass": true,
+   "expect": "时间",
+   "ok": true,
+   "final": "当前时间：2026-12-02 01:39:53（Asia/Shanghai）。",
+   "executor": "sa_tool",
+   "backend": "local_sys",
+   "status": "done",
+   "elapsed": 0.32
+  },
+  {
    "case": "file_rollback",
    "pass": true,
    "expect": "beta→alpha",
    "ok": true,
-   "final": "已回滚 _sa_rollback_eval.md 到备份 20261202_013626__sa_rollback_eval.md",
+   "final": "已回滚 _sa_rollback_eval.md 到备份 20261202_013954__sa_rollback_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 0.67
+   "elapsed": 0.37
+  },
+  {
+   "case": "file_create_append",
+   "pass": true,
+   "expect": "create+append",
+   "ok": true,
+   "final": "已追加到 _sa_create_eval.md（+12 字符）；备份 dgtf_memory\\backups\\file_edit\\20261202_013955__sa_create_eval.md",
+   "executor": "sa_tool",
+   "backend": "local_edit",
+   "status": "done",
+   "elapsed": 0.66
   }
  ]
 }
