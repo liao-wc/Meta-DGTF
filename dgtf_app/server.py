@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.240"
+APP_VERSION = "2.16.241"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10910,7 +10910,29 @@ def _sa_autonomy_status():
         _self = _sk_auto.refresh_state() or {}
     except Exception:  # noqa: BLE001
         _self = {}
+    _gates = []
+    try:
+        from dgtf_super_agent.src import next_actions as _na_g
+        _na = _na_g.summary() or {}
+        for _a in (_na.get("actions") or []):
+            if str(_a.get("owner") or "") == "user":
+                _gates.append({"id": _a.get("id"),
+                               "title": str(_a.get("title") or "")[:120],
+                               "reason": "high_risk_approval"})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from dgtf_super_agent.src import outcomes as _oc_g
+        _oc = _oc_g.summary() or {}
+        _d3 = _oc.get("day3") or {}
+        if str(_d3.get("status") or "") == "ready_not_published":
+            _gates.append({"id": "day3_publish",
+                           "title": "Day3 真实发布（外部平台）",
+                           "reason": "irreversible_external_action"})
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": True, "schema": "dgtf.sa.autonomy.v1",
+            "human_gates": _gates,
             "at": _t_auto.strftime("%Y-%m-%dT%H:%M:%S"),
             "pending_proposals": len(props),
             "pending_titles": [str((x.get("task") or {}).get("title") or "")[:90]
