@@ -73,6 +73,9 @@ def main() -> int:
         "蓝鲸七号")
     run("local_file_title", "读取 README.md 第一行标题，只回答标题。",
         lambda f: "Meta-DGTF" in f, "Meta-DGTF-道生三阶模型")
+    run("followup_line_count", "它的行数是多少？只回答数字。",
+        lambda f: f.strip().isdigit(), "沿用上一文件行数")
+
     run("local_python_exec", '运行 python -c "print(2+3)" 并只回答数字。',
         lambda f: f.strip() == "5", "5")
     run("local_git", '运行 "git status --short" 并只给输出。', lambda f: bool(f.strip()),

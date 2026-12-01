@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.335"
+APP_VERSION = "2.16.337"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6165,6 +6165,57 @@ _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
 _LOCAL_CHAT_QUEUE = {}
 _LOCAL_CHAT_TICKETS = {}
+_LOCAL_TOOL_CTX = {}
+_LOCAL_TOOL_CTX_LOCK = __import__("threading").Lock()
+
+
+def _local_tool_ctx_path():
+    return (Path(__file__).resolve().parent.parent / "dgtf_memory"
+            / "agent_console" / "tool_context.json")
+
+
+def _local_tool_ctx_get(local_sid: str) -> str:
+    sid = str(local_sid or "").strip()
+    if not sid:
+        return ""
+    with _LOCAL_TOOL_CTX_LOCK:
+        v = _LOCAL_TOOL_CTX.get(sid)
+        if v:
+            return str(v)
+    try:
+        import json as _json
+        d = _json.loads(_local_tool_ctx_path().read_text(encoding="utf-8"))
+        rec = d.get(sid) or {}
+        return str(rec.get("path") or "")
+    except Exception:
+        return ""
+
+
+def _local_tool_ctx_set(local_sid: str, path: str) -> None:
+    sid = str(local_sid or "").strip()
+    path = str(path or "").strip()
+    if not sid or not path:
+        return
+    with _LOCAL_TOOL_CTX_LOCK:
+        _LOCAL_TOOL_CTX[sid] = path
+        try:
+            import json as _json
+            import time as _t
+            pth = _local_tool_ctx_path()
+            d = {}
+            if pth.is_file():
+                d = _json.loads(pth.read_text(encoding="utf-8"))
+            d[sid] = {"path": path, "updated_at": _t.time()}
+            if len(d) > 500:
+                for k in list(d)[:100]:
+                    d.pop(k, None)
+            pth.parent.mkdir(parents=True, exist_ok=True)
+            pth.write_text(_json.dumps(d, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+        except Exception:
+            pass
+
+
 def _local_chat_config_path():
     return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "local_chat_config.json"
 
@@ -6526,8 +6577,26 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         except Exception:
             _decision = None
         _route = str((_decision or {}).get("route") or "")
-        _set_phase("remote" if (not _route or _route == "chat")
-                   else ("local_tool" if _route == "local_tool" else "dsh"))
+        _ctx_followup = False
+        _ctx_path_early = ""
+        try:
+            import re as _re_ctx_early
+            _ctx_path_early = _local_tool_ctx_get(local_sid)
+            _has_path_early = bool(_re_ctx_early.search(
+                r"[\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html)",
+                text))
+            _ctx_followup = bool(_ctx_path_early) and (not _has_path_early) and any(
+                k in text for k in ("它", "这个文件", "该文件", "这文件",
+                                    "行数", "标题", "内容", "总结",
+                                    "改成", "改为", "替换"))
+        except Exception:
+            _ctx_followup = False
+        if _ctx_followup:
+            _route = "local_tool"
+            _set_phase("local_tool")
+        else:
+            _set_phase("remote" if (not _route or _route == "chat")
+                       else ("local_tool" if _route == "local_tool" else "dsh"))
         # ── 纯对话直连：remote 主 worker + 本地备份并行 ──────────────
         # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
@@ -6535,6 +6604,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             from dgtf_super_agent.src import backend_dispatch as _bd_chat
             from dgtf_super_agent.src import chat_orchestrator as _co_chat
             if ((not _route or _route == "chat")
+                    and not _ctx_followup
                     and not _bd_chat.needs_tools(text)
                     and not _bd_chat.write_intent(text)):
                 try:
@@ -6603,8 +6673,33 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             from dgtf_super_agent.src import chat_orchestrator as _co_local
             if _co_local.can_local_task(text):
                 _set_phase("local_tool")
-            _lt = _co_local.try_local_task(text)
+            _tt = text
+            try:
+                import re as _re_ctx
+                _ctx_path = _local_tool_ctx_get(local_sid)
+                _has_path = bool(_re_ctx.search(
+                    r"[\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html)",
+                    text))
+                if (not _has_path) and _ctx_path and any(
+                        k in text for k in ("它", "这个文件", "该文件", "这文件",
+                                            "行数", "标题", "内容", "总结",
+                                            "改成", "改为", "替换")):
+                    _tt = "读取 " + _ctx_path + " 的 " + text
+            except Exception:
+                _tt = text
+            _lt = _co_local.try_local_task(_tt)
             if _lt and _lt.get("ok"):
+                try:
+                    import re as _re_ctx2
+                    _mctx = _re_ctx2.search(
+                        r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))",
+                        text)
+                    _pctx = (_mctx.group(1) if _mctx
+                             else str(_lt.get("path") or ""))
+                    if _pctx:
+                        _local_tool_ctx_set(local_sid, _pctx)
+                except Exception:
+                    pass
                 final = str(_lt.get("answer") or "")
                 status = "done"
                 last = 0
