@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T19:03:10",
- "total_score": 0.994,
+ "at": "2026-12-01T19:03:59",
+ "total_score": 0.998,
  "domains": [
   {
    "domain": "perception",
@@ -107,7 +107,7 @@
   },
   {
    "domain": "multi_agent",
-   "score": 0.95,
+   "score": 1.0,
    "evidence": {
     "team_tasks": 27,
     "parallel_workers": 3,
@@ -137,16 +137,6 @@
  ],
  "weakest": [
   {
-   "domain": "multi_agent",
-   "score": 0.95,
-   "evidence": {
-    "team_tasks": 27,
-    "parallel_workers": 3,
-    "dispatch_done": 3
-   },
-   "gaps": []
-  },
-  {
    "domain": "self_learning",
    "score": 0.973,
    "evidence": {
@@ -175,6 +165,17 @@
      "pynput": true
     },
     "perception_probe_ratio": 1.0
+   },
+   "gaps": []
+  },
+  {
+   "domain": "memory",
+   "score": 1.0,
+   "evidence": {
+    "knowledge_rows": 169,
+    "feedback_runs": 927,
+    "memory_answer_accuracy": 1.0,
+    "memory_recall_at_1": 1.0
    },
    "gaps": []
   }

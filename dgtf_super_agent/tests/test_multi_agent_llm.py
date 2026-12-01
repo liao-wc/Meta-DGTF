@@ -26,3 +26,15 @@ def test_consensus(monkeypatch, tmp_path):
     assert rep['consensus'] == '16'
     assert rep['expected_ok'] is True
     assert rep['worker_count'] == 2
+
+def test_verifier_confirm(monkeypatch, tmp_path):
+    monkeypatch.setattr(mod, 'OUT', tmp_path / 'm.json')
+    monkeypatch.setattr(mod, 'ask', lambda role, system, task, timeout=90.0: {
+        'role': role, 'ok': True, 'answer': '16', 'ms': 5, 'tokens': 10})
+    monkeypatch.setattr(mod, 'verify_answers', lambda task, workers, expected='': {
+        'ok': True, 'agree': True, 'answer': '16', 'ms': 5, 'tokens': 10})
+    rep = mod.run_verified('q', expected='16')
+    assert rep['verifier_confirmed'] is True
+    assert rep['final_answer'] == '16'
+    assert rep['expected_ok'] is True
+    assert rep['worker_count'] == 2

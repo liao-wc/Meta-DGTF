@@ -1,6 +1,6 @@
 {
- "schema": "dgtf.multi_agent_llm.v1",
- "at": "2026-12-01T18:52:37",
+ "schema": "dgtf.multi_agent_llm.v2",
+ "at": "2026-12-01T19:03:51",
  "task": "一个项目有 12 个逻辑 CPU、6 个物理核心。现在增加 2 个物理核心，每个物理核心开启 2 个逻辑线程；最终逻辑 CPU 总数是多少？",
  "expected": "16",
  "workers": [
@@ -8,14 +8,14 @@
    "role": "solver_a",
    "ok": true,
    "answer": "16",
-   "ms": 1460,
+   "ms": 1848,
    "tokens": 80
   },
   {
    "role": "solver_b",
    "ok": true,
    "answer": "16",
-   "ms": 1514,
+   "ms": 1848,
    "tokens": 79
   }
  ],
@@ -23,7 +23,18 @@
  "consensus": "16",
  "consensus_ok": true,
  "expected_ok": true,
- "total_ms": 1514,
- "total_tokens": 159,
- "ok": true
+ "total_ms": 1848,
+ "total_tokens": 333,
+ "ok": true,
+ "verifier": {
+  "ok": true,
+  "agree": true,
+  "answer": "16",
+  "reason": "原12逻辑CPU对应6物理核心×2线程；新增2物理核心×2线程=4逻辑CPU，总数16。",
+  "raw": "{\"agree\":true,\"answer\":\"16\",\"reason\":\"原12逻辑CPU对应6物理核心×2线程；新增2物理核心×2线程=4逻辑CPU，总数16。\"}",
+  "ms": 782,
+  "tokens": 174
+ },
+ "verifier_confirmed": true,
+ "final_answer": "16"
 }

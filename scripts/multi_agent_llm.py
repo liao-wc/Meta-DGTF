@@ -84,16 +84,71 @@ def run_parallel(task: str, roles=None, expected: str = '') -> dict:
     return rep
 
 
+
+def verify_answers(task: str, workers, expected: str = '') -> dict:
+    """Independent verifier: checks worker answers and gives a final answer."""
+    answers = [{'role': w.get('role'), 'answer': w.get('answer')}
+               for w in (workers or []) if w.get('ok')]
+    system = ('你是独立验证者。核对题目与 worker 答案；只输出 JSON：'
+              '{"agree":true/false,"answer":"最终答案","reason":"一句话"}。'
+              '若 worker 一致但明显错误，agree=false 并给出正确答案。')
+    user = ('题目：%s\nworker 答案：%s\n只输出 JSON。'
+            % (task, json.dumps(answers, ensure_ascii=False)))
+    t0 = time.time()
+    try:
+        cli = _client()
+        raw = cli.complete(system, user)
+        txt = str(raw or '').strip()
+        m = re.search(r'\{.*\}', txt, re.S)
+        data = json.loads(m.group(0)) if m else {}
+        ans = str(data.get('answer') or '').strip()
+        agree = data.get('agree')
+        return {'ok': True, 'agree': bool(agree), 'answer': ans,
+                'reason': str(data.get('reason') or '')[:300],
+                'raw': txt[:500], 'ms': int((time.time() - t0) * 1000),
+                'tokens': int(getattr(cli, 'total_tokens', 0) or 0)}
+    except Exception as exc:  # noqa: BLE001
+        return {'ok': False, 'agree': False, 'answer': '',
+                'error': '%s: %s' % (type(exc).__name__, str(exc)[:200]),
+                'ms': int((time.time() - t0) * 1000), 'tokens': 0}
+
+
+def run_verified(task: str, roles=None, expected: str = '') -> dict:
+    base = run_parallel(task, roles=roles, expected=expected)
+    ver = verify_answers(task, base.get('workers') or [], expected=expected)
+    final = _norm(ver.get('answer')) if ver.get('ok') else ''
+    if not final:
+        final = _norm(base.get('consensus'))
+    exp = _norm(expected)
+    ok = bool(final and exp and final == exp)
+    rep = dict(base)
+    rep.update({'schema': 'dgtf.multi_agent_llm.v2',
+                'verifier': ver,
+                'verifier_confirmed': bool(ver.get('ok') and ver.get('agree')),
+                'final_answer': final,
+                'expected_ok': ok,
+                'ok': ok,
+                'total_ms': max(int(base.get('total_ms') or 0),
+                                int(ver.get('ms') or 0)),
+                'total_tokens': int(base.get('total_tokens') or 0)
+                + int(ver.get('tokens') or 0)})
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding='utf-8')
+    return rep
+
+
 def main() -> int:
     task = ('一个项目有 12 个逻辑 CPU、6 个物理核心。现在增加 2 个物理核心，'
             '每个物理核心开启 2 个逻辑线程；最终逻辑 CPU 总数是多少？')
-    rep = run_parallel(task, expected='16')
+    rep = run_verified(task, expected='16')
     print(json.dumps({k: rep[k] for k in ('worker_count', 'consensus',
-                                         'consensus_ok', 'expected_ok',
+                                         'consensus_ok', 'verifier_confirmed',
+                                         'final_answer', 'expected_ok',
                                          'total_ms', 'total_tokens')},
                      ensure_ascii=False))
     for r in rep['workers']:
         print(r.get('role'), r.get('ok'), repr(r.get('answer')), r.get('ms'))
+    print('verifier', rep.get('verifier'))
     return 0 if rep['ok'] else 1
 
 
