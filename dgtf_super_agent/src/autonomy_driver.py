@@ -76,6 +76,9 @@ def _summ(st: dict) -> dict:
         out["plan_status"] = str(st.get("plan_status") or "pending")
     if st.get("goal_rounds"):
         out["goal_rounds"] = gr.summary(st["goal_rounds"])
+    if st.get("last_output"):
+        out["output"] = str(st.get("last_output"))[:8000]
+    out["last_note"] = str(st.get("last_note") or "")
     return out
 
 
