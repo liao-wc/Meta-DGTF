@@ -291,6 +291,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _fsmeta = _safe_fs_meta_task(t)
+    if _fsmeta is not None:
+        return _fsmeta
     _sysinfo = _safe_system_info_task(t)
     if _sysinfo is not None:
         return _sysinfo
@@ -551,6 +554,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:复制|拷贝|copy|重命名|改名|rename|新建目录|创建目录|mkdir)"
     r"|(?:读取|查看|查询).*\.json.*(?:的|字段|键)"
     r"|(?:设置|设为|赋值|改成|改为).*\.json.*(?:的|字段|键)"
+    r"|(?:目录树|树状|结构|多大|大小|修改时间|更新时间)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1523,3 +1527,58 @@ def _safe_json_write_task(text: str):
             "backend": "local_json", "detail": "json_set",
             "path": str(p.relative_to(_root())), "key": key,
             "backup": str(bak.relative_to(_root()))}
+
+
+def _safe_fs_meta_task(text: str):
+    """Directory tree / file size / mtime queries."""
+    import os as _os
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t:
+        return None
+    mpath = None
+    md = re.search(r"([A-Za-z0-9_./\\-]{2,120})\s*(?:目录|文件夹)", t)
+    if md:
+        mpath = _safe_path(md.group(1))
+    if mpath is None:
+        mm = re.search(r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|csv))", t)
+        if mm:
+            mpath = _safe_path(mm.group(1))
+    if mpath is None:
+        mpath = _root()
+    if any(k in t for k in ("目录树", "树状", "结构")):
+        if not mpath.is_dir():
+            return {"ok": False, "backend": "local_fs",
+                    "error": "not_a_directory:" + mpath.name}
+        lines = []
+        base_depth = len(mpath.parts)
+        for cur, dirs, files in _os.walk(str(mpath)):
+            depth = len(cur.split(_os.sep)) - base_depth
+            if depth > 2:
+                dirs[:] = []
+                continue
+            indent = "  " * depth
+            lines.append(indent + _os.path.basename(cur) + "/")
+            for f in sorted(files)[:30]:
+                lines.append(indent + "  " + f)
+            if len(lines) > 250:
+                break
+        return {"ok": True, "answer": "\n".join(lines[:260]),
+                "backend": "local_fs", "detail": "dir_tree",
+                "path": str(mpath.relative_to(_root())) if mpath != _root() else "."}
+    if any(k in t for k in ("多大", "大小", "字节", "KB", "MB", "GB")) and mpath.is_file():
+        n = mpath.stat().st_size
+        human = ("%.1f MB" % (n / 1024.0 / 1024.0)) if n >= 1024 * 1024 else (
+            "%.1f KB" % (n / 1024.0) if n >= 1024 else "%d B" % n)
+        return {"ok": True, "answer": "%s 大小：%s（%d 字节）" % (
+                    mpath.name, human, n),
+                "backend": "local_fs", "detail": "file_size",
+                "path": str(mpath.relative_to(_root()))}
+    if any(k in t for k in ("修改时间", "更新时间", "mtime")) and mpath.exists():
+        ts = mpath.stat().st_mtime
+        return {"ok": True, "answer": "%s 修改时间：%s" % (
+                    mpath.name, _t.strftime("%Y-%m-%d %H:%M:%S", _t.localtime(ts))),
+                "backend": "local_fs", "detail": "file_mtime",
+                "path": str(mpath.relative_to(_root()))}
+    return None

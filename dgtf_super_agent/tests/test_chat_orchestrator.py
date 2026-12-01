@@ -566,3 +566,22 @@ def test_json_field_write_new_key():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_fs_meta_tree_size_mtime():
+    import uuid
+    d = co._root() / 'dgtf_memory' / ('_meta_%s' % uuid.uuid4().hex[:8])
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / 'a.txt'
+    f.write_text('hello meta\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('列出 dgtf_memory/%s 目录树' % d.name)
+        assert r and r['ok'] and r['detail'] == 'dir_tree' and 'a.txt' in r['answer']
+        r2 = co.try_local_task('dgtf_memory/%s/a.txt 多大' % d.name)
+        assert r2 and r2['ok'] and r2['detail'] == 'file_size'
+        r3 = co.try_local_task('dgtf_memory/%s/a.txt 修改时间' % d.name)
+        assert r3 and r3['ok'] and r3['detail'] == 'file_mtime'
+    finally:
+        try: f.unlink()
+        except Exception: pass
+        try: d.rmdir()
+        except Exception: pass
