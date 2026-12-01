@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.281"
+APP_VERSION = "2.16.283"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2163,10 +2163,11 @@ def _autopilot_status():
     }
 
 
-def _autopilot_action(action):
+def _autopilot_action(action, data=None):
     """手动触发常驻能力；与自动周期共用同一套节流记录。"""
     import time as _t
     action = str(action or "").strip()
+    data = data if isinstance(data, dict) else {}
     if action == "learn":
         _autopilot_learn()
         _AUTOPILOT["last_learn"] = _t.time()
@@ -2216,6 +2217,16 @@ def _autopilot_action(action):
     if action == "project_coverage":
         return {"ok": True, "action": action,
                 "result": _autopilot_project_coverage()}
+    if action == "balance_policy":
+        try:
+            from dgtf_app import balance_policy as _bp_diag
+            _sim = data.get("balance") if isinstance(data, dict) else None
+            _bal_diag = _sim if _sim is not None else runner.current_balance()
+            return {"ok": True, "action": action,
+                    "detail": _bp_diag.evaluate(_bal_diag),
+                    "simulated": _sim is not None}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "action": action, "error": str(exc)[:300]}
     if action == "apply_rules":
         return {"ok": True, "action": action,
                 "result": _autopilot_apply_rules()}
@@ -31122,7 +31133,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/agent/autopilot/action":
             data = self._read_json()
-            res = _autopilot_action(data.get("action"))
+            res = _autopilot_action(data.get("action"), data)
             return self._json(res, 200 if res.get("ok") else 400)
         if p == "/api/agent/autopilot":
             data = self._read_json()
