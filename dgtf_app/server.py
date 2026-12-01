@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.263"
+APP_VERSION = "2.16.268"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8651,6 +8651,28 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     except Exception:
         pass
     _ctx["session_id"] = _sid
+    # 确定性算术：在任何后端/路由前直答，避免 mission/云端误路由与花费。
+    try:
+        from dgtf_app.task_fast_lane import answer as _fast_ans_u
+        _fa_u = _fast_ans_u(text)
+    except Exception:  # noqa: BLE001
+        _fa_u = None
+    if _fa_u is not None:
+        _run_fast = {"id": _rid, "task": text, "mode": "fast_local",
+                     "kind": "fast_local", "created": _now, "finished_at": _time.time(),
+                     "status": "done", "ticket_stage": "done", "owner": "sa_self_kernel",
+                     "final": str(_fa_u), "backend": "fast_local",
+                     "stop_reason": "fast_answer", "attempts": [],
+                     "plan": {"chosen": "fast_local", "chain": ["fast_local"],
+                              "reasons": ["deterministic_arithmetic"]},
+                     "timeline": [{"type": "fast_answer", "text": text[:120], "ok": True}],
+                     "dispatch_events": [], "arch": {}, "session_id": _sid}
+        if not bool(payload.get("_skip_save")):
+            try:
+                _sa_async_save(_normalize_sa_run(_run_fast))
+            except Exception:  # noqa: BLE001
+                pass
+        return {"ok": True, "run": _run_fast, "fast_lane": "local_arithmetic"}
     # 4) run 11 layers
     _events = []
     try:
@@ -28462,6 +28484,41 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # 确定性算术：路由最前端直答，任何后端/任务/计划之前。
+            try:
+                _ftask = str(_payload_ur.get("task") or "").strip()
+                _facts = _payload_ur.get("actions")
+                if (_ftask and not (isinstance(_facts, list) and _facts)
+                        and not bool(_payload_ur.get("async"))):
+                    from dgtf_app.task_fast_lane import answer as _fans_rt
+                    _fval = _fans_rt(_ftask)
+                    if _fval is not None:
+                        import time as _t_rt
+                        import uuid as _u_rt
+                        _now_rt = _t_rt.time()
+                        _run_rt = {
+                            "id": "sa-" + _u_rt.uuid4().hex[:10],
+                            "task": _ftask, "mode": "fast_local",
+                            "kind": "fast_local", "created": _now_rt,
+                            "finished_at": _now_rt, "status": "done",
+                            "ticket_stage": "done", "owner": "sa_self_kernel",
+                            "final": str(_fval), "backend": "fast_local",
+                            "stop_reason": "fast_answer", "attempts": [],
+                            "plan": {"chain": ["fast_local"], "chosen": "fast_local",
+                                     "reasons": ["deterministic_arithmetic"]},
+                            "timeline": [], "dispatch_events": [], "arch": {},
+                            "session_id": str(_payload_ur.get("session_id")
+                                              or _payload_ur.get("local_session_id")
+                                              or "current"),
+                        }
+                        try:
+                            _sa_async_save(_normalize_sa_run(_run_rt))
+                        except Exception:  # noqa: BLE001
+                            pass
+                        return self._json({"ok": True, "run": _run_rt,
+                                           "fast_lane": "local_arithmetic"})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ 显式动作清单：本地快车道。动作执行器自带权限/路径校验，
             #   不需要走 L0-L10 的模型/规划预检；避免 24ms 动作被拖到几十秒。
             if (isinstance(_payload_ur.get("actions"), list)

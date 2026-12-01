@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T14:22:18",
+ "at": "2026-12-01T14:33:56",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.263",
+    "version": "2.16.268",
     "warnings": []
    },
    "gap": "health warnings"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 360,
-    "last_run": "2026-12-01T13:57:02"
+    "runs": 361,
+    "last_run": "2026-12-01T14:27:09"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 898
+    "runs": 899
    },
    "gap": "no feedback runs"
   },
@@ -140,8 +140,8 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-2828b1160a",
-    "owner": "sa_self_kernel",
+    "latest_id": "sa-b31137acdd",
+    "owner": "backend_dispatch",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 3279.9
+    "storage_age_s": 294.9
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 4.57,
+     "amount_cny": 4.1,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -174,18 +174,18 @@
    "ok": true,
    "evidence": {
     "counts": {
-     "packed": 244,
-     "md": 1576,
-     "run_json": 567,
+     "packed": 246,
+     "md": 1584,
+     "run_json": 574,
      "verified": 49,
      "needs_evidence": 5,
-     "unverified": 190,
-     "answer_ready_false": 204,
+     "unverified": 192,
+     "answer_ready_false": 206,
      "missing_quality": 0,
-     "stale_30d": 26
+     "stale_30d": 27
     },
-    "missing_md_n": 6,
-    "missing_pack_n": 1338
+    "missing_md_n": 7,
+    "missing_pack_n": 1345
    },
    "gap": "outputs audit unavailable"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2796
+    "docs_md": 2802
    },
    "gap": "no docs"
   },

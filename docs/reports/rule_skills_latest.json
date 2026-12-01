@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skills.v1",
- "at": "2026-12-01T14:21:46",
+ "at": "2026-12-01T14:33:37",
  "active_rules": 1,
  "derived": [
   {
@@ -14,7 +14,7 @@
  "skills": {
   "ok": true,
   "total": 30,
-  "active": 10,
+  "active": 9,
   "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -1908,9 +1908,9 @@
      "humanize"
     ],
     "verifier": "self_tooling.exercise checks",
-    "status": "active",
+    "status": "retired",
     "success_count": 3,
-    "fail_count": 2,
+    "fail_count": 3,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
@@ -1918,17 +1918,19 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796103416.955607,
-    "updated": "2026-12-01T14:17:40",
+    "updated": "2026-12-01T14:28:52",
     "last_used": 0,
     "last_validation": {
-     "passed": true,
+     "passed": false,
      "note": "local tools",
-     "at": "2026-12-01T14:17:40"
+     "at": "2026-12-01T14:28:52"
     },
-    "promoted_at": "2026-12-01T14:17:40"
+    "promoted_at": "2026-12-01T14:17:40",
+    "retired_at": "2026-12-01T14:28:52"
    },
    {
     "id": "skill-97becb13b9",
