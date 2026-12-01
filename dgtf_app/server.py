@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.251"
+APP_VERSION = "2.16.253"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1775,7 +1775,14 @@ def _autopilot_dsh_mcp_gate():
     verified = mem / "dsh_mcp_restart_verified.json"
     approval = mem / "dsh_mcp_restart_approval.json"
     if verified.is_file():
-        return {"ok": True, "verified": True, "already": True}
+        try:
+            _vd = _j_auto.loads(verified.read_text(encoding="utf-8")) if False else __import__("json").loads(
+                verified.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _vd = {}
+        if (_vd.get("ok") is True and _vd.get("status") == "verified"
+                and _vd.get("direct_tool_proof") is True):
+            return {"ok": True, "verified": True, "already": True}
     if not approval.is_file():
         return {"ok": True, "skipped": True, "reason": "no_approval"}
     try:

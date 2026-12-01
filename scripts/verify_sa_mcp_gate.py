@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MEM = ROOT / 'dgtf_memory'
 APPROVAL = MEM / 'dsh_mcp_restart_approval.json'
 VERIFIED = MEM / 'dsh_mcp_restart_verified.json'
+TOOL_PROOF = MEM / 'dsh_sa_tool_proof.json'
 
 
 def _app(status: str, detail: str, extra=None) -> dict:
@@ -59,6 +60,21 @@ def main() -> int:
                              {'dsh_started_at': newest, 'approved_at': approved_at}),
                          ensure_ascii=False))
         return 4
+    proof = {}
+    try:
+        if TOOL_PROOF.is_file():
+            proof = json.loads(TOOL_PROOF.read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        proof = {}
+    if not (proof.get('ok') is True and proof.get('tool') == 'sa_status'):
+        out = _app('config_verified_tool_unproven',
+                   'DSH process/config verified; direct sa_status tool proof missing',
+                   {'dsh_started_at': newest, 'approved_at': approved_at,
+                    'verified_at_iso': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                    'ok': False})
+        VERIFIED.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
+        print(json.dumps(out, ensure_ascii=False))
+        return 4
     token = (MEM / '.access_token').read_text(encoding='utf-8').strip()
     ctx = ssl._create_unverified_context()
     body = json.dumps({'tool': 'sa_status', 'args': {}}).encode('utf-8')
@@ -75,7 +91,8 @@ def main() -> int:
         return 5
     out = _app('verified', 'new DSH process + sa_status ok',
                {'dsh_started_at': newest, 'approved_at': approved_at,
-                'verified_at_iso': time.strftime('%Y-%m-%dT%H:%M:%S')})
+                'verified_at_iso': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                'direct_tool_proof': True})
     VERIFIED.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps(out, ensure_ascii=False))
     return 0

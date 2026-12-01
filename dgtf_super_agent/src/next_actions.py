@@ -21,10 +21,15 @@ def _dsh_mcp_gate():
             _v = _j.loads(verified_p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             _v = {}
-        return {"id": "dsh_mcp_restart", "priority": 3, "status": "done",
-                "owner": "sa",
-                "title": "已重启并验证 sa_* MCP 工具进入工具列表",
-                "verified_at": _v.get("verified_at_iso") or ""}
+        if _v.get("ok") is True and _v.get("status") == "verified":
+            return {"id": "dsh_mcp_restart", "priority": 3, "status": "done",
+                    "owner": "sa",
+                    "title": "已重启并验证 sa_* MCP 工具进入工具列表",
+                    "verified_at": _v.get("verified_at_iso") or ""}
+        return {"id": "dsh_mcp_restart", "priority": 3,
+                "status": "config_verified_tool_missing", "owner": "sa",
+                "title": "DSH 主进程/配置已验证，但会话工具列表尚未加载 sa_*",
+                "why": "需要新会话工具直证或修复 profile 加载"}
     if approved:
         return {"id": "dsh_mcp_restart", "priority": 3,
                 "status": "approved_waiting_restart", "owner": "user",
