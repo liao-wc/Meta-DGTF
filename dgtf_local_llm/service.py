@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Meta-DGTF-道生三阶模型 · 本地推理服务（HTTP 127.0.0.1:8772）。
 
 定位
@@ -566,7 +566,9 @@ class LocalEngine:
                 attn = torch.cat(
                     [attn, torch.ones((1, 1), dtype=torch.long,
                                       device="cuda")], dim=1)
-                with _actx:
+                # 适配器上下文管理器是一次性的：decode 每一步重建，
+                # 否则第二次 __enter__ 会报 _GeneratorContextManager 无 args。
+                with self._adapter_ctx(stage):
                     o = self.model(input_ids=nxt, attention_mask=attn,
                                    past_key_values=past, use_cache=True)
                 past = o.past_key_values
@@ -953,7 +955,7 @@ class LocalEngine:
         cache = StaticCache(self.model.config, max_cache_len=self._GRAPH_TOTAL)
         in_tok = _t.zeros((1, 1), dtype=_t.long, device="cuda")
         mask = _t.zeros((1, self._GRAPH_TOTAL), dtype=_t.long, device="cuda")
-        pos = _t.zeros((1,), dtype=_t.long, device="cuda")
+        pos = _t.zeros((1, 1), dtype=_t.long, device="cuda")
         cp = _t.zeros((1,), dtype=_t.long, device="cuda")
         vocab = int(getattr(self.model.config, "vocab_size", 0) or 0)
         if vocab <= 0:
@@ -1187,6 +1189,8 @@ class LocalEngine:
                 raise
             except Exception as _ge:  # noqa: BLE001
                 print("[graph] fallback:", type(_ge).__name__, _ge, flush=True)
+                import traceback as _tb_dbg
+                print(_tb_dbg.format_exc(), flush=True)
                 # [方向 B] 回退原因读数（纯观测，不改控制流）
                 try:
                     _reason = _gfr(stage, int(ids.shape[1]), int(max_new),
@@ -1858,6 +1862,8 @@ class Handler(BaseHTTPRequestHandler):
                 "hint": ("队列非空 ⇒ 时间在排队，不是生成慢" if _qd > 0
                          else "队列为空 ⇒ 时间在生成（压 max_new 或走 graph）")}})
         except Exception as e:
+            import traceback as _tb_http
+            print(_tb_http.format_exc(), flush=True)
             self._send(503, {"ok": False, "error": {
                 "code": "INTERNAL", "message": f"{type(e).__name__}: {e}"}})
         finally:

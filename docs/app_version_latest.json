@@ -1,5 +1,5 @@
 {
- "ok": true,
+ "ok": false,
  "version": "2.16.371",
  "cache_tags": [
   "2.16.371-range-tail"
@@ -67,8 +67,8 @@
   },
   {
    "name": "README 实测数字与证据一致",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "['App selftest 626/0 -> 627/0', 'App selftest 顶部 626 -> 627']"
   }
  ]
 }
