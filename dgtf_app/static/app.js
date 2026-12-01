@@ -8963,11 +8963,18 @@ async function startUnifiedSaChat(question) {
         if (_pel && _pr.waiting_slot) {
           _pel.textContent = '等待执行槽位…';
         } else if (_pel && _pr.elapsed_s != null) {
-          const _isDirectRun = String(_entry.executor || '') === 'sa_direct';
-          _pel.textContent = (_isDirectRun
-            ? 'SA 直连 remote 并行中 · 已运行 '
-            : 'DSH 执行中 · 已运行 ') + String(_pr.elapsed_s) + 's'
-            + (_isDirectRun ? '' : (' · 消息 ' + String(_pr.messages || 0) + ' 条'));
+          const _phaseMap = {scheduling: '总调度中', remote: 'remote 直连中',
+                             local_tool: '本地工具执行中', dsh: 'DSH 执行中'};
+          const _ph = _phaseMap[String(_pr.phase || '')]
+            || (String(_entry.executor || '') === 'sa_direct'
+                ? 'SA 直连 remote 并行中' : '执行中');
+          _pel.textContent = _ph + ' · 已运行 ' + String(_pr.elapsed_s) + 's'
+            + (String(_pr.phase || '') === 'dsh'
+               ? (' · 消息 ' + String(_pr.messages || 0) + ' 条') : '');
+        } else if (_pel && _pr.phase) {
+          const _pm = {scheduling: '总调度中', remote: 'remote 直连中',
+                       local_tool: '本地工具执行中', dsh: 'DSH 执行中'};
+          _pel.textContent = (_pm[String(_pr.phase)] || '执行中') + '…';
         } else if (_pel && String(_entry.executor || '') === 'sa_direct') {
           _pel.textContent = 'SA 直连 remote 并行中…';
         }

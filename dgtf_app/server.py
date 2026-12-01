@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.332"
+APP_VERSION = "2.16.334"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6469,6 +6469,17 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             return str(_e.get("ticket_id") or "") == ticket_id
         return str(_e.get("task") or "") == text
 
+    def _set_phase(phase: str):
+        try:
+            _local_history_update(
+                local_sid,
+                matcher=lambda e: (str(e.get("status") or "") == "running"
+                                   and _entry_match(e)),
+                mutator=lambda e: e.setdefault("progress", {}).update(
+                    {"phase": str(phase)}))
+        except Exception:
+            pass
+
     try:
         # ★ 槽位只限制 DSH 重任务；纯对话/本地快路不占槽位。
         #   历史事故：槽位泄漏会把所有对话 worker 卡在 Semaphore 上。
@@ -6496,6 +6507,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         if not _job_active():
             return
         # ── 总调度层：remote 先思考，再决定链路/工具计划 ──────────
+        _set_phase("scheduling")
         _decision = None
         _prompt_text = text
         try:
@@ -6514,6 +6526,8 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         except Exception:
             _decision = None
         _route = str((_decision or {}).get("route") or "")
+        _set_phase("remote" if (not _route or _route == "chat")
+                   else ("local_tool" if _route == "local_tool" else "dsh"))
         # ── 纯对话直连：remote 主 worker + 本地备份并行 ──────────────
         # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
@@ -6587,6 +6601,8 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         # ── 本地只读工具快路：简单读文件/列目录不依赖 DSH ──────────
         try:
             from dgtf_super_agent.src import chat_orchestrator as _co_local
+            if _co_local.can_local_task(text):
+                _set_phase("local_tool")
             _lt = _co_local.try_local_task(text)
             if _lt and _lt.get("ok"):
                 final = str(_lt.get("answer") or "")
@@ -6717,6 +6733,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     matcher=lambda e: (str(e.get("status") or "") == "running"
                                        and _entry_match(e)),
                     mutator=lambda e: e.update({"progress": {
+                        "phase": "dsh",
                         "elapsed_s": round(_time.time() - started, 1),
                         "messages": len(msg.get("messages") or []),
                         "running": bool(msg.get("running"))}}))
@@ -6961,6 +6978,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "steps": [],
             "ticket_id": _ticket_id,
             "isolation": _isolation,
+            "progress": {"phase": "queued", "elapsed_s": 0},
             "status": "running"})
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
