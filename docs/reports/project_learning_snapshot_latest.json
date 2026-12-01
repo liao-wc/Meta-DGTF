@@ -1,6 +1,6 @@
 {
- "at": "2026-12-02T01:13:45",
- "ts": 1796145225.1263871,
+ "at": "2026-12-02T01:16:39",
+ "ts": 1796145399.0346923,
  "coverage_ratio": 0.905,
  "coverage_passed": 19,
  "coverage_total": 21,
@@ -16,11 +16,11 @@
  "knowledge_depth_ratio": 1.0,
  "skill_retrieval_total": 10,
  "skill_retrieval_relevant_ratio": 1.0,
- "learning_runs": 381,
- "learning_last": "2026-12-02T00:41:40",
+ "learning_runs": 382,
+ "learning_last": "2026-12-02T01:16:23",
  "feedback_runs": 962,
- "journal_seq": 3725,
- "journal_rows": 3725,
+ "journal_seq": 3731,
+ "journal_rows": 3731,
  "pending": 1,
  "policy_holds": 4,
  "human_gates": 1,
@@ -38,9 +38,9 @@
   "failed": 4
  },
  "delta": {
-  "learning_runs": 0.0,
+  "learning_runs": 1.0,
   "feedback_runs": 0.0,
-  "journal_seq": 2.0,
+  "journal_seq": 6.0,
   "coverage_ratio": 0.0,
   "pending": 0.0,
   "autopilot_cycles": 0.0

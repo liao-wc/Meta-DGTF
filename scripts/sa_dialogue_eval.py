@@ -97,6 +97,10 @@ def main() -> int:
     run("multi_file_summary", "比较 README.md 和 PROJECT_LAYOUT.md，用两句话说明两者定位差异。",
         lambda f: len(f.strip()) >= 20, "跨文件总结")
 
+    run("multi_step_parallel", "统计项目根目录下 .py 文件数量；读取 README.md 第一行标题。",
+          lambda f: ('Meta-DGTF' in f and any(ch.isdigit() for ch in f)),
+          "并行多工具结果")
+
     _edit_file = ROOT / "docs" / "reports" / "_sa_edit_eval.md"
     _edit_file.parent.mkdir(parents=True, exist_ok=True)
     _edit_file.write_text("alpha 原值\n", encoding="utf-8")

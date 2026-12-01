@@ -228,12 +228,41 @@ _READ_VERB = r"(读取|查看|打开|看看|读一下)"
 _FILE_RE = r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|ini|cfg|log|js|ts|css|html))"
 
 
-def try_local_task(text: str) -> dict:
+def _split_multi_task(text: str):
+    import re
+    t = str(text or "").strip()
+    if not t:
+        return []
+    parts = [x.strip() for x in re.split(
+        r"(?:，\s*)?(?:然后|接着|并且|另外)|；|;|\n", t) if x.strip()]
+    return parts if len(parts) >= 2 else []
+
+
+def try_local_task(text: str, _depth: int = 0) -> dict:
     """Fast, safe local tool fallback for simple read-only tasks."""
     import re
     t = str(text or "").strip()
     if not t:
         return None
+    if _depth == 0:
+        _parts = _split_multi_task(t)
+        if _parts:
+            import concurrent.futures as _cf
+            def _one(_p):
+                return try_local_task(_p, _depth=1)
+            try:
+                with _cf.ThreadPoolExecutor(max_workers=min(3, len(_parts))) as _ex:
+                    _rs = list(_ex.map(_one, _parts[:3]))
+                if _rs and all(r and r.get("ok") for r in _rs):
+                    _ans = "\n".join(
+                        "%d) %s" % (i + 1, str(r.get("answer") or "").strip())
+                        for i, r in enumerate(_rs))
+                    return {"ok": True, "answer": _ans,
+                            "backend": "local_multi",
+                            "detail": "multi_step_parallel",
+                            "parts": list(_parts[:3])}
+            except Exception:
+                pass
     _py = _safe_python_print(t)
     if _py is not None:
         return _py

@@ -222,3 +222,8 @@ def test_multi_file_summary(monkeypatch):
     r = co.try_local_task('比较 README.md 和 PROJECT_LAYOUT.md 说明两者区别')
     assert r and r['ok'] and r['backend'] == 'local_file_remote'
     assert 'README' in r['answer']
+
+def test_multi_step_parallel_local():
+    r = co.try_local_task('统计项目根目录下 .py 文件数量；读取 README.md 第一行标题')
+    assert r and r['ok'] and r['backend'] == 'local_multi'
+    assert 'Meta-DGTF' in r['answer']
