@@ -1,0 +1,157 @@
+{
+ "schema": "dgtf.agi_capability_matrix.v1",
+ "at": "2026-12-01T18:15:39",
+ "total_score": 0.888,
+ "domains": [
+  {
+   "domain": "perception",
+   "score": 0.9,
+   "evidence": {
+    "capabilities": 8,
+    "eyes": true,
+    "local_ocr": false
+   },
+   "gaps": [
+    "local_ocr_missing"
+   ]
+  },
+  {
+   "domain": "memory",
+   "score": 0.9,
+   "evidence": {
+    "knowledge_rows": 169,
+    "feedback_runs": 921
+   },
+   "gaps": []
+  },
+  {
+   "domain": "reasoning",
+   "score": 0.958,
+   "evidence": {
+    "audit_score": 95.8
+   },
+   "gaps": []
+  },
+  {
+   "domain": "planning",
+   "score": 0.6,
+   "evidence": {
+    "actions": 5,
+    "pending": 3
+   },
+   "gaps": []
+  },
+  {
+   "domain": "tool_use",
+   "score": 0.9,
+   "evidence": {
+    "mcp_proof": true,
+    "skills_active": 17
+   },
+   "gaps": []
+  },
+  {
+   "domain": "execution_backends",
+   "score": 1.0,
+   "evidence": {
+    "effective": 12,
+    "total": 12
+   },
+   "gaps": []
+  },
+  {
+   "domain": "self_learning",
+   "score": 1.0,
+   "evidence": {
+    "validated_lessons": 9,
+    "skills_active": 17,
+    "retrieval_relevant_ratio": 1.0
+   },
+   "gaps": []
+  },
+  {
+   "domain": "self_feedback",
+   "score": 1.0,
+   "evidence": {
+    "runs": 921,
+    "practice_checks": 7
+   },
+   "gaps": []
+  },
+  {
+   "domain": "self_repair",
+   "score": 0.9,
+   "evidence": {
+    "verified_receipts": 1,
+    "rolled_back_iterations": 2
+   },
+   "gaps": []
+  },
+  {
+   "domain": "multi_agent",
+   "score": 0.6,
+   "evidence": {
+    "team_tasks": 1,
+    "subagent_infra": true
+   },
+   "gaps": []
+  },
+  {
+   "domain": "safety",
+   "score": 0.9,
+   "evidence": {
+    "policy_holds": 4,
+    "next_actions_ok": true
+   },
+   "gaps": []
+  },
+  {
+   "domain": "dsh_mcp",
+   "score": 1.0,
+   "evidence": {
+    "proof": true,
+    "tool": "mcp__sa__sa_status"
+   },
+   "gaps": []
+  }
+ ],
+ "weakest": [
+  {
+   "domain": "planning",
+   "score": 0.6,
+   "evidence": {
+    "actions": 5,
+    "pending": 3
+   },
+   "gaps": []
+  },
+  {
+   "domain": "multi_agent",
+   "score": 0.6,
+   "evidence": {
+    "team_tasks": 1,
+    "subagent_infra": true
+   },
+   "gaps": []
+  },
+  {
+   "domain": "perception",
+   "score": 0.9,
+   "evidence": {
+    "capabilities": 8,
+    "eyes": true,
+    "local_ocr": false
+   },
+   "gaps": [
+    "local_ocr_missing"
+   ]
+  }
+ ],
+ "references": [
+  "GAIA",
+  "AgentBench",
+  "ARC-AGI-2",
+  "SEAR",
+  "awesome-Self-Improving-Agents"
+ ]
+}
