@@ -1,0 +1,119 @@
+{
+ "packed_total": 244,
+ "packed_without_md": 41,
+ "recoverable": 36,
+ "unrecoverable_empty_answer": 5,
+ "engine_mix": {
+  "V2.2.3": 22,
+  "V2.2.22": 1,
+  "V2.4.1": 4,
+  "unknown": 14
+ },
+ "samples": [
+  {
+   "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
+   "q": "HTTP 304状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 61,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
+   "q": "HTTP 301状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 19,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_084903_HTTP302状态码表示什么.packed.json",
+   "q": "HTTP 302状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 61,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_094951_HTTP403状态码表示什么.packed.json",
+   "q": "HTTP 403状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 57,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_095519_HTTP401状态码表示什么.packed.json",
+   "q": "HTTP 401状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 134,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_100121_HTTP402状态码表示什么.packed.json",
+   "q": "HTTP 402状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 200,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_103347_HTTP206状态码表示什么.packed.json",
+   "q": "HTTP 206状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 64,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_105538_HTTP409状态码表示什么.packed.json",
+   "q": "HTTP 409状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 58,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_124913_HTTP429状态码表示什么.packed.json",
+   "q": "HTTP 429状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 199,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_130623_HTTP503状态码表示什么.packed.json",
+   "q": "HTTP 503状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 63,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_131511_HTTP504状态码表示什么.packed.json",
+   "q": "HTTP 504状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 90,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_132316_HTTP507状态码表示什么.packed.json",
+   "q": "HTTP 507状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 100,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_133142_HTTP508状态码表示什么.packed.json",
+   "q": "HTTP 508状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 199,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_133844_HTTP511状态码表示什么.packed.json",
+   "q": "HTTP 511状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 143,
+   "engine": "V2.2.3"
+  },
+  {
+   "file": "20261027_140812_HTTP451状态码表示什么.packed.json",
+   "q": "HTTP 451状态码表示什么？",
+   "has_md": false,
+   "answer_chars": 135,
+   "engine": "V2.2.3"
+  }
+ ]
+}
