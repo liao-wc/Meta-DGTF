@@ -549,6 +549,30 @@ def timeline(events) -> list:
     return [x for i, x in enumerate(out) if i in keep]
 
 
+def _run_backend_with_timeout(b, task: str, ctx: dict, emit, timeout_s: float):
+    """Run one backend with a hard timeout; keep chain alive on a stuck backend."""
+    import queue as _q
+    import threading as _th
+    _box = _q.Queue(maxsize=1)
+
+    def _call():
+        try:
+            _box.put((b.run(task, ctx, emit=emit), None))
+        except BaseException as _exc:  # noqa: BLE001
+            _box.put((None, _exc))
+
+    th = _th.Thread(target=_call, daemon=True,
+                    name="backend-" + str(getattr(b, "name", "?")))
+    th.start()
+    th.join(max(0.05, float(timeout_s)))
+    if th.is_alive():
+        return None, "backend_timeout: %.1fs" % float(timeout_s)
+    res, err = _box.get_nowait()
+    if err is not None:
+        raise err
+    return res, ""
+
+
 def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
               emit=None, planned: dict = None) -> dict:
     """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。
@@ -569,11 +593,22 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                 "owner": "SA", "managed_by": "sa",
                 "stop_reason": "no_backend", "plan": p, "attempts": []}
     attempts = []
+    try:
+        _bt = float((ctx or {}).get("backend_timeout_s") or 90.0)
+    except (TypeError, ValueError):
+        _bt = 90.0
+    _bt = max(1.0, min(600.0, _bt))
     for name in p["chain"]:
         b = reg.get(name)
         t0 = __import__("time").time()
+        _timed_out = False
         try:
-            r = b.run(task, ctx or {}, emit=emit) or BackendResult()
+            r, _to_note = _run_backend_with_timeout(b, task, ctx or {}, emit, _bt)
+            if _to_note:
+                _timed_out = True
+                r = BackendResult(False, note=_to_note)
+            elif r is None:
+                r = BackendResult()
             if not isinstance(r, BackendResult):
                 r = BackendResult(ok=bool(r.get("ok")),
                                   answer=str(r.get("answer") or ""),
@@ -585,7 +620,7 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                "cost": (int(r.cost) if r.cost >= 0 else _cost(b)),
                "owner": str(getattr(b, "owner", "SA") or "SA"),
                "managed_by": str(getattr(b, "managed_by", "sa") or "sa"),
-               "identity": "SA/" + name}
+               "identity": "SA/" + name, "timeout": bool(_timed_out)}
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
         if r.ok:
