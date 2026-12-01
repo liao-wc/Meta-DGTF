@@ -23578,6 +23578,26 @@ function _saHistSearchRemote(q, showTest) {
     }
     refreshSelfPanel();
   }
+  async function refreshAutonomyStrip() {
+    const el = document.getElementById('sa-autonomy-strip');
+    if (!el) return;
+    try {
+      const r = await api('/api/sa/autonomy/status');
+      const ap = (r && r.autopilot) || {};
+      const pend = (r && r.pending_proposals);
+      const pol = (r && r.policy_holds);
+      const cyc = ap.guard_cycles;
+      const score = ap.last_self_cycle_score;
+      el.textContent = '自治闭环：pending ' + (pend == null ? '?' : pend)
+        + ' · 策略 ' + (pol == null ? '?' : pol)
+        + ' · cycle ' + (cyc == null ? '?' : cyc)
+        + ' · 自检 ' + (score == null ? '?' : score);
+      el.style.color = (pend === 0) ? 'var(--ok,#48d597)' : 'var(--warn,#e0b25a)';
+    } catch (e) {
+      el.textContent = '自治状态读取失败';
+    }
+  }
+
   function wire() {
     const r = document.getElementById('sa-self-refresh');
     if (r) r.addEventListener('click', refreshSelfPanel);
@@ -23596,6 +23616,8 @@ function _saHistSearchRemote(q, showTest) {
     const chatRef = document.getElementById('sa-self-chat-refresh');
     if (chatRef) chatRef.addEventListener('click', refreshSelfChat);
     refreshSelfChat();
+    refreshAutonomyStrip();
+    setInterval(refreshAutonomyStrip, 15000);
     setInterval(function () {
       if (document.querySelector('#view-agent-config.active')) refreshSelfChat();
     }, 4000);
