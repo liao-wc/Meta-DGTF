@@ -1,77 +1,77 @@
 {
  "schema": "sa.dialogue_eval.v1",
- "ts": 1796142664.4939163,
- "iso": "2026-12-02T00:31:04",
+ "ts": 1796143183.193625,
+ "iso": "2026-12-02T00:39:43",
  "total": 6,
- "passed": 0,
- "failed": 6,
- "ok": false,
+ "passed": 6,
+ "failed": 0,
+ "ok": true,
  "rows": [
   {
    "case": "pure_chat",
-   "pass": false,
+   "pass": true,
    "expect": "非空回答",
-   "ok": false,
-   "final": "",
+   "ok": true,
+   "final": "我能结合上下文连续对话，帮你解答问题、分析信息、处理文本与任务，并在需要时给出清晰可执行的建议。",
    "executor": "sa_direct",
    "backend": "remote",
-   "status": "running",
-   "elapsed": 10.23
+   "status": "done",
+   "elapsed": 2.16
   },
   {
    "case": "memory_store",
-   "pass": false,
+   "pass": true,
    "expect": "",
-   "ok": false,
-   "final": "",
+   "ok": true,
+   "final": "收到。",
    "executor": "sa_direct",
    "backend": "remote",
-   "status": "running",
-   "elapsed": 10.17
+   "status": "done",
+   "elapsed": 1.61
   },
   {
    "case": "multi_turn_memory",
-   "pass": false,
+   "pass": true,
    "expect": "蓝鲸七号",
-   "ok": false,
-   "final": "",
+   "ok": true,
+   "final": "蓝鲸七号",
    "executor": "sa_direct",
    "backend": "remote",
-   "status": "running",
-   "elapsed": 10.17
+   "status": "done",
+   "elapsed": 3.77
   },
   {
    "case": "local_file_title",
-   "pass": false,
+   "pass": true,
    "expect": "Meta-DGTF-道生三阶模型",
-   "ok": false,
-   "final": "",
-   "executor": "dsh",
-   "backend": "",
-   "status": "running",
-   "elapsed": 10.15
+   "ok": true,
+   "final": "Meta-DGTF-道生三阶模型",
+   "executor": "sa_tool",
+   "backend": "local_fs",
+   "status": "done",
+   "elapsed": 0.4
   },
   {
    "case": "local_python_exec",
-   "pass": false,
+   "pass": true,
    "expect": "5",
-   "ok": false,
-   "final": "",
-   "executor": "dsh",
-   "backend": "",
-   "status": "running",
-   "elapsed": 10.22
+   "ok": true,
+   "final": "5",
+   "executor": "sa_tool",
+   "backend": "local_exec",
+   "status": "done",
+   "elapsed": 0.84
   },
   {
    "case": "local_git",
-   "pass": false,
+   "pass": true,
    "expect": "git 输出",
-   "ok": false,
-   "final": "",
-   "executor": "dsh",
-   "backend": "",
-   "status": "running",
-   "elapsed": 10.03
+   "ok": true,
+   "final": "位于分支 main\n您的分支领先 'origin/main' 共 862 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/sa_dialogue_eval_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\t修改：     scripts/sa_dialogue_eval.py\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.325.md\n\tdocs/releases/app-V2.16.326.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"git commit -a\"）",
+   "executor": "sa_tool",
+   "backend": "local_exec",
+   "status": "done",
+   "elapsed": 1.47
   }
  ]
 }

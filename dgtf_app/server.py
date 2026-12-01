@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.324"
+APP_VERSION = "2.16.326"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6470,24 +6470,29 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         return str(_e.get("task") or "") == text
 
     try:
-        slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
-        if not slot_acquired:
-            try:
-                _local_history_update(
-                    local_sid,
-                    matcher=lambda e: (str(e.get("status") or "") == "running"
-                                       and _entry_match(e)),
-                    mutator=lambda e: e.update(
-                        {"progress": {"waiting_slot": True, "messages": 0}}))
-            except Exception:
-                pass
-            _wait_end = _time.time() + 180
-            while not slot_acquired and _time.time() < _wait_end:
-                if not _job_active():
-                    return
-                slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=2)
-        if not slot_acquired:
-            raise RuntimeError("local_concurrency_timeout")
+        # ★ 槽位只限制 DSH 重任务；纯对话/本地快路不占槽位。
+        #   历史事故：槽位泄漏会把所有对话 worker 卡在 Semaphore 上。
+        _need_slot = bool(str(dsh_sid or "").strip())
+        slot_acquired = not _need_slot
+        if _need_slot:
+            slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
+            if not slot_acquired:
+                try:
+                    _local_history_update(
+                        local_sid,
+                        matcher=lambda e: (str(e.get("status") or "") == "running"
+                                           and _entry_match(e)),
+                        mutator=lambda e: e.update(
+                            {"progress": {"waiting_slot": True, "messages": 0}}))
+                except Exception:
+                    pass
+                _wait_end = _time.time() + 20
+                while not slot_acquired and _time.time() < _wait_end:
+                    if not _job_active():
+                        return
+                    slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=2)
+            if not slot_acquired:
+                raise RuntimeError("local_concurrency_timeout")
         if not _job_active():
             return
         # ── 总调度层：remote 先思考，再决定链路/工具计划 ──────────
@@ -11961,6 +11966,38 @@ def _super_agent_unified_status(run_id: str = "",
             and int(out.get("recoveries") or 0) < 2):
         out["needs_recovery"] = True
     return {"ok": True, "latest": out}
+
+
+def _local_chat_reconcile(force: bool = True) -> dict:
+    """Reset leaked concurrency slots / stale job keys.
+
+    Only call when no genuine running tasks (or explicitly forced by user).
+    """
+    global _LOCAL_CHAT_SLOTS
+    with _LOCAL_CHAT_JOBS_LOCK:
+        n_jobs = len(_LOCAL_CHAT_JOBS)
+        n_queue = sum(len(v or []) for v in _LOCAL_CHAT_QUEUE.values())
+        in_use = max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
+            getattr(_LOCAL_CHAT_SLOTS, "_value", _LOCAL_CHAT_MAX_CONCURRENT)))
+    if not force:
+        return {"ok": True, "reset": False, "active_jobs": n_jobs,
+                "queued": n_queue, "slots_in_use": in_use,
+                "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT}
+    with _LOCAL_CHAT_JOBS_LOCK:
+        _LOCAL_CHAT_JOBS.clear()
+        _LOCAL_CHAT_QUEUE.clear()
+        _LOCAL_CHAT_TICKETS.clear()
+        _LOCAL_CHAT_JOB_LOCAL.clear()
+        _LOCAL_CHAT_JOB_DSH.clear()
+    _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(
+        _LOCAL_CHAT_MAX_CONCURRENT)
+    try:
+        _local_chat_jobs_save()
+    except Exception:
+        pass
+    return {"ok": True, "reset": True, "active_jobs": n_jobs,
+            "queued": n_queue, "slots_in_use": in_use,
+            "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT}
 
 
 def _agent_local_config(payload: dict = None) -> dict:
@@ -27699,6 +27736,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cfg2:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cfg2)}, 502)
+        if p == "/api/agent/local/reconcile":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_local_chat_reconcile(force=True))
+            except Exception as _exc_rc:
+                return self._json({"ok": False,
+                                   "error": str(_exc_rc)[:200]}, 500)
         if p == "/api/agent/local/cleanup":
             if not self._guard():
                 return

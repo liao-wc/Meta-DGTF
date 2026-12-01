@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.learning_loop_report.v1",
- "at": "2026-12-02T00:15:11",
+ "at": "2026-12-02T00:39:27",
  "summary": {
   "lessons": 14,
   "validated": 14,
@@ -9,10 +9,10 @@
   "skills": 31,
   "skills_active": 23,
   "skills_candidate": 3,
-  "retrieval_total": 72,
-  "retrieval_hit_ratio": 0.972,
-  "retrieval_relevant_ratio": 0.972,
-  "repair_receipts": 13,
+  "retrieval_total": 84,
+  "retrieval_hit_ratio": 0.976,
+  "retrieval_relevant_ratio": 0.976,
+  "repair_receipts": 14,
   "repair_verified": 1,
   "open_remediations": 0,
   "resolved_remediations": 1,
@@ -37,8 +37,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T00:14:57",
-   "checks": 90,
+   "last_checked": "2026-12-02T00:39:14",
+   "checks": 93,
    "skill_id": "skill-6161331239"
   },
   {
@@ -58,8 +58,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T00:14:57",
-   "checks": 89,
+   "last_checked": "2026-12-02T00:39:14",
+   "checks": 92,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -79,8 +79,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T00:14:57",
-   "checks": 89,
+   "last_checked": "2026-12-02T00:39:14",
+   "checks": 92,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -99,9 +99,9 @@
    "at": "2026-12-01T17:39:42",
    "uses": 0,
    "status": "validated",
-   "checks": 64,
+   "checks": 67,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-605e0b4d50",
    "last_remediated": "2026-12-01T17:43:08",
    "recurrence_total": 2
@@ -122,9 +122,9 @@
    "at": "2026-12-01T17:53:44",
    "uses": 0,
    "status": "validated",
-   "checks": 59,
+   "checks": 62,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-ac0164e5b7"
   },
   {
@@ -143,9 +143,9 @@
    "at": "2026-12-01T19:04:27",
    "uses": 0,
    "status": "validated",
-   "checks": 52,
+   "checks": 55,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-305704c371"
   },
   {
@@ -164,9 +164,9 @@
    "at": "2026-12-01T19:33:51",
    "uses": 0,
    "status": "validated",
-   "checks": 48,
+   "checks": 51,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-7f157d4d9c"
   },
   {
@@ -185,9 +185,9 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 31,
+   "checks": 34,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-bf7ec27c76"
   },
   {
@@ -206,9 +206,9 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 31,
+   "checks": 34,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-b2f6e3b8ad"
   },
   {
@@ -227,29 +227,13 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 31,
+   "checks": 34,
    "recurrence": 0,
-   "last_checked": "2026-12-02T00:14:57",
+   "last_checked": "2026-12-02T00:39:14",
    "skill_id": "skill-bb2c3907f9"
   }
  ],
  "receipts_recent": [
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-01T19:50:40",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-01T20:02:42",
@@ -381,6 +365,22 @@
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-02T00:11:09",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-02T00:23:14",
    "remediation": "rem-lesson-cae61e40fce68f85",
    "lesson": "lesson-cae61e40fce68f85",
    "handler": "manual_review",

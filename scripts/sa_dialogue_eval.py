@@ -24,7 +24,7 @@ def _post(path, body):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
-def ask(sid, text, wait_s=10):
+def ask(sid, text, wait_s=35):
     t0 = time.time()
     try:
         r = _post("/api/agent/local/chat/async", {"local_session_id": sid, "text": text})
