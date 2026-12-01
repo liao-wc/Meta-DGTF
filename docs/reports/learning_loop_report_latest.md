@@ -1,6 +1,6 @@
 # 学习闭环报告
 
-生成：2026-12-02T02:09:10
+生成：2026-12-02T02:13:14
 
 ## 汇总
 
@@ -25,16 +25,16 @@ failed_remediations = 0
 
 ## 最近教训
 
-- [validated] rejected：M3 API probe: add harmless evidence note（checks=119, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=118, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=118, rec=0）
-- [validated] dispatch 未知后端触发 AttributeError（checks=93, rec=0）
-- [validated] 答案门数字锚用子串比较导致数值误判（checks=88, rec=0）
-- [validated] LLM DAG 计划引用不存在脚本且忽略先后依赖（checks=81, rec=0）
-- [validated] MCP stdio 中文参数与回复乱码（checks=77, rec=0）
-- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）（checks=60, rec=0）
-- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（checks=60, rec=0）
-- [validated] cancelled：1+1等于几？（checks=60, rec=0）
+- [validated] rejected：M3 API probe: add harmless evidence note（checks=120, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=119, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=119, rec=0）
+- [validated] dispatch 未知后端触发 AttributeError（checks=94, rec=0）
+- [validated] 答案门数字锚用子串比较导致数值误判（checks=89, rec=0）
+- [validated] LLM DAG 计划引用不存在脚本且忽略先后依赖（checks=82, rec=0）
+- [validated] MCP stdio 中文参数与回复乱码（checks=78, rec=0）
+- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）（checks=61, rec=0）
+- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（checks=61, rec=0）
+- [validated] cancelled：1+1等于几？（checks=61, rec=0）
 
 ## 修复回执
 

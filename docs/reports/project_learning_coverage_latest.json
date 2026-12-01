@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-02T02:09:10",
+ "at": "2026-12-02T02:13:14",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.351",
+    "version": "2.16.352",
     "warnings": [
      "health_warming"
     ]
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2980
+    "docs_md": 2982
    },
    "gap": "no docs"
   },

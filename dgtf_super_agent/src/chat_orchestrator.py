@@ -296,6 +296,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cs = _code_search_task(t)
     if _cs is not None:
         return _cs
+    _fops = _safe_file_ops_task(t)
+    if _fops is not None:
+        return _fops
     _diff = _safe_file_diff_task(t)
     if _diff is not None:
         return _diff
@@ -514,6 +517,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|第\s*\d+\s*行.*(?:改成|改为|替换|插入|添加).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:写|生成|起草|撰写|整理).*(?:保存|写入|写到|保存到|新建|输出到).*\.(?:md|txt|json|py|yaml|yml|csv)"
     r"|(?:比较|对比|差异|区别|diff).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv)"
+    r"|(?:复制|拷贝|copy|重命名|改名|rename|新建目录|创建目录|mkdir)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1228,3 +1232,70 @@ def _safe_file_diff_task(text: str):
             "backend": "local_diff", "detail": "file_diff",
             "added": adds, "removed": dels,
             "files": [a.name, b.name]}
+
+
+def _safe_file_ops_task(text: str):
+    """Copy / rename / mkdir inside workspace (no silent overwrite)."""
+    import re
+    import shutil
+    t = str(text or "").strip()
+    if not t:
+        return None
+    # 路径只接受 ASCII 路径字符，避免把中文动词当成路径。
+    raw_paths = re.findall(
+        r"([A-Za-z0-9_./\\-]{2,}(?:\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html|csv))?)",
+        t)
+    uniq = []
+    for x in raw_paths:
+        x = x.strip("./\\")
+        if x and x not in uniq and ("/" in x or "\\" in x or "." in x):
+            uniq.append(x)
+    if any(k in t for k in ("新建目录", "创建目录", "mkdir")):
+        if not uniq:
+            return None
+        d = _safe_path(uniq[-1])
+        if d is None:
+            return {"ok": False, "backend": "local_fs_ops",
+                    "error": "path_outside_workspace"}
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "backend": "local_fs_ops",
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+        return {"ok": True, "answer": "已创建目录 %s" % d.name,
+                "backend": "local_fs_ops", "detail": "mkdir",
+                "path": str(d.relative_to(_root()))}
+    is_copy = any(k in t for k in ("复制", "拷贝", "copy"))
+    is_rename = any(k in t for k in ("重命名", "改名", "rename"))
+    if not (is_copy or is_rename) or len(uniq) < 2:
+        return None
+    src = _safe_path(uniq[0])
+    dst = _safe_path(uniq[1])
+    if src is None or dst is None:
+        return {"ok": False, "backend": "local_fs_ops",
+                "error": "path_outside_workspace"}
+    if not src.exists():
+        return {"ok": False, "backend": "local_fs_ops",
+                "error": "file_not_found:" + src.name}
+    if dst.exists() and "覆盖" not in t:
+        return {"ok": False, "backend": "local_fs_ops",
+                "error": "target_exists:" + dst.name}
+    try:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if is_rename:
+            import os as _os
+            _os.replace(str(src), str(dst))
+            action = "重命名"
+        else:
+            if src.is_dir():
+                shutil.copytree(str(src), str(dst), dirs_exist_ok=("覆盖" in t))
+            else:
+                shutil.copy2(str(src), str(dst))
+            action = "复制"
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_fs_ops",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已%s %s → %s" % (action, src.name, str(dst.relative_to(_root()))),
+            "backend": "local_fs_ops", "detail": action,
+            "path": str(dst.relative_to(_root()))}

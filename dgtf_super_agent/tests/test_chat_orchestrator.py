@@ -393,3 +393,28 @@ def test_file_diff():
         for f in (a, b):
             try: f.unlink()
             except Exception: pass
+
+def test_file_ops_copy_rename_mkdir():
+    import uuid
+    base = co._root() / 'dgtf_memory'
+    a = base / ('_ops_a_%s.md' % uuid.uuid4().hex[:8])
+    b = base / ('_ops_b_%s.md' % uuid.uuid4().hex[:8])
+    d = base / ('_ops_dir_%s' % uuid.uuid4().hex[:8])
+    a.write_text('copy me\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('复制 dgtf_memory/%s 到 dgtf_memory/%s' % (a.name, b.name))
+        assert r and r['ok'] and b.read_text(encoding='utf-8').startswith('copy me')
+        c = base / ('_ops_c_%s.md' % uuid.uuid4().hex[:8])
+        r2 = co.try_local_task('重命名 dgtf_memory/%s 为 dgtf_memory/%s' % (b.name, c.name))
+        assert r2 and r2['ok'] and c.exists() and not b.exists()
+        r3 = co.try_local_task('新建目录 dgtf_memory/%s' % d.name)
+        assert r3 and r3['ok'] and d.is_dir()
+        c.unlink(missing_ok=True)
+        try: d.rmdir()
+        except Exception: pass
+    finally:
+        for f in (a, b):
+            try: f.unlink()
+            except Exception: pass
+        try: d.rmdir()
+        except Exception: pass

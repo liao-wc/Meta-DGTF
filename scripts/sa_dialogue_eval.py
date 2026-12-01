@@ -226,6 +226,32 @@ def main() -> int:
         try: _f.unlink()
         except Exception: pass
 
+    _ops_a = ROOT / "docs" / "reports" / "_sa_ops_a.md"
+    _ops_b = ROOT / "docs" / "reports" / "_sa_ops_b.md"
+    _ops_c = ROOT / "docs" / "reports" / "_sa_ops_c.md"
+    _ops_dir = ROOT / "docs" / "reports" / "_sa_ops_dir"
+    for _f in (_ops_a, _ops_b, _ops_c):
+        try: _f.unlink()
+        except Exception: pass
+    try: _ops_dir.rmdir()
+    except Exception: pass
+    _ops_a.write_text("ops content\n", encoding="utf-8")
+    _r1 = ask(sid, '复制 docs/reports/_sa_ops_a.md 到 docs/reports/_sa_ops_b.md')
+    _r2 = ask(sid, '重命名 docs/reports/_sa_ops_b.md 为 docs/reports/_sa_ops_c.md')
+    _r3 = ask(sid, '新建目录 docs/reports/_sa_ops_dir')
+    _ops_ok = bool(_r1.get("ok") and _r2.get("ok") and _r3.get("ok")
+                   and _ops_c.exists() and _ops_dir.is_dir()
+                   and "ops content" in _ops_c.read_text(encoding="utf-8"))
+    rows.append({"case": "file_ops", "pass": _ops_ok, "expect": "copy+rename+mkdir",
+                 **(_r3 or {})})
+    print(("PASS " if _ops_ok else "FAIL ") + "file_ops %.2fs %s/%s" % (
+        _r3.get("elapsed", 0), _r3.get("executor"), _r3.get("backend")), flush=True)
+    for _f in (_ops_a, _ops_b, _ops_c):
+        try: _f.unlink()
+        except Exception: pass
+    try: _ops_dir.rmdir()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
