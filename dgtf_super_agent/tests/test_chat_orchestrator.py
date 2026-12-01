@@ -705,3 +705,18 @@ def test_read_range():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_tail_file():
+    import uuid
+    name = '_tail_%s.log' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text("\n".join("L%d" % i for i in range(1, 11)) + "\n",
+                   encoding='utf-8')
+    try:
+        r = co.try_local_task('查看 dgtf_memory/%s 最后3行' % name)
+        assert r and r['ok'] and r['detail'] == 'tail'
+        assert '8\tL8' in r['answer'] and '10\tL10' in r['answer']
+        assert '7\tL7' not in r['answer']
+    finally:
+        try: dst.unlink()
+        except Exception: pass

@@ -314,6 +314,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _tail = _safe_tail_task(t)
+    if _tail is not None:
+        return _tail
     _rng = _safe_read_range_task(t)
     if _rng is not None:
         return _rng
@@ -590,6 +593,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:介绍|简介|概况).*(?:项目|架构)"
     r"|\.py.*(?:函数|类|方法|结构|大纲|接口|定义)"
     r"|第\s*\d+\s*行?\s*(?:到|至|-|~)\s*第?\s*\d+\s*行?"
+    r"|(?:最后|末尾|tail|尾部)\s*\d*\s*行"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1796,3 +1800,34 @@ def _safe_read_range_task(text: str):
             "backend": "local_fs", "detail": "read_range",
             "path": str(p.relative_to(_root())),
             "start": a, "end": b, "total": len(lines)}
+
+
+def _safe_tail_task(text: str):
+    """Show the last N lines of a text/log file."""
+    import re
+    t = str(text or "").strip()
+    mf = re.search(
+        r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html|csv|log\.\d+))", t)
+    if not mf:
+        return None
+    if not any(k in t for k in ("最后", "末尾", "tail", "尾部")):
+        return None
+    mn = re.search(r"(?:最后|末尾|tail)\s*(\d{1,4})\s*行?", t)
+    n = int(mn.group(1)) if mn else 20
+    n = max(1, min(500, n))
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_fs",
+                "error": "file_not_found:" + mf.group(1)}
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_fs",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    start = max(1, len(lines) - n + 1)
+    body = "\n".join("%d\t%s" % (i, lines[i - 1])
+                     for i in range(start, len(lines) + 1))
+    return {"ok": True, "answer": body[-4000:],
+            "backend": "local_fs", "detail": "tail",
+            "path": str(p.relative_to(_root())),
+            "start": start, "end": len(lines), "total": len(lines)}
