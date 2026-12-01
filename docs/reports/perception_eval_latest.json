@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.perception_eval.v1",
- "at": "2026-12-02T01:29:53",
+ "at": "2026-12-02T03:10:13",
  "total": 6,
  "passed": 6,
  "pass_ratio": 1.0,
@@ -9,17 +9,17 @@
   {
    "name": "available_eyes",
    "ok": true,
-   "got": "{'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': True, 'hands': True, 'at': '2026-12-02T01:29:51'}"
+   "got": "{'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': True, 'hands': True, 'at': '2026-12-02T03:10:11'}"
   },
   {
    "name": "screenshot_or_existing",
    "ok": true,
-   "got": "{'ok': True, 'bytes': 1024442}"
+   "got": "{'ok': True, 'bytes': 989098}"
   },
   {
    "name": "ocr_screenshot",
    "ok": true,
-   "got": "{'ok': True, 'engine': 'winocr', 'text': 'C 0 https://127n0 ． 1 ： 8765 / ？ v ： 2 ． 16.299-mode-contract 一 生 一 芯 0 ysyx_ 一 一 膠 厩 惺 一 原 冂 ． “ 「 GitHub “ ， MATLAB Home 0 DeepSeek 一 索 “ 纽 约 华 人 男 子 遭 呐 少 暴 打 0 MATLAB R2024b 中 ． “ 0 lnstallation _ Veril... 0 （ 句 乐 部 〕 英 浯 一 0 CCta 收 丰 富 多 元 的 ． 旧 Q 0 0 菜"
+   "got": "{'ok': True, 'engine': 'winocr', 'text': 'C 0 https://127n0 ． 1 ： 8765 / ？ v ： 2 ． 16.299-mode-contract 0 菜 鸟 教 程 _ 字 的 不 “ 马 学 突 发 大 地 0 MATLAB R2024b 中 ． “ 0 lnstallation _ Veril... 0 （ 句 乐 部 〕 英 浯 一 0 CCta 收 丰 富 多 元 的 ． “ 0 一 生 一 芯 0 ysyx_ 一 一 膠 厩 惺 一 原 冂 ． “ 「 GitHub “ ， MATLAB Home 0 DeepSeek 一"
   },
   {
    "name": "ocr_boxes_grounded",
@@ -34,7 +34,7 @@
   {
    "name": "practice_eyes_hands",
    "ok": true,
-   "got": "{'schema': 'meta_dgtf.eyes_hands.v1', 'at': '2026-12-02T01:29:53', 'available': {'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': "
+   "got": "{'schema': 'meta_dgtf.eyes_hands.v1', 'at': '2026-12-02T03:10:13', 'available': {'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': "
   }
  ]
 }

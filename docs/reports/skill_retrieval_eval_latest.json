@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.skill_retrieval_eval.v1",
- "at": "2026-12-02T01:29:56",
+ "at": "2026-12-02T03:10:17",
  "total": 8,
  "passed": 8,
  "accuracy": 1.0,
@@ -37,7 +37,7 @@
    ],
    "names": [
     "桌面表单填写与提交",
-    "失败教训：failed：App184 self-iteration probe 20261130",
+    "DGTF 底层代码地图",
     "失败教训：failed：M3 API probe: add harmless evidence note"
    ],
    "ok": true
@@ -50,9 +50,9 @@
     "检查"
    ],
    "names": [
-    "失败教训：failed：App184 self-iteration probe 20261130",
+    "DGTF 底层代码地图",
     "失败教训：failed：M3 API probe: add harmless evidence note",
-    "DGTF 底层代码地图"
+    "失败教训：failed：App184 self-iteration probe 20261130"
    ],
    "ok": true
   },
@@ -78,7 +78,7 @@
    "names": [
     "本机电脑资产盘点",
     "DGTF 底层代码地图",
-    "失败教训：failed：App184 self-iteration probe 20261130"
+    "失败教训：failed：M3 API probe: add harmless evidence note"
    ],
    "ok": true
   },
@@ -88,8 +88,8 @@
     "失败教训"
    ],
    "names": [
-    "失败教训：failed：App184 self-iteration probe 20261130",
     "失败教训：failed：M3 API probe: add harmless evidence note",
+    "失败教训：failed：App184 self-iteration probe 20261130",
     "失败教训：rejected：M3 API probe: add harmless evidence note"
    ],
    "ok": true
