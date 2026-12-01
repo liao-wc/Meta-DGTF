@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T21:30:21",
+ "at": "2026-12-01T22:42:43",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.299",
+    "version": "2.16.300",
     "warnings": [
      "health_warming"
     ]
@@ -42,9 +42,9 @@
   },
   {
    "domain": "pending_queue",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "pending": 0,
+    "pending": 1,
     "policy_holds": 4
    },
    "gap": "pending proposals remain"
@@ -79,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 375,
-    "last_run": "2026-12-01T21:29:58"
+    "runs": 377,
+    "last_run": "2026-12-01T22:30:32"
    },
    "gap": "learning not active"
   },
@@ -88,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 941
+    "runs": 948
    },
    "gap": "no feedback runs"
   },
@@ -142,7 +142,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-a5f065f83c",
+    "latest_id": "sa-7d74f9a42c",
     "owner": "backend_dispatch",
     "status": "done"
    },
@@ -175,17 +175,17 @@
    "evidence": {
     "counts": {
      "packed": 250,
-     "md": 1596,
-     "run_json": 583,
+     "md": 1601,
+     "run_json": 588,
      "verified": 49,
      "needs_evidence": 5,
      "unverified": 196,
      "answer_ready_false": 210,
      "missing_quality": 0,
-     "stale_30d": 28
+     "stale_30d": 30
     },
     "missing_md_n": 7,
-    "missing_pack_n": 1353
+    "missing_pack_n": 1358
    },
    "gap": "outputs audit unavailable"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2893
+    "docs_md": 2896
    },
    "gap": "no docs"
   },
@@ -217,8 +217,8 @@
    "domain": "artifacts",
    "ok": true,
    "evidence": {
-    "packed": 250,
-    "md": 1596
+    "packed": 252,
+    "md": 1609
    },
    "gap": "no packed artifacts"
   },
@@ -244,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 20,
+ "passed": 19,
  "total": 21,
- "coverage_ratio": 0.952,
+ "coverage_ratio": 0.905,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.952,
+ "actionable_ratio": 0.905,
  "ok": false
 }

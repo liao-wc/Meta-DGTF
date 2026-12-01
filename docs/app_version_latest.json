@@ -1,8 +1,8 @@
 {
- "ok": true,
+ "ok": false,
  "version": "2.16.300",
  "cache_tags": [
-  "2.16.300-release"
+  "2.16.300-local-history"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.300-release']"
+   "detail": "['2.16.300-local-history']"
   },
   {
    "name": "根 README 当前版本",
@@ -67,8 +67,8 @@
   },
   {
    "name": "README 实测数字与证据一致",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "['acceptance evidence line updated', 'variance/acceptance rows updated x1']"
   }
  ]
 }

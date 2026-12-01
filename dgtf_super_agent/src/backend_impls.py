@@ -321,6 +321,7 @@ class LocalHybridBackend(BackendPort):
         from .llm import OpenAICompatibleClient
         try:
             from dgtf_app import hybrid_chain as hc
+            c = dict(ctx or {})
             t = str(task or "")
             ov = hc.preset_overrides(task=t) or {}
             base = str(ov.get("api.base_url") or hc.primary_base_url(task=t))
@@ -328,7 +329,19 @@ class LocalHybridBackend(BackendPort):
             llm = OpenAICompatibleClient(
                 base_url=base, model=model,
                 api_key_env="DGTF_LOCAL_KEY", timeout=240.0)
-            res = llm.chat([{"role": "user", "content": t}])
+            # ★ 多轮记忆：本地 4B/35B 也必须带上会话历史，不能只发当前这一句。
+            msgs = []
+            hist = c.get("history")
+            if isinstance(hist, list):
+                for _h in hist[-12:]:
+                    if not isinstance(_h, dict):
+                        continue
+                    _r = str(_h.get("role") or "")
+                    _ct = str(_h.get("content") or "").strip()
+                    if _r in ("user", "assistant") and _ct:
+                        msgs.append({"role": _r, "content": _ct[:4000]})
+            msgs.append({"role": "user", "content": t})
+            res = llm.chat(msgs)
             ans = str(getattr(res, "content", "") or "").strip()
             upstream = "wackMall 35B" if "8080" in base else "Forge 4B"
             return BackendResult(bool(ans), answer=ans, progress=bool(ans),

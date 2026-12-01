@@ -56,17 +56,17 @@
   {
    "name": "owed:remote_not_in_chain",
    "ok": true,
-   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
   },
   {
    "name": "owed:workbuddy_is_first",
    "ok": true,
-   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
   },
   {
    "name": "funded:remote_chain_first",
    "ok": true,
-   "detail": "['remote', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
+   "detail": "['remote', 'dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web']"
   },
   {
    "name": "mutation:unknown_would_be_killed",

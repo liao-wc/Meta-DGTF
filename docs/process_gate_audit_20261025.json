@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 235,
+ "n_packs_with_trace": 236,
  "n_fixture_packs": 61,
  "n_fact": 127,
  "n_four_layer": 117,
@@ -4641,6 +4641,26 @@
    "standard_all": false,
    "notes": {},
    "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261201_213816_19064_6d2e4dbd_2026年910月形成了有监测记录以来.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
     "all"
    ],
    "audit_bad": 0,

@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.learning_loop_report.v1",
- "at": "2026-12-01T21:30:22",
+ "at": "2026-12-01T22:42:43",
  "summary": {
-  "lessons": 11,
-  "validated": 11,
+  "lessons": 14,
+  "validated": 14,
   "recurring": 0,
   "observing": 0,
-  "skills": 28,
-  "skills_active": 20,
+  "skills": 31,
+  "skills_active": 23,
   "skills_candidate": 3,
   "retrieval_total": 51,
   "retrieval_hit_ratio": 0.961,
@@ -20,69 +20,6 @@
   "failed_remediations": 0
  },
  "lessons_recent": [
-  {
-   "id": "lesson-d03b826da0dcd85c",
-   "signature": "d03b826da0dcd85c",
-   "symptom": "failed：App184 self-iteration probe 20261130",
-   "cause": "tests_failed",
-   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
-   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
-   "source": "iteration",
-   "source_id": "iter-20261130-133021-089eef",
-   "tags": [
-    "iteration",
-    "failed"
-   ],
-   "at": "2026-12-01T15:04:08",
-   "uses": 0,
-   "recurrence": 0,
-   "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
-   "skill_id": "skill-7b3572ed9c"
-  },
-  {
-   "id": "lesson-8c50d5b06191b2fa",
-   "signature": "8c50d5b06191b2fa",
-   "symptom": "failed：App184 self-iteration probe 20261130",
-   "cause": "apply_failed:ValueError: bad_path",
-   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
-   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
-   "source": "iteration",
-   "source_id": "iter-20261130-132947-4489e8",
-   "tags": [
-    "iteration",
-    "failed"
-   ],
-   "at": "2026-12-01T15:04:08",
-   "uses": 0,
-   "recurrence": 0,
-   "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
-   "skill_id": "skill-7b3572ed9c"
-  },
-  {
-   "id": "lesson-d2286db8e434c0d1",
-   "signature": "d2286db8e434c0d1",
-   "symptom": "rejected：reject path e2e",
-   "cause": "",
-   "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
-   "verify": "新提案有明确差异与验收",
-   "source": "iteration",
-   "source_id": "iter-20261130-083544-a69a71",
-   "tags": [
-    "iteration",
-    "rejected"
-   ],
-   "at": "2026-12-01T15:04:08",
-   "uses": 0,
-   "recurrence": 0,
-   "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
-   "skill_id": "skill-e1e9b8ef5a"
-  },
   {
    "id": "lesson-a897118597e36095",
    "signature": "a897118597e36095",
@@ -100,8 +37,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
+   "last_checked": "2026-12-01T22:42:25",
+   "checks": 61,
    "skill_id": "skill-6161331239"
   },
   {
@@ -121,8 +58,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
+   "last_checked": "2026-12-01T22:42:25",
+   "checks": 61,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -142,8 +79,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-01T21:30:05",
-   "checks": 55,
+   "last_checked": "2026-12-01T22:42:25",
+   "checks": 61,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -162,9 +99,9 @@
    "at": "2026-12-01T17:39:42",
    "uses": 0,
    "status": "validated",
-   "checks": 30,
+   "checks": 36,
    "recurrence": 0,
-   "last_checked": "2026-12-01T21:30:05",
+   "last_checked": "2026-12-01T22:42:26",
    "skill_id": "skill-605e0b4d50",
    "last_remediated": "2026-12-01T17:43:08",
    "recurrence_total": 2
@@ -185,9 +122,9 @@
    "at": "2026-12-01T17:53:44",
    "uses": 0,
    "status": "validated",
-   "checks": 25,
+   "checks": 31,
    "recurrence": 0,
-   "last_checked": "2026-12-01T21:30:05",
+   "last_checked": "2026-12-01T22:42:26",
    "skill_id": "skill-ac0164e5b7"
   },
   {
@@ -206,9 +143,9 @@
    "at": "2026-12-01T19:04:27",
    "uses": 0,
    "status": "validated",
-   "checks": 18,
+   "checks": 24,
    "recurrence": 0,
-   "last_checked": "2026-12-01T21:30:05",
+   "last_checked": "2026-12-01T22:42:26",
    "skill_id": "skill-305704c371"
   },
   {
@@ -227,10 +164,73 @@
    "at": "2026-12-01T19:33:51",
    "uses": 0,
    "status": "validated",
-   "checks": 14,
+   "checks": 20,
    "recurrence": 0,
-   "last_checked": "2026-12-01T21:30:05",
+   "last_checked": "2026-12-01T22:42:26",
    "skill_id": "skill-7f157d4d9c"
+  },
+  {
+   "id": "lesson-3e6124e0b401681a",
+   "signature": "3e6124e0b401681a",
+   "symptom": "cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）",
+   "cause": "已手动终止",
+   "fix": "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。",
+   "verify": "任务状态=cancelled 且 retry 返回新任务",
+   "source": "task",
+   "source_id": "20261201_215233_dfa689",
+   "tags": [
+    "task",
+    "cancelled"
+   ],
+   "at": "2026-12-01T22:22:35",
+   "uses": 0,
+   "status": "validated",
+   "checks": 3,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T22:42:26",
+   "skill_id": "skill-bf7ec27c76"
+  },
+  {
+   "id": "lesson-d0c4ee471857321a",
+   "signature": "d0c4ee471857321a",
+   "symptom": "cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？",
+   "cause": "已手动终止",
+   "fix": "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。",
+   "verify": "任务状态=cancelled 且 retry 返回新任务",
+   "source": "task",
+   "source_id": "20261201_215220_bc84c7",
+   "tags": [
+    "task",
+    "cancelled"
+   ],
+   "at": "2026-12-01T22:22:35",
+   "uses": 0,
+   "status": "validated",
+   "checks": 3,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T22:42:26",
+   "skill_id": "skill-b2f6e3b8ad"
+  },
+  {
+   "id": "lesson-83d35f0794acf0b7",
+   "signature": "83d35f0794acf0b7",
+   "symptom": "cancelled：1+1等于几？",
+   "cause": "已手动终止",
+   "fix": "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。",
+   "verify": "任务状态=cancelled 且 retry 返回新任务",
+   "source": "task",
+   "source_id": "20261201_215213_21c72c",
+   "tags": [
+    "task",
+    "cancelled"
+   ],
+   "at": "2026-12-01T22:22:35",
+   "uses": 0,
+   "status": "validated",
+   "checks": 3,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T22:42:26",
+   "skill_id": "skill-bb2c3907f9"
   }
  ],
  "receipts_recent": [

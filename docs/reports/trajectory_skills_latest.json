@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-01T21:30:07",
+ "at": "2026-12-01T22:42:28",
  "iterations_considered": 11,
  "derived": [
   {
@@ -38,8 +38,8 @@
  ],
  "skills": {
   "ok": true,
-  "total": 28,
-  "active": 20,
+  "total": 31,
+  "active": 23,
   "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -662,8 +662,8 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 26,
-    "fail_count": 7,
+    "success_count": 30,
+    "fail_count": 10,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
@@ -699,15 +699,22 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-01T21:24:09",
+    "updated": "2026-12-01T22:36:16",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T21:24:09"
+     "at": "2026-12-01T22:36:16"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -1121,6 +1128,105 @@
      "at": "2026-12-01T19:33:52"
     },
     "promoted_at": "2026-12-01T19:33:52"
+   },
+   {
+    "id": "skill-bf7ec27c76",
+    "name": "失败教训：cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）",
+    "signature": "21fa7cb795e0cc75",
+    "goal_pattern": "cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）",
+    "preconditions": [],
+    "steps": [
+     "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "任务状态=cancelled 且 retry 返回新任务",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-3e6124e0b401681a",
+     "20261201_215233_dfa689",
+     "{\"lesson\": \"lesson-3e6124e0b401681a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-3e6124e0b401681a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
+    ],
+    "created": 1796134955.4374754,
+    "updated": "2026-12-01T22:25:15",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T22:25:15"
+    },
+    "promoted_at": "2026-12-01T22:25:15"
+   },
+   {
+    "id": "skill-b2f6e3b8ad",
+    "name": "失败教训：cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？",
+    "signature": "bae551334840803e",
+    "goal_pattern": "cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？",
+    "preconditions": [],
+    "steps": [
+     "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "任务状态=cancelled 且 retry 返回新任务",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-d0c4ee471857321a",
+     "20261201_215220_bc84c7",
+     "{\"lesson\": \"lesson-d0c4ee471857321a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-d0c4ee471857321a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
+    ],
+    "created": 1796134955.4693923,
+    "updated": "2026-12-01T22:25:15",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T22:25:15"
+    },
+    "promoted_at": "2026-12-01T22:25:15"
+   },
+   {
+    "id": "skill-bb2c3907f9",
+    "name": "失败教训：cancelled：1+1等于几？",
+    "signature": "c06b2e07af3b4ded",
+    "goal_pattern": "cancelled：1+1等于几？",
+    "preconditions": [],
+    "steps": [
+     "cancel 后轮询 terminal；看门狗4s强制 cancelled 并归档；retry 前确认 terminal。"
+    ],
+    "tools": [
+     "task_queue",
+     "self_iteration"
+    ],
+    "verifier": "任务状态=cancelled 且 retry 返回新任务",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-83d35f0794acf0b7",
+     "20261201_215213_21c72c",
+     "{\"lesson\": \"lesson-83d35f0794acf0b7\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-83d35f0794acf0b7\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
+    ],
+    "created": 1796134955.4990318,
+    "updated": "2026-12-01T22:25:15",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T22:25:15"
+    },
+    "promoted_at": "2026-12-01T22:25:15"
    }
   ]
  }

@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "58.0ms (baseline 45.6, samples=[58.0])"
+   "detail": "SKIP saturated cpu=92% p95=77.3ms samples=[77.3]"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "1.520ms"
+   "detail": "2.300ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "134ms"
+   "detail": "222ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "297.8ms (samples=[297.8])"
+   "detail": "120.9ms (samples=[120.9])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-01T21:37:03",
+  "created": "2026-12-01T22:39:57",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 46.78,
-   "p95": 58.05,
-   "min": 36.99,
-   "max": 115.52,
-   "mean": 49.71
+   "p50": 62.66,
+   "p95": 77.29,
+   "min": 58.39,
+   "max": 170.55,
+   "mean": 68.82
   },
   "plan_ms": {
    "n": 100,
-   "p50": 1.08,
-   "p95": 1.52,
-   "min": 0.8,
-   "max": 2.89,
-   "mean": 1.15
+   "p50": 1.56,
+   "p95": 2.3,
+   "min": 1.09,
+   "max": 4.05,
+   "mean": 1.63
   },
-  "plan_per_call_ms": 1.083,
+  "plan_per_call_ms": 1.56,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
-   "min": 17635,
+   "min": 17636,
    "max": 17640,
    "mean": 17638.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 25536.0,
    "p95": 25538.0,
-   "min": 25533,
+   "min": 25534,
    "max": 25538,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 133.66,
-  "cold_import_backend_impls_ms": 114.84,
+  "cold_import_dgtf_arch_ms": 221.74,
+  "cold_import_backend_impls_ms": 237.69,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 46.03,
-   "p95": 297.76,
-   "min": 40.01,
-   "max": 297.76,
-   "mean": 95.73
+   "p50": 100.45,
+   "p95": 120.88,
+   "min": 76.1,
+   "max": 120.88,
+   "mean": 96.34
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

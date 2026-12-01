@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T20:51:35",
+ "at": "2026-12-01T22:49:19",
  "total_score": 1.0,
  "domains": [
   {
@@ -30,7 +30,7 @@
    "score": 1.0,
    "evidence": {
     "knowledge_rows": 171,
-    "feedback_runs": 937,
+    "feedback_runs": 949,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
    },
@@ -61,7 +61,7 @@
    "score": 1.0,
    "evidence": {
     "mcp_proof": true,
-    "skills_active": 20,
+    "skills_active": 23,
     "route_accuracy": 1.0
    },
    "gaps": []
@@ -79,9 +79,9 @@
    "domain": "self_learning",
    "score": 1.0,
    "evidence": {
-    "validated_lessons": 11,
-    "skills_active": 20,
-    "retrieval_relevant_ratio": 0.961,
+    "validated_lessons": 14,
+    "skills_active": 23,
+    "retrieval_relevant_ratio": 0.963,
     "retrieval_eval_accuracy": 1.0
    },
    "gaps": []
@@ -90,7 +90,7 @@
    "domain": "self_feedback",
    "score": 1.0,
    "evidence": {
-    "runs": 937,
+    "runs": 949,
     "practice_checks": 7
    },
    "gaps": []
@@ -164,7 +164,7 @@
    "score": 1.0,
    "evidence": {
     "knowledge_rows": 171,
-    "feedback_runs": 937,
+    "feedback_runs": 949,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
    },

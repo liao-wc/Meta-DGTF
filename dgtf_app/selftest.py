@@ -1838,6 +1838,7 @@ def main() -> int:
     oi_src = (_app / "outputs_index.py").read_text(encoding="utf-8")
     params_src = (_app / "params.py").read_text(encoding="utf-8")
     server_src = (_app / "server.py").read_text(encoding="utf-8")
+    backend_src = (_app.parent / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
     check("★ 余额查询走云 base（hybrid 本地优先不影响余额）",
           "余额属于云账户" in runner_src
           and "cloud_base()" in runner_src,
@@ -1856,6 +1857,10 @@ def main() -> int:
           "hotPoolSig" in js
           and "recentHotQuestions = [];" in js
           and "库中已删除的题不会残留" in js,
+          "")
+    check("★ 本地 hybrid 模型带上会话历史",
+          "本地 4B/35B 也必须带上会话历史" in backend_src
+          and "msgs.append({\"role\": \"user\", \"content\": t})" in backend_src,
           "")
     check("★ SA 续聊读取所选会话历史记忆",
           "agent_console 中该会话的历史为准" in server_src
