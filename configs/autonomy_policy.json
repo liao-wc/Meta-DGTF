@@ -1,0 +1,46 @@
+{
+ "schema": "meta_dgtf.autonomy_policy.v1",
+ "updated_at": "2026-12-01T12:42:00+08:00",
+ "decisions": {
+  "quality-needs-evidence": {
+   "decision": "hold",
+   "baseline": {
+    "needs_evidence": 5,
+    "unverified": 190,
+    "answer_ready_false": 204
+   },
+   "max_factor": 1.15,
+   "reason": "历史旧引擎产物不追溯付费重跑、不伪造 verified；新产物继续走现有质量门",
+   "decided_by": "sa_autopilot"
+  },
+  "artifact-pairing": {
+   "decision": "hold",
+   "baseline": {
+    "missing_md_n": 6,
+    "missing_pack_n": 1338
+   },
+   "max_factor": 1.15,
+   "reason": "packed 缺 md 已回放补齐；md 无 packed 为历史层级产物，不自动删除/归档",
+   "decided_by": "sa_autopilot"
+  },
+  "duplicate-questions": {
+   "decision": "hold",
+   "baseline": {
+    "duplicate_questions": 22
+   },
+   "max_factor": 1.15,
+   "reason": "历史重复版本全部保留，不自动删除/合并",
+   "decided_by": "sa_autopilot"
+  },
+  "run-errors": {
+   "decision": "hold",
+   "baseline": {
+    "error": 27,
+    "interrupted": 61
+   },
+   "max_factor": 1.15,
+   "reason": "历史异常 run 不重跑、不删除，保留 run.json 证据",
+   "decided_by": "sa_autopilot"
+  }
+ }
+}

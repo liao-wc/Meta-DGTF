@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AUDIT = ROOT / "docs" / "outputs_audit_latest.json"
 PROPOSALS = ROOT / "dgtf_memory" / "dsh_proposals"
+POLICY_CANDIDATES = [ROOT / "configs" / "autonomy_policy.json",
+                     ROOT / "dgtf_memory" / "autonomy_policy.json"]
 NL = chr(10)
 
 
@@ -30,10 +32,49 @@ def _mk(cat, title, detail, plan_lines, severity="med"):
     return {"id": "prop-audit-" + h, "ts": time.time(),
             "task": {"kind": "quality_flag", "severity": severity,
                      "title": title, "detail": detail,
+                     "category_id": cat,
                      "source_run": "outputs_library_audit"},
             "plan": NL.join(plan_lines), "plan_gap": False, "session_id": "",
             "conversation_id": "", "status": "pending", "approver": "",
             "events": []}
+
+
+def _metrics_for(cat, d):
+    c = d.get("counts") or {}
+    rs = d.get("run_status") or {}
+    if cat == "quality-needs-evidence":
+        return {"needs_evidence": int(c.get("needs_evidence") or 0),
+                "unverified": int(c.get("unverified") or 0),
+                "answer_ready_false": int(c.get("answer_ready_false") or 0)}
+    if cat == "artifact-pairing":
+        return {"missing_md_n": int(d.get("missing_md_n") or c.get("missing_md_n") or 0),
+                "missing_pack_n": int(d.get("missing_pack_n") or c.get("missing_pack_n") or 0)}
+    if cat == "duplicate-questions":
+        return {"duplicate_questions": int(d.get("duplicate_questions")
+                                          or c.get("duplicate_questions") or 0)}
+    if cat == "run-errors":
+        return {"error": int(rs.get("error") or 0),
+                "interrupted": int(rs.get("interrupted") or 0)}
+    return {}
+
+
+def _policy_hold(cat, d):
+    """SA 已做过的历史策略：指标不显著恶化则不重复打扰人工。"""
+    pol = {}
+    for _p in POLICY_CANDIDATES:
+        pol = _load(_p, {})
+        if pol:
+            break
+    dec = (pol.get("decisions") or {}).get(cat) or {}
+    if str(dec.get("decision") or "") != "hold":
+        return False, ""
+    base = dec.get("baseline") or {}
+    cur = _metrics_for(cat, d)
+    factor = float(dec.get("max_factor") or 1.15)
+    for k, b in base.items():
+        if int(cur.get(k) or 0) > int(float(b) * factor):
+            return False, "metric_growth:%s=%s>%s" % (k, cur.get(k), b)
+    return True, str(dec.get("reason") or "SA policy hold")[:300]
 
 
 def main() -> int:
@@ -98,8 +139,14 @@ def main() -> int:
              "验证：runner 恢复/列表接口 + selftest。",
              "需要人工确认：是否重跑及预算上限。"],
             "high"))
-    created, reopened = [], []
+    created, reopened, held = [], [], []
     for rec in made:
+        _cat = str((rec.get("task") or {}).get("category_id") or "")
+        _hold, _why = _policy_hold(_cat, d)
+        if _hold:
+            held.append({"id": rec["id"], "category": _cat, "reason": _why})
+            print("policy_hold", rec["id"], _why[:120])
+            continue
         p = PROPOSALS / (rec["id"] + ".json")
         if p.exists():
             # ★ 20261118：提案 id 由类别哈希生成，文件一旦是 superseded/closed，
@@ -132,7 +179,8 @@ def main() -> int:
         created.append(rec["id"])
         print("created", rec["id"], rec["task"]["title"])
     print(json.dumps({"ok": True, "created": created, "reopened": reopened,
-                      "skipped": len(made) - len(created) - len(reopened)},
+                      "held": held,
+                      "skipped": len(made) - len(created) - len(reopened) - len(held)},
                      ensure_ascii=False))
     return 0
 
