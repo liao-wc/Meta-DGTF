@@ -1,0 +1,171 @@
+{
+ "schema": "dgtf.project_learning_coverage.v1",
+ "at": "2026-12-01T13:21:57",
+ "domains": [
+  {
+   "domain": "app_health",
+   "ok": true,
+   "evidence": {
+    "version": "2.16.246",
+    "warnings": []
+   },
+   "gap": "health warnings"
+  },
+  {
+   "domain": "execution_backends",
+   "ok": true,
+   "evidence": {
+    "backend_total": 12,
+    "backend_native_available": 11,
+    "backend_effective_available": 12,
+    "backend_active": 12,
+    "backend_unavailable": 0,
+    "backend_native_unavailable": 1,
+    "all_owned_by_sa": true,
+    "conversation_unified": true,
+    "conversation_dsh": true,
+    "guard_enabled": true,
+    "xiaosa_ok": true
+   },
+   "gap": "effective backends < total"
+  },
+  {
+   "domain": "autopilot",
+   "ok": true,
+   "evidence": {
+    "cycles": 1,
+    "last_error": ""
+   },
+   "gap": "autopilot not running"
+  },
+  {
+   "domain": "pending_queue",
+   "ok": true,
+   "evidence": {
+    "pending": 0,
+    "policy_holds": 4
+   },
+   "gap": "pending proposals remain"
+  },
+  {
+   "domain": "external_gates",
+   "ok": true,
+   "evidence": {
+    "human": [
+     {
+      "id": "day3_publish",
+      "title": "Day3 真实发布（外部平台）",
+      "reason": "irreversible_external_action"
+     }
+    ],
+    "external": [
+     {
+      "id": "gap:content:day2_real",
+      "title": "补齐能力缺口 content:day2_real",
+      "reason": "external_platform_data"
+     },
+     {
+      "id": "gap:content:day3_real",
+      "title": "补齐能力缺口 content:day3_real",
+      "reason": "external_platform_data"
+     }
+    ]
+   },
+   "gap": ""
+  },
+  {
+   "domain": "self_learning",
+   "ok": true,
+   "evidence": {
+    "runs": 358,
+    "last_run": "2026-12-01T12:56:51"
+   },
+   "gap": "learning not active"
+  },
+  {
+   "domain": "self_feedback",
+   "ok": true,
+   "evidence": {
+    "runs": 891
+   },
+   "gap": "no feedback runs"
+  },
+  {
+   "domain": "self_iteration",
+   "ok": true,
+   "evidence": {
+    "recent": [
+     {
+      "id": "iter-20261201-004415-468129",
+      "status": "rolled_back"
+     },
+     {
+      "id": "iter-20261201-004149-f8e449",
+      "status": "merged"
+     },
+     {
+      "id": "iter-20261130-140613-b29091",
+      "status": "merged"
+     }
+    ]
+   },
+   "gap": "no iteration evidence"
+  },
+  {
+   "domain": "engine",
+   "ok": true,
+   "evidence": {
+    "engine_py": 210
+   },
+   "gap": "no engine files"
+  },
+  {
+   "domain": "scripts",
+   "ok": true,
+   "evidence": {
+    "scripts_py": 965
+   },
+   "gap": "no scripts"
+  },
+  {
+   "domain": "docs",
+   "ok": true,
+   "evidence": {
+    "docs_md": 2748
+   },
+   "gap": "no docs"
+  },
+  {
+   "domain": "artifacts",
+   "ok": true,
+   "evidence": {
+    "packed": 246,
+    "md": 1578
+   },
+   "gap": "no packed artifacts"
+  },
+  {
+   "domain": "dsh_mcp",
+   "ok": false,
+   "evidence": {
+    "config_mcp_sa": true,
+    "verified_marker": true,
+    "direct_tool_proof": false
+   },
+   "gap": "need direct DSH session tool-call proof (sa_status)"
+  },
+  {
+   "domain": "ui_api",
+   "ok": true,
+   "evidence": {
+    "health_ok": true,
+    "latency_guard_ok": true
+   },
+   "gap": "latency/health failed"
+  }
+ ],
+ "passed": 13,
+ "total": 14,
+ "coverage_ratio": 0.929,
+ "ok": false
+}
