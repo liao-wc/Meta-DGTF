@@ -5,31 +5,29 @@
   "unique_ids": 972,
   "statuses": {
    "pending": 0,
-   "active": 1,
-   "done": 773,
+   "active": 0,
+   "done": 774,
    "failed": 198,
    "blocked": 0
   }
  },
  "memory": {
   "ok": true,
-  "lines": 2233,
-  "valid": 2233
+  "lines": 2234,
+  "valid": 2234
  },
  "lesson_index": {
   "ok": true,
-  "count": 1166
+  "count": 1167
  },
  "audit": {
   "ok": true,
-  "rows": 20432,
+  "rows": 20433,
   "broken": []
  },
  "app": {
   "ok": true,
-  "warnings": [
-   "health_warming"
-  ]
+  "warnings": []
  },
  "ok": true
 }

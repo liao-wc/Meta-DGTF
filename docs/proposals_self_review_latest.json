@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796098677.8555658,
+ "ts": 1796099215.126945,
  "pending": 6,
  "pending_observations": 2,
  "total": 278,
@@ -27,14 +27,14 @@
  },
  "verdicts": {
   "human_review": 4,
-  "needs_controlled_eval": 2
+  "controlled_eval_registered": 2
  },
  "risks": {
   "medium": 6
  },
  "auto_fix_candidates": 0,
  "need_human": 4,
- "controlled_eval_registered": 0,
+ "controlled_eval_registered": 2,
  "items": [
   {
    "id": "prop-audit-026c5489a4",
@@ -46,7 +46,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796098677.7887921,
+   "reviewed_at": 1796099215.0122063,
    "source": "general"
   },
   {
@@ -59,7 +59,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796098677.7927308,
+   "reviewed_at": 1796099215.0187194,
    "source": "general"
   },
   {
@@ -72,7 +72,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796098677.7964282,
+   "reviewed_at": 1796099215.0236285,
    "source": "general"
   },
   {
@@ -85,7 +85,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796098677.8002408,
+   "reviewed_at": 1796099215.0281084,
    "source": "general"
   },
   {
@@ -93,15 +93,18 @@
    "title": "技术知识待复评：luanyujia-workbench/13-公开情报/DeepSeek-更新追踪.md at main · mashanglinyu/luanyujia-workbench",
    "origin": "agent_daemon_knowledge",
    "status": "pending",
-   "verdict": "needs_controlled_eval",
+   "verdict": "controlled_eval_registered",
    "risk": "medium",
    "auto_fix": false,
-   "reason": "评估项需要受控 A/B、样本量或外部数据；当前证据不足，直接改代码会把评估结论当成事实",
-   "next_action": "先设计离线/受控 A/B，记录成本、质量与失败边界，并登记到 docs/controlled_eval_register.json",
+   "reason": "评估项已登记离线 A/B（EXP-MODEL-UPGRADE-2026Q4，planned）；未完成前不改线上，样本不足不得外推",
+   "next_action": "按登记执行离线 A/B（成本/质量/失败边界见 EXP-MODEL-UPGRADE-2026Q4），截止 2026-12-31；完成后复核结论再决定是否落地",
    "triage": "evaluate",
    "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796098677.8190775,
+   "eval_experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+   "eval_status": "planned",
+   "eval_due_at": "2026-12-31",
+   "reviewed_at": 1796099215.0601308,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -109,19 +112,22 @@
    "title": "技术知识待复评：翻译模型目录核对（2026-09-12）",
    "origin": "agent_daemon_knowledge",
    "status": "pending",
-   "verdict": "needs_controlled_eval",
+   "verdict": "controlled_eval_registered",
    "risk": "medium",
    "auto_fix": false,
-   "reason": "评估项需要受控 A/B、样本量或外部数据；当前证据不足，直接改代码会把评估结论当成事实",
-   "next_action": "先设计离线/受控 A/B，记录成本、质量与失败边界，并登记到 docs/controlled_eval_register.json",
+   "reason": "评估项已登记离线 A/B（EXP-MODEL-UPGRADE-2026Q4，planned）；未完成前不改线上，样本不足不得外推",
+   "next_action": "按登记执行离线 A/B（成本/质量/失败边界见 EXP-MODEL-UPGRADE-2026Q4），截止 2026-12-31；完成后复核结论再决定是否落地",
    "triage": "evaluate",
    "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796098677.840679,
+   "eval_experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+   "eval_status": "planned",
+   "eval_due_at": "2026-12-31",
+   "reviewed_at": 1796099215.0980957,
    "source": "agent_daemon_knowledge"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1135.md",
- "report_written": false,
- "report_fingerprint": "968613e747daa81249f477eb12ed14098f9e86e4"
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1226.md",
+ "report_written": true,
+ "report_fingerprint": "c9af78031afcb98206b7009c17189a3c9cce9902"
 }
