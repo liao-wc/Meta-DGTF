@@ -116,6 +116,23 @@ def main() -> int:
     except Exception:
         pass
 
+    _rb_file = ROOT / "docs" / "reports" / "_sa_rollback_eval.md"
+    _rb_file.parent.mkdir(parents=True, exist_ok=True)
+    _rb_file.write_text("alpha 原值\n", encoding="utf-8")
+    _r1 = ask(sid, '把 docs/reports/_sa_rollback_eval.md 中的 "alpha" 改成 "beta"')
+    _r2 = ask(sid, '回滚 docs/reports/_sa_rollback_eval.md')
+    _rb_ok = bool(_r1.get("ok") and "已修改" in _r1.get("final", "")
+                  and _r2.get("ok") and "已回滚" in _r2.get("final", "")
+                  and "alpha" in _rb_file.read_text(encoding="utf-8"))
+    rows.append({"case": "file_rollback", "pass": _rb_ok, "expect": "beta→alpha",
+                 **(_r2 or {})})
+    print(("PASS " if _rb_ok else "FAIL ") + "file_rollback %.2fs %s/%s" % (
+        _r2.get("elapsed", 0), _r2.get("executor"), _r2.get("backend")), flush=True)
+    try:
+        _rb_file.unlink()
+    except Exception:
+        pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
