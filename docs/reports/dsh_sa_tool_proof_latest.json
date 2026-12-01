@@ -1,0 +1,28 @@
+{
+ "schema": "dgtf.dsh_sa_tool_proof.v2",
+ "ok": true,
+ "status": "verified",
+ "tool": "mcp__sa__sa_status",
+ "tool_call_ok": true,
+ "source": "desktop-gui-current-session",
+ "profile": "desktop",
+ "runtime": "dsh 0.2.2-rc.5",
+ "plugin": "@deepseek-ai/dsh-mcp-client@0.2.2-rc.5",
+ "patch_style": "insert",
+ "result_summary": {
+  "ok": true,
+  "feedback_runs": 920
+ },
+ "also_called": [
+  "mcp__sa__sa_next_actions"
+ ],
+ "headless_evidence": {
+  "session_id": "session-fb51e741-5360-4009-86e8-94a5ddb1d057",
+  "call_id": "call_00_qw7FFlFQ3EGBXIP5bJvL4837",
+  "tool": "mcp__sa__sa_status",
+  "is_error": false,
+  "facts_count": 247,
+  "decoded_frames": 12
+ },
+ "at": "2026-12-01T18:10:00"
+}

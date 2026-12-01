@@ -147,13 +147,34 @@ def _text(value) -> dict:
     return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False, indent=1)}]}
 
 
+def _app_version() -> str:
+    try:
+        import re as _re
+        txt = (ROOT / "dgtf_app" / "server.py").read_text(
+            encoding="utf-8", errors="replace")
+        m = _re.search(r"APP_VERSION\s*=\s*[\"']([^\"']+)", txt)
+        return m.group(1) if m else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _status() -> dict:
     try:
         from . import self_feedback
         from . import learning_agenda
+        from . import next_actions as _na
         facts = learning_agenda.get_facts().get("facts") or {}
+        _ver = _app_version()
+        _acts = _na.summary().get("actions") or []
+        _pending = [a for a in _acts
+                    if str(a.get("status")) in ("pending", "scheduled",
+                                                 "config_verified_tool_missing")]
         return {"ok": True, "feedback": self_feedback.status(),
-                "facts_count": len(facts), "app": "Meta-DGTF 2.16.71"}
+                "facts_count": len(facts),
+                "version": _ver, "app": "Meta-DGTF " + (_ver or "?"),
+                "pending_actions": len(_pending),
+                "next_actions": [{"id": a.get("id"), "status": a.get("status"),
+                                  "title": a.get("title")} for a in _acts[:10]]}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
 

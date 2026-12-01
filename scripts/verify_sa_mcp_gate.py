@@ -66,7 +66,7 @@ def main() -> int:
             proof = json.loads(TOOL_PROOF.read_text(encoding='utf-8'))
     except Exception:  # noqa: BLE001
         proof = {}
-    if not (proof.get('ok') is True and proof.get('tool') == 'sa_status'):
+    if not (proof.get('ok') is True and 'sa_status' in str(proof.get('tool') or '')):
         out = _app('config_verified_tool_unproven',
                    'DSH process/config verified; direct sa_status tool proof missing',
                    {'dsh_started_at': newest, 'approved_at': approved_at,

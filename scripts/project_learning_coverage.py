@@ -161,7 +161,8 @@ def main() -> int:
     try:
         if direct_p.is_file():
             _dp = json.loads(direct_p.read_text(encoding='utf-8'))
-            direct_ok = bool(_dp.get('ok')) and bool(_dp.get('tool') == 'sa_status')
+            _tool_name = str(_dp.get('tool') or '')
+            direct_ok = bool(_dp.get('ok')) and ('sa_status' in _tool_name)
     except Exception:  # noqa: BLE001
         direct_ok = False
     _blocked = False
