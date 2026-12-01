@@ -314,6 +314,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ast = _code_outline_task(t)
+    if _ast is not None:
+        return _ast
     _proj = _project_overview_task(t)
     if _proj is not None:
         return _proj
@@ -582,6 +585,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:设置|设为|赋值|改成|改为).*\.json.*(?:的|字段|键)"
     r"|(?:目录树|树状|结构|多大|大小|修改时间|更新时间)"
     r"|(?:介绍|简介|概况).*(?:项目|架构)"
+    r"|\.py.*(?:函数|类|方法|结构|大纲|接口|定义)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1718,3 +1722,41 @@ def _project_overview_task(text: str):
     return {"ok": True, "answer": body,
             "backend": "local_project", "detail": "project_overview",
             "path": "."}
+
+
+def _code_outline_task(text: str):
+    """AST outline of a Python file: classes, methods, functions."""
+    import ast
+    import re
+    t = str(text or "").strip()
+    if ".py" not in t:
+        return None
+    if not any(k in t for k in ("函数", "类", "方法", "大纲", "结构",
+                                "接口", "定义", "outline")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.py)", t)
+    if not mf:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_ast",
+                "error": "file_not_found:" + mf.group(1)}
+    try:
+        src = p.read_text(encoding="utf-8", errors="replace")
+        tree = ast.parse(src)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_ast",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    out = ["%s（%d 行）" % (p.name, src.count("\n") + 1)]
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            out.append("  def %s()  L%d" % (node.name, node.lineno))
+        elif isinstance(node, ast.ClassDef):
+            out.append("  class %s  L%d" % (node.name, node.lineno))
+            for sub in node.body:
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    out.append("    def %s()  L%d" % (sub.name, sub.lineno))
+    return {"ok": True, "answer": "\n".join(out)[:3000],
+            "backend": "local_ast", "detail": "code_outline",
+            "path": str(p.relative_to(_root())),
+            "count": len(out) - 1}

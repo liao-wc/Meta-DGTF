@@ -676,3 +676,18 @@ def test_project_overview_remote_detail(monkeypatch):
     r = co.try_local_task('请介绍一下这个项目的架构')
     assert r and r['ok'] and r['backend'] == 'local_project_remote'
     assert '架构解释' in r['answer']
+
+def test_code_outline_ast():
+    import uuid
+    name = '_outline_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('class A:\n    def m(self):\n        pass\n\ndef f():\n    pass\n',
+                   encoding='utf-8')
+    try:
+        r = co.try_local_task('列出 dgtf_memory/%s 的函数和类结构' % name)
+        assert r and r['ok'] and r['backend'] == 'local_ast'
+        assert 'class A' in r['answer'] and 'def m' in r['answer']
+        assert 'def f' in r['answer']
+    finally:
+        try: dst.unlink()
+        except Exception: pass
