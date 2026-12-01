@@ -585,3 +585,26 @@ def test_fs_meta_tree_size_mtime():
         except Exception: pass
         try: d.rmdir()
         except Exception: pass
+
+def test_long_question_timeout_budget(monkeypatch):
+    seen = {}
+    def fake(task, ctx, reg, planned=None):
+        seen['bt'] = ctx.get('backend_timeout_s')
+        chain = (planned or {}).get('chain') or []
+        if 'remote' in chain:
+            return {'ok': True,
+                    'answer': ('递归是函数在自身定义中调用自身的方法，'
+                               '必须有终止条件与规模递减，常用于树遍历与分治。'),
+                    'backend': 'remote', 'attempts': []}
+        return {'ok': False, 'backend': 'mission', 'attempts': []}
+    monkeypatch.setattr(co.bd, 'dispatch', fake)
+    monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
+    monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
+    monkeypatch.setattr(co, '_answer_self_check', lambda *a, **k: True)
+    q = ('请详细说明递归与迭代在可读性、性能、栈深限制、调试难度、'
+         '适用数据结构、工程实践、错误处理、可测试性和团队协作方面的差异，'
+         '并给出选择建议，同时结合真实项目中的代码示例和性能测试数据说明。')
+    assert len(q) >= 80
+    r = co.run_direct_chat(q, timeout=25)
+    assert r['ok']
+    assert seen['bt'] >= 35

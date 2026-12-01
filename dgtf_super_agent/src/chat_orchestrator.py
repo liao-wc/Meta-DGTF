@@ -105,11 +105,17 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     if bd.needs_tools(t) or bd.write_intent(t):
         return {"ok": False, "reason": "tool_task", "backend": ""}
     timeout = max(5.0, min(60.0, float(timeout or 25.0)))
+    # 长问题常需要更长的生成时间；否则 remote 恰好在 20s 超时，
+    # 用户会看到 DSH 兜底后的错误。动态放宽预算。
+    _long_q = len(t) >= 80
+    if _long_q:
+        timeout = max(timeout, 45.0)
+    _backend_timeout = 40.0 if _long_q else min(20.0, timeout)
     reg = build_registry({})
     # 长期记忆注入：只做背景，不作为答案；无命中不注入。带 TTL 缓存。
     _mem_block = _mem_cached(t)
     ctx = {"budget_mode": "balanced", "skip_balance_probe": True,
-           "backend_timeout_s": min(20.0, timeout), "allow_relay": True,
+           "backend_timeout_s": _backend_timeout, "allow_relay": True,
            "history": list(history or [])[-8:],
            "system_extra": _mem_block}
     p = bd.plan(t, ctx, reg)
