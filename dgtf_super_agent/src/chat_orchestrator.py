@@ -266,6 +266,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _sysinfo = _safe_system_info_task(t)
+    if _sysinfo is not None:
+        return _sysinfo
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
@@ -474,6 +477,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']?[A-Za-z_][\w\.]{2,80}"
     r"|(?:改成|改为|替换为|替换成).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:回滚|撤销|恢复).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
+    r"|(?:内存|CPU|处理器|磁盘|硬盘|进程数|多少进程|现在几点|当前时间|今天几号)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -858,3 +862,58 @@ def _safe_file_rollback_task(text: str):
             "backend": "local_edit", "detail": "rollback",
             "path": str(p.relative_to(_root())),
             "backup": str(src.relative_to(_root()))}
+
+def _safe_system_info_task(text: str):
+    """Answer real local machine-state questions deterministically."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    tl = t.lower()
+    if not t:
+        return None
+    if any(k in t for k in ("内存", "RAM", "ram")):
+        try:
+            import psutil
+            vm = psutil.virtual_memory()
+            gb = 1024.0 ** 3
+            return {"ok": True,
+                    "answer": "总内存 %.1f GB，可用 %.1f GB，使用率 %.0f%%。" % (
+                        vm.total / gb, vm.available / gb, vm.percent),
+                    "backend": "local_sys", "detail": "memory"}
+        except Exception:
+            return None
+    if any(k in t for k in ("CPU", "cpu", "处理器")):
+        try:
+            import psutil
+            pct = psutil.cpu_percent(interval=0.2)
+            return {"ok": True,
+                    "answer": "CPU 使用率 %.0f%%，逻辑核心 %d 个。" % (
+                        pct, psutil.cpu_count(logical=True) or 0),
+                    "backend": "local_sys", "detail": "cpu"}
+        except Exception:
+            return None
+    if any(k in t for k in ("磁盘", "硬盘", "disk")):
+        try:
+            import psutil
+            du = psutil.disk_usage(str(_root()))
+            gb = 1024.0 ** 3
+            return {"ok": True,
+                    "answer": "磁盘总容量 %.1f GB，已用 %.1f GB，可用 %.1f GB（使用率 %.0f%%）。" % (
+                        du.total / gb, du.used / gb, du.free / gb, du.percent),
+                    "backend": "local_sys", "detail": "disk"}
+        except Exception:
+            return None
+    if any(k in t for k in ("进程数", "多少进程", "几个进程")):
+        try:
+            import psutil
+            return {"ok": True, "answer": "当前进程数：%d。" % len(psutil.pids()),
+                    "backend": "local_sys", "detail": "processes"}
+        except Exception:
+            return None
+    if any(k in t for k in ("现在几点", "当前时间", "今天几号", "日期", "时间")):
+        if len(t) <= 40:
+            return {"ok": True,
+                    "answer": "当前时间：%s（Asia/Shanghai）。" % _t.strftime(
+                        "%Y-%m-%d %H:%M:%S"),
+                    "backend": "local_sys", "detail": "clock"}
+    return None

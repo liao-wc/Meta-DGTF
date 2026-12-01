@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.341"
+APP_VERSION = "2.16.343"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6591,7 +6591,13 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                                     "改成", "改为", "替换"))
         except Exception:
             _ctx_followup = False
-        if _ctx_followup:
+        _local_capable = False
+        try:
+            from dgtf_super_agent.src import chat_orchestrator as _co_cap
+            _local_capable = bool(_co_cap.can_local_task(text))
+        except Exception:
+            _local_capable = False
+        if _ctx_followup or _local_capable:
             _route = "local_tool"
             _set_phase("local_tool")
         else:
@@ -6605,6 +6611,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             from dgtf_super_agent.src import chat_orchestrator as _co_chat
             if ((not _route or _route == "chat")
                     and not _ctx_followup
+                    and not _local_capable
                     and not _bd_chat.needs_tools(text)
                     and not _bd_chat.write_intent(text)):
                 try:

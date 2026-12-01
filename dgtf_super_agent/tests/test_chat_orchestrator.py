@@ -252,3 +252,13 @@ def test_rollback_missing_backup():
 def test_rollback_rejects_outside_path():
     r = co.try_local_task('回滚 ../../etc/passwd')
     assert r is None or r.get('ok') is False
+
+def test_system_info_memory():
+    r = co.try_local_task('本机内存是多少？只回答内存信息')
+    assert r and r['ok'] and r['backend'] == 'local_sys'
+    assert 'GB' in r['answer']
+
+
+def test_system_info_clock():
+    r = co.try_local_task('现在几点了？')
+    assert r and r['ok'] and ':' in r['answer']

@@ -116,6 +116,11 @@ def main() -> int:
     except Exception:
         pass
 
+    run("system_memory", "本机内存是多少？只回答内存信息。",
+        lambda f: 'GB' in f, "内存")
+    run("system_clock", "现在几点了？只回答时间。",
+        lambda f: ':' in f, "时间")
+
     _rb_file = ROOT / "docs" / "reports" / "_sa_rollback_eval.md"
     _rb_file.parent.mkdir(parents=True, exist_ok=True)
     _rb_file.write_text("alpha 原值\n", encoding="utf-8")
