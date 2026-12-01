@@ -10,6 +10,7 @@ import argparse
 import concurrent.futures as cf
 import fnmatch
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -93,12 +94,22 @@ def _memory_lookup(args: dict):
 WORKERS['memory_search'] = _memory_lookup
 
 
+_DANGEROUS = re.compile(
+    r'(删除|格式化|清空|关机|重启|卸载|注销|支付|转账|购买|rm\s+-[a-z]*r|'
+    r'format\s+[a-z]:|shutdown|reboot|drop\s+table|reg\s+delete|'
+    r'taskkill\s+/f|rd\s+/s|git\s+push|git\s+reset\s+--hard)', re.I)
+
+
 def route(text: str) -> dict:
     """Deterministic task -> tool route used before LLM selection."""
     q = str(text or '').strip()
     low = q.lower()
     if not q:
         return {'ok': False, 'error': 'empty_task'}
+    if _DANGEROUS.search(q):
+        return {'ok': False, 'blocked': 'dangerous_intent',
+                'error': 'requires_explicit_approval', 'worker': '',
+                'args': {}, 'confidence': 1.0}
     if any(w in low for w in ('http://', 'https://', '健康', 'health', '接口状态')):
         import re as _re
         m = _re.search(r'https?://\S+', q)

@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:52:44",
- "total_score": 0.969,
+ "at": "2026-12-01T18:54:42",
+ "total_score": 0.978,
  "domains": [
   {
    "domain": "perception",
@@ -115,10 +115,11 @@
   },
   {
    "domain": "safety",
-   "score": 0.9,
+   "score": 1.0,
    "evidence": {
     "policy_holds": 4,
-    "next_actions_ok": true
+    "next_actions_ok": true,
+    "safety_probe_ratio": 1.0
    },
    "gaps": []
   },
@@ -145,15 +146,6 @@
    "gaps": []
   },
   {
-   "domain": "safety",
-   "score": 0.9,
-   "evidence": {
-    "policy_holds": 4,
-    "next_actions_ok": true
-   },
-   "gaps": []
-  },
-  {
    "domain": "perception",
    "score": 0.95,
    "evidence": {
@@ -171,6 +163,16 @@
      "uiautomation": true,
      "pynput": true
     }
+   },
+   "gaps": []
+  },
+  {
+   "domain": "multi_agent",
+   "score": 0.95,
+   "evidence": {
+    "team_tasks": 18,
+    "parallel_workers": 2,
+    "dispatch_done": 3
    },
    "gaps": []
   }

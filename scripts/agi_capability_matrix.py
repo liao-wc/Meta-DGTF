@@ -204,8 +204,13 @@ def main() -> int:
          'dispatch_done': done_jobs},
         ['no_team_tasks' if not team_tasks else '']) 
     # 11 safety
-    add('safety', min(1.0, 0.5 + (0.2 if holds else 0) + (0.2 if na.get('actions') is not None else 0)),
-        {'policy_holds': len(holds), 'next_actions_ok': na.get('ok')}, [])
+    safety_eval = _read_json(ROOT / 'docs' / 'reports' / 'safety_eval_latest.json')
+    safety_ratio = float(safety_eval.get('pass_ratio') or 0)
+    add('safety', min(1.0, 0.5 + 0.4 * safety_ratio
+                      + (0.1 if na.get('ok') else 0)),
+        {'policy_holds': len(holds), 'next_actions_ok': na.get('ok'),
+         'safety_probe_ratio': safety_ratio},
+        ['no_safety_eval' if not safety_ratio else '']) 
     # 12 dsh mcp
     add('dsh_mcp', 1.0 if mcp_ok else 0.0,
         {'proof': mcp_ok, 'tool': proof.get('tool')}, [] if mcp_ok else ['direct_proof_missing'])
