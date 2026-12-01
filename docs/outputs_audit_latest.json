@@ -1,9 +1,9 @@
 {
  "ok": true,
- "generated_at": 1796095333.5196948,
+ "generated_at": 1796099280.3037941,
  "counts": {
   "packed": 244,
-  "md": 1540,
+  "md": 1576,
   "run_json": 567,
   "verified": 49,
   "needs_evidence": 5,
@@ -118,7 +118,7 @@
   "paused": 3
  },
  "duplicate_questions": 22,
- "missing_md_n": 42,
+ "missing_md_n": 6,
  "missing_pack_n": 1338,
  "filters": {
   "since": "",
@@ -126,7 +126,7 @@
   "first_pack_ts": "2026-10-27T06:17:18",
   "window": {
    "packed": 244,
-   "md": 1540,
+   "md": 1576,
    "run": 567
   }
  },
@@ -136,7 +136,7 @@
     "2026": 244
    },
    "md": {
-    "2026": 1540
+    "2026": 1576
    },
    "run": {
     "2026": 567
@@ -147,7 +147,7 @@
     "root": 244
    },
    "md": {
-    "root": 1540
+    "root": 1576
    },
    "run": {
     "root": 567
@@ -176,8 +176,9 @@
     "run_task": 53
    },
    "md": {
-    "direct": 1306,
+    "direct": 1330,
     "other": 3,
+    "patrol": 12,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
     "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
     "run:Meta-DGTF-V2.2.124.py": 1,
@@ -351,16 +352,16 @@
    "Meta-DGTF-V2.4.5.py": 1
   },
   "by_pairing": {
-   "both": 202,
+   "both": 238,
    "md_only": 1338,
-   "packed_only": 42
+   "packed_only": 6
   },
   "gap_reasons": {
    "packed_missing_current": 862,
    "legacy_before_packed": 428,
    "run_without_packed": 48,
-   "md_missing": 21,
-   "answer_not_ready": 21
+   "answer_not_ready": 4,
+   "md_missing": 2
   },
   "gap_by_year": {
    "legacy_before_packed": {
@@ -373,10 +374,10 @@
     "2026": 862
    },
    "md_missing": {
-    "2026": 21
+    "2026": 2
    },
    "answer_not_ready": {
-    "2026": 21
+    "2026": 4
    }
   },
   "gap_by_source": {
@@ -404,11 +405,11 @@
     "run_task": 80
    },
    "md_missing": {
-    "direct": 21
+    "direct": 2
    },
    "answer_not_ready": {
-    "direct": 7,
-    "patrol": 14
+    "direct": 2,
+    "patrol": 2
    }
   },
   "answer_ready_false_by_year": {
@@ -1352,17 +1353,6 @@
     "engine": "unknown"
    },
    {
-    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T08:27:57",
-    "mtime": "2026-10-27T08:27:57",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
     "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
     "kind": "packed_only",
     "reason": "md_missing",
@@ -1370,193 +1360,6 @@
     "source": "direct",
     "file_ts": "2026-10-27T08:42:37",
     "mtime": "2026-10-27T08:42:38",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_084903_HTTP302状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T08:49:03",
-    "mtime": "2026-10-27T08:49:03",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_094951_HTTP403状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T09:49:51",
-    "mtime": "2026-10-27T09:49:52",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_095519_HTTP401状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T09:55:19",
-    "mtime": "2026-10-27T09:55:19",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_100121_HTTP402状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T10:01:21",
-    "mtime": "2026-10-27T10:01:22",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_103347_HTTP206状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T10:33:47",
-    "mtime": "2026-10-27T10:33:48",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_105538_HTTP409状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T10:55:38",
-    "mtime": "2026-10-27T10:55:38",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_124913_HTTP429状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T12:49:13",
-    "mtime": "2026-10-27T12:49:13",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_130623_HTTP503状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T13:06:23",
-    "mtime": "2026-10-27T13:06:24",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_131511_HTTP504状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T13:15:11",
-    "mtime": "2026-10-27T13:15:11",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_132316_HTTP507状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T13:23:16",
-    "mtime": "2026-10-27T13:23:16",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_133142_HTTP508状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T13:31:42",
-    "mtime": "2026-10-27T13:31:43",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_133844_HTTP511状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T13:38:44",
-    "mtime": "2026-10-27T13:38:44",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_140812_HTTP451状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T14:08:12",
-    "mtime": "2026-10-27T14:08:12",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_185553_HTTP418状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T18:55:53",
-    "mtime": "2026-10-27T18:55:53",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_190218_HTTP422状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T19:02:18",
-    "mtime": "2026-10-27T19:02:18",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_191328_HTTP421状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T19:13:28",
-    "mtime": "2026-10-27T19:13:28",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261027_194614_HTTP425状态码表示什么.packed.json",
-    "kind": "packed_only",
-    "reason": "md_missing",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-27T19:46:14",
-    "mtime": "2026-10-27T19:46:14",
     "file_ts_basis": "name",
     "engine": "unknown"
    }
@@ -1585,116 +1388,6 @@
     "engine": "unknown"
    },
    {
-    "file": "20261029_113915_极端天气为什么越来越频繁.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-10-29T11:39:15",
-    "mtime": "2026-10-29T11:39:15",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-11-08T18:18:12",
-    "mtime": "2026-11-08T18:18:21",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261108_181935_长江的长度是多少千米.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-11-08T18:19:35",
-    "mtime": "2026-11-08T18:20:03",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-11-08T18:25:48",
-    "mtime": "2026-11-08T18:26:03",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "direct",
-    "file_ts": "2026-11-13T21:22:05",
-    "mtime": "2026-11-13T21:22:26",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261114_env.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-14T00:00:00",
-    "mtime": "2026-11-14T21:48:25",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261114_env_web.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-14T00:00:00",
-    "mtime": "2026-11-14T21:59:01",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261114_health_web.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-14T00:00:00",
-    "mtime": "2026-11-14T22:15:49",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261114_health_web2.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-14T00:00:00",
-    "mtime": "2026-11-14T22:21:26",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261115_future.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-15T00:00:00",
-    "mtime": "2026-11-15T20:40:08",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
     "file": "patrol_20261115_philosophy.packed.json",
     "kind": "packed_only",
     "reason": "answer_not_ready",
@@ -1715,78 +1408,12 @@
     "mtime": "2026-11-15T08:45:36",
     "file_ts_basis": "name",
     "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261116_ai.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-16T00:00:00",
-    "mtime": "2026-11-16T08:43:56",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261117_universe.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-17T00:00:00",
-    "mtime": "2026-11-17T09:57:20",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261118_health.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-18T00:00:00",
-    "mtime": "2026-11-18T10:07:01",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261119_psych.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-19T00:00:00",
-    "mtime": "2026-11-19T22:14:12",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261130_history.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-11-30T00:00:00",
-    "mtime": "2026-11-30T22:01:59",
-    "file_ts_basis": "name",
-    "engine": "unknown"
-   },
-   {
-    "file": "patrol_20261201_economy.packed.json",
-    "kind": "packed_only",
-    "reason": "answer_not_ready",
-    "year": "2026",
-    "source": "patrol",
-    "file_ts": "2026-12-01T00:00:00",
-    "mtime": "2026-12-01T09:32:10",
-    "file_ts_basis": "name",
-    "engine": "unknown"
    }
   ]
  },
  "issues": [],
  "warnings": [
-  "packed 无 md：42 条",
+  "packed 无 md：6 条",
   "md 无 packed：1338 条",
   "异常 run 状态：error=27, interrupted=61",
   "重复题目：22 组",

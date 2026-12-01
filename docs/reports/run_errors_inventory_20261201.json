@@ -1,0 +1,155 @@
+{
+ "total": 88,
+ "by_kind": [
+  [
+   [
+    "interrupted",
+    "服务中断（进程异常退出 / 重启），本任务未正常收尾"
+   ],
+   61
+  ],
+  [
+   [
+    "error",
+    "引擎退出码 1"
+   ],
+   15
+  ],
+  [
+   [
+    "error",
+    "引擎退出码 2"
+   ],
+   11
+  ],
+  [
+   [
+    "error",
+    "引擎退出码 4294967295"
+   ],
+   1
+  ]
+ ],
+ "samples": [
+  {
+   "file": "20261010_124835_20261010_124830_f449fc.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261010_125350_20261010_125346_13ca17.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261010_234932_20261010_234925_b23472.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261010_235020_20261010_235017_7e8f8f.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261012_084327_97cdef.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261021_123026_209016.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261025_055029_f30390.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261025_161911_443aba.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261026_141111_3fe84b.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261027_201728_84ff3f.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261027_204439_ce3b45.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261027_204456_0e9ece.run.json",
+   "status": "error",
+   "error": "引擎退出码 1",
+   "rc": 1
+  },
+  {
+   "file": "20261027_210638_91c734.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261029_200046_583a5f.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261029_200047_ba8718.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261030_033140_e95d09.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261030_035938_a246dc.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261030_040332_932fd4.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261103_130229_3d96d1.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  },
+  {
+   "file": "20261104_153132_97ed06.run.json",
+   "status": "interrupted",
+   "error": "服务中断（进程异常退出 / 重启），本任务未正常收尾",
+   "rc": null
+  }
+ ]
+}
