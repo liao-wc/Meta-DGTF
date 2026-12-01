@@ -156,6 +156,23 @@ def main() -> int:
     try: _w_file.unlink()
     except Exception: pass
 
+    _me_a = ROOT / "docs" / "reports" / "_sa_me_a.md"
+    _me_b = ROOT / "docs" / "reports" / "_sa_me_b.md"
+    _me_a.parent.mkdir(parents=True, exist_ok=True)
+    _me_a.write_text("alpha A\n", encoding="utf-8")
+    _me_b.write_text("alpha B\n", encoding="utf-8")
+    _rme = ask(sid, '把 docs/reports/_sa_me_a.md 和 docs/reports/_sa_me_b.md 中的 "alpha" 改成 "beta"')
+    _me_ok = bool(_rme.get("ok")
+                  and _me_a.read_text(encoding="utf-8").startswith("beta")
+                  and _me_b.read_text(encoding="utf-8").startswith("beta"))
+    rows.append({"case": "multi_file_edit", "pass": _me_ok, "expect": "both beta",
+                 **(_rme or {})})
+    print(("PASS " if _me_ok else "FAIL ") + "multi_file_edit %.2fs %s/%s" % (
+        _rme.get("elapsed", 0), _rme.get("executor"), _rme.get("backend")), flush=True)
+    for _f in (_me_a, _me_b):
+        try: _f.unlink()
+        except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

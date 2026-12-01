@@ -278,6 +278,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _rb = _safe_file_rollback_task(t)
     if _rb is not None:
         return _rb
+    _medit = _multi_file_edit_task(t)
+    if _medit is not None:
+        return _medit
     _edit = _safe_file_edit_task(t)
     if _edit is not None:
         return _edit
@@ -988,3 +991,66 @@ def _safe_file_write_task(text: str):
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "backend": "local_edit",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+
+def _multi_file_edit_task(text: str):
+    """Exact replace across 2+ files with per-file backup and all-or-nothing."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t or not any(k in t for k in ("改成", "改为", "替换为", "替换成")):
+        return None
+    raws = re.findall(
+        r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))", t)
+    seen = []
+    for r in raws:
+        if r not in seen:
+            seen.append(r)
+    if len(seen) < 2:
+        return None
+    quoted = re.findall(r"[\"“'']([^\"“”'']{1,200})[\"“”'']", t)
+    if len(quoted) < 2:
+        return None
+    old, new = quoted[0], quoted[1]
+    if not old or old == new:
+        return {"ok": False, "backend": "local_edit", "error": "invalid_oldnew"}
+    plans = []
+    for r in seen:
+        p = _safe_path(r)
+        if p is None or not p.is_file():
+            return {"ok": False, "backend": "local_edit",
+                    "error": "file_not_found:" + r}
+        try:
+            txt = p.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "backend": "local_edit",
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:100])}
+        n = txt.count(old)
+        if n != 1:
+            return {"ok": False, "backend": "local_edit",
+                    "error": "old_not_unique:%s:%d" % (p.name, n)}
+        plans.append((p, txt))
+    bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+    bdir.mkdir(parents=True, exist_ok=True)
+    done = []
+    try:
+        for p, txt in plans:
+            bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+            bak.write_text(txt, encoding="utf-8")
+            p.write_text(txt.replace(old, new, 1), encoding="utf-8")
+            done.append((p, bak))
+    except Exception as exc:  # noqa: BLE001
+        for p, bak in done:
+            try:
+                p.write_text(bak.read_text(encoding="utf-8", errors="replace"),
+                             encoding="utf-8")
+            except Exception:
+                pass
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120]),
+                "rolled_back": True}
+    lines = ["已修改 %s：%s → %s（1 处）" % (p.name, old, new)
+             for p, _ in done]
+    return {"ok": True, "answer": "；".join(lines),
+            "backend": "local_edit", "detail": "multi_file_edit",
+            "files": [str(p.relative_to(_root())) for p, _ in done],
+            "backups": [str(b.relative_to(_root())) for _, b in done]}

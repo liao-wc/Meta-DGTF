@@ -290,3 +290,37 @@ def test_file_create_no_overwrite():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_multi_file_edit():
+    import uuid
+    a = co._root() / 'dgtf_memory' / ('_mf_a_%s.md' % uuid.uuid4().hex[:8])
+    b = co._root() / 'dgtf_memory' / ('_mf_b_%s.md' % uuid.uuid4().hex[:8])
+    a.write_text('alpha A\n', encoding='utf-8')
+    b.write_text('alpha B\n', encoding='utf-8')
+    try:
+        r = co.try_local_task(
+            '把 dgtf_memory/%s 和 dgtf_memory/%s 中的 "alpha" 改成 "beta"' % (a.name, b.name))
+        assert r and r['ok'] and r['detail'] == 'multi_file_edit'
+        assert a.read_text(encoding='utf-8').startswith('beta')
+        assert b.read_text(encoding='utf-8').startswith('beta')
+    finally:
+        for f in (a, b):
+            try: f.unlink()
+            except Exception: pass
+
+
+def test_multi_file_edit_all_or_nothing():
+    import uuid
+    a = co._root() / 'dgtf_memory' / ('_mf_a_%s.md' % uuid.uuid4().hex[:8])
+    b = co._root() / 'dgtf_memory' / ('_mf_b_%s.md' % uuid.uuid4().hex[:8])
+    a.write_text('alpha A\n', encoding='utf-8')
+    b.write_text('alpha alpha B\n', encoding='utf-8')
+    try:
+        r = co.try_local_task(
+            '把 dgtf_memory/%s 和 dgtf_memory/%s 中的 "alpha" 改成 "beta"' % (a.name, b.name))
+        assert r and r['ok'] is False
+        assert a.read_text(encoding='utf-8').startswith('alpha')
+    finally:
+        for f in (a, b):
+            try: f.unlink()
+            except Exception: pass
