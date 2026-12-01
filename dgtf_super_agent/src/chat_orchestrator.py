@@ -269,6 +269,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _rb = _safe_file_rollback_task(t)
+    if _rb is not None:
+        return _rb
     _edit = _safe_file_edit_task(t)
     if _edit is not None:
         return _edit
@@ -470,6 +473,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:查找|找出|搜索)\s*[：:]?\s*[\"']?[\w./\-]+\.(?:md|py|json|txt|yaml|yml)"
     r"|(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']?[A-Za-z_][\w\.]{2,80}"
     r"|(?:改成|改为|替换为|替换成).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
+    r"|(?:回滚|撤销|恢复).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -820,3 +824,37 @@ def _multi_file_summary(text: str):
     return {"ok": True, "answer": ans, "backend": "local_file_remote",
             "detail": "multi_file_summary",
             "files": [p.name for p in files]}
+
+def _safe_file_rollback_task(text: str):
+    """Restore the newest backup for an explicitly named file."""
+    import re
+    t = str(text or "").strip()
+    if not any(k in t for k in ("回滚", "撤销", "恢复")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))", t)
+    if not mf:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None:
+        return None
+    bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+    if not bdir.is_dir():
+        return {"ok": False, "backend": "local_edit", "error": "no_backups"}
+    cands = sorted([x for x in bdir.iterdir()
+                    if x.is_file() and x.name.endswith("_" + p.name)],
+                   key=lambda x: x.stat().st_mtime, reverse=True)
+    if not cands:
+        return {"ok": False, "backend": "local_edit",
+                "error": "no_backup_for:" + p.name}
+    src = cands[0]
+    try:
+        data = src.read_text(encoding="utf-8", errors="replace")
+        p.write_text(data, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已回滚 %s 到备份 %s" % (p.name, src.name),
+            "backend": "local_edit", "detail": "rollback",
+            "path": str(p.relative_to(_root())),
+            "backup": str(src.relative_to(_root()))}

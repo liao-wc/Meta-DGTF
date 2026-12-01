@@ -227,3 +227,28 @@ def test_multi_step_parallel_local():
     r = co.try_local_task('统计项目根目录下 .py 文件数量；读取 README.md 第一行标题')
     assert r and r['ok'] and r['backend'] == 'local_multi'
     assert 'Meta-DGTF' in r['answer']
+
+def test_file_edit_rollback():
+    import uuid
+    name = '_edit_rb_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('alpha 原值\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 中的 "alpha" 改成 "beta"' % name)
+        assert r and r['ok']
+        assert dst.read_text(encoding='utf-8').startswith('beta')
+        r2 = co.try_local_task('回滚 dgtf_memory/%s' % name)
+        assert r2 and r2['ok'] and r2['detail'] == 'rollback'
+        assert dst.read_text(encoding='utf-8').startswith('alpha')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+def test_rollback_missing_backup():
+    r = co.try_local_task('回滚 dgtf_memory/no_such_backup_xyz.md')
+    assert r is None or r.get('ok') is False
+
+
+def test_rollback_rejects_outside_path():
+    r = co.try_local_task('回滚 ../../etc/passwd')
+    assert r is None or r.get('ok') is False
