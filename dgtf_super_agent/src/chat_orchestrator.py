@@ -272,6 +272,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _gen = _safe_generate_file_task(t)
+    if _gen is not None:
+        return _gen
     _ln = _safe_line_edit_task(t)
     if _ln is not None:
         return _ln
@@ -489,6 +492,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:内存|CPU|处理器|磁盘|硬盘|进程数|多少进程|现在几点|当前时间|今天几号)"
     r"|(?:新建|创建|追加).*[\w./\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|log|csv)"
     r"|第\s*\d+\s*行.*(?:改成|改为|替换|插入|添加).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
+    r"|(?:写|生成|起草|撰写|整理).*(?:保存|写入|写到|保存到|新建|输出到).*\.(?:md|txt|json|py|yaml|yml|csv)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1113,3 +1117,48 @@ def _safe_line_edit_task(text: str):
             "backend": "local_edit", "detail": "line_edit",
             "path": str(p.relative_to(_root())),
             "backup": str(bak.relative_to(_root()))}
+
+def _safe_generate_file_task(text: str):
+    """Ask remote to produce content, then write it to a workspace file."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t:
+        return None
+    if not any(k in t for k in ("写", "生成", "起草", "撰写", "整理")):
+        return None
+    if not any(k in t for k in ("保存", "写入", "写到", "保存到", "新建", "输出到")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|csv))", t)
+    if not mf:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None:
+        return {"ok": False, "backend": "local_file_gen",
+                "error": "path_outside_workspace"}
+    prompt = ("请完成用户请求，只输出要写入文件的正文，不要解释过程。\n\n"
+              "用户请求：" + t)
+    body = _direct_remote_answer(prompt, max_tokens=1200, timeout=30.0)
+    if not body:
+        return {"ok": False, "backend": "local_file_gen",
+                "error": "content_generation_failed"}
+    backup = ""
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists():
+            bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+            bdir.mkdir(parents=True, exist_ok=True)
+            bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+            bak.write_text(p.read_text(encoding="utf-8", errors="replace"),
+                           encoding="utf-8")
+            backup = str(bak.relative_to(_root()))
+        p.write_text(body if body.endswith("\n") else body + "\n",
+                     encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_file_gen",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已生成并保存 %s（%d 字符）%s" % (
+                p.name, len(body), ("；备份 " + backup) if backup else ""),
+            "backend": "local_file_gen", "detail": "generate_and_save",
+            "path": str(p.relative_to(_root())), "backup": backup}

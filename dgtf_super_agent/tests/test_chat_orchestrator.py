@@ -339,3 +339,18 @@ def test_line_edit_replace_and_insert():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_generate_and_save(monkeypatch):
+    monkeypatch.setattr(co, '_direct_remote_answer',
+                        lambda prompt, **k: '这是生成的内容。')
+    import uuid
+    name = '_gen_test_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    try:
+        r = co.try_local_task('写一段关于SA的介绍，保存到 dgtf_memory/%s' % name)
+        assert r and r['ok'] and r['backend'] == 'local_file_gen'
+        assert '生成的内容' in dst.read_text(encoding='utf-8')
+        assert r.get('path')
+    finally:
+        try: dst.unlink()
+        except Exception: pass

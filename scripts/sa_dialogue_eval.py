@@ -185,6 +185,20 @@ def main() -> int:
     try: _ln_file.unlink()
     except Exception: pass
 
+    _gen_file = ROOT / "docs" / "reports" / "_sa_gen_eval.md"
+    try:
+        if _gen_file.exists(): _gen_file.unlink()
+    except Exception: pass
+    _rgen = ask(sid, '写一段关于SA的三句话介绍，保存到 docs/reports/_sa_gen_eval.md')
+    _gen_txt = _gen_file.read_text(encoding="utf-8") if _gen_file.exists() else ""
+    _gen_ok = bool(_rgen.get("ok") and len(_gen_txt.strip()) >= 10)
+    rows.append({"case": "generate_and_save", "pass": _gen_ok,
+                 "expect": "remote content + local write", **(_rgen or {})})
+    print(("PASS " if _gen_ok else "FAIL ") + "generate_and_save %.2fs %s/%s" % (
+        _rgen.get("elapsed", 0), _rgen.get("executor"), _rgen.get("backend")), flush=True)
+    try: _gen_file.unlink()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
