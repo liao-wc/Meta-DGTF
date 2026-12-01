@@ -1,0 +1,169 @@
+{
+ "schema": "dgtf.project_knowledge_coverage.v1",
+ "at": "2026-12-01T13:41:44",
+ "knowledge_rows": 169,
+ "domains": {
+  "engine": {
+   "count": 99,
+   "ok": true,
+   "triage_counts": {
+    "null": 3,
+    "already_applied": 12,
+    "observe": 75,
+    "evaluate": 9
+   }
+  },
+  "app": {
+   "count": 103,
+   "ok": true,
+   "triage_counts": {
+    "null": 3,
+    "already_applied": 5,
+    "observe": 90,
+    "evaluate": 5
+   }
+  },
+  "scripts": {
+   "count": 85,
+   "ok": true,
+   "triage_counts": {
+    "null": 4,
+    "already_applied": 5,
+    "observe": 72,
+    "evaluate": 4
+   }
+  },
+  "docs": {
+   "count": 59,
+   "ok": true,
+   "triage_counts": {
+    "null": 1,
+    "already_applied": 4,
+    "observe": 51,
+    "evaluate": 3
+   }
+  },
+  "artifacts": {
+   "count": 40,
+   "ok": true,
+   "triage_counts": {
+    "null": 3,
+    "already_applied": 4,
+    "observe": 30,
+    "evaluate": 3
+   }
+  },
+  "execution_backends": {
+   "count": 32,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 2,
+    "observe": 26,
+    "evaluate": 2
+   }
+  },
+  "dsh_mcp": {
+   "count": 108,
+   "ok": true,
+   "triage_counts": {
+    "null": 4,
+    "already_applied": 13,
+    "observe": 84,
+    "evaluate": 7
+   }
+  },
+  "ui_api": {
+   "count": 100,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 8,
+    "observe": 84,
+    "evaluate": 6
+   }
+  },
+  "conversation": {
+   "count": 50,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 1,
+    "observe": 44,
+    "evaluate": 3
+   }
+  },
+  "guard": {
+   "count": 25,
+   "ok": true,
+   "triage_counts": {
+    "null": 1,
+    "already_applied": 7,
+    "observe": 17
+   }
+  },
+  "xiaosa": {
+   "count": 53,
+   "ok": true,
+   "triage_counts": {
+    "null": 1,
+    "already_applied": 4,
+    "observe": 47,
+    "evaluate": 1
+   }
+  },
+  "learning": {
+   "count": 67,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 4,
+    "observe": 57,
+    "evaluate": 4
+   }
+  },
+  "feedback": {
+   "count": 40,
+   "ok": true,
+   "triage_counts": {
+    "null": 1,
+    "already_applied": 3,
+    "observe": 33,
+    "evaluate": 3
+   }
+  },
+  "iteration": {
+   "count": 30,
+   "ok": true,
+   "triage_counts": {
+    "already_applied": 3,
+    "observe": 25,
+    "evaluate": 2
+   }
+  },
+  "security": {
+   "count": 42,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 3,
+    "observe": 35,
+    "evaluate": 2
+   }
+  },
+  "data": {
+   "count": 78,
+   "ok": true,
+   "triage_counts": {
+    "null": 2,
+    "already_applied": 4,
+    "observe": 68,
+    "evaluate": 4
+   }
+  }
+ },
+ "covered": 16,
+ "total": 16,
+ "missing": [],
+ "coverage_ratio": 1.0
+}
