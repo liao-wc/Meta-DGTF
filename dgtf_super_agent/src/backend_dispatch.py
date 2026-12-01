@@ -212,15 +212,22 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     usable = []
     _excluded = {str(x) for x in (c.get("exclude_backends") or [])
                  if str(x)}
+    _low_bal = bool(c.get("low_balance"))
     for b in registry.all():
         ok, why = b.available(c)
         if b.name in _excluded:
             unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
             continue
         if ok:
+            if _low_bal and _cost(b) >= COST_PAID:
+                unavailable.append({"name": b.name,
+                                    "why": "low_balance_paid_blocked"})
+                continue
             usable.append(b)
         else:
             unavailable.append({"name": b.name, "why": str(why or "不可用")})
+    if _low_bal:
+        reasons.append("低余额保护：已排除按token计费的付费后端")
 
     # 显式指定：只跑它一个，不偷偷降级到别的（用户要确定性时不能换后端）
     want = str(c.get("backend") or "").strip()

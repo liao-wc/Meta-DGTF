@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.279"
+APP_VERSION = "2.16.280"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8698,6 +8698,16 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     except Exception:
         pass
     _ctx["session_id"] = _sid
+    # 低余额保护：低于¥2时强制本地优先并禁止付费后端。
+    try:
+        _bal_ur = runner.current_balance()
+        if _bal_ur is not None:
+            _ctx["balance_cny"] = float(_bal_ur)
+            if float(_bal_ur) < 2.0:
+                _ctx["low_balance"] = True
+                _ctx.setdefault("budget_mode", "local_first")
+    except Exception:  # noqa: BLE001
+        pass
     # 确定性算术：在任何后端/路由前直答，避免 mission/云端误路由与花费。
     try:
         from dgtf_app.task_fast_lane import answer as _fast_ans_u
