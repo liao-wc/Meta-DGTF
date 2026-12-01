@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.352"
+APP_VERSION = "2.16.353"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6697,6 +6697,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             _lt = _co_local.try_local_task(_tt)
             if _lt and _lt.get("ok"):
                 try:
+                    from dgtf_super_agent.src import tool_audit as _ta_ok
+                    _ta_ok.append(local_sid, text, _lt)
+                except Exception:
+                    pass
+                try:
                     import re as _re_ctx2
                     _mctx = _re_ctx2.search(
                         r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))",
@@ -6736,6 +6741,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     pass
                 return
             if _lt is not None and not _lt.get("ok"):
+                try:
+                    from dgtf_super_agent.src import tool_audit as _ta_err
+                    _ta_err.append(local_sid, text, _lt)
+                except Exception:
+                    pass
                 _err = str(_lt.get("error") or "unknown")
                 _m = {
                     "file_not_found": "文件不存在",
@@ -25820,6 +25830,20 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cfg:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cfg)}, 500)
+        if p == "/api/agent/tool_audit":
+            try:
+                from dgtf_super_agent.src import tool_audit as _ta_api
+                from urllib.parse import parse_qs as _pq
+                _lim = 50
+                try:
+                    _lim = int((_pq(urlparse(self.path).query).get(
+                        "limit") or ["50"])[0])
+                except Exception:
+                    _lim = 50
+                return self._json({"ok": True,
+                                   "items": _ta_api.recent(limit=_lim)})
+            except Exception as _e_ta:
+                return self._json({"ok": False, "error": str(_e_ta)[:200]})
         if p == "/api/agent/orchestrator/status":
             try:
                 from dgtf_super_agent.src import sa_orchestrator as _orch_st
