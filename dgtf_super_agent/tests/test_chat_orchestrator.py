@@ -354,3 +354,27 @@ def test_generate_and_save(monkeypatch):
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_run_pytest_local():
+    import uuid
+    name = '_sa_test_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('def test_ok():\n    assert True\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('运行 pytest dgtf_memory/%s -q' % name)
+        assert r and r['ok'] and 'passed' in (r.get('answer') or '')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+def test_run_pytest_with_chinese_suffix():
+    import uuid
+    name = '_sa_test2_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('def test_ok():\n    assert True\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('运行 pytest dgtf_memory/%s -q 并报告结果。' % name)
+        assert r and r['ok'] and 'passed' in (r.get('answer') or '')
+    finally:
+        try: dst.unlink()
+        except Exception: pass

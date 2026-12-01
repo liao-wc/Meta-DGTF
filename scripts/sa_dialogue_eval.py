@@ -199,6 +199,18 @@ def main() -> int:
     try: _gen_file.unlink()
     except Exception: pass
 
+    _pt_file = ROOT / "dgtf_memory" / "_sa_eval_test.py"
+    _pt_file.parent.mkdir(parents=True, exist_ok=True)
+    _pt_file.write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    _rpt = ask(sid, '运行 pytest dgtf_memory/_sa_eval_test.py -q 并报告结果。')
+    _pt_ok = bool(_rpt.get("ok") and "passed" in (_rpt.get("final") or ""))
+    rows.append({"case": "run_pytest", "pass": _pt_ok, "expect": "passed",
+                 **(_rpt or {})})
+    print(("PASS " if _pt_ok else "FAIL ") + "run_pytest %.2fs %s/%s" % (
+        _rpt.get("elapsed", 0), _rpt.get("executor"), _rpt.get("backend")), flush=True)
+    try: _pt_file.unlink()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

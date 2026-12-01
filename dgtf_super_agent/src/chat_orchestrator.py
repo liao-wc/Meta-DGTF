@@ -401,8 +401,10 @@ def _safe_command_task(text: str):
     m = re.search(r"(?:运行|执行|跑一下)\s*[:：]?\s*[\"']([^\"']{2,300})[\"']", t)
     cmd = m.group(1).strip() if m else ""
     if not cmd:
-        mg = re.search(r"(?:运行|执行|跑一下)\s+((?:git|python)\s+[^，。；\n]{2,200})", t)
+        mg = re.search(r"(?:运行|执行|跑一下)\s+((?:(?:git|python|pytest)\s+)[^，。；\n]{2,200})", t)
         cmd = mg.group(1).strip() if mg else ""
+    # 用户常把“并报告结果/然后总结”接在命令后面：只保留 ASCII 命令部分。
+    cmd = re.sub(r"[\u4e00-\u9fff].*$", "", str(cmd or "")).strip()
     if not cmd or any(ch in cmd for ch in (";", "&", "|", ">", "<", "$", "\n")):
         return None
     try:
@@ -432,6 +434,19 @@ def _safe_command_task(text: str):
         if script is None or not script.is_file() or script.suffix != ".py":
             return None
         run = [_sys.executable, str(script)]
+    elif exe in ("pytest", "py.test"):
+        target = None
+        flags = []
+        for a in argv[1:]:
+            if a in ("-q", "-x", "-v", "--maxfail=1", "--tb=short"):
+                flags.append(a)
+            elif not a.startswith("-") and target is None:
+                target = _safe_path(a)
+            else:
+                return None
+        if target is None or not target.exists():
+            return None
+        run = [_sys.executable, "-m", "pytest", str(target)] + flags
     else:
         return None
     try:
@@ -482,6 +497,8 @@ def _mem_cached(text: str) -> str:
 _LOCAL_EXEC_RE = re.compile(
     r"python3?\s+-c\s+[\"'].*?print\s*\("
     r"|(?:运行|执行|跑一下).*(?:git\s+(?:status|diff|log|rev-parse|branch))"
+    r"|(?:运行|执行|跑一下).*(?:pytest|py\.test)\s"
+    r"|运行测试.*\.py"
     r"|(?:运行|执行|跑一下).*[\w./-]+\.py"
     r"|(?:统计|数一下|计算|有多少).*(?:文件|个数|数量)"
     r"|最新.*(?:文件|md|json|py|txt)"
