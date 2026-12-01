@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-01T17:49:37",
+ "at": "2026-12-01T17:54:08",
  "candidates": 0,
  "results": [],
  "skills": {
   "ok": true,
-  "total": 24,
-  "active": 16,
+  "total": 25,
+  "active": 17,
   "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -845,7 +845,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "active",
-    "success_count": 11,
+    "success_count": 12,
     "fail_count": 2,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -862,15 +862,16 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796110958.6676035,
-    "updated": "2026-12-01T17:43:17",
+    "updated": "2026-12-01T17:53:29",
     "last_used": 0,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T17:43:17"
+     "at": "2026-12-01T17:53:29"
     },
     "promoted_at": "2026-12-01T16:22:57"
    },
@@ -911,6 +912,40 @@
      "at": "2026-12-01T17:43:09"
     },
     "promoted_at": "2026-12-01T17:43:09"
+   },
+   {
+    "id": "skill-ac0164e5b7",
+    "name": "修复教训：答案门数字锚按数值比较",
+    "signature": "cb39f80eef30d2e4",
+    "goal_pattern": "答案门 数字锚 数值归一",
+    "preconditions": [],
+    "steps": [
+     "抽取锚数值",
+     "答案数值归一",
+     "比较相等"
+    ],
+    "tools": [
+     "answer_gates"
+    ],
+    "verifier": "30不命中300，30万命中三十万",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-faf11fd5864ac52b",
+     "test_answer_gates_port.py",
+     "{\"lesson\": \"lesson-faf11fd5864ac52b\", \"status\": \"validated\", \"checks\": 3, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-faf11fd5864ac52b\", \"status\": \"validated\", \"checks\": 3, \"recurrence\": 0}"
+    ],
+    "created": 1796118824.7124746,
+    "updated": "2026-12-01T17:53:45",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T17:53:45"
+    },
+    "promoted_at": "2026-12-01T17:53:45"
    }
   ]
  }

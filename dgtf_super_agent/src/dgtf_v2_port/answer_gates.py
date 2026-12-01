@@ -32,10 +32,11 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any, Dict, Optional
 
 # ── 识别用正则 ────────────────────────────────────────────
-_NUM = re.compile(r"\d{2,5}")
+_NUM = re.compile(r"\d{2,5}(?:[.,]\d+)*\s*[万亿]?")
 _ABBR = re.compile(r"[A-Za-z][A-Za-z0-9_.\-]{1,}")
 _CJK = re.compile(r"[\u4e00-\u9fa5]{2,}")
 _DIGIT = re.compile(r"[0-9]|[一二三四五六七八九十百千万亿两]")
@@ -65,6 +66,95 @@ ALPHA_STRONG = 0.800
 def _year(tok: str) -> bool:
     return len(tok) == 4 and tok.isdigit() and 1900 <= int(tok) <= 2099
 
+
+
+# ── 数字锚：数值归一比较 ─────────────────────────────────
+# 为什么不能裸 anchor in answer：30 是 300 的子串（误命中），
+# 三十/全角/百分号又不是子串（误杀）。故把两边数字归一成数值再比。
+_CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "壹": 1, "二": 2, "贰": 2, "两": 2,
+              "三": 3, "叁": 3, "四": 4, "肆": 4, "五": 5, "伍": 5,
+              "六": 6, "陆": 6, "七": 7, "柒": 7, "八": 8, "捌": 8,
+              "九": 9, "玖": 9}
+_CN_SMALL = {"十": 10, "拾": 10, "百": 100, "佰": 100,
+             "千": 1000, "仟": 1000}
+_CN_BIG = {"万": 10000, "萬": 10000, "亿": 100000000, "億": 100000000}
+_CN_NUM_RUN = re.compile(
+    r"[零〇一二三四五六七八九十百千万亿两壹贰叁肆伍陆柒捌玖拾佰仟萬億]+")
+_AR_NUM_RUN = re.compile(r"\d+(?:[.,]\d+)*")
+_BIG_UNIT = {"万": 10000.0, "萬": 10000.0, "亿": 100000000.0, "億": 100000000.0}
+
+
+def _cn_number(text: str) -> Optional[float]:
+    total = section = number = 0
+    got = False
+    for ch in text:
+        if ch in _CN_DIGITS:
+            number = _CN_DIGITS[ch]
+            got = True
+        elif ch in _CN_SMALL:
+            unit = _CN_SMALL[ch]
+            if number == 0:
+                number = 1
+            section += number * unit
+            number = 0
+            got = True
+        elif ch in _CN_BIG:
+            if not got:
+                return None
+            unit = _CN_BIG[ch]
+            section = (section + number) * unit
+            total += section
+            section = 0
+            number = 0
+        else:
+            return None
+    if not got:
+        return None
+    return float(total + section + number)
+
+
+def _numeric_values(text: str) -> set:
+    s = unicodedata.normalize("NFKC", text or "")
+    s = s.replace("\u00a0", " ")
+    s = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", s)
+    s = re.sub(r"(?<=\d)[ \t\u3000]+(?=\d)", "", s)
+    vals = set()
+    for m in _AR_NUM_RUN.finditer(s):
+        try:
+            v = float(m.group(0).replace(",", ""))
+        except ValueError:
+            continue
+        j = m.end()
+        while j < len(s) and s[j].isspace():
+            j += 1
+        unit = _BIG_UNIT.get(s[j:j + 1])
+        if unit:
+            v *= unit
+        vals.add(v)
+    for m in _CN_NUM_RUN.finditer(s):
+        v = _cn_number(m.group(0))
+        if v is None:
+            continue
+        j = m.end()
+        while j < len(s) and s[j].isspace():
+            j += 1
+        unit = _BIG_UNIT.get(s[j:j + 1])
+        if unit:
+            v *= unit
+        vals.add(v)
+    return vals
+
+
+def _same_number(a: float, b: float) -> bool:
+    return a == b or abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+
+
+def _numeric_hit(anchor: str, answer: str) -> bool:
+    vals = _numeric_values(anchor)
+    if len(vals) != 1:
+        return anchor in (answer or "")
+    target = next(iter(vals))
+    return any(_same_number(target, v) for v in _numeric_values(answer))
 
 def key_tokens(question: str) -> Dict[str, list]:
     """从题面抽锚：数字（去年份）、英文缩写、中文词块。"""
@@ -114,8 +204,10 @@ def relevance(question: str, answer: str) -> Dict[str, Any]:
     nums = tokens["nums"]
     if nums:
         anchor = max(nums, key=len)
-        return {"verdict": "ok" if anchor in ans else "suspect",
-                "reason": "数字锚 %r %s答案" % (anchor, "命中" if anchor in ans else "未命中"),
+        hit = _numeric_hit(anchor, ans)
+        return {"verdict": "ok" if hit else "suspect",
+                "reason": "数字锚 %r %s答案（数值归一比较）"
+                          % (anchor, "命中" if hit else "未命中"),
                 "anchor": anchor, "kind": kind}
 
     abbrs = [a for a in tokens["abbrs"] if len(a) >= 3]
