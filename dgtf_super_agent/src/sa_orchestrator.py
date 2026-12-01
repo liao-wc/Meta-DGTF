@@ -49,42 +49,44 @@ def _parse_json(s: str):
     return None
 
 
-def _remote_plan(text: str, history, timeout: float = 10.0) -> dict:
-    # 实测中文 JSON 指令会让 deepseek-flash 长思考到 8-15s；
-    # 英文单词分类稳定在 ~6s，且足够做总调度路由。
+def _remote_plan(text: str, history, timeout: float = 8.0) -> dict:
+    """Fast remote router: one-word classification via direct API.
+
+    Going through backend_dispatch added the chat system prompt + auto
+    thinking selection, which made a one-word route take 8-15s. Direct client
+    with max_tokens=8 and thinking disabled returns in ~0.5-0.8s (measured).
+    """
     prompt = (
-        "Classify the user message into exactly one route:\n"
-        "- chat: question/explanation/chitchat only\n"
-        "- local_tool: read local file title/line/line-count/list directory\n"
-        "- task: run commands, modify code, multi-step execution\n"
-        "Reply with ONE word only: chat, local_tool, or task.\n"
-        "Message: " + str(text)[:1200]
+        "Classify the user message into exactly one route: "
+        "chat (pure Q&A), local_tool (read local file title/line/list dir), "
+        "task (run commands/modify code/multi-step). "
+        "Reply with ONE word only. Message: " + str(text)[:800]
     )
-    reg = bd.build_registry_cls() if False else None
-    from .backend_impls import build_registry
-    reg = build_registry({})
-    ctx = {"budget_mode": "balanced", "skip_balance_probe": True,
-           "backend_timeout_s": min(10.0, timeout), "history": []}
-    planned = {"chain": ["remote"], "reasons": ["master router"],
-               "unavailable": [], "chosen": "remote"}
-    r = bd.dispatch(prompt, ctx, reg, planned=planned)
-    if not r.get("ok"):
-        return {"ok": False, "error": "planner_failed"}
-    raw = str(r.get("answer") or "").strip()
     route = ""
-    for cand in ("local_tool", "chat", "task"):
-        if cand in raw.lower():
-            route = cand
-            break
-    if not route:
-        return {"ok": False, "error": "planner_bad_route",
-                "raw": raw[:200]}
+    try:
+        from .llm import OpenAICompatibleClient
+        llm = OpenAICompatibleClient(
+            base_url="https://api.deepseek.com/v1",
+            model="deepseek-flash",
+            api_key_env="Super_Agent_API_KEY", timeout=8.0)
+        resp = llm.chat([{"role": "user", "content": prompt}],
+                        temperature=0, max_tokens=8,
+                        thinking="disabled", reasoning_effort="low")
+        raw = str(getattr(resp, "content", "") or "").strip()
+        low = raw.lower()
+        for cand in ("local_tool", "chat", "task"):
+            if cand in low:
+                route = cand
+                break
+        if not route:
+            return {"ok": False, "error": "planner_bad_route", "raw": raw[:120]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "planner_failed",
+                "raw": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
     tools = {"chat": ["remote"], "local_tool": ["local_fs"],
              "task": ["dsh_agent"]}[route]
-    return {"ok": True, "route": route,
-            "reason": "remote_one_word",
-            "tools": tools, "plan": [],
-            "elapsed_ms": r.get("attempts", [{}])[-1].get("ms") if r.get("attempts") else None}
+    return {"ok": True, "route": route, "reason": "remote_fast_one_word",
+            "tools": tools, "plan": [], "elapsed_ms": None}
 
 
 def decide(text: str, history=None, allow_remote: bool = True) -> dict:

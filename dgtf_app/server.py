@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.317"
+APP_VERSION = "2.16.320"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5772,9 +5772,12 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
         local_sid = "local-" + _sec.token_hex(8)
     bind = _bridge.get(local_sid)
     if bind and bind.get("dsh_session_id"):
-        return {"ok": True, "local_session_id": local_sid,
-                "dsh_session_id": str(bind.get("dsh_session_id")),
-                "created": False}
+        # 主会话绑定只在明确允许时复用；否则强制换独立会话，
+        # 避免 App 对话污染主 DSH 上下文（真实事故：答非所问旧巡检结果）。
+        if str(bind.get("mode") or "") != "main" or allow_main:
+            return {"ok": True, "local_session_id": local_sid,
+                    "dsh_session_id": str(bind.get("dsh_session_id")),
+                    "created": False}
     # 默认执行策略：优先创建独立会话并开启完整工具权限，避免共享主会话上下文；
     # 创建失败时才回退到主会话。
     root = Path(__file__).resolve().parent.parent
@@ -5816,7 +5819,7 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
         raise RuntimeError("dedicated_session_unavailable")
     raise RuntimeError("no_executable_dsh_session")
 
-def _agent_local_resolve_dsh(local_sid: str, allow_main: bool = True) -> dict:
+def _agent_local_resolve_dsh(local_sid: str, allow_main: bool = False) -> dict:
     """Ensure a usable DSH session for local chat (dedicated → main fallback).
 
     session/create 在 DSH 忙时可能失败；空 sid 绝不能进入 worker，否则
@@ -6612,7 +6615,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         except Exception:
             pass
         if not dsh_sid:
-            _resolved_fb = _agent_local_resolve_dsh(local_sid, allow_main=True)
+            _resolved_fb = _agent_local_resolve_dsh(local_sid, allow_main=False)
             _acl_trace("chat_fallback_resolve", sid=local_sid,
                        ok=bool(_resolved_fb.get("ok")),
                        dsh=str(_resolved_fb.get("dsh_session_id") or ""),
@@ -6811,7 +6814,14 @@ def _agent_local_chat_async(payload: dict) -> dict:
                       and not _bd_pre2.write_intent(text))
     except Exception:
         _pure_chat = False
-    if _pure_chat and not _explicit_dsh:
+    _fast_local = False
+    try:
+        from dgtf_super_agent.src import chat_orchestrator as _co_pre
+        _fast_local = (bool(_co_pre.can_local_task(text))
+                       or ("python" in text.lower() and "-c" in text))
+    except Exception:
+        _fast_local = False
+    if (_pure_chat or _fast_local) and not _explicit_dsh:
         bound = {"ok": True, "local_session_id": local_sid,
                  "dsh_session_id": "", "created": False,
                  "auto_executor": "sa_direct"}
@@ -6860,27 +6870,10 @@ def _agent_local_chat_async(payload: dict) -> dict:
                    error=str((bound or {}).get("error") or ""))
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
-    if not dsh_sid and not _pure_chat:
-        _resolved = _agent_local_resolve_dsh(local_sid, allow_main=True)
-        _acl_trace("resolve_dsh", sid=local_sid,
-                   ok=bool(_resolved.get("ok")),
-                   dsh=str(_resolved.get("dsh_session_id") or ""),
-                   how=str(_resolved.get("auto_executor") or ""),
-                   error=str(_resolved.get("error") or ""))
-        if not _resolved.get("ok"):
-            try:
-                _local_history_update(local_sid, append={
-                    "task": text, "final": "", "ts": _time.time(),
-                    "session_id": local_sid, "executor": "dsh",
-                    "dsh_session_id": "", "steps": [],
-                    "status": "error",
-                    "error": "dsh_session_unavailable"})
-            except Exception:
-                pass
-            return {"ok": False, "error": "dsh_session_unavailable",
-                    "local_session_id": local_sid}
-        dsh_sid = str(_resolved.get("dsh_session_id") or "")
-        local_sid = str(_resolved.get("local_session_id") or local_sid)
+    # DSH 会话延迟到 worker：纯对话/本地工具快路不需要它；
+    # 需要时才解析，避免创建失败把本可本地完成的任务提前判死。
+    if not dsh_sid and not (_pure_chat or _fast_local):
+        _acl_trace("dsh_deferred", sid=local_sid)
     try:
         _priority = max(0, min(9, int((payload or {}).get("priority"))))
     except (TypeError, ValueError):
@@ -27738,7 +27731,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                return self._json(_agent_local_bind(self._read_json() or {}))
+                return self._json(_agent_local_bind(
+                    self._read_json() or {}, allow_main=False))
             except Exception as _exc_bind:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_bind)}, 502)

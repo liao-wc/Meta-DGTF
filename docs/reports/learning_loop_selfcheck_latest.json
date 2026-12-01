@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.learning_loop_selfcheck.v1",
- "at": "2026-12-01T23:35:43",
+ "at": "2026-12-02T00:02:24",
  "ok": true,
  "steps": [
   {
@@ -37,5 +37,5 @@
    "ok": true
   }
  ],
- "sandbox": "C:\\Users\\18432\\AppData\\Local\\Temp\\dgtf-learning-selfcheck-nulpf5qt"
+ "sandbox": "C:\\Users\\18432\\AppData\\Local\\Temp\\dgtf-learning-selfcheck-8fx_1jac"
 }

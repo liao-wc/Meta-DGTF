@@ -13,19 +13,19 @@ def test_rule_routes():
 
 
 def test_decide_remote_planner(monkeypatch):
-    def fake(task, ctx, reg, planned=None):
-        return {'ok': True, 'answer': '{"route":"task","reason":"需要执行","tools":["shell"],"plan":["运行命令"]}',
-                'attempts': [{'ms': 12}]}
-    monkeypatch.setattr(o.bd, 'dispatch', fake)
+    def fake(text, history, timeout=8.0):
+        return {'ok': True, 'route': 'task', 'reason': 'remote_fast_one_word',
+                'tools': ['dsh_agent'], 'plan': []}
+    monkeypatch.setattr(o, '_remote_plan', fake)
     d = o.decide('运行 python -c "print(1+1)" 并回答', allow_remote=True)
     assert d['route'] == 'task' and d['planner'] == 'remote'
-    assert d['tools'] == ['shell']
+    assert d['tools'] == ['dsh_agent']
 
 
 def test_task_never_downgraded_to_chat(monkeypatch):
-    def fake(task, ctx, reg, planned=None):
-        return {'ok': True, 'answer': '{"route":"chat","reason":"闲聊","tools":[],"plan":[]}',
-                'attempts': [{'ms': 5}]}
-    monkeypatch.setattr(o.bd, 'dispatch', fake)
+    def fake(text, history, timeout=8.0):
+        return {'ok': True, 'route': 'chat', 'reason': 'x',
+                'tools': [], 'plan': []}
+    monkeypatch.setattr(o, '_remote_plan', fake)
     d = o.decide('运行 python -c "print(1+1)" 并回答', allow_remote=True)
     assert d['route'] == 'task'

@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.16.317",
+ "version": "2.16.320",
  "cache_tags": [
-  "2.16.317-orch-task"
+  "2.16.320-local-fast"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.317-orch-task']"
+   "detail": "['2.16.320-local-fast']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.16.317"
+   "detail": "2.16.320"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -58,12 +58,12 @@
   {
    "name": "PENDING_RELEASE 发布状态仅一处",
    "ok": true,
-   "detail": "['2.16.317']"
+   "detail": "['2.16.320']"
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
    "ok": true,
-   "detail": "released=2.16.317 current=2.16.317"
+   "detail": "released=2.16.320 current=2.16.320"
   },
   {
    "name": "README 实测数字与证据一致",

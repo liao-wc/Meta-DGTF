@@ -86,3 +86,11 @@ def test_local_task_line_count():
 def test_local_task_rejects_outside_path():
     r = co.try_local_task('读取 ../../etc/passwd 第一行')
     assert r is None or r.get('ok') is False
+
+def test_safe_python_print():
+    r = co.try_local_task('运行 python -c "print(1+1)" 并只回答数字')
+    assert r and r['ok'] and r['answer'] == '2' and r['backend'] == 'local_exec'
+
+
+def test_safe_python_print_rejects_code():
+    assert co.try_local_task('运行 python -c "import os; print(1)"') is None

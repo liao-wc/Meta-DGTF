@@ -221,6 +221,9 @@ def try_local_task(text: str) -> dict:
     t = str(text or "").strip()
     if not t:
         return None
+    _py = _safe_python_print(t)
+    if _py is not None:
+        return _py
     m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
     if m:
         p = _safe_path(m.group(2))
@@ -271,3 +274,35 @@ def try_local_task(text: str) -> dict:
                     "backend": "local_fs", "path": str(p.name),
                     "detail": "list_dir"}
     return None
+
+def _safe_python_print(text: str):
+    """Evaluate python -c 'print(<pure arithmetic>)' without a subprocess."""
+    import ast as _ast
+    import re as _re
+    m = _re.search(r"python(?:3)?\s+-c\s+[\"'](.{1,300}?)[\"']", str(text or ""),
+                   _re.S)
+    if not m:
+        return None
+    code = m.group(1).strip()
+    pm = _re.fullmatch(r"print\s*\((.*)\)\s*;?", code, _re.S)
+    if not pm:
+        return None
+    expr = pm.group(1).strip()
+    if not expr or len(expr) > 200:
+        return None
+    try:
+        tree = _ast.parse(expr, mode="eval")
+    except Exception:
+        return None
+    allowed = (_ast.Expression, _ast.BinOp, _ast.UnaryOp, _ast.Constant,
+               _ast.Add, _ast.Sub, _ast.Mult, _ast.Div, _ast.FloorDiv,
+               _ast.Mod, _ast.Pow, _ast.USub, _ast.UAdd)
+    for node in _ast.walk(tree):
+        if not isinstance(node, allowed):
+            return None
+    try:
+        val = eval(compile(tree, "<sa-eval>", "eval"), {"__builtins__": {}}, {})
+    except Exception:
+        return None
+    return {"ok": True, "answer": str(val), "backend": "local_exec",
+            "detail": "python_print", "expr": expr[:120]}
