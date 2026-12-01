@@ -252,6 +252,22 @@ def main() -> int:
     try: _ops_dir.rmdir()
     except Exception: pass
 
+    _ar_file = ROOT / "docs" / "reports" / "_sa_autorollback.py"
+    _ar_file.parent.mkdir(parents=True, exist_ok=True)
+    _ar_file.write_text("x = 1\n", encoding="utf-8")
+    _rar = ask(sid, '把 docs/reports/_sa_autorollback.py 中的 "x = 1" 改成 "x = ("')
+    _ar_text = _ar_file.read_text(encoding="utf-8") if _ar_file.exists() else ""
+    _ar_ok = bool(_ar_text == "x = 1\n" and (
+        "syntax_invalid" in str(_rar.get("final") or "")
+        or "回滚" in str(_rar.get("final") or "")
+        or _rar.get("status") == "error"))
+    rows.append({"case": "auto_rollback", "pass": _ar_ok, "expect": "invalid edit restored",
+                 **(_rar or {})})
+    print(("PASS " if _ar_ok else "FAIL ") + "auto_rollback %.2fs %s/%s" % (
+        _rar.get("elapsed", 0), _rar.get("executor"), _rar.get("backend")), flush=True)
+    try: _ar_file.unlink()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

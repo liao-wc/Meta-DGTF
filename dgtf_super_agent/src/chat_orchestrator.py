@@ -813,6 +813,11 @@ def _safe_file_edit_task(text: str):
     try:
         backup.write_text(raw, encoding="utf-8")
         p.write_text(raw.replace(old, new, 1), encoding="utf-8")
+        _vok, _verr = _validate_artifact(p)
+        if not _vok:
+            p.write_text(raw, encoding="utf-8")
+            return {"ok": False, "backend": "local_edit",
+                    "error": "syntax_invalid_rolled_back: " + _verr}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "backend": "local_edit",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
@@ -1002,6 +1007,19 @@ def _safe_file_write_task(text: str):
                                encoding="utf-8")
                 backup = str(bak.relative_to(_root()))
             p.write_text(body, encoding="utf-8")
+            _vok, _verr = _validate_artifact(p)
+            if not _vok:
+                try:
+                    if backup:
+                        bakp = _root() / backup
+                        p.write_text(bakp.read_text(encoding="utf-8", errors="replace"),
+                                     encoding="utf-8")
+                    else:
+                        p.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                return {"ok": False, "backend": "local_edit",
+                        "error": "syntax_invalid_rolled_back: " + _verr}
             return {"ok": True, "answer": "已创建 %s（%d 字符）" % (p.name, len(body)),
                     "backend": "local_edit", "detail": "file_create",
                     "path": str(p.relative_to(_root())), "backup": backup}
@@ -1015,6 +1033,11 @@ def _safe_file_write_task(text: str):
         bak.write_text(raw, encoding="utf-8")
         sep = "" if (not raw or raw.endswith("\n")) else "\n"
         p.write_text(raw + sep + body + "\n", encoding="utf-8")
+        _vok, _verr = _validate_artifact(p)
+        if not _vok:
+            p.write_text(raw, encoding="utf-8")
+            return {"ok": False, "backend": "local_edit",
+                    "error": "syntax_invalid_rolled_back: " + _verr}
         return {"ok": True,
                 "answer": "已追加到 %s（+%d 字符）；备份 %s" % (
                     p.name, len(body), str(bak.relative_to(_root()))),
@@ -1081,6 +1104,18 @@ def _multi_file_edit_task(text: str):
         return {"ok": False, "backend": "local_edit",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120]),
                 "rolled_back": True}
+    _bad = [(p, _validate_artifact(p)[1]) for p, _ in done]
+    _bad = [(p, e) for p, e in _bad if e]
+    if _bad:
+        for p, bak in done:
+            try:
+                p.write_text(bak.read_text(encoding="utf-8", errors="replace"),
+                             encoding="utf-8")
+            except Exception:
+                pass
+        return {"ok": False, "backend": "local_edit",
+                "error": "syntax_invalid_rolled_back: " + _bad[0][1],
+                "rolled_back": True}
     lines = ["已修改 %s：%s → %s（1 处）" % (p.name, old, new)
              for p, _ in done]
     return {"ok": True, "answer": "；".join(lines),
@@ -1133,6 +1168,11 @@ def _safe_line_edit_task(text: str):
     try:
         bak.write_text(raw, encoding="utf-8")
         p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        _vok, _verr = _validate_artifact(p)
+        if not _vok:
+            p.write_text(raw, encoding="utf-8")
+            return {"ok": False, "backend": "local_edit",
+                    "error": "syntax_invalid_rolled_back: " + _verr}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "backend": "local_edit",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
@@ -1179,6 +1219,16 @@ def _safe_generate_file_task(text: str):
             backup = str(bak.relative_to(_root()))
         p.write_text(body if body.endswith("\n") else body + "\n",
                      encoding="utf-8")
+        _vok, _verr = _validate_artifact(p)
+        if not _vok:
+            if backup:
+                bakp = _root() / backup
+                p.write_text(bakp.read_text(encoding="utf-8", errors="replace"),
+                             encoding="utf-8")
+            else:
+                p.unlink(missing_ok=True)
+            return {"ok": False, "backend": "local_file_gen",
+                    "error": "syntax_invalid_rolled_back: " + _verr}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "backend": "local_file_gen",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
@@ -1187,6 +1237,23 @@ def _safe_generate_file_task(text: str):
                 p.name, len(body), ("；备份 " + backup) if backup else ""),
             "backend": "local_file_gen", "detail": "generate_and_save",
             "path": str(p.relative_to(_root())), "backup": backup}
+
+def _validate_artifact(p):
+    """Return (ok, err) for .py/.json files after a write."""
+    try:
+        suffix = p.suffix.lower()
+        if suffix == ".py":
+            import py_compile
+            py_compile.compile(str(p), doraise=True)
+            return True, ""
+        if suffix == ".json":
+            import json as _json
+            _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            return True, ""
+    except Exception as exc:  # noqa: BLE001
+        return False, "%s: %s" % (type(exc).__name__, str(exc)[:180])
+    return True, ""
+
 
 def _safe_file_diff_task(text: str):
     """Deterministic diff between two workspace files."""

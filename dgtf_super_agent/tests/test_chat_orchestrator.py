@@ -418,3 +418,58 @@ def test_file_ops_copy_rename_mkdir():
             except Exception: pass
         try: d.rmdir()
         except Exception: pass
+
+def test_edit_auto_rollback_on_syntax_error():
+    import uuid
+    name = '_syntax_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('x = 1\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 中的 "x = 1" 改成 "x = ("' % name)
+        assert r and r['ok'] is False
+        assert 'syntax_invalid_rolled_back' in str(r.get('error'))
+        assert dst.read_text(encoding='utf-8') == 'x = 1\n'
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_edit_auto_rollback_on_bad_json():
+    import uuid
+    name = '_syntax_%s.json' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('{"a": 1}\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 中的 "1" 改成 "["' % name)
+        assert r and r['ok'] is False
+        assert 'syntax_invalid_rolled_back' in str(r.get('error'))
+        assert dst.read_text(encoding='utf-8') == '{"a": 1}\n'
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+def test_create_invalid_py_auto_removed():
+    import uuid
+    name = '_syntax_new_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    try:
+        r = co.try_local_task('新建 dgtf_memory/%s，内容："x = ("' % name)
+        assert r and r['ok'] is False
+        assert not dst.exists()
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_append_invalid_py_rolled_back():
+    import uuid
+    name = '_syntax_app_%s.py' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('x = 1\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('追加到 dgtf_memory/%s 内容："x = ("' % name)
+        assert r and r['ok'] is False
+        assert dst.read_text(encoding='utf-8') == 'x = 1\n'
+    finally:
+        try: dst.unlink()
+        except Exception: pass
