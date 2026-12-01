@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.233"
+APP_VERSION = "2.16.234"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1575,6 +1575,44 @@ def _sa_recent_task(kind, ref, window_s):
         return False
 
 
+def _autopilot_storage_consistency(force=False):
+    """storage 快照自治维护：超过 1h 自动重跑一致性检查。
+
+    force=True 时忽略新鲜度，供手动/验收触发。
+    """
+    import subprocess as _sp
+    import sys as _sys
+    import time as _t_st
+    root = Path(__file__).resolve().parent.parent
+    latest = root / "docs" / "reports" / "storage_consistency_latest.json"
+    age = None
+    try:
+        if latest.is_file():
+            age = max(0.0, _t_st.time() - latest.stat().st_mtime)
+    except Exception:  # noqa: BLE001
+        age = None
+    if not force and age is not None and age < 3600:
+        return {"ok": True, "skipped": True, "age_s": round(age, 1)}
+    try:
+        cp = _sp.run([_sys.executable,
+                      str(root / "scripts" / "storage_consistency_check.py")],
+                     cwd=str(root), capture_output=True, text=True,
+                     encoding="utf-8", errors="replace", timeout=120)
+        ok = cp.returncode == 0
+        _AUTOPILOT["last_storage"] = _t_st.time()
+        if not ok:
+            _AUTOPILOT["last_error"] = "storage: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+        return {"ok": bool(ok), "skipped": False,
+                "exit": cp.returncode,
+                "age_before_s": None if age is None else round(age, 1)}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "storage: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "skipped": False,
+                "error": type(exc).__name__ + ": " + str(exc)[:300]}
+
+
 def _autopilot_cycle(force=False):
     """一轮常驻：安全提案自动确认并修复；不确定项留人工。
 
@@ -1671,6 +1709,12 @@ def _autopilot_cycle(force=False):
         _autopilot_hot_topics()
     if not self_made and now - float(_AUTOPILOT.get("last_scan") or 0) > scan_every:
         _autopilot_scan()
+    # storage 快照自治维护：过期自动重跑，避免 health 因 stale 报 warning
+    if (force or (now - float(_AUTOPILOT.get("last_storage") or 0)
+                  > float(cfg.get("storage_every") or 3600))):
+        _st = _autopilot_storage_consistency(force=False)
+        if not _st.get("ok"):
+            _guard_actions.append("storage 一致性检查失败")
     if self_made:
         _guard_actions.append("生成了一个自我改进提案")
     _AUTOPILOT["guard_cycles"] = int(_AUTOPILOT.get("guard_cycles") or 0) + 1
@@ -1759,6 +1803,9 @@ def _autopilot_action(action):
         prop = _autopilot_self_propose()
         return {"ok": prop is not None, "action": action,
                 "proposal": prop, "last_error": _AUTOPILOT.get("last_error", "")}
+    if action == "storage":
+        return {"ok": True, "action": action,
+                "result": _autopilot_storage_consistency(force=True)}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th

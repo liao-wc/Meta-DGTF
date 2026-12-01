@@ -1,11 +1,11 @@
 {
  "goals": {
   "ok": true,
-  "count": 971,
-  "unique_ids": 971,
+  "count": 972,
+  "unique_ids": 972,
   "statuses": {
    "pending": 0,
-   "active": 0,
+   "active": 1,
    "done": 773,
    "failed": 198,
    "blocked": 0
@@ -22,13 +22,13 @@
  },
  "audit": {
   "ok": true,
-  "rows": 20429,
+  "rows": 20432,
   "broken": []
  },
  "app": {
   "ok": true,
   "warnings": [
-   "storage_consistency"
+   "health_warming"
   ]
  },
  "ok": true
