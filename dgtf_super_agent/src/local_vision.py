@@ -122,11 +122,17 @@ def ocr_boxes(path: str) -> dict:
                 for line in w.get("lines") or []:
                     for word in line.get("words") or []:
                         br = word.get("bounding_rect") or {}
+                        x = float(br.get("x") or 0)
+                        y = float(br.get("y") or 0)
+                        ww = float(br.get("width") or 0)
+                        hh = float(br.get("height") or 0)
                         rows.append({"text": str(word.get("text") or ""),
                                      "score": 0.0,
-                                     "box": [], "center": [
-                                         int((br.get("x") or 0) + (br.get("width") or 0) / 2),
-                                         int((br.get("y") or 0) + (br.get("height") or 0) / 2)]})
+                                     "box": [[int(x), int(y)],
+                                             [int(x + ww), int(y)],
+                                             [int(x + ww), int(y + hh)],
+                                             [int(x), int(y + hh)]],
+                                     "center": [int(x + ww / 2), int(y + hh / 2)]})
                 return {"ok": True, "engine": "winocr", "items": rows,
                         "text": w.get("text") or "", "path": str(p)}
             except Exception as exc2:  # noqa: BLE001
@@ -170,6 +176,32 @@ def ocr_local(path: str) -> dict:
         return {"ok": False, "engine": "rapidocr",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
 
+
+
+def locate_text(path: str, needle: str) -> dict:
+    """Locate visible text in a screenshot; returns center/box for grounding."""
+    want = str(needle or "").strip().lower()
+    if not want:
+        return {"ok": False, "error": "needle_required"}
+    r = ocr_boxes(str(path))
+    if not r.get("ok"):
+        return {"ok": False, "error": r.get("error") or "ocr_failed",
+                "engine": r.get("engine")}
+    best = None
+    for item in r.get("items") or []:
+        text = str(item.get("text") or "")
+        low = text.lower()
+        if want in low or low in want:
+            score = len(want) / max(1, len(low))
+            if best is None or score > best[0]:
+                best = (score, item)
+    if not best:
+        return {"ok": True, "found": False, "engine": r.get("engine"),
+                "text": "", "items": len(r.get("items") or [])}
+    item = best[1]
+    return {"ok": True, "found": True, "engine": r.get("engine"),
+            "text": item.get("text"), "center": item.get("center"),
+            "box": item.get("box"), "items": len(r.get("items") or [])}
 
 
 def hands() -> dict:
@@ -302,5 +334,5 @@ def status() -> dict:
         return available()
 
 
-__all__ = ["available", "screenshot", "ocr_local", "ocr_boxes", "hands", "window_typing",
+__all__ = ["available", "screenshot", "ocr_local", "ocr_boxes", "locate_text", "hands", "window_typing",
            "practice", "status"]

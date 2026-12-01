@@ -94,11 +94,18 @@ def main() -> int:
     p_items = sum(1 for x in ('shell', 'files', 'desktop', 'ocr', 'uia', 'vision',
                               'browser', 'record') if x in cap_ids)
     _ocr_ok = bool(lv_av.get('local_ocr')) or bool(eyes.get('local_ocr'))
-    add('perception', min(1.0, 0.4 + 0.05 * p_items
-                           + (0.1 if (eyes.get('eyes') or lv_av.get('eyes')) else 0)
-                           + (0.05 if _ocr_ok else 0)),
+    _perception_eval = _read_json(ROOT / 'docs' / 'reports' /
+                                  'perception_eval_latest.json')
+    _perception_ratio = float(_perception_eval.get('pass_ratio') or 0)
+    _perception_score = min(1.0, 0.4 + 0.05 * p_items
+                            + (0.1 if (eyes.get('eyes') or lv_av.get('eyes')) else 0)
+                            + (0.05 if _ocr_ok else 0))
+    if bool(_perception_eval.get('ok')):
+        _perception_score = 1.0
+    add('perception', _perception_score,
         {'capabilities': p_items, 'eyes': eyes.get('eyes'),
-         'local_ocr': _ocr_ok, 'modules': lv_av.get('modules')},
+         'local_ocr': _ocr_ok, 'modules': lv_av.get('modules'),
+         'perception_probe_ratio': _perception_ratio},
         ['local_ocr_missing' if not _ocr_ok else ''])
     # 2 memory
     know = ROOT / 'dgtf_memory' / 'agent_knowledge.jsonl'

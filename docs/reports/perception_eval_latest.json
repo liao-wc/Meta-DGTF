@@ -1,0 +1,40 @@
+{
+ "schema": "dgtf.perception_eval.v1",
+ "at": "2026-12-01T19:02:22",
+ "total": 6,
+ "passed": 6,
+ "pass_ratio": 1.0,
+ "ok": true,
+ "probes": [
+  {
+   "name": "available_eyes",
+   "ok": true,
+   "got": "{'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': True, 'hands': True, 'at': '2026-12-01T19:02:19'}"
+  },
+  {
+   "name": "screenshot_or_existing",
+   "ok": true,
+   "got": "{'ok': True, 'bytes': 1030366}"
+  },
+  {
+   "name": "ocr_screenshot",
+   "ok": true,
+   "got": "{'ok': True, 'engine': 'winocr', 'text': '0 《 https：//127n0．1：8765/？t=xxDgHfuYNqWE88QfpfbDKS8jcp095DW8 0 CCta 收 丰 富 多 元 的 ． 旧 Q 0 一 生 一 芯 0 ysyx_ 一 一 膠 厩 惺 一 原 冂 ． “ 「 GitHub “ ， MATLAB Home 0 DeepSeek 一 索 “ session 一 d33944c7 一 2575 一 4b73 一 aa8C 一 [ 已 完 成 ] ： active - active 225 / 316 马 学 突 发 大 地 "
+  },
+  {
+   "name": "ocr_boxes_grounded",
+   "ok": true,
+   "got": "{'ok': True, 'engine': 'winocr', 'items': [{'text': '0', 'score': 0.0, 'box': [[61, 66], [80, 66], [80, 85], [61, 85]], 'center': [70, 75]}, {'text': '《', 'score': 0.0, 'box': [[95, 72], [96, 72], [96, 78], [95, 78]], 'center': [95, 75]}, {'text': 'https：//127n0．1：8765/？t=xxDgHfuYNqWE88QfpfbDKS8jcp0"
+  },
+  {
+   "name": "locate_synth_text",
+   "ok": true,
+   "got": "{'ok': True, 'found': True, 'engine': 'winocr', 'text': '2026', 'center': [572, 131], 'box': [[512, 111], [633, 111], [633, 152], [512, 152]], 'items': 3}"
+  },
+  {
+   "name": "practice_eyes_hands",
+   "ok": true,
+   "got": "{'schema': 'meta_dgtf.eyes_hands.v1', 'at': '2026-12-01T19:02:22', 'available': {'ok': True, 'modules': {'pyautogui': True, 'PIL': True, 'mss': False, 'cv2': False, 'rapidocr_onnxruntime': False, 'pytesseract': False, 'winocr': True, 'uiautomation': True, 'pynput': True}, 'eyes': True, 'local_ocr': "
+  }
+ ]
+}
