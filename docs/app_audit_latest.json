@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1796119817.3943784,
+ "ts": 1796123175.4377997,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -16,77 +16,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 1355ms"
+   "detail": "code=200 485ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1442ms"
+   "detail": "code=200 2508ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 58ms"
+   "detail": "code=200 49ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 573ms"
+   "detail": "code=200 182ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 134ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 74ms"
+   "detail": "code=200 66ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 189ms"
+   "detail": "code=200 233ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 44ms"
+   "detail": "code=200 48ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 40ms"
+   "detail": "code=200 46ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 83ms"
+   "detail": "code=200 86ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 53ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -271,7 +271,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.77s"
+   "detail": "startup=6.62s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -281,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1168747B/30.0ms"
+   "detail": "app.js=1168747B/21.7ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -316,7 +316,7 @@
   {
    "name": "SA 延迟守卫",
    "ok": true,
-   "detail": "cy_guard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 33, \"coverage_ms\": 57, \"action_ms\": 235}, \"rows\": [{\"i\": 0, \"health_ms\": 6, \"coverage_ms\": 6, \"action_ms\": 64, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1, \"hea"
+   "detail": "_guard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 28, \"coverage_ms\": 22, \"action_ms\": 103}, \"rows\": [{\"i\": 0, \"health_ms\": 51, \"coverage_ms\": 53, \"action_ms\": 95, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1, \"hea"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

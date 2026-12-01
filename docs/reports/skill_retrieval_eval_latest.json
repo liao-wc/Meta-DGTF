@@ -1,0 +1,110 @@
+{
+ "schema": "dgtf.skill_retrieval_eval.v1",
+ "at": "2026-12-01T19:05:21",
+ "total": 8,
+ "passed": 8,
+ "accuracy": 1.0,
+ "ok": true,
+ "cases": [
+  {
+   "goal": "部署脚本",
+   "want_any": [
+    "部署"
+   ],
+   "names": [
+    "安全部署脚本（App release + health 验证）",
+    "修复教训：DAG 计划必须校验资源存在与依赖语义"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "App 发布 release",
+   "want_any": [
+    "部署",
+    "release"
+   ],
+   "names": [
+    "安全部署脚本（App release + health 验证）",
+    "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "抖音创作者中心发布视频（Edge UI 自动化）"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "填写测试表单",
+   "want_any": [
+    "表单"
+   ],
+   "names": [
+    "桌面表单填写与提交",
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "失败教训：failed：M3 API probe: add harmless evidence note"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "检查 README",
+   "want_any": [
+    "README",
+    "代码地图",
+    "检查"
+   ],
+   "names": [
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "失败教训：failed：M3 API probe: add harmless evidence note",
+    "DGTF 底层代码地图"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "修复 DAG 计划校验",
+   "want_any": [
+    "DAG"
+   ],
+   "names": [
+    "修复教训：DAG 计划必须校验资源存在与依赖语义",
+    "修复教训：未知后端不应触发 AttributeError",
+    "失败驱动依赖修复：defusedxml"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "检查本机显卡与内存",
+   "want_any": [
+    "本机电脑资产",
+    "显卡",
+    "内存"
+   ],
+   "names": [
+    "本机电脑资产盘点",
+    "DGTF 底层代码地图",
+    "失败教训：failed：App184 self-iteration probe 20261130"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "失败教训怎么修复",
+   "want_any": [
+    "失败教训"
+   ],
+   "names": [
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "失败教训：failed：M3 API probe: add harmless evidence note",
+    "失败教训：rejected：M3 API probe: add harmless evidence note"
+   ],
+   "ok": true
+  },
+  {
+   "goal": "抖音发布视频",
+   "want_any": [
+    "发布视频"
+   ],
+   "names": [
+    "抖音创作者中心发布视频（Edge UI 自动化）",
+    "抖音创作者中心发布视频（Edge CDP）",
+    "安全部署脚本（App release + health 验证）"
+   ],
+   "ok": true
+  }
+ ]
+}

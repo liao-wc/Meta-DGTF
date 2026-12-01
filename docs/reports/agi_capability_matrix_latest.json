@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T19:03:59",
- "total_score": 0.998,
+ "at": "2026-12-01T19:06:44",
+ "total_score": 1.0,
  "domains": [
   {
    "domain": "perception",
@@ -61,7 +61,7 @@
    "score": 1.0,
    "evidence": {
     "mcp_proof": true,
-    "skills_active": 17,
+    "skills_active": 19,
     "route_accuracy": 1.0
    },
    "gaps": []
@@ -77,11 +77,12 @@
   },
   {
    "domain": "self_learning",
-   "score": 0.973,
+   "score": 1.0,
    "evidence": {
-    "validated_lessons": 9,
-    "skills_active": 17,
-    "retrieval_relevant_ratio": 0.933
+    "validated_lessons": 10,
+    "skills_active": 19,
+    "retrieval_relevant_ratio": 0.933,
+    "retrieval_eval_accuracy": 1.0
    },
    "gaps": []
   },
@@ -137,16 +138,6 @@
  ],
  "weakest": [
   {
-   "domain": "self_learning",
-   "score": 0.973,
-   "evidence": {
-    "validated_lessons": 9,
-    "skills_active": 17,
-    "retrieval_relevant_ratio": 0.933
-   },
-   "gaps": []
-  },
-  {
    "domain": "perception",
    "score": 1.0,
    "evidence": {
@@ -176,6 +167,15 @@
     "feedback_runs": 927,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
+   },
+   "gaps": []
+  },
+  {
+   "domain": "reasoning",
+   "score": 1.0,
+   "evidence": {
+    "audit_score": 95.8,
+    "reasoning_accuracy": 1.0
    },
    "gaps": []
   }

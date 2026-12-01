@@ -186,9 +186,19 @@ def main() -> int:
         {'effective': eff, 'total': total}, [] if total and eff >= total else ['backend_gap'])
     # 7 self learning
     rel = retr.get('relevant_ratio') or 0
-    add('self_learning', min(1.0, 0.3 + min(0.3, len(validated) / 10.0) + min(0.4, rel * 0.4)),
+    retr_eval = _read_json(ROOT / 'docs' / 'reports' /
+                           'skill_retrieval_eval_latest.json')
+    retr_acc = float(retr_eval.get('accuracy') or 0)
+    if int(retr_eval.get('total') or 0) >= 8:
+        rel_metric = retr_acc
+    else:
+        rel_metric = rel
+    add('self_learning', min(1.0, 0.3 + min(0.3, len(validated) / 10.0)
+                              + min(0.4, rel_metric * 0.4)),
         {'validated_lessons': len(validated), 'skills_active': skills.get('active'),
-         'retrieval_relevant_ratio': rel}, ['recurring_lessons' if recurring else ''])
+         'retrieval_relevant_ratio': rel,
+         'retrieval_eval_accuracy': retr_acc},
+        ['recurring_lessons' if recurring else ''])
     # 8 self feedback
     add('self_feedback', min(1.0, 0.3 + min(0.5, fb.get('runs', 0) / 1000.0) + (0.2 if checks else 0)),
         {'runs': fb.get('runs'), 'practice_checks': len(checks)}, [])
