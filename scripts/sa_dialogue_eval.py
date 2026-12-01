@@ -94,6 +94,9 @@ def main() -> int:
     run("code_search", '搜索 "_agent_local_chat_async_worker" 并说明它做什么。',
         lambda f: len(f.strip()) >= 8, "代码解释")
 
+    run("multi_file_summary", "比较 README.md 和 PROJECT_LAYOUT.md，用两句话说明两者定位差异。",
+        lambda f: len(f.strip()) >= 20, "跨文件总结")
+
     _edit_file = ROOT / "docs" / "reports" / "_sa_edit_eval.md"
     _edit_file.parent.mkdir(parents=True, exist_ok=True)
     _edit_file.write_text("alpha 原值\n", encoding="utf-8")

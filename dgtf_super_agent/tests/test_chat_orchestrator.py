@@ -215,3 +215,10 @@ def test_file_edit_rejects_nonunique(tmp_path):
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_multi_file_summary(monkeypatch):
+    monkeypatch.setattr(co, '_direct_remote_answer',
+                        lambda prompt, **k: 'README 是项目说明，PROJECT_LAYOUT 是目录结构。')
+    r = co.try_local_task('比较 README.md 和 PROJECT_LAYOUT.md 说明两者区别')
+    assert r and r['ok'] and r['backend'] == 'local_file_remote'
+    assert 'README' in r['answer']

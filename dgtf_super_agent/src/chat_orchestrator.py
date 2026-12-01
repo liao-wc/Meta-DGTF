@@ -249,6 +249,9 @@ def try_local_task(text: str) -> dict:
     _cs = _code_search_task(t)
     if _cs is not None:
         return _cs
+    _multi = _multi_file_summary(t)
+    if _multi is not None:
+        return _multi
     m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
     if m:
         p = _safe_path(m.group(2))
@@ -742,3 +745,49 @@ def _safe_file_edit_task(text: str):
             "backend": "local_edit", "detail": "exact_replace",
             "path": str(p.relative_to(_root())),
             "backup": str(backup.relative_to(_root()))}
+
+def _multi_file_summary(text: str):
+    """Read 2+ existing files and let remote compare/summarise them."""
+    import re
+    t = str(text or "").strip()
+    if not t:
+        return None
+    if not any(k in t for k in ("总结", "比较", "对比", "区别", "差异",
+                                 "概括", "汇总", "说明")):
+        return None
+    paths = re.findall(
+        r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))",
+        t)
+    files = []
+    seen = set()
+    for raw in paths:
+        p = _safe_path(raw)
+        if p is None or not p.is_file():
+            continue
+        key = str(p.resolve())
+        if key in seen:
+            continue
+        seen.add(key)
+        files.append(p)
+        if len(files) >= 4:
+            break
+    if len(files) < 2:
+        return None
+    blocks = []
+    for p in files:
+        try:
+            data = p.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        blocks.append("文件：%s（%d 字符）\n---开始---\n%s\n---结束---"
+                      % (p.name, len(data), data[:5000]))
+    if len(blocks) < 2:
+        return None
+    ans = _direct_remote_answer(
+        "请基于以下多个真实文件内容回答用户问题。\n用户问题：" + t
+        + "\n\n" + "\n\n".join(blocks), max_tokens=900)
+    if not ans:
+        return None
+    return {"ok": True, "answer": ans, "backend": "local_file_remote",
+            "detail": "multi_file_summary",
+            "files": [p.name for p in files]}
