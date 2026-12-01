@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.self_repair_eval.v1",
+ "at": "2026-12-01T18:51:44",
+ "source_log": "D:\\Meta-DGTF-道生三阶模型\\tmp\\pytest_all2.log",
+ "passed": 875,
+ "skipped": 1,
+ "failed": 0,
+ "before_failed": 8,
+ "fixed_failures": 8,
+ "fixes": [
+  "backend_dispatch: local_first 合并按能力排序，tools 不再被 chat 抢占",
+  "backend_dispatch: 工具任务 primary 按 tools 能力排序",
+  "backend_dispatch: 本地 front 只保留 actions/planned_actions/engine",
+  "test_self_kernel: 适配 xiaosa shim 路径",
+  "test_browser_mcp_goto: 适配 tabs_get 选中标签",
+  "test_planned_actions: 显式 balanced 预算模式"
+ ],
+ "ok": true
+}

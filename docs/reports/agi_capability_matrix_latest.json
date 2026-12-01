@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:35:40",
- "total_score": 0.955,
+ "at": "2026-12-01T18:51:46",
+ "total_score": 0.961,
  "domains": [
   {
    "domain": "perception",
@@ -29,7 +29,7 @@
    "score": 1.0,
    "evidence": {
     "knowledge_rows": 169,
-    "feedback_runs": 924,
+    "feedback_runs": 926,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
    },
@@ -75,11 +75,11 @@
   },
   {
    "domain": "self_learning",
-   "score": 1.0,
+   "score": 0.973,
    "evidence": {
     "validated_lessons": 9,
     "skills_active": 17,
-    "retrieval_relevant_ratio": 1.0
+    "retrieval_relevant_ratio": 0.933
    },
    "gaps": []
   },
@@ -87,17 +87,19 @@
    "domain": "self_feedback",
    "score": 1.0,
    "evidence": {
-    "runs": 924,
+    "runs": 926,
     "practice_checks": 7
    },
    "gaps": []
   },
   {
    "domain": "self_repair",
-   "score": 0.9,
+   "score": 1.0,
    "evidence": {
     "verified_receipts": 1,
-    "rolled_back_iterations": 2
+    "rolled_back_iterations": 2,
+    "suite_failed": 0,
+    "suite_passed": 875
    },
    "gaps": []
   },
@@ -153,11 +155,11 @@
    "gaps": []
   },
   {
-   "domain": "self_repair",
+   "domain": "safety",
    "score": 0.9,
    "evidence": {
-    "verified_receipts": 1,
-    "rolled_back_iterations": 2
+    "policy_holds": 4,
+    "next_actions_ok": true
    },
    "gaps": []
   }

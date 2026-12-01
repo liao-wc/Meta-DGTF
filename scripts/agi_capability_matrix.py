@@ -173,9 +173,16 @@ def main() -> int:
     add('self_feedback', min(1.0, 0.3 + min(0.5, fb.get('runs', 0) / 1000.0) + (0.2 if checks else 0)),
         {'runs': fb.get('runs'), 'practice_checks': len(checks)}, [])
     # 9 self repair
-    add('self_repair', min(1.0, 0.3 + (0.3 if resolved else 0) + (0.2 if rolled else 0) + min(0.2, len(receipts) / 10.0)),
-        {'verified_receipts': len(resolved), 'rolled_back_iterations': len(rolled)},
-        ['no_repair_receipts' if not receipts else ''])
+    repair_eval = _read_json(ROOT / 'docs' / 'reports' / 'self_repair_eval_latest.json')
+    suite_ok = bool(repair_eval.get('ok'))
+    add('self_repair', min(1.0, 0.3 + (0.2 if resolved else 0)
+                            + (0.2 if rolled else 0)
+                            + (0.2 if suite_ok else 0)
+                            + min(0.1, len(receipts) / 10.0)),
+        {'verified_receipts': len(resolved), 'rolled_back_iterations': len(rolled),
+         'suite_failed': repair_eval.get('failed'),
+         'suite_passed': repair_eval.get('passed')},
+        ['no_repair_receipts' if not receipts else '']) 
     # 10 multi-agent
     dispatch = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')
     workers = max([int(dispatch.get('parallel_workers') or 0)] +

@@ -348,7 +348,17 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
         return score
 
-    primary = sorted([b for b in usable if b.kind in primary_kinds], key=_order)
+    def _tool_rank(b):
+        caps = set(getattr(b, "capabilities", ()) or ())
+        if b.kind == KIND_TOOLS or "tools" in caps:
+            return 0
+        return 1
+
+    def _primary_key(b):
+        return ((_tool_rank(b) if want_tools else 0), _order(b))
+
+    primary = sorted([b for b in usable if b.kind in primary_kinds],
+                     key=_primary_key)
     backup = sorted([b for b in usable if b.kind in backup_kinds], key=_order)
     if preferred:
         reasons.append("首选后端：" + preferred)
@@ -373,9 +383,15 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                 chain.append(b.name)
         reasons.append("local_only：仅本地后端 " + ",".join(chain))
     elif _mode == "local_first":
-        # 全链统一按本地加权排序；本地动作/引擎优先，云端兜底。
+        # 先 primary（能力匹配）再 backup（降级）；否则工具任务会被
+        # backup 里的本地 chat 抢先，出现「只会说话却去执行」的假成功。
         chain = []
-        for b in sorted(primary + backup, key=_order):
+        for b in sorted(primary, key=_primary_key):
+            if b.name == "local_hybrid" and want_tools:
+                continue
+            if b.name not in chain:
+                chain.append(b.name)
+        for b in sorted(backup, key=_order):
             if b.name == "local_hybrid" and want_tools:
                 continue
             if b.name not in chain:
@@ -411,8 +427,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         chain = ["dsh"] + [x for x in chain if x != "dsh"]
         reasons.append("DSH 适配任务：隔离执行优先")
     elif _must_act and not _dsh_need:
-        _local_front = [x for x in ("actions", "planned_actions", "engine",
-                                     "mission", "local_hybrid")
+        # 只有真正能动手的本地执行器可以插到工具任务链首；
+        # mission/local_hybrid 是本地对话/确定性后端，不声明 tools 能力，
+        # 插队会让「工具任务」落到只会说话的后端（假成功）。
+        _local_front = [x for x in ("actions", "planned_actions", "engine")
                         if x in chain]
         if _local_front:
             _seen = set()

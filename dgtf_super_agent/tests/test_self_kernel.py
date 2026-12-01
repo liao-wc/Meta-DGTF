@@ -5,19 +5,21 @@ from pathlib import Path
 from unittest import mock
 
 from dgtf_super_agent.src import self_kernel as sk
+from dgtf_super_agent.src import xiaosa as xk
 
 
 class TestSelfKernel(unittest.TestCase):
     def setUp(self):
         self.td = Path(tempfile.mkdtemp())
-        self._orig = (sk.SELF_DIR, sk.STATE_PATH, sk.JOURNAL_PATH, sk.AUTONOMY_DIR)
-        sk.SELF_DIR = self.td / "self"
-        sk.STATE_PATH = sk.SELF_DIR / "state.json"
-        sk.JOURNAL_PATH = sk.SELF_DIR / "journal.jsonl"
-        sk.AUTONOMY_DIR = self.td / "autonomy"
+        # self_kernel 是 xiaosa 的兼容 shim；路径状态在 xiaosa 模块里。
+        self._orig = (xk.SELF_DIR, xk.STATE_PATH, xk.JOURNAL_PATH, xk.AUTONOMY_DIR)
+        xk.SELF_DIR = self.td / "self"
+        xk.STATE_PATH = xk.SELF_DIR / "state.json"
+        xk.JOURNAL_PATH = xk.SELF_DIR / "journal.jsonl"
+        xk.AUTONOMY_DIR = self.td / "autonomy"
 
     def tearDown(self):
-        (sk.SELF_DIR, sk.STATE_PATH, sk.JOURNAL_PATH, sk.AUTONOMY_DIR) = self._orig
+        (xk.SELF_DIR, xk.STATE_PATH, xk.JOURNAL_PATH, xk.AUTONOMY_DIR) = self._orig
 
     def test_initial_state_and_revision(self):
         d = sk.load_state()

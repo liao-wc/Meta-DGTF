@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261201_181859",
+      "run_id": "20261201_181859",
+      "question": "统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。",
+      "answer_excerpt": "无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。\n\n保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。\n残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。\n证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py' -type f -print | wc -l，若得到确定数字，则本回答被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出所要求的数字，仅说明无法统计，未解决计数问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出所要求的数字，仅说明无法统计，未解决计数问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-01T18:37:01"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261201_141755",
       "run_id": "20261201_141755",
       "question": "队列恢复测试：只回答数字 123",
@@ -5743,8 +5768,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 243,
+    "n": 244,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-01T15:41:50"
+  "updated_at": "2026-12-01T18:37:01"
 }

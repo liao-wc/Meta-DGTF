@@ -24,7 +24,7 @@ class TestBrowserGotoFallback(unittest.TestCase):
         self.assertTrue(r.get("ok"), r)
         self.assertEqual(r.get("opened_by"), "tabs_new")
         self.assertEqual([c[0] for c in calls],
-                         ["tab_goto", "tabs_new", "tab_focus"])
+                         ["tab_goto", "tabs_new", "tabs_get", "tab_focus"])
         self.assertTrue(r.get("focused"))
 
 

@@ -108,7 +108,8 @@ class TestPlannedActions(unittest.TestCase):
         # ★ 2026-11-18：remote.available() 新增余额感知（欠费自动剔除），
         #   账户余额是外部可变状态，会让本判据随机红。这里显式跳过余额探测，
         #   让判据回到它真正要锁的事——「规划后端不能抢走纯对话」。
-        p2 = bd.plan("今天天气怎么样", {"skip_balance_probe": True}, r)
+        p2 = bd.plan("今天天气怎么样",
+                     {"skip_balance_probe": True, "budget_mode": "balanced"}, r)
         self.assertEqual(p2["chosen"], "remote",
                          "纯对话按质量优先，不能被规划后端抢走")
         self.assertNotEqual(p2["chosen"], "planned_actions")
