@@ -296,6 +296,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cs = _code_search_task(t)
     if _cs is not None:
         return _cs
+    _diff = _safe_file_diff_task(t)
+    if _diff is not None:
+        return _diff
     _multi = _multi_file_summary(t)
     if _multi is not None:
         return _multi
@@ -510,6 +513,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:新建|创建|追加).*[\w./\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|log|csv)"
     r"|第\s*\d+\s*行.*(?:改成|改为|替换|插入|添加).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:写|生成|起草|撰写|整理).*(?:保存|写入|写到|保存到|新建|输出到).*\.(?:md|txt|json|py|yaml|yml|csv)"
+    r"|(?:比较|对比|差异|区别|diff).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1179,3 +1183,48 @@ def _safe_generate_file_task(text: str):
                 p.name, len(body), ("；备份 " + backup) if backup else ""),
             "backend": "local_file_gen", "detail": "generate_and_save",
             "path": str(p.relative_to(_root())), "backup": backup}
+
+def _safe_file_diff_task(text: str):
+    """Deterministic diff between two workspace files."""
+    import difflib
+    import re
+    t = str(text or "").strip()
+    if not t or not any(k in t for k in ("比较", "对比", "diff", "差异", "区别")):
+        return None
+    # 需要“说明/总结式对比”时交给 remote 多文件总结，而不是返回裸 diff。
+    if any(k in t for k in ("总结", "说明", "解释", "概述", "分析")):
+        return None
+    raws = []
+    for r in re.findall(
+            r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html|csv))", t):
+        if r not in raws:
+            raws.append(r)
+    if len(raws) < 2:
+        return None
+    a = _safe_path(raws[0])
+    b = _safe_path(raws[1])
+    if a is None or b is None or not a.is_file() or not b.is_file():
+        return {"ok": False, "backend": "local_diff",
+                "error": "file_not_found"}
+    try:
+        at = a.read_text(encoding="utf-8", errors="replace").splitlines()
+        bt = b.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_diff",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    adds = sum(1 for x in difflib.unified_diff(at, bt, lineterm="")
+               if x.startswith("+") and not x.startswith("+++"))
+    dels = sum(1 for x in difflib.unified_diff(at, bt, lineterm="")
+               if x.startswith("-") and not x.startswith("---"))
+    if adds == 0 and dels == 0:
+        return {"ok": True, "answer": "两个文件内容无差异。",
+                "backend": "local_diff", "detail": "file_diff",
+                "added": 0, "removed": 0}
+    diff = list(difflib.unified_diff(at, bt, fromfile=a.name,
+                                     tofile=b.name, lineterm=""))
+    snippet = "\n".join(diff[:120])[:4000]
+    return {"ok": True,
+            "answer": "差异：新增 %d 行，删除 %d 行。\n%s" % (adds, dels, snippet),
+            "backend": "local_diff", "detail": "file_diff",
+            "added": adds, "removed": dels,
+            "files": [a.name, b.name]}

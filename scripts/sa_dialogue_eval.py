@@ -211,6 +211,21 @@ def main() -> int:
     try: _pt_file.unlink()
     except Exception: pass
 
+    _d_a = ROOT / "docs" / "reports" / "_sa_diff_a.md"
+    _d_b = ROOT / "docs" / "reports" / "_sa_diff_b.md"
+    _d_a.parent.mkdir(parents=True, exist_ok=True)
+    _d_a.write_text("L1\nL2\n", encoding="utf-8")
+    _d_b.write_text("L1\nL2-new\n", encoding="utf-8")
+    _rdiff = ask(sid, '比较 docs/reports/_sa_diff_a.md 和 docs/reports/_sa_diff_b.md 的差异。')
+    _diff_ok = bool(_rdiff.get("ok") and "L2-new" in (_rdiff.get("final") or ""))
+    rows.append({"case": "file_diff", "pass": _diff_ok, "expect": "L2-new diff",
+                 **(_rdiff or {})})
+    print(("PASS " if _diff_ok else "FAIL ") + "file_diff %.2fs %s/%s" % (
+        _rdiff.get("elapsed", 0), _rdiff.get("executor"), _rdiff.get("backend")), flush=True)
+    for _f in (_d_a, _d_b):
+        try: _f.unlink()
+        except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

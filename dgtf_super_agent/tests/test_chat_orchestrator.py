@@ -378,3 +378,18 @@ def test_run_pytest_with_chinese_suffix():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_file_diff():
+    import uuid
+    a = co._root() / 'dgtf_memory' / ('_diff_a_%s.md' % uuid.uuid4().hex[:8])
+    b = co._root() / 'dgtf_memory' / ('_diff_b_%s.md' % uuid.uuid4().hex[:8])
+    a.write_text('L1\nL2\n', encoding='utf-8')
+    b.write_text('L1\nL2-new\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('比较 dgtf_memory/%s 和 dgtf_memory/%s 的差异' % (a.name, b.name))
+        assert r and r['ok'] and r['backend'] == 'local_diff'
+        assert r['added'] >= 1 and 'L2-new' in r['answer']
+    finally:
+        for f in (a, b):
+            try: f.unlink()
+            except Exception: pass
