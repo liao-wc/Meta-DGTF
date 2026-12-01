@@ -1,0 +1,41 @@
+{
+ "schema": "dgtf.learning_loop_selfcheck.v1",
+ "at": "2026-12-01T15:44:42",
+ "ok": true,
+ "steps": [
+  {
+   "step": "record_lesson",
+   "ok": true
+  },
+  {
+   "step": "propose_and_link",
+   "ok": true
+  },
+  {
+   "step": "skill_active",
+   "ok": true,
+   "status": "active"
+  },
+  {
+   "step": "lesson_validated",
+   "ok": true,
+   "status": "validated"
+  },
+  {
+   "step": "retrieval_hit",
+   "ok": true,
+   "n": 1
+  },
+  {
+   "step": "recurrence_reopen",
+   "ok": true,
+   "skill_status": "candidate",
+   "lesson_status": "recurring"
+  },
+  {
+   "step": "recurrence_event",
+   "ok": true
+  }
+ ],
+ "sandbox": "C:\\Users\\18432\\AppData\\Local\\Temp\\dgtf-learning-selfcheck-k4334pyh"
+}
