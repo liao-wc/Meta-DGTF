@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lessons.v1",
- "at": "2026-12-01T15:10:18",
+ "at": "2026-12-01T15:15:38",
  "derived": [
   {
    "kind": "iteration",
@@ -113,7 +113,11 @@
      "rejected"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:14",
+    "checks": 4
    },
    {
     "id": "lesson-d03b826da0dcd85c",
@@ -129,7 +133,11 @@
      "failed"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:14",
+    "checks": 4
    },
    {
     "id": "lesson-8c50d5b06191b2fa",
@@ -145,7 +153,11 @@
      "failed"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:14",
+    "checks": 4
    },
    {
     "id": "lesson-d2286db8e434c0d1",
@@ -161,7 +173,11 @@
      "rejected"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:14",
+    "checks": 4
    },
    {
     "id": "lesson-a897118597e36095",
@@ -177,7 +193,11 @@
      "rejected"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:14",
+    "checks": 4
    },
    {
     "id": "lesson-ddba53ef37164b4f",
@@ -193,7 +213,11 @@
      "failed"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:15",
+    "checks": 4
    },
    {
     "id": "lesson-328a6ba20395eff7",
@@ -209,7 +233,11 @@
      "failed"
     ],
     "at": "2026-12-01T15:04:08",
-    "uses": 0
+    "uses": 0,
+    "recurrence": 0,
+    "status": "validated",
+    "last_checked": "2026-12-01T15:14:15",
+    "checks": 4
    }
   ]
  }

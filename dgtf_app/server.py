@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.273"
+APP_VERSION = "2.16.275"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1798,12 +1798,18 @@ def _autopilot_failure_lessons():
                         str(root / "scripts" / "derive_failure_lessons.py")],
                        cwd=str(root), capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=120)
+        _mp = _sp_fl.run([_sys_fl.executable,
+                         str(root / "scripts" / "monitor_failure_lessons.py")],
+                        cwd=str(root), capture_output=True, text=True,
+                        encoding="utf-8", errors="replace", timeout=120)
         _AUTOPILOT["last_failure_lessons"] = _t_fl.time()
-        if cp.returncode != 0:
+        _AUTOPILOT["last_failure_monitor"] = _t_fl.time()
+        if cp.returncode != 0 or _mp.returncode != 0:
             _AUTOPILOT["last_error"] = "failure_lessons: " + (
-                cp.stderr or cp.stdout or "")[-300:]
-        return {"ok": cp.returncode == 0, "exit": cp.returncode,
-                "detail": (cp.stdout or cp.stderr or "")[-600:]}
+                (cp.stderr or cp.stdout or "") + (_mp.stderr or _mp.stdout or ""))[-300:]
+        return {"ok": cp.returncode == 0 and _mp.returncode == 0,
+                "exit": cp.returncode, "monitor_exit": _mp.returncode,
+                "detail": (cp.stdout or cp.stderr or "")[-400:]}
     except Exception as exc:  # noqa: BLE001
         _AUTOPILOT["last_error"] = "failure_lessons: %s: %s" % (
             type(exc).__name__, str(exc)[:200])
@@ -2107,6 +2113,7 @@ def _autopilot_status():
         "last_skill_validate": _AUTOPILOT.get("last_skill_validate") or 0,
         "last_trajectory_skills": _AUTOPILOT.get("last_trajectory_skills") or 0,
         "last_failure_lessons": _AUTOPILOT.get("last_failure_lessons") or 0,
+        "last_failure_monitor": _AUTOPILOT.get("last_failure_monitor") or 0,
         "last_project_coverage": _AUTOPILOT.get("last_project_coverage") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,

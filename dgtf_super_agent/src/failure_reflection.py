@@ -50,11 +50,38 @@ def record(symptom: str, cause: str, fix: str, verify: str,
            'verify': verify, 'source': str(source)[:80],
            'source_id': str(source_id)[:120],
            'tags': [str(x)[:40] for x in (tags or [])][:8],
-           'at': _now(), 'uses': 0}
+           'at': _now(), 'uses': 0, 'status': 'observing',
+           'checks': 0, 'recurrence': 0, 'last_checked': ''}
     LESSONS.parent.mkdir(parents=True, exist_ok=True)
     with LESSONS.open('a', encoding='utf-8') as f:
         f.write(json.dumps(rec, ensure_ascii=False) + chr(10))
     return {'ok': True, 'lesson': rec}
+
+
+def _save_rows(rows: list) -> None:
+    LESSONS.parent.mkdir(parents=True, exist_ok=True)
+    tmp = LESSONS.with_suffix('.tmp')
+    tmp.write_text(''.join(json.dumps(r, ensure_ascii=False) + chr(10)
+                           for r in rows[-1000:]), encoding='utf-8')
+    tmp.replace(LESSONS)
+
+
+def mark_check(lesson_id: str, recurring: bool = False) -> dict:
+    rows = _rows()
+    for r in rows:
+        if str(r.get('id')) != str(lesson_id):
+            continue
+        if recurring:
+            r['recurrence'] = int(r.get('recurrence') or 0) + 1
+            r['status'] = 'recurring'
+        else:
+            r['checks'] = int(r.get('checks') or 0) + 1
+            if int(r.get('recurrence') or 0) == 0 and int(r['checks']) >= 2:
+                r['status'] = 'validated'
+        r['last_checked'] = _now()
+        _save_rows(rows)
+        return {'ok': True, 'lesson': r}
+    return {'ok': False, 'error': 'lesson_not_found'}
 
 
 def _tokens(text: str) -> set:
@@ -108,4 +135,4 @@ def summary(limit: int = 200) -> dict:
     return {'total': len(rows), 'lessons': rows[-max(1, int(limit)):]}
 
 
-__all__ = ['record', 'lessons', 'prompt_block', 'summary', 'LESSONS']
+__all__ = ['record', 'mark_check', 'lessons', 'prompt_block', 'summary', 'LESSONS']

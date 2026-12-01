@@ -24,6 +24,17 @@ def test_empty(tmp_path, monkeypatch):
     assert fr.prompt_block('x') == ''
 
 
+def test_mark_check_validates_after_two_clean(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
+    r = fr.record('测试失败', 'err', '修复', '验证')['lesson']
+    fr.mark_check(r['id'])
+    assert fr._rows()[0]['status'] == 'observing'
+    fr.mark_check(r['id'])
+    assert fr._rows()[0]['status'] == 'validated'
+    fr.mark_check(r['id'], recurring=True)
+    assert fr._rows()[0]['status'] == 'recurring'
+
+
 def test_no_relevant_lesson_returns_empty(tmp_path, monkeypatch):
     monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
     fr.record('缓存击穿导致超时', 'cache miss', '加锁', '命中缓存', tags=['cache'])
