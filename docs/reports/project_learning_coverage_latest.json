@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T14:46:08",
+ "at": "2026-12-01T14:51:42",
  "domains": [
   {
    "domain": "app_health",
@@ -33,7 +33,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 0,
+    "cycles": 4,
     "last_error": ""
    },
    "gap": "autopilot not running"
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 900
+    "runs": 901
    },
    "gap": "no feedback runs"
   },
@@ -140,8 +140,8 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-b31137acdd",
-    "owner": "backend_dispatch",
+    "latest_id": "sa-3df723cc97",
+    "owner": "sa_fast_lane",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 949.4
+    "storage_age_s": 1362.2
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 3.86,
+     "amount_cny": 3.59,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2807
+    "docs_md": 2808
    },
    "gap": "no docs"
   },
