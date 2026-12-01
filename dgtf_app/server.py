@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.249"
+APP_VERSION = "2.16.250"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1695,6 +1695,29 @@ def _autopilot_apply_rules():
     return {"ok": True, "applied": applied}
 
 
+def _autopilot_derive_skills():
+    """autopilot 周期从项目规则派生技能候选（去重）。"""
+    import subprocess as _sp_ds
+    import sys as _sys_ds
+    import time as _t_ds
+    root = Path(__file__).resolve().parent.parent
+    try:
+        cp = _sp_ds.run([_sys_ds.executable,
+                        str(root / "scripts" / "derive_rule_skills.py")],
+                       cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=90)
+        _AUTOPILOT["last_skill_derive"] = _t_ds.time()
+        if cp.returncode != 0:
+            _AUTOPILOT["last_error"] = "derive_skills: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+            return {"ok": False, "exit": cp.returncode}
+        return {"ok": True, "exit": 0}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "derive_skills: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_learning_snapshot():
     """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
     import subprocess as _sp_ls
@@ -1883,6 +1906,12 @@ def _autopilot_cycle(force=False):
         _dg = _autopilot_dsh_mcp_gate()
         if not _dg.get("ok"):
             _guard_actions.append("DSH MCP 门验证失败")
+    # 规则→技能候选：周期派生（默认1小时）
+    if (now - float(_AUTOPILOT.get("last_skill_derive") or 0)
+            > float(cfg.get("skill_derive_every") or 3600)):
+        _ds_ap = _autopilot_derive_skills()
+        if not _ds_ap.get("ok"):
+            _guard_actions.append("规则→技能派生失败")
     # 消费项目规则库（6h节流）
     try:
         _rl_ap = _autopilot_apply_rules()
@@ -1950,6 +1979,7 @@ def _autopilot_status():
         "last_self_cycle_score": _AUTOPILOT.get("last_self_cycle_score"),
         "last_storage": _AUTOPILOT.get("last_storage") or 0,
         "last_learning_snapshot": _AUTOPILOT.get("last_learning_snapshot") or 0,
+        "last_skill_derive": _AUTOPILOT.get("last_skill_derive") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
@@ -2013,6 +2043,9 @@ def _autopilot_action(action):
     if action == "learning_snapshot":
         return {"ok": True, "action": action,
                 "result": _autopilot_learning_snapshot()}
+    if action == "derive_skills":
+        return {"ok": True, "action": action,
+                "result": _autopilot_derive_skills()}
     if action == "apply_rules":
         return {"ok": True, "action": action,
                 "result": _autopilot_apply_rules()}

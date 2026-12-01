@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.rule_skills.v1",
- "at": "2026-12-01T13:32:36",
+ "at": "2026-12-01T13:33:25",
  "active_rules": 1,
  "derived": [
   {
    "rule": "rule-coverage-gap-5d9fe133",
    "ok": true,
-   "deduplicated": false,
+   "deduplicated": true,
    "skill": "skill-4e8e00b4a8",
    "status": "candidate"
   }
