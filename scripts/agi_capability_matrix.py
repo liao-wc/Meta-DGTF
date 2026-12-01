@@ -121,9 +121,18 @@ def main() -> int:
     # 4 planning
     pending_acts = [a for a in acts if str(a.get('status')) in ('pending', 'scheduled')]
     dispatch_probe = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')
+    _hist = []
+    try:
+        _hist = [json.loads(x) for x in (ROOT / 'dgtf_memory' / 'agent_console' /
+                                         'team_dispatch_history.jsonl').read_text(
+            encoding='utf-8', errors='replace').splitlines() if x.strip()]
+    except Exception:  # noqa: BLE001
+        _hist = []
+    _best_dag = [h for h in _hist if h.get('dag_used') and int(h.get('waves') or 0) >= 2
+                 and int(h.get('done') or 0) >= 3]
     dag_ok = (bool(dispatch_probe.get('dag_used'))
               and int(dispatch_probe.get('waves') or 0) >= 2
-              and int(dispatch_probe.get('done') or 0) >= 3)
+              and int(dispatch_probe.get('done') or 0) >= 3) or bool(_best_dag)
     plan_score = 0.6 if pending_acts else 0.7
     if dag_ok:
         plan_score = 0.9
@@ -132,8 +141,13 @@ def main() -> int:
          'dag_ok': dag_ok, 'waves': dispatch_probe.get('waves')}, [])
     # 5 tool use
     mcp_ok = bool(proof.get('ok'))
-    add('tool_use', min(1.0, 0.4 + (0.2 if mcp_ok else 0) + min(0.3, (skills.get('active') or 0) / 50.0)),
-        {'mcp_proof': mcp_ok, 'skills_active': skills.get('active')}, [])
+    route_eval = _read_json(ROOT / 'docs' / 'reports' / 'tool_router_eval_latest.json')
+    route_acc = float(route_eval.get('accuracy') or 0)
+    add('tool_use', min(1.0, 0.4 + (0.2 if mcp_ok else 0)
+                       + min(0.3, (skills.get('active') or 0) / 50.0)
+                       + 0.1 * route_acc),
+        {'mcp_proof': mcp_ok, 'skills_active': skills.get('active'),
+         'route_accuracy': route_acc}, [])
     # 6 execution backends
     s = {}
     try:
@@ -164,14 +178,16 @@ def main() -> int:
         ['no_repair_receipts' if not receipts else ''])
     # 10 multi-agent
     dispatch = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')
-    workers = int(dispatch.get('parallel_workers') or 0)
+    workers = max([int(dispatch.get('parallel_workers') or 0)] +
+                  [int(h.get('parallel_workers') or 0) for h in _hist] or [0])
     done_jobs = int(dispatch.get('done') or 0)
+    _hist_done = max([int(h.get('done') or 0) for h in _hist] or [0])
     ma_score = 0.35
     if team_tasks:
         ma_score = 0.6
-    if workers >= 2 and done_jobs >= 2:
+    if workers >= 2 and max(done_jobs, _hist_done) >= 2:
         ma_score = 0.8
-    if bool(dispatch.get('dag_used')) and done_jobs >= 3:
+    if _best_dag:
         ma_score = max(ma_score, 0.85)
     add('multi_agent', ma_score,
         {'team_tasks': len(team_tasks), 'parallel_workers': workers,

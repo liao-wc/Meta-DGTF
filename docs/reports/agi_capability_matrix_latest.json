@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:30:07",
- "total_score": 0.947,
+ "at": "2026-12-01T18:35:40",
+ "total_score": 0.955,
  "domains": [
   {
    "domain": "perception",
@@ -56,10 +56,11 @@
   },
   {
    "domain": "tool_use",
-   "score": 0.9,
+   "score": 1.0,
    "evidence": {
     "mcp_proof": true,
-    "skills_active": 17
+    "skills_active": 17,
+    "route_accuracy": 1.0
    },
    "gaps": []
   },
@@ -104,8 +105,8 @@
    "domain": "multi_agent",
    "score": 0.85,
    "evidence": {
-    "team_tasks": 8,
-    "parallel_workers": 1,
+    "team_tasks": 18,
+    "parallel_workers": 2,
     "dispatch_done": 3
    },
    "gaps": []
@@ -134,8 +135,8 @@
    "domain": "multi_agent",
    "score": 0.85,
    "evidence": {
-    "team_tasks": 8,
-    "parallel_workers": 1,
+    "team_tasks": 18,
+    "parallel_workers": 2,
     "dispatch_done": 3
    },
    "gaps": []
@@ -152,11 +153,11 @@
    "gaps": []
   },
   {
-   "domain": "tool_use",
+   "domain": "self_repair",
    "score": 0.9,
    "evidence": {
-    "mcp_proof": true,
-    "skills_active": 17
+    "verified_receipts": 1,
+    "rolled_back_iterations": 2
    },
    "gaps": []
   }

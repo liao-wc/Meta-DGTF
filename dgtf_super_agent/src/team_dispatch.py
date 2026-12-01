@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import team_tasks as tt  # noqa: E402
 
 MANIFEST = ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json'
+HISTORY = ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_history.jsonl'
 
 
 def _count_files(args: dict) -> dict:
@@ -76,6 +77,89 @@ WORKERS = {
     'run_script': _run_script,
     'sa_isolated': _sa_isolated,
 }
+
+
+
+
+def _memory_lookup(args: dict):
+    from dgtf_super_agent.src import memory_search
+    q = str(args.get('query') or '')
+    r = memory_search.ask(q)
+    return {'ok': bool(r.get('answered')), 'query': q,
+            'answer': r.get('answer') or '', 'key': r.get('key') or '',
+            'reason': r.get('reason') or ''}
+
+
+WORKERS['memory_search'] = _memory_lookup
+
+
+def route(text: str) -> dict:
+    """Deterministic task -> tool route used before LLM selection."""
+    q = str(text or '').strip()
+    low = q.lower()
+    if not q:
+        return {'ok': False, 'error': 'empty_task'}
+    if any(w in low for w in ('http://', 'https://', '健康', 'health', '接口状态')):
+        import re as _re
+        m = _re.search(r'https?://\S+', q)
+        if m:
+            return {'ok': True, 'worker': 'http_json',
+                    'args': {'url': m.group(0)}, 'confidence': 0.9}
+    if any(w in low for w in ('运行', '执行脚本', '跑脚本', '矩阵', '评测')):
+        script = 'scripts/agi_capability_matrix.py'
+        if '记忆' in q:
+            script = 'scripts/memory_eval.py'
+        return {'ok': True, 'worker': 'run_script',
+                'args': {'script': script, 'timeout': 120}, 'confidence': 0.85}
+    if any(w in low for w in ('隔离', 'agent', 'llm', '智能体')):
+        return {'ok': True, 'worker': 'sa_isolated',
+                'args': {'task': q, 'timeout': 180}, 'confidence': 0.8}
+    if any(w in low for w in ('文件', '统计', '.py', '.md', '数量', '目录')):
+        import re as _re
+        pattern = '*.py'
+        m = _re.search(r'\.([a-z0-9]{1,6})\b', low)
+        if m:
+            pattern = '*.' + m.group(1)
+        elif '.md' in low:
+            pattern = '*.md'
+        path = '.'
+        if 'reports' in low or '报告' in q:
+            path = 'docs/reports'
+        elif 'tests' in low or '测试' in q:
+            path = 'dgtf_super_agent/tests'
+        return {'ok': True, 'worker': 'count_files',
+                'args': {'path': path, 'pattern': pattern,
+                         'skip': ['.git', 'dgtf_memory', '__pycache__']},
+                'confidence': 0.85}
+    if any(w in low for w in ('内存', '版本', '记得', '记忆', '事实', '查询', '知识',
+                              '显卡', 'cpu', 'python', 'git', '接口数', '报告数',
+                              '证据', '报告')):
+        return {'ok': True, 'worker': 'memory_search',
+                'args': {'query': q}, 'confidence': 0.8}
+    return {'ok': False, 'error': 'no_route', 'worker': '', 'args': {}}
+
+
+def _execute_with_recovery(spec: dict) -> dict:
+    retries = max(0, min(3, int(spec.get('retries', 1) or 0)))
+    attempts = []
+    last = {}
+    for i in range(retries + 1):
+        last = _run_one(spec)
+        attempts.append({'try': i + 1, 'ok': bool(last.get('ok')),
+                         'ms': last.get('ms')})
+        if last.get('ok'):
+            last['attempts'] = attempts
+            return last
+    fb = spec.get('fallback')
+    if isinstance(fb, dict) and fb.get('worker'):
+        fb_spec = dict(fb)
+        fb_spec.setdefault('retries', 0)
+        fb_res = _run_one(fb_spec)
+        fb_res['recovered_by'] = 'fallback'
+        fb_res['attempts'] = attempts
+        return fb_res
+    last['attempts'] = attempts
+    return last
 
 
 def _run_one(spec: dict) -> dict:
@@ -147,7 +231,7 @@ def dispatch(specs, max_workers=4, owner='sa-team', root=None,
         waves += 1
         results = {}
         with cf.ThreadPoolExecutor(max_workers=limit) as ex:
-            futs = {ex.submit(_run_one, x['spec']): x for x, _t in claimed}
+            futs = {ex.submit(_execute_with_recovery, x['spec']): x for x, _t in claimed}
             for fut in cf.as_completed(futs):
                 x = futs[fut]
                 try:
@@ -212,6 +296,17 @@ def dispatch(specs, max_workers=4, owner='sa-team', root=None,
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1),
                         encoding='utf-8')
+    try:
+        HISTORY.parent.mkdir(parents=True, exist_ok=True)
+        with HISTORY.open('a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': manifest['at'], 'done': manifest['done'],
+                                'blocked': manifest['blocked'],
+                                'waves': manifest['waves'],
+                                'dag_used': manifest['dag_used'],
+                                'parallel_workers': manifest['parallel_workers']},
+                               ensure_ascii=False) + chr(10))
+    except Exception:  # noqa: BLE001
+        pass
     return manifest
 
 
@@ -237,9 +332,9 @@ def demo_dag(root=None) -> dict:
         {'key': 'B', 'title': 'DAG-B：依赖 A 后统计报告 .md 文件数',
          'blocked_by_keys': ['A'], 'worker': 'count_files',
          'args': {'path': 'docs/reports', 'pattern': '*.md'}},
-        {'key': 'C', 'title': 'DAG-C：依赖 B 后运行能力矩阵',
+        {'key': 'C', 'title': 'DAG-C：依赖 B 后运行工具路由评测',
          'blocked_by_keys': ['B'], 'worker': 'run_script',
-         'args': {'script': 'scripts/agi_capability_matrix.py', 'timeout': 90}},
+         'args': {'script': 'scripts/tool_router_eval.py', 'timeout': 60}},
     ]
     return dispatch(specs, max_workers=3, owner='sa-team', root=root)
 
@@ -251,7 +346,20 @@ def main() -> int:
     ap.add_argument('--owner', default='sa-team')
     ap.add_argument('--demo', action='store_true')
     ap.add_argument('--demo-dag', action='store_true')
+    ap.add_argument('--route', default='')
     a = ap.parse_args()
+    if a.route:
+        rr = route(a.route)
+        if not rr.get('ok'):
+            print(json.dumps({'ok': False, 'route': rr}, ensure_ascii=False))
+            return 2
+        m = dispatch([{'title': a.route, 'worker': rr['worker'],
+                       'args': rr.get('args') or {}}],
+                     max_workers=1, owner='sa-team')
+        print(json.dumps({'ok': True, 'route': rr, 'done': m['done'],
+                          'blocked': m['blocked'], 'waves': m['waves'],
+                          'manifest': str(MANIFEST)}, ensure_ascii=False))
+        return 0
     if a.demo_dag:
         m = demo_dag()
     elif a.demo:

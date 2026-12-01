@@ -1,0 +1,63 @@
+{
+ "schema": "dgtf.tool_router_eval.v1",
+ "total": 8,
+ "accuracy": 1.0,
+ "cases": [
+  {
+   "task": "统计项目下 .py 文件数量",
+   "want": "count_files",
+   "got": "count_files",
+   "ok": true,
+   "confidence": 0.85
+  },
+  {
+   "task": "统计 docs/reports 下 .md 文件数量",
+   "want": "count_files",
+   "got": "count_files",
+   "ok": true,
+   "confidence": 0.85
+  },
+  {
+   "task": "运行能力矩阵脚本",
+   "want": "run_script",
+   "got": "run_script",
+   "ok": true,
+   "confidence": 0.85
+  },
+  {
+   "task": "执行记忆评测",
+   "want": "run_script",
+   "got": "run_script",
+   "ok": true,
+   "confidence": 0.85
+  },
+  {
+   "task": "本机总内存是多少",
+   "want": "memory_search",
+   "got": "memory_search",
+   "ok": true,
+   "confidence": 0.8
+  },
+  {
+   "task": "当前 Python 版本是多少",
+   "want": "memory_search",
+   "got": "memory_search",
+   "ok": true,
+   "confidence": 0.8
+  },
+  {
+   "task": "项目证据里有多少份报告",
+   "want": "memory_search",
+   "got": "memory_search",
+   "ok": true,
+   "confidence": 0.8
+  },
+  {
+   "task": "请让隔离 agent 回答这个问题",
+   "want": "sa_isolated",
+   "got": "sa_isolated",
+   "ok": true,
+   "confidence": 0.8
+  }
+ ]
+}
