@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.349"
+APP_VERSION = "2.16.350"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6730,6 +6730,49 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                                 "ts": _time.time(), "session_id": local_sid,
                                 "executor": "sa_tool",
                                 "backend": _lt.get("backend") or "local_fs",
+                                "steps": steps, "ticket_id": ticket_id,
+                                "status": status})
+                except Exception:
+                    pass
+                return
+            if _lt is not None and not _lt.get("ok"):
+                _err = str(_lt.get("error") or "unknown")
+                _m = {
+                    "file_not_found": "文件不存在",
+                    "file_exists": "文件已存在（未覆盖）",
+                    "content_required": "缺少要写入的内容",
+                    "line_out_of_range": "行号超出范围",
+                    "path_outside_workspace": "路径超出工作区",
+                    "no_backups": "没有可用备份",
+                }
+                if _err.startswith("old_not_unique"):
+                    _why = "匹配到多处，请给出更精确的原文"
+                elif _err.startswith("no_backup_for"):
+                    _why = "该文件没有可回滚的备份"
+                else:
+                    _why = _m.get(_err, _err)
+                final = "未能完成：%s（本地工具已拒绝，未执行 DSH）" % _why
+                status = "error"
+                last = 0
+                steps = [{"type": "local_tool_error",
+                          "backend": _lt.get("backend") or "local",
+                          "error": _err}]
+                try:
+                    def _lt_err_mut(_e):
+                        _e.update({"final": final, "ts": _time.time(),
+                                   "executor": "sa_tool",
+                                   "backend": _lt.get("backend") or "local",
+                                   "steps": steps, "status": status})
+                        _e.pop("progress", None)
+                    _local_history_update(
+                        local_sid,
+                        matcher=lambda e: (str(e.get("status") or "") == "running"
+                                           and _entry_match(e)),
+                        mutator=_lt_err_mut,
+                        append={"task": text, "final": final,
+                                "ts": _time.time(), "session_id": local_sid,
+                                "executor": "sa_tool",
+                                "backend": _lt.get("backend") or "local",
                                 "steps": steps, "ticket_id": ticket_id,
                                 "status": status})
                 except Exception:
