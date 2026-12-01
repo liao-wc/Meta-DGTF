@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.237"
+APP_VERSION = "2.16.238"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10881,6 +10881,49 @@ def _sa_test_tabs_status(limit: int = 20) -> dict:
             "failed": bad, "remaining_sessions": leak,
             "recent": rows, "policy": "only_owned_test_tabs_closed",
             "path": str(_rd)}
+
+
+def _sa_autonomy_status():
+    """SA 自治闭环统一读数：pending/策略账本/周期任务/自反馈。"""
+    import json as _j_auto
+    import time as _t_auto
+    root = Path(__file__).resolve().parent.parent
+    props = [p for p in _list_proposals(None)
+             if str(p.get("status")) in ("pending", "high", "confirmed")]
+    policy = {}
+    for _pp in (root / "configs" / "autonomy_policy.json",
+                root / "dgtf_memory" / "autonomy_policy.json"):
+        try:
+            if _pp.is_file():
+                policy = _j_auto.loads(_pp.read_text(encoding="utf-8"))
+                break
+        except Exception:  # noqa: BLE001
+            policy = {}
+    decisions = (policy.get("decisions") or {}) if isinstance(policy, dict) else {}
+    _ap = _autopilot_status()
+    _self = {}
+    try:
+        from dgtf_super_agent.src import self_kernel as _sk_auto
+        _self = _sk_auto.refresh_state() or {}
+    except Exception:  # noqa: BLE001
+        _self = {}
+    return {"ok": True, "schema": "dgtf.sa.autonomy.v1",
+            "at": _t_auto.strftime("%Y-%m-%dT%H:%M:%S"),
+            "pending_proposals": len(props),
+            "pending_titles": [str((x.get("task") or {}).get("title") or "")[:90]
+                               for x in props[:10]],
+            "policy_holds": len(decisions),
+            "policy_categories": sorted(decisions),
+            "autopilot": {"enabled": _ap.get("enabled"),
+                          "thread_running": _ap.get("thread_running"),
+                          "last_cycle": _ap.get("last_cycle"),
+                          "last_self_cycle": _ap.get("last_self_cycle"),
+                          "last_self_cycle_score": _ap.get("last_self_cycle_score"),
+                          "last_storage": _ap.get("last_storage"),
+                          "last_error": _ap.get("last_error")},
+            "self": {"identity": (_self.get("identity") or {}).get("name"),
+                     "learning": _self.get("learning") or {},
+                     "feedback": _self.get("feedback") or {}}}
 
 
 def _sa_link_coverage_cached() -> dict:
@@ -25287,6 +25330,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _bo_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_bo_exc)[:300]}, 500)
+        if p == "/api/sa/autonomy/status":
+            try:
+                return self._json(_sa_autonomy_status())
+            except Exception as _as_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_as_exc)[:300]}, 500)
         if p == "/api/sa/test-tabs/status":
             try:
                 _tt_lim = int((q.get("limit") or ["20"])[0] or 20)
