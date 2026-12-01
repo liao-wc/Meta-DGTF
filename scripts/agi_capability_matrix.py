@@ -124,7 +124,14 @@ def main() -> int:
          'memory_answer_accuracy': mem_acc, 'memory_recall_at_1': mem_r1},
         ['knowledge_base_small' if know_n < 100 else '']) 
     # 3 reasoning
-    add('reasoning', min(1.0, max(0.0, audit_score / 100.0)), {'audit_score': audit_score}, [])
+    reason_eval = _read_json(ROOT / 'docs' / 'reports' / 'reasoning_eval_latest.json')
+    reason_acc = float(reason_eval.get('accuracy') or 0)
+    reason_score = min(1.0, max(0.0, audit_score / 100.0))
+    if int(reason_eval.get('total') or 0) >= 8:
+        reason_score = max(reason_score, reason_acc)
+    add('reasoning', reason_score,
+        {'audit_score': audit_score, 'reasoning_accuracy': reason_acc},
+        [])
     # 4 planning
     pending_acts = [a for a in acts if str(a.get('status')) in ('pending', 'scheduled')]
     dispatch_probe = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')

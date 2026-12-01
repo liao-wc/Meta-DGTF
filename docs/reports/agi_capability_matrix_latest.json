@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T19:02:24",
- "total_score": 0.99,
+ "at": "2026-12-01T19:03:10",
+ "total_score": 0.994,
  "domains": [
   {
    "domain": "perception",
@@ -38,9 +38,10 @@
   },
   {
    "domain": "reasoning",
-   "score": 0.958,
+   "score": 1.0,
    "evidence": {
-    "audit_score": 95.8
+    "audit_score": 95.8,
+    "reasoning_accuracy": 1.0
    },
    "gaps": []
   },
@@ -146,20 +147,34 @@
    "gaps": []
   },
   {
-   "domain": "reasoning",
-   "score": 0.958,
-   "evidence": {
-    "audit_score": 95.8
-   },
-   "gaps": []
-  },
-  {
    "domain": "self_learning",
    "score": 0.973,
    "evidence": {
     "validated_lessons": 9,
     "skills_active": 17,
     "retrieval_relevant_ratio": 0.933
+   },
+   "gaps": []
+  },
+  {
+   "domain": "perception",
+   "score": 1.0,
+   "evidence": {
+    "capabilities": 8,
+    "eyes": true,
+    "local_ocr": true,
+    "modules": {
+     "pyautogui": true,
+     "PIL": true,
+     "mss": false,
+     "cv2": false,
+     "rapidocr_onnxruntime": false,
+     "pytesseract": false,
+     "winocr": true,
+     "uiautomation": true,
+     "pynput": true
+    },
+    "perception_probe_ratio": 1.0
    },
    "gaps": []
   }

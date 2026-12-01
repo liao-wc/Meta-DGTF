@@ -1,0 +1,92 @@
+{
+ "schema": "dgtf.reasoning_eval.v1",
+ "at": "2026-12-01T19:03:03",
+ "total": 8,
+ "correct": 8,
+ "accuracy": 1.0,
+ "ok": true,
+ "total_ms": 1349,
+ "total_tokens": 292,
+ "cases": [
+  {
+   "ok": true,
+   "raw": "391",
+   "answer": "391",
+   "ms": 1349,
+   "tokens": 33,
+   "question": "23 乘以 17 等于多少？",
+   "expected": "391",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "81",
+   "answer": "81",
+   "ms": 1290,
+   "tokens": 35,
+   "question": "3 的 4 次方等于多少？",
+   "expected": "81",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "48",
+   "answer": "48",
+   "ms": 1252,
+   "tokens": 36,
+   "question": "一个数的四分之一是 12，这个数是多少？",
+   "expected": "48",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "是",
+   "answer": "是",
+   "ms": 985,
+   "tokens": 50,
+   "question": "已知 A 大于 B，B 大于 C，那么 A 一定大于 C 吗？只回答是或否。",
+   "expected": "是",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "28",
+   "answer": "28",
+   "ms": 473,
+   "tokens": 35,
+   "question": "2026 年 2 月有多少天？",
+   "expected": "28",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "80元",
+   "answer": "80",
+   "ms": 639,
+   "tokens": 35,
+   "question": "100 元打八折后是多少元？",
+   "expected": "80",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "28",
+   "answer": "28",
+   "ms": 616,
+   "tokens": 33,
+   "question": "7 只猫一共有多少条腿？",
+   "expected": "28",
+   "correct": true
+  },
+  {
+   "ok": true,
+   "raw": "75",
+   "answer": "75",
+   "ms": 697,
+   "tokens": 35,
+   "question": "1 小时 15 分钟一共多少分钟？",
+   "expected": "75",
+   "correct": true
+  }
+ ]
+}
