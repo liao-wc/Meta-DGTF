@@ -23590,12 +23590,14 @@ function _saHistSearchRemote(q, showTest) {
       const score = ap.last_self_cycle_score;
       const gates = (r && r.human_gates) || [];
       const extGates = (r && r.external_gates) || [];
+      const rules = (r && r.learning_rules) || {};
       el.textContent = '自治闭环：pending ' + (pend == null ? '?' : pend)
         + ' · 策略 ' + (pol == null ? '?' : pol)
         + ' · cycle ' + (cyc == null ? '?' : cyc)
         + ' · 自检 ' + (score == null ? '?' : score)
         + ' · 人工门 ' + gates.length
-        + ' · 外部门 ' + extGates.length;
+        + ' · 外部门 ' + extGates.length
+        + ' · 规则 ' + (rules.active == null ? '?' : rules.active);
       el.style.color = (pend === 0) ? 'var(--ok,#48d597)' : 'var(--warn,#e0b25a)';
     } catch (e) {
       el.textContent = '自治状态读取失败';

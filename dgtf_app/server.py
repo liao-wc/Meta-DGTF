@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.248"
+APP_VERSION = "2.16.249"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -11079,6 +11079,19 @@ def _sa_autonomy_status():
         except Exception:  # noqa: BLE001
             policy = {}
     decisions = (policy.get("decisions") or {}) if isinstance(policy, dict) else {}
+    _rules = []
+    try:
+        _rp = root / "dgtf_memory" / "learning" / "project_rules.jsonl"
+        if _rp.is_file():
+            for _ln in _rp.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    _r = _j_auto.loads(_ln)
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(_r, dict):
+                    _rules.append(_r)
+    except Exception:  # noqa: BLE001
+        _rules = []
     _ap = _autopilot_status()
     _self = {}
     try:
@@ -11121,6 +11134,10 @@ def _sa_autonomy_status():
                                for x in props[:10]],
             "policy_holds": len(decisions),
             "policy_categories": sorted(decisions),
+            "learning_rules": {"total": len(_rules),
+                                "active": sum(1 for _r in _rules
+                                              if _r.get("status") == "active")},
+            "last_apply_rules": _AUTOPILOT.get("last_apply_rules") or 0,
             "autopilot": {"enabled": _ap.get("enabled"),
                           "thread_running": _ap.get("thread_running"),
                           "last_cycle": _ap.get("last_cycle"),
