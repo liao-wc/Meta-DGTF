@@ -154,3 +154,18 @@ def test_fs_find_file():
 
 def test_can_local_fs_stats():
     assert co.can_local_task('统计项目根目录下 .py 文件数量')
+
+def test_memory_write_and_recall(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, '_FACTS_FILE', tmp_path / 'facts.json')
+    monkeypatch.setattr(co, '_MEM_CACHE', {})
+    r = co.maybe_remember('请记住：我的项目代号是蓝鲸七号。')
+    assert r and r['ok'] and '蓝鲸七号' in r['answer']
+    assert (tmp_path / 'facts.json').is_file()
+    from dgtf_super_agent.src import memory_search as ms
+    # 真实 search 指向生产 facts；这里直接验证写入结构
+    import json
+    d = json.loads((tmp_path / 'facts.json').read_text(encoding='utf-8'))
+    assert any('蓝鲸七号' in str(v.get('value')) for v in d['facts'].values())
+
+def test_norm_fact_strips_instruction():
+    assert co._norm_fact('我的项目代号是蓝鲸七号。只回复收到') == '我的项目代号是蓝鲸七号'

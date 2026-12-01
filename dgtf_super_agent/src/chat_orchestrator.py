@@ -96,6 +96,9 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     t = str(text or "").strip()
     if not t:
         return {"ok": False, "error": "text_required"}
+    _mem = maybe_remember(t)
+    if _mem is not None:
+        return _mem
     if bd.needs_tools(t) or bd.write_intent(t):
         return {"ok": False, "reason": "tool_task", "backend": ""}
     timeout = max(5.0, min(60.0, float(timeout or 25.0)))
@@ -394,7 +397,9 @@ def _mem_cached(text: str) -> str:
         from . import memory_search as _ms
         _mr = _ms.search(text, limit=3)
         _facts = [r for r in (_mr.get("results") or [])
-                  if r.get("source") == "fact" and int(r.get("score") or 0) >= 8]
+                  if r.get("source") == "fact"
+                  and (int(r.get("score") or 0) >= 8
+                       or str(r.get("domain") or "") == "user")]
         if _facts:
             _lines = ["- %s: %s" % (r.get("key"), str(r.get("text"))[:220])
                       for r in _facts[:3]]
@@ -530,3 +535,81 @@ def _safe_fs_stats_task(text: str):
                 "answer": "\n".join(str(p.relative_to(_root())) for p in hits[:10]),
                 "backend": "local_fs", "detail": "find_file"}
     return None
+
+_FACTS_FILE = _root() / "dgtf_memory" / "self" / "learning_facts.json"
+_MEM_WRITE_LOCK = __import__("threading").Lock()
+
+
+def _norm_fact(text: str) -> str:
+    import re as _re
+    s = str(text or "").strip()
+    # 去掉“只回复收到/请回答…”这类对助手的指令句，只留事实本身。
+    parts = [x.strip() for x in _re.split(r"[。！!\n]+", s) if x.strip()]
+    keep = []
+    for x in parts:
+        if _re.match(r"^(只|请|不要|回复|回答|用|简洁)", x):
+            continue
+        keep.append(x)
+    s = "。".join(keep) if keep else s
+    s = s.strip("。.!！；; ")
+    return s[:500]
+
+
+def _write_fact(value: str) -> str:
+    import hashlib as _h
+    import json as _j
+    import time as _t
+    import threading as _th
+    val = _norm_fact(value)
+    if not val:
+        return ""
+    key = "user.memo." + _h.sha1(val.encode("utf-8")).hexdigest()[:12]
+    path = _FACTS_FILE
+    with _MEM_WRITE_LOCK:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            data = {}
+            if path.is_file():
+                data = _j.loads(path.read_text(encoding="utf-8",
+                                               errors="replace") or "{}")
+            if not isinstance(data, dict):
+                data = {}
+            facts = data.setdefault("facts", {})
+            facts[key] = {"value": val, "domain": "user",
+                          "evidence": ["user:chat"],
+                          "updated_at": _t.strftime("%Y-%m-%dT%H:%M:%S")}
+            data["updated_at"] = _t.time()
+            tmp = path.with_suffix(".json.tmp")
+            tmp.write_text(_j.dumps(data, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            tmp.replace(path)
+            return key
+        except Exception:
+            return ""
+
+
+def maybe_remember(text: str):
+    """Persist explicit user memories: 请记住 / 记一下 / remember."""
+    import re as _re
+    t = str(text or "").strip()
+    if not t:
+        return None
+    m = _re.search(r"(?:请)?记住\s*[：:，,]?\s*(.{2,480})", t)
+    if not m:
+        m = _re.search(r"(?:记一下|帮我记住)\s*[：:，,]?\s*(.{2,480})", t)
+    if not m:
+        return None
+    val = _norm_fact(m.group(1))
+    if not val:
+        return None
+    key = _write_fact(val)
+    if not key:
+        return {"ok": False, "answer": "", "backend": "local_memory",
+                "error": "fact_write_failed"}
+    try:
+        _MEM_CACHE.clear()
+    except Exception:
+        pass
+    return {"ok": True, "answer": "已记住：" + val,
+            "backend": "local_memory", "detail": "memory_write",
+            "key": key, "quality": "ok", "workers": []}
