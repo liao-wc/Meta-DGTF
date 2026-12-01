@@ -308,6 +308,13 @@ def main() -> int:
     try: _fm_d.rmdir()
     except Exception: pass
 
+    _rp = ask(sid, '请介绍一下这个项目。')
+    _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
+    rows.append({"case": "project_overview", "pass": _p_ok,
+                 "expect": "local project overview", **(_rp or {})})
+    print(("PASS " if _p_ok else "FAIL ") + "project_overview %.2fs %s/%s" % (
+        _rp.get("elapsed", 0), _rp.get("executor"), _rp.get("backend")), flush=True)
+
     _lq = ('请详细解释递归的概念、终止条件、常见应用场景、与迭代的区别、'
            '适用边界、性能代价和工程实践注意事项。（验证码 %s）' % _nonce)
     _rlq = ask(sid, _lq, wait_s=120)

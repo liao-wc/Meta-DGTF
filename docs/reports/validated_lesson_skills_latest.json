@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-02T04:24:53",
+ "at": "2026-12-02T04:27:56",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -224,14 +224,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796155900.6811063,
+    "last_used": 1796156702.9747133,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 209
+    "use_count": 210
    },
    {
     "id": "skill-e79448ffc4",
@@ -903,14 +903,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796155900.6611304,
+    "last_used": 1796156703.001995,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 55
+    "use_count": 56
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -1007,8 +1007,8 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796155900.6712554,
-    "use_count": 53,
+    "last_used": 1796156702.9883292,
+    "use_count": 54,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
@@ -1169,14 +1169,14 @@
     ],
     "created": 1796123067.1433544,
     "updated": "2026-12-01T19:04:27",
-    "last_used": 1796155900.7283573,
+    "last_used": 1796156703.042821,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T19:04:27"
     },
     "promoted_at": "2026-12-01T19:04:27",
-    "use_count": 31
+    "use_count": 32
    },
    {
     "id": "skill-2da85312dc",
@@ -1207,14 +1207,14 @@
     ],
     "created": 1796123121.2993474,
     "updated": "2026-12-01T19:05:21",
-    "last_used": 1796155900.7174497,
+    "last_used": 1796156703.030289,
     "last_validation": {
      "passed": true,
      "note": "second release evidence",
      "at": "2026-12-01T19:05:21"
     },
     "promoted_at": "2026-12-01T19:05:21",
-    "use_count": 31
+    "use_count": 32
    },
    {
     "id": "skill-7f157d4d9c",

@@ -1,13 +1,7 @@
 {
  "schema": "dgtf.lesson_remediation.v1",
- "at": "2026-12-02T04:24:53",
+ "at": "2026-12-02T04:27:56",
  "ok": true,
- "n": 1,
- "results": [
-  {
-   "id": "rem-lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human"
-  }
- ]
+ "n": 0,
+ "results": []
 }
