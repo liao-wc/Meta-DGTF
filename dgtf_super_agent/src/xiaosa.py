@@ -586,6 +586,34 @@ def answer_query(text: str) -> dict:
                     "evidence": _rc.get("evidence") or []}
     except Exception:
         pass
+    # 学习闭环状态：必须早于 project_learning，否则“项目+学习”会被项目全貌截走。
+    if re.search(r"(学习闭环|失败教训|技能库|技能检索|检索命中率|"
+                 r"教训.{0,6}技能|修复回执)", t):
+        try:
+            from . import failure_reflection as _fr_xs
+            from . import skill_lifecycle as _sl_xs
+            from . import lesson_remediation as _lr_xs
+            _ls = _fr_xs.summary(1000).get('lessons') or []
+            _val = sum(1 for r in _ls if r.get('status') == 'validated')
+            _rec = sum(1 for r in _ls if r.get('status') == 'recurring')
+            _s = _sl_xs.summary(300)
+            _rs = _sl_xs.retrieval_stats(2000)
+            _rc = _lr_xs.receipts(500)
+            _ans_xs = ("学习闭环状态：失败教训 %d 条（validated %d / recurring %d）；"
+                       "技能库 %s 条（active %s / candidate %s）；"
+                       "技能检索 %s 次，命中率 %.3f，相关率 %.3f；"
+                       "修复回执 %d 条（verified %d）。"
+                       % (len(_ls), _val, _rec,
+                          _s.get('total'), _s.get('active'), _s.get('candidate'),
+                          _rs.get('total'), float(_rs.get('hit_ratio') or 0),
+                          float(_rs.get('relevant_ratio') or 0),
+                          len(_rc), sum(1 for r in _rc if r.get('verified'))))
+            return {"handled": True, "kind": "learning_loop_status",
+                    "answer": _ans_xs,
+                    "evidence": [str(_fr_xs.LESSONS), str(_sl_xs.SKILLS_PATH),
+                                 str(_lr_xs.RECEIPTS)]}
+        except Exception:
+            pass
     try:
         from . import project_learning as _project_ans
         _p = _project_ans.answer(t)
