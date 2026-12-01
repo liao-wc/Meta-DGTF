@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.247"
+APP_VERSION = "2.16.248"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1643,6 +1643,58 @@ def _autopilot_knowledge_housekeeping(max_age_days=7):
     return {"ok": True, "closed": closed, "count": len(closed)}
 
 
+def _autopilot_apply_rules():
+    """消费项目规则库：规则命中后执行对应自治动作（6h节流）。"""
+    import json as _j_rl
+    import time as _t_rl
+    root = Path(__file__).resolve().parent.parent
+    p = root / "dgtf_memory" / "learning" / "project_rules.jsonl"
+    if not p.is_file():
+        return {"ok": True, "applied": [], "reason": "no_rules"}
+    now = _t_rl.time()
+    last = _AUTOPILOT.get("rule_last") or {}
+    applied = []
+    for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            r = _j_rl.loads(ln)
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(r, dict) or r.get("status") != "active":
+            continue
+        rid = str(r.get("id") or "")
+        if not rid:
+            continue
+        if now - float(last.get(rid) or 0) < 6 * 3600:
+            continue
+        act = "noop"
+        try:
+            if rid.startswith("rule-feedback-stall"):
+                from dgtf_super_agent.src import self_feedback as _sf_rl
+                from dgtf_super_agent.src import self_cycle as _sc_rl
+                _sf_rl.tick(force=True)
+                _sc_rl.run(light=True)
+                act = "feedback_self_cycle"
+                _sa_guard_feedback("项目规则命中 feedback-stall：已自动执行反馈练习与 self_cycle。",
+                                   kind="项目规则自治")
+            elif rid.startswith("rule-coverage-gap"):
+                act = "hold_gate"
+                if not last.get(rid):
+                    _sa_guard_feedback("项目规则命中 coverage-gap：缺口保留为直证门，不重复常规重试。",
+                                       kind="项目规则自治")
+            elif rid.startswith("rule-pending-rise"):
+                _autopilot_knowledge_housekeeping()
+                act = "knowledge_housekeeping"
+            elif rid.startswith("rule-steady-state"):
+                act = "steady_state"
+        except Exception as exc:  # noqa: BLE001
+            act = "error:%s" % str(exc)[:160]
+        last[rid] = now
+        applied.append({"id": rid, "action": act})
+    _AUTOPILOT["rule_last"] = last
+    _AUTOPILOT["last_apply_rules"] = now
+    return {"ok": True, "applied": applied}
+
+
 def _autopilot_learning_snapshot():
     """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
     import subprocess as _sp_ls
@@ -1831,6 +1883,13 @@ def _autopilot_cycle(force=False):
         _dg = _autopilot_dsh_mcp_gate()
         if not _dg.get("ok"):
             _guard_actions.append("DSH MCP 门验证失败")
+    # 消费项目规则库（6h节流）
+    try:
+        _rl_ap = _autopilot_apply_rules()
+        for _x in (_rl_ap.get("applied") or []):
+            _guard_actions.append("规则:%s→%s" % (_x.get("id"), _x.get("action")))
+    except Exception:  # noqa: BLE001
+        pass
     # 项目学习快照：周期评估学习/反馈/迭代增量（默认30分钟）
     if (now - float(_AUTOPILOT.get("last_learning_snapshot") or 0)
             > float(cfg.get("learning_snapshot_every") or 1800)):
@@ -1954,6 +2013,9 @@ def _autopilot_action(action):
     if action == "learning_snapshot":
         return {"ok": True, "action": action,
                 "result": _autopilot_learning_snapshot()}
+    if action == "apply_rules":
+        return {"ok": True, "action": action,
+                "result": _autopilot_apply_rules()}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th
