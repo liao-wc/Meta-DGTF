@@ -141,3 +141,16 @@ def test_can_local_task_predicate():
     assert co.can_local_task('运行 python -c "print(1+1)" 并只回答数字')
     assert co.can_local_task('运行 "git status --short"')
     assert not co.can_local_task('你好')
+
+def test_fs_stats_count():
+    r = co.try_local_task('统计项目根目录下 .py 文件数量')
+    assert r and r['ok'] and r['answer'].isdigit() and int(r['answer']) > 0
+
+
+def test_fs_find_file():
+    r = co.try_local_task('查找 README.md')
+    assert r and r['ok'] and 'readme.md' in r['answer'].lower()
+
+
+def test_can_local_fs_stats():
+    assert co.can_local_task('统计项目根目录下 .py 文件数量')

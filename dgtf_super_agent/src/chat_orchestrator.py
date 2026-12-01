@@ -237,6 +237,9 @@ def try_local_task(text: str) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _fs = _safe_fs_stats_task(t)
+    if _fs is not None:
+        return _fs
     m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
     if m:
         p = _safe_path(m.group(2))
@@ -408,7 +411,10 @@ def _mem_cached(text: str) -> str:
 _LOCAL_EXEC_RE = re.compile(
     r"python3?\s+-c\s+[\"'].*?print\s*\("
     r"|(?:运行|执行|跑一下).*(?:git\s+(?:status|diff|log|rev-parse|branch))"
-    r"|(?:运行|执行|跑一下).*[\w./-]+\.py",
+    r"|(?:运行|执行|跑一下).*[\w./-]+\.py"
+    r"|(?:统计|数一下|计算|有多少).*(?:文件|个数|数量)"
+    r"|最新.*(?:文件|md|json|py|txt)"
+    r"|(?:查找|找出|搜索)\s*[：:]?\s*[\"']?[\w./\-]+\.(?:md|py|json|txt|yaml|yml)",
     re.S)
 
 
@@ -425,3 +431,102 @@ def can_local_task(text: str) -> bool:
     """
     t = str(text or "")
     return bool(_LOCAL_RE.search(t) or _LOCAL_EXEC_RE.search(t))
+
+_FS_EXCLUDE = {".git", "dgtf_memory", "local_model", "node_modules",
+               "__pycache__", ".venv", "venv", "dist", "build", "outputs",
+               "history", ".pytest_cache"}
+
+
+def _fs_walk(base, max_files=20000, max_seconds=2.5):
+    """Bounded walk: prune heavy dirs, cap files and wall time."""
+    import os as _os
+    import time as _t
+    root = _root().resolve()
+    out = []
+    t0 = _t.time()
+    for cur, dirs, files in _os.walk(str(base)):
+        dirs[:] = [d for d in dirs if d not in _FS_EXCLUDE
+                   and not d.startswith(".")]
+        for fn in files:
+            if len(out) >= max_files or (_t.time() - t0) > max_seconds:
+                return out
+            p = _os.path.join(cur, fn)
+            out.append(__import__("pathlib").Path(p))
+    return out
+
+
+_FS_CACHE = {}
+_FS_TTL = 120.0
+
+
+def _pick_dir(t: str):
+    m = re.search(r"([\w./\\-]{2,120})(?:目录|文件夹|下|里)", t)
+    if not m:
+        m = re.search(r"(项目根目录|根目录)", t)
+        return _root() if m else _root()
+    p = _safe_path(m.group(1))
+    return p if (p is not None and p.is_dir()) else _root()
+
+
+def _safe_fs_stats_task(text: str):
+    """Deterministic fs operations: count files / find file / newest file."""
+    t = str(text or "").strip()
+    mext = re.search(r"\.(py|md|json|txt|yaml|yml|js|ts|css|html)", t)
+    ext = ("." + mext.group(1)) if mext else ""
+    mcnt = re.search(r"(统计|数一下|计算|有多少)", t) and \
+        re.search(r"(文件|个数|数量|多少个)", t)
+    if mcnt:
+        if not ext:
+            em = re.search(r"(py|md|json|txt|yaml|yml)\s*文件", t)
+            ext = ("." + em.group(1)) if em else ""
+        base = _pick_dir(t)
+        import time as _t_fs
+        _ck = (_str_base := str(base), ext)
+        _hit = _FS_CACHE.get(_ck)
+        if _hit and _t_fs.time() - _hit[0] < _FS_TTL:
+            files = _hit[1]
+        else:
+            files = _fs_walk(base)
+            if ext:
+                files = [p for p in files if p.suffix.lower() == ext.lower()]
+            _FS_CACHE[_ck] = (_t_fs.time(), files)
+        return {"ok": True, "answer": str(len(files)),
+                "backend": "local_fs", "detail": "count_files",
+                "dir": str(base.name), "ext": ext}
+    mnew = re.search(r"最新", t)
+    if mnew and re.search(r"(文件|md|json|py|txt)", t):
+        if not ext:
+            _em2 = re.search(r"(md|json|py|txt|yaml|yml)\s*文件", t)
+            if _em2:
+                ext = "." + _em2.group(1)
+        base = _pick_dir(t)
+        files = _fs_walk(base)
+        if ext:
+            files = [p for p in files if p.suffix.lower() == ext.lower()]
+        if not files:
+            return {"ok": False, "backend": "local_fs", "error": "no_files"}
+        newest = max(files, key=lambda p: p.stat().st_mtime)
+        return {"ok": True, "answer": newest.name,
+                "backend": "local_fs", "detail": "newest_file",
+                "path": str(newest.relative_to(_root()))}
+    mfind = re.search(r"(查找|找出|搜索)\s*[：:]?\s*[\"']?([\w./\\-]{2,120}\.(?:md|py|json|txt|yaml|yml|js|ts))", t)
+    if mfind:
+        needle = mfind.group(2).lower()
+        base = _safe_path(mfind.group(2)) if "/" in mfind.group(2) or "\\" in mfind.group(2) else None
+        if base is not None and base.is_file():
+            return {"ok": True, "answer": str(base.relative_to(_root())),
+                    "backend": "local_fs", "detail": "find_file"}
+        _known = [_root() / needle, _root() / "docs" / needle,
+                  _root() / "scripts" / needle,
+                  _root() / "dgtf_super_agent" / needle]
+        hits = [p for p in _known if p.is_file()]
+        if not hits:
+            hits = [p for p in _fs_walk(_root()) if p.name.lower() == needle]
+        if not hits:
+            hits = [p for p in _fs_walk(_root()) if needle in p.name.lower()][:10]
+        if not hits:
+            return {"ok": False, "backend": "local_fs", "error": "not_found"}
+        return {"ok": True,
+                "answer": "\n".join(str(p.relative_to(_root())) for p in hits[:10]),
+                "backend": "local_fs", "detail": "find_file"}
+    return None

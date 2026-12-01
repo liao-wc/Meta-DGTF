@@ -1,9 +1,9 @@
 {
  "schema": "sa.dialogue_eval.v1",
- "ts": 1796143183.193625,
- "iso": "2026-12-02T00:39:43",
- "total": 6,
- "passed": 6,
+ "ts": 1796143759.2629452,
+ "iso": "2026-12-02T00:49:19",
+ "total": 9,
+ "passed": 9,
  "failed": 0,
  "ok": true,
  "rows": [
@@ -12,11 +12,11 @@
    "pass": true,
    "expect": "非空回答",
    "ok": true,
-   "final": "我能结合上下文连续对话，帮你解答问题、分析信息、处理文本与任务，并在需要时给出清晰可执行的建议。",
+   "final": "我能结合上下文连续对话，帮你解答问题、分析信息、处理文本与日常任务，并在需要时给出清晰可执行的建议。",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 2.16
+   "elapsed": 8.38
   },
   {
    "case": "memory_store",
@@ -27,7 +27,7 @@
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.61
+   "elapsed": 2.37
   },
   {
    "case": "multi_turn_memory",
@@ -38,7 +38,7 @@
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 3.77
+   "elapsed": 1.49
   },
   {
    "case": "local_file_title",
@@ -49,7 +49,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.4
+   "elapsed": 0.36
   },
   {
    "case": "local_python_exec",
@@ -60,18 +60,51 @@
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 0.84
+   "elapsed": 0.74
   },
   {
    "case": "local_git",
    "pass": true,
    "expect": "git 输出",
    "ok": true,
-   "final": "位于分支 main\n您的分支领先 'origin/main' 共 862 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/sa_dialogue_eval_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\t修改：     scripts/sa_dialogue_eval.py\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.325.md\n\tdocs/releases/app-V2.16.326.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"git commit -a\"）",
+   "final": "位于分支 main\n您的分支领先 'origin/main' 共 863 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_startup_latest.json\n\t修改：     docs/app_static_budget_latest.json\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/fast_gate_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/sa_dialogue_eval_latest.json\n\t修改：     docs/reports/storage_consistency_20261129.json\n\t修改：     docs/reports/storage_consistency_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/v2_online_contract_20261030.jso",
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 1.47
+   "elapsed": 1.33
+  },
+  {
+   "case": "local_file_count",
+   "pass": true,
+   "expect": "数字",
+   "ok": true,
+   "final": "2613",
+   "executor": "sa_tool",
+   "backend": "local_fs",
+   "status": "done",
+   "elapsed": 3.85
+  },
+  {
+   "case": "local_find_file",
+   "pass": true,
+   "expect": "README 路径",
+   "ok": true,
+   "final": "readme.md\ndocs\\readme.md\nscripts\\readme.md\ndgtf_super_agent\\readme.md",
+   "executor": "sa_tool",
+   "backend": "local_fs",
+   "status": "done",
+   "elapsed": 0.95
+  },
+  {
+   "case": "local_latest_file",
+   "pass": true,
+   "expect": "latest md 文件名",
+   "ok": true,
+   "final": "CHANGELOG.md",
+   "executor": "sa_tool",
+   "backend": "local_fs",
+   "status": "done",
+   "elapsed": 3.52
   }
  ]
 }

@@ -78,6 +78,13 @@ def main() -> int:
     run("local_git", '运行 "git status --short" 并只给输出。', lambda f: bool(f.strip()),
         "git 输出")
 
+    run("local_file_count", "统计项目根目录下 .py 文件数量，只回答数字。",
+        lambda f: f.strip().isdigit(), "数字")
+    run("local_find_file", "查找 README.md，只回答找到的路径。",
+        lambda f: "readme.md" in f.lower(), "README 路径")
+    run("local_latest_file", "最新 docs/reports 下的 md 文件是哪个？只回答文件名。",
+        lambda f: bool(f.strip()) and f.strip().endswith(".md"), "latest md 文件名")
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
