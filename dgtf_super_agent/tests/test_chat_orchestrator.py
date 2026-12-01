@@ -94,3 +94,30 @@ def test_safe_python_print():
 
 def test_safe_python_print_rejects_code():
     assert co.try_local_task('运行 python -c "import os; print(1)"') is None
+
+def test_memory_injected_into_ctx(monkeypatch):
+    seen = {}
+
+    def fake(task, ctx, reg, planned=None):
+        seen['extra'] = ctx.get('system_extra')
+        return {'ok': True, 'answer': '记忆回答', 'backend': 'remote',
+                'attempts': []}
+    monkeypatch.setattr(co.bd, 'dispatch', fake)
+    monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
+    monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
+    from dgtf_super_agent.src import memory_search as ms
+    monkeypatch.setattr(ms, 'search', lambda q, limit=8: {
+        'ok': True, 'results': [{'source': 'fact', 'score': 30,
+                                 'key': 'user.code', 'text': '蓝鲸七号'}]})
+    r = co.run_direct_chat('我的代号是什么', timeout=10)
+    assert r['ok']
+    assert '蓝鲸七号' in (seen.get('extra') or '')
+
+def test_safe_command_git_status():
+    r = co.try_local_task('运行 "git status --short" 并只给输出')
+    assert r and r['backend'] == 'local_exec'
+
+
+def test_safe_command_rejects_shell_metachar():
+    assert co.try_local_task('运行 "git status; rm -rf /"') is None
+    assert co.try_local_task('运行 "rm -rf /"') is None

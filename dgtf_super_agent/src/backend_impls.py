@@ -613,6 +613,9 @@ class RemoteBackend(BackendPort):
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                          "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
+                _extra = str(c.get("system_extra") or "").strip()
+                if _extra:
+                    sys_p += "\n\n" + _extra[:1500]
                 try:
                     from .clock import now_line as _now_line
                     sys_p += (chr(10) * 2) + _now_line()

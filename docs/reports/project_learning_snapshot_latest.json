@@ -1,6 +1,6 @@
 {
- "at": "2026-12-01T23:57:56",
- "ts": 1796140676.0456395,
+ "at": "2026-12-02T00:05:41",
+ "ts": 1796141141.6912522,
  "coverage_ratio": 0.905,
  "coverage_passed": 19,
  "coverage_total": 21,
@@ -18,9 +18,9 @@
  "skill_retrieval_relevant_ratio": 1.0,
  "learning_runs": 379,
  "learning_last": "2026-12-01T23:30:47",
- "feedback_runs": 955,
- "journal_seq": 3625,
- "journal_rows": 3625,
+ "feedback_runs": 956,
+ "journal_seq": 3638,
+ "journal_rows": 3638,
  "pending": 1,
  "policy_holds": 4,
  "human_gates": 1,
@@ -40,7 +40,7 @@
  "delta": {
   "learning_runs": 0.0,
   "feedback_runs": 0.0,
-  "journal_seq": 1.0,
+  "journal_seq": 2.0,
   "coverage_ratio": 0.0,
   "pending": 0.0,
   "autopilot_cycles": 0.0

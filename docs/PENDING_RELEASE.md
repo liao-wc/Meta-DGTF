@@ -1,7 +1,7 @@
 # 待发布变更
 
 <!-- AUTO:RELEASE_STATUS:BEGIN -->
-最后发布：App 2.16.320（2026-12-01）
+最后发布：App 2.16.322（2026-12-02）
 <!-- AUTO:RELEASE_STATUS:END -->
 
 > 当前发布状态以上方自动区为准（由 `scripts/app_release.py` 写入）；以下历史条目的版本号为记录时点，不再手写更新。

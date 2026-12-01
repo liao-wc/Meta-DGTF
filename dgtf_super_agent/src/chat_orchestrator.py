@@ -100,9 +100,24 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
         return {"ok": False, "reason": "tool_task", "backend": ""}
     timeout = max(5.0, min(60.0, float(timeout or 25.0)))
     reg = build_registry({})
+    # 长期记忆注入：只做背景，不作为答案；无命中不注入。
+    _mem_block = ""
+    try:
+        from . import memory_search as _ms
+        _mr = _ms.search(t, limit=3)
+        _facts = [r for r in (_mr.get("results") or [])
+                  if r.get("source") == "fact" and int(r.get("score") or 0) >= 8]
+        if _facts:
+            _lines = ["- %s: %s" % (r.get("key"), str(r.get("text"))[:220])
+                      for r in _facts[:3]]
+            _mem_block = ("以下是与用户问题可能相关的SA长期记忆，仅作背景参考，"
+                          "不要照抄；若与当前问题无关请忽略：\n" + "\n".join(_lines))
+    except Exception:
+        _mem_block = ""
     ctx = {"budget_mode": "balanced", "skip_balance_probe": True,
            "backend_timeout_s": min(20.0, timeout), "allow_relay": True,
-           "history": list(history or [])[-8:]}
+           "history": list(history or [])[-8:],
+           "system_extra": _mem_block}
     p = bd.plan(t, ctx, reg)
     chain = list(p.get("chain") or [])
     local_names = [n for n in chain
@@ -224,6 +239,9 @@ def try_local_task(text: str) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _cmd = _safe_command_task(t)
+    if _cmd is not None:
+        return _cmd
     m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
     if m:
         p = _safe_path(m.group(2))
@@ -306,3 +324,56 @@ def _safe_python_print(text: str):
         return None
     return {"ok": True, "answer": str(val), "backend": "local_exec",
             "detail": "python_print", "expr": expr[:120]}
+
+def _safe_command_task(text: str):
+    """Allowlisted local command execution (read-only git, repo python script)."""
+    import shlex
+    import subprocess
+    import sys as _sys
+    t = str(text or "").strip()
+    m = re.search(r"(?:运行|执行|跑一下)\s*[:：]?\s*[\"']([^\"']{2,300})[\"']", t)
+    cmd = m.group(1).strip() if m else ""
+    if not cmd:
+        mg = re.search(r"(?:运行|执行|跑一下)\s+((?:git|python)\s+[^，。；\n]{2,200})", t)
+        cmd = mg.group(1).strip() if mg else ""
+    if not cmd or any(ch in cmd for ch in (";", "&", "|", ">", "<", "$", "\n")):
+        return None
+    try:
+        argv = shlex.split(cmd, posix=False)
+    except Exception:
+        return None
+    if not argv:
+        return None
+    argv = [a.strip('"') for a in argv]
+    exe = argv[0].lower()
+    cwd = str(_root())
+    run = None
+    if exe == "git" and len(argv) >= 2:
+        allowed = {
+            "status": ("status",),
+            "diff": ("diff", "--stat"),
+            "log": ("log", "-1", "--oneline"),
+            "rev-parse": ("rev-parse", "HEAD"),
+            "branch": ("branch", "--show-current"),
+        }
+        key = argv[1]
+        if key not in allowed:
+            return None
+        run = ["git"] + list(allowed[key])
+    elif exe in ("python", "python3") and len(argv) == 2:
+        script = _safe_path(argv[1])
+        if script is None or not script.is_file() or script.suffix != ".py":
+            return None
+        run = [_sys.executable, str(script)]
+    else:
+        return None
+    try:
+        cp = subprocess.run(run, cwd=cwd, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=15)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_exec",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    out = ((cp.stdout or "") + ("\n" + cp.stderr if cp.stderr else "")).strip()
+    return {"ok": cp.returncode == 0, "answer": out[:1500] or "(无输出)",
+            "backend": "local_exec", "detail": "command",
+            "exit_code": cp.returncode, "command": " ".join(run)}
