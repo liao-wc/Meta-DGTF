@@ -88,7 +88,9 @@ def main() -> int:
     # 1 perception
     p_items = sum(1 for x in ('shell', 'files', 'desktop', 'ocr', 'uia', 'vision',
                               'browser', 'record') if x in cap_ids)
-    add('perception', min(1.0, 0.4 + 0.05 * p_items + (0.1 if eyes.get('eyes') else 0)),
+    add('perception', min(1.0, 0.4 + 0.05 * p_items
+                           + (0.1 if eyes.get('eyes') else 0)
+                           + (0.05 if eyes.get('local_ocr') else 0)),
         {'capabilities': p_items, 'eyes': eyes.get('eyes'), 'local_ocr': eyes.get('local_ocr')},
         ['local_ocr_missing' if not eyes.get('local_ocr') else ''])
     # 2 memory

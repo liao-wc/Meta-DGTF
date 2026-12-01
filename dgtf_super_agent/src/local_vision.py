@@ -36,14 +36,16 @@ def available() -> dict:
     import importlib.util
     mods = {}
     for m in ("pyautogui", "PIL", "mss", "cv2", "rapidocr_onnxruntime",
-              "pytesseract", "uiautomation", "pynput"):
+              "pytesseract", "winocr", "uiautomation", "pynput"):
         try:
             mods[m] = bool(importlib.util.find_spec(m))
         except Exception:
             mods[m] = False
     return {"ok": True, "modules": mods,
             "eyes": bool(mods.get("pyautogui") and mods.get("PIL")),
-            "local_ocr": bool(mods.get("rapidocr_onnxruntime") or mods.get("pytesseract")),
+            "local_ocr": bool(mods.get("rapidocr_onnxruntime")
+                              or mods.get("pytesseract")
+                              or mods.get("winocr")),
             "hands": bool(mods.get("pyautogui") and mods.get("uiautomation")),
             "at": _now()}
 
@@ -71,6 +73,26 @@ def screenshot(tag: str = "") -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
 
 
+def importlib_util_find_spec(name: str) -> bool:
+    import importlib.util
+    try:
+        return bool(importlib.util.find_spec(name))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _winocr_result(path: str) -> dict:
+    """Windows native OCR (winocr + Pillow): no model download, CPU only."""
+    from PIL import Image
+    import winocr
+    img = Image.open(str(path)).convert("RGB")
+    result = winocr.recognize_pil_sync(img, "zh-Hans")
+    text = str((result or {}).get("text") or "")
+    lines = (result or {}).get("lines") or []
+    return {"ok": bool(text.strip()), "engine": "winocr", "text": text,
+            "lines": lines, "items": len(lines), "path": str(path)}
+
+
 def ocr_boxes(path: str) -> dict:
     p = Path(str(path or ""))
     if not p.is_file():
@@ -93,6 +115,24 @@ def ocr_boxes(path: str) -> dict:
         return {"ok": True, "engine": "rapidocr", "items": rows,
                 "text": chr(10).join(r["text"] for r in rows), "path": str(p)}
     except Exception as exc:  # noqa: BLE001
+        if importlib_util_find_spec("winocr"):
+            try:
+                w = _winocr_result(str(p))
+                rows = []
+                for line in w.get("lines") or []:
+                    for word in line.get("words") or []:
+                        br = word.get("bounding_rect") or {}
+                        rows.append({"text": str(word.get("text") or ""),
+                                     "score": 0.0,
+                                     "box": [], "center": [
+                                         int((br.get("x") or 0) + (br.get("width") or 0) / 2),
+                                         int((br.get("y") or 0) + (br.get("height") or 0) / 2)]})
+                return {"ok": True, "engine": "winocr", "items": rows,
+                        "text": w.get("text") or "", "path": str(p)}
+            except Exception as exc2:  # noqa: BLE001
+                return {"ok": False, "engine": "winocr",
+                        "rapidocr_error": "%s: %s" % (type(exc).__name__, str(exc)[:150]),
+                        "error": "%s: %s" % (type(exc2).__name__, str(exc2)[:300])}
         return {"ok": False, "engine": "rapidocr",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
 
@@ -108,7 +148,6 @@ def ocr_local(path: str) -> dict:
         texts = []
         for row in result or []:
             try:
-                # RapidOCR row: [box, text, score]
                 if len(row) >= 2:
                     texts.append(str(row[1]))
             except Exception:
@@ -117,8 +156,20 @@ def ocr_local(path: str) -> dict:
         return {"ok": True, "engine": "rapidocr", "text": text,
                 "items": len(texts), "path": str(p)}
     except Exception as exc:  # noqa: BLE001
+        if importlib_util_find_spec("winocr"):
+            try:
+                w = _winocr_result(str(p))
+                return {"ok": bool(w.get("ok")), "engine": "winocr",
+                        "text": w.get("text") or "", "items": w.get("items") or 0,
+                        "path": str(p),
+                        "rapidocr_error": "%s: %s" % (type(exc).__name__, str(exc)[:150])}
+            except Exception as exc2:  # noqa: BLE001
+                return {"ok": False, "engine": "winocr",
+                        "rapidocr_error": "%s: %s" % (type(exc).__name__, str(exc)[:150]),
+                        "error": "%s: %s" % (type(exc2).__name__, str(exc2)[:300])}
         return {"ok": False, "engine": "rapidocr",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+
 
 
 def hands() -> dict:

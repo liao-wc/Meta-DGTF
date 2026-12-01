@@ -1,0 +1,4 @@
+# Local OCR runtime deps for SA eyes (optional)
+# Windows native OCR, no model download, CPU only.
+winocr
+pillow

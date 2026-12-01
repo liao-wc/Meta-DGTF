@@ -1,26 +1,24 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:15:39",
- "total_score": 0.888,
+ "at": "2026-12-01T18:17:49",
+ "total_score": 0.892,
  "domains": [
   {
    "domain": "perception",
-   "score": 0.9,
+   "score": 0.95,
    "evidence": {
     "capabilities": 8,
     "eyes": true,
-    "local_ocr": false
+    "local_ocr": true
    },
-   "gaps": [
-    "local_ocr_missing"
-   ]
+   "gaps": []
   },
   {
    "domain": "memory",
    "score": 0.9,
    "evidence": {
     "knowledge_rows": 169,
-    "feedback_runs": 921
+    "feedback_runs": 922
    },
    "gaps": []
   },
@@ -73,7 +71,7 @@
    "domain": "self_feedback",
    "score": 1.0,
    "evidence": {
-    "runs": 921,
+    "runs": 922,
     "practice_checks": 7
    },
    "gaps": []
@@ -135,16 +133,13 @@
    "gaps": []
   },
   {
-   "domain": "perception",
+   "domain": "memory",
    "score": 0.9,
    "evidence": {
-    "capabilities": 8,
-    "eyes": true,
-    "local_ocr": false
+    "knowledge_rows": 169,
+    "feedback_runs": 922
    },
-   "gaps": [
-    "local_ocr_missing"
-   ]
+   "gaps": []
   }
  ],
  "references": [
