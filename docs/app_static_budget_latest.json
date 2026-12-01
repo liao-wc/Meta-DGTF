@@ -1,14 +1,14 @@
 {
  "schema": "dgtf.app_static_budget.v1",
  "ok": true,
- "at": "2026-12-01T21:37:42",
+ "at": "2026-12-01T21:46:13",
  "checks": [
   {
    "path": "/static/app.js",
    "ok": true,
    "bytes": 1174854,
    "max_bytes": 1400000,
-   "ms": 131.8,
+   "ms": 338.3,
    "attempts": 1,
    "ms_min_of": 3
   },
@@ -17,7 +17,7 @@
    "ok": true,
    "bytes": 279392,
    "max_bytes": 400000,
-   "ms": 52.6,
+   "ms": 66.6,
    "attempts": 1,
    "ms_min_of": 3
   },
@@ -26,7 +26,7 @@
    "ok": true,
    "bytes": 112181,
    "max_bytes": 160000,
-   "ms": 54.8,
+   "ms": 45.7,
    "attempts": 1,
    "ms_min_of": 3
   }
