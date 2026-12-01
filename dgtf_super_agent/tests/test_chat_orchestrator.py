@@ -473,3 +473,34 @@ def test_append_invalid_py_rolled_back():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_self_check_retry(monkeypatch):
+    calls = {'n': 0}
+    def fake(task, ctx, reg, planned=None):
+        chain = (planned or {}).get('chain') or []
+        if chain and chain[0] == 'remote':
+            calls['n'] += 1
+            if calls['n'] == 1:
+                ans = 'bad-answer'
+            else:
+                ans = ('递归是函数在自身定义中调用自身的一种方法，'
+                       '通常需要明确的终止条件与规模递减，'
+                       '常用于树遍历、分治算法和数学归纳类问题。')
+            return {'ok': True, 'answer': ans, 'backend': 'remote', 'attempts': []}
+        return {'ok': False, 'backend': 'mission', 'attempts': []}
+    monkeypatch.setattr(co.bd, 'dispatch', fake)
+    monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
+    monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
+    checks = {'n': 0}
+    def fake_check(q, a, timeout=8.0):
+        checks['n'] += 1
+        return checks['n'] > 1
+    monkeypatch.setattr(co, '_answer_self_check', fake_check)
+    _long_q = ('请详细解释递归的概念、终止条件、常见应用场景、'
+               '与迭代的区别、适用边界、性能代价和工程实践中的注意事项，'
+               '并给出一个可运行示例。')
+    assert len(_long_q) >= 50
+    r = co.run_direct_chat(_long_q, timeout=10)
+    assert r['ok']
+    assert '递归' in r['answer']
+    assert calls['n'] == 2

@@ -153,8 +153,30 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
                     "backend": rr.get("backend"), "ms": rr.get("ms"),
                     "quality": _rwhy})
     if _rq:
+        _ans0 = str(rr.get("answer") or "")
+        if len(_ans0) >= 140 or len(t) >= 50:
+            try:
+                _sc_ok = _answer_self_check(t, _ans0)
+            except Exception:  # noqa: BLE001
+                _sc_ok = True
+            workers.append({"worker": "self_check", "ok": bool(_sc_ok),
+                            "backend": "remote"})
+            if not _sc_ok:
+                try:
+                    rr2 = _remote()
+                except Exception:  # noqa: BLE001
+                    rr2 = {"ok": False, "backend": "remote"}
+                _r2q, _r2why = answer_quality(t, rr2.get("answer") or "")
+                workers.append({"worker": "self_check_retry",
+                                "ok": bool(rr2.get("ok")),
+                                "backend": rr2.get("backend"),
+                                "ms": rr2.get("ms"),
+                                "quality": _r2why})
+                if _r2q:
+                    rr = rr2
+                    _ans0 = str(rr2.get("answer") or "")
         ex.shutdown(wait=False, cancel_futures=True)
-        return {"ok": True, "answer": str(rr.get("answer") or ""),
+        return {"ok": True, "answer": _ans0,
                 "backend": "remote", "workers": workers,
                 "attempts": rr.get("attempts") or [],
                 "plan_chain": chain, "elapsed_ms": rr.get("ms"),
@@ -1366,3 +1388,13 @@ def _safe_file_ops_task(text: str):
             "answer": "已%s %s → %s" % (action, src.name, str(dst.relative_to(_root()))),
             "backend": "local_fs_ops", "detail": action,
             "path": str(dst.relative_to(_root()))}
+
+
+def _answer_self_check(question: str, answer: str, timeout: float = 8.0) -> bool:
+    """Fast remote plausibility check for long answers (OK / BAD)."""
+    prompt = (
+        "Is the candidate answer relevant and directly answering the question? "
+        "Reply only OK or BAD.\nQuestion: " + str(question)[:600]
+        + "\nCandidate: " + str(answer)[:1200])
+    raw = _direct_remote_answer(prompt, max_tokens=6, timeout=timeout).lower()
+    return "bad" not in raw
