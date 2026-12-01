@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.238"
+APP_VERSION = "2.16.239"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1742,6 +1742,7 @@ def _autopilot_cycle(force=False):
     if self_made:
         _guard_actions.append("生成了一个自我改进提案")
     _AUTOPILOT["guard_cycles"] = int(_AUTOPILOT.get("guard_cycles") or 0) + 1
+    _AUTOPILOT["last_run"] = now
     _gc = _AUTOPILOT["guard_cycles"]
     if _guard_actions:
         _sa_guard_feedback("；".join(_guard_actions)[:1200], kind="SA守护自检")
@@ -1781,6 +1782,8 @@ def _autopilot_status():
         "hot_every": cfg.get("hot_every", 21600),
         "self_cycle_every": cfg.get("self_cycle_every", 1800),
         "last_self_cycle": _AUTOPILOT.get("last_self_cycle") or 0,
+        "guard_cycles": int(_AUTOPILOT.get("guard_cycles") or 0),
+        "last_run": _AUTOPILOT.get("last_run") or 0,
         "last_self_cycle_score": _AUTOPILOT.get("last_self_cycle_score"),
         "last_storage": _AUTOPILOT.get("last_storage") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
@@ -10920,6 +10923,8 @@ def _sa_autonomy_status():
                           "last_self_cycle": _ap.get("last_self_cycle"),
                           "last_self_cycle_score": _ap.get("last_self_cycle_score"),
                           "last_storage": _ap.get("last_storage"),
+                          "guard_cycles": _ap.get("guard_cycles"),
+                          "last_run": _ap.get("last_run"),
                           "last_error": _ap.get("last_error")},
             "self": {"identity": (_self.get("identity") or {}).get("name"),
                      "learning": _self.get("learning") or {},
