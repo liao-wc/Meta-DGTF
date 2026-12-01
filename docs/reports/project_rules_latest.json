@@ -1,0 +1,35 @@
+{
+ "schema": "dgtf.project_rules.v1",
+ "at": "2026-12-01T13:24:37",
+ "snapshots": 4,
+ "added": [
+  {
+   "id": "rule-coverage-gap-5d9fe133",
+   "rule": "覆盖缺口 dsh_mcp 连续出现≥3次：标记为待直接验证门，不在常规链路重复重试。",
+   "domain": "coverage",
+   "severity": "warn",
+   "evidence": {
+    "gap": "dsh_mcp",
+    "occurrences": 4,
+    "window": 4
+   },
+   "status": "active",
+   "at": "2026-12-01T13:24:37"
+  }
+ ],
+ "rules": [
+  {
+   "id": "rule-coverage-gap-5d9fe133",
+   "rule": "覆盖缺口 dsh_mcp 连续出现≥3次：标记为待直接验证门，不在常规链路重复重试。",
+   "domain": "coverage",
+   "severity": "warn",
+   "evidence": {
+    "gap": "dsh_mcp",
+    "occurrences": 4,
+    "window": 4
+   },
+   "status": "active",
+   "at": "2026-12-01T13:24:37"
+  }
+ ]
+}
