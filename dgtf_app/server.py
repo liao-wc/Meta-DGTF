@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.243"
+APP_VERSION = "2.16.244"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10991,6 +10991,7 @@ def _sa_autonomy_status():
     except Exception:  # noqa: BLE001
         _self = {}
     _gates = []
+    _ext_gates = []
     try:
         from dgtf_super_agent.src import next_actions as _na_g
         _na = _na_g.summary() or {}
@@ -10999,6 +11000,10 @@ def _sa_autonomy_status():
                 _gates.append({"id": _a.get("id"),
                                "title": str(_a.get("title") or "")[:120],
                                "reason": "high_risk_approval"})
+            if str(_a.get("id") or "").startswith("gap:content:"):
+                _ext_gates.append({"id": _a.get("id"),
+                                   "title": str(_a.get("title") or "")[:120],
+                                   "reason": "external_platform_data"})
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -11013,6 +11018,7 @@ def _sa_autonomy_status():
         pass
     return {"ok": True, "schema": "dgtf.sa.autonomy.v1",
             "human_gates": _gates,
+            "external_gates": _ext_gates,
             "at": _t_auto.strftime("%Y-%m-%dT%H:%M:%S"),
             "pending_proposals": len(props),
             "pending_titles": [str((x.get("task") or {}).get("title") or "")[:90]
