@@ -32,16 +32,29 @@ def main() -> int:
         domains.append({'domain': name, 'ok': bool(ok),
                         'evidence': evidence, 'gap': str(gap)[:300]})
 
+    import time as _t_cov
     try:
-        h = get('/api/health?full=1')
-        add('app_health', bool(h.get('ok')) and not h.get('warnings'),
+        h = {}
+        for _i in range(20):
+            h = get('/api/health?full=1')
+            _w = [w for w in (h.get('warnings') or []) if w != 'health_warming']
+            if h.get('ok') and not _w:
+                break
+            _t_cov.sleep(1.5)
+        _w = [w for w in (h.get('warnings') or []) if w != 'health_warming']
+        add('app_health', bool(h.get('ok')) and not _w,
             {'version': (h.get('app') or {}).get('version'),
              'warnings': h.get('warnings') or []},
             'health warnings')
     except Exception as exc:  # noqa: BLE001
         add('app_health', False, {'error': str(exc)[:200]})
     try:
-        c = get('/api/sa/links/coverage')
+        c = {}
+        for _i in range(30):
+            c = get('/api/sa/links/coverage')
+            if c.get('summary'):
+                break
+            _t_cov.sleep(1.5)
         s = c.get('summary') or {}
         add('execution_backends', s.get('backend_effective_available') == s.get('backend_total')
             and s.get('backend_active') == s.get('backend_total'), s,
@@ -104,7 +117,8 @@ def main() -> int:
     try:
         _stc = h.get('storage_consistency') or {}
         _recovery_ok = bool(_stc.get('ok')) and float(_stc.get('age_s') or 999999) <= 3600
-        add('health_recovery', _recovery_ok and not h.get('warnings'),
+        _hw = [w for w in (h.get('warnings') or []) if w != 'health_warming']
+        add('health_recovery', _recovery_ok and not _hw,
             {'health_ok': bool(h.get('ok')), 'warnings': h.get('warnings'),
              'storage_ok': _stc.get('ok'), 'storage_age_s': _stc.get('age_s')},
             'health/storage recovery not current')

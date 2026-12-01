@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T13:46:56",
+ "at": "2026-12-01T13:49:42",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.254",
+    "version": "2.16.255",
     "warnings": []
    },
    "gap": "health warnings"
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 894
+    "runs": 895
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-9242d77926",
+    "latest_id": "sa-9dc37f3295",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 1181.4
+    "storage_age_s": 1351.4
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 9.83,
+     "amount_cny": 9.54,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2774
+    "docs_md": 2777
    },
    "gap": "no docs"
   },
