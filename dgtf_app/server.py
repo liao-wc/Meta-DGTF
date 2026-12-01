@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.314"
+APP_VERSION = "2.16.317"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6487,13 +6487,33 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             raise RuntimeError("local_concurrency_timeout")
         if not _job_active():
             return
+        # ── 总调度层：remote 先思考，再决定链路/工具计划 ──────────
+        _decision = None
+        _prompt_text = text
+        try:
+            from dgtf_super_agent.src import sa_orchestrator as _orch
+            _decision = _orch.decide(text, [], allow_remote=True)
+            if (_decision.get("route") == "local_tool"
+                    and not _orch.can_local_task(text)):
+                _decision["route"] = "task"
+            _plan_lines = [str(x) for x in (_decision.get("plan") or []) if x]
+            _tool_lines = [str(x) for x in (_decision.get("tools") or []) if x]
+            if _plan_lines or _tool_lines:
+                _prompt_text = (text + "\n\n[总调度层计划]\n"
+                                + ("工具：" + "、".join(_tool_lines) + "\n"
+                                   if _tool_lines else "")
+                                + "\n".join(_plan_lines))
+        except Exception:
+            _decision = None
+        _route = str((_decision or {}).get("route") or "")
         # ── 纯对话直连：remote 主 worker + 本地备份并行 ──────────────
         # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
         try:
             from dgtf_super_agent.src import backend_dispatch as _bd_chat
             from dgtf_super_agent.src import chat_orchestrator as _co_chat
-            if (not _bd_chat.needs_tools(text)
+            if ((not _route or _route == "chat")
+                    and not _bd_chat.needs_tools(text)
                     and not _bd_chat.write_intent(text)):
                 try:
                     _acl_trace("chat_direct_enter", sid=local_sid)
@@ -6639,7 +6659,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         req = {"requestId": "dgtf-local-" + __import__("secrets").token_hex(10),
                "sessionId": dsh_sid,
                "mode": ("steer" if _pre_running else "queue"),
-               "content": [{"type": "text", "text": text}],
+               "content": [{"type": "text", "text": _prompt_text}],
                "clientTimeZone": "Asia/Shanghai"}
         # ★ DSH client 是单队列：偶发 dsh_rpc_busy 不能直接判任务失败。
         #   退避重试 3 次；仍失败才进入错误分支。
@@ -6731,7 +6751,8 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         def _final_mut(_e):
             _e.update({"final": final, "ts": _time.time(),
                        "executor": "dsh", "dsh_session_id": dsh_sid,
-                       "steps": steps, "status": status})
+                       "steps": steps, "status": status,
+                       "orchestrator": _decision})
             _e.pop("progress", None)
         _local_history_update(
             local_sid,
@@ -6741,7 +6762,8 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             append={"task": text, "final": final, "ts": _time.time(),
                     "session_id": local_sid, "executor": "dsh",
                     "dsh_session_id": dsh_sid, "steps": steps,
-                    "ticket_id": ticket_id, "status": status})
+                    "ticket_id": ticket_id, "status": status,
+                    "orchestrator": _decision})
         _bridge.update_seq(local_sid, last)
     except Exception:
         pass
@@ -25605,6 +25627,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cfg:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cfg)}, 500)
+        if p == "/api/agent/orchestrator/status":
+            try:
+                from dgtf_super_agent.src import sa_orchestrator as _orch_st
+                return self._json(_orch_st.status(limit=30))
+            except Exception as _e_orch:
+                return self._json({"ok": False, "error": str(_e_orch)[:200]})
         if p == "/api/agent/local/jobs":
             try:
                 return self._json(_agent_local_jobs())

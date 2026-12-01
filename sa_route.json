@@ -1,0 +1,12 @@
+{
+  "route": "task",
+  "reason": "需要实际运行 python 命令并取得输出，属于执行类多步任务",
+  "tools": [
+    "run_shell",
+    "run_python"
+  ],
+  "plan": [
+    "用 run_shell 执行 python -c \"print(1+1)\" 获取标准输出",
+    "校验输出为 2 后仅返回数字 2"
+  ]
+}
