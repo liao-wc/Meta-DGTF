@@ -617,8 +617,9 @@ def answer_query(text: str) -> dict:
     except Exception:
         pass
     # 学习闭环状态：必须早于 project_learning，否则“项目+学习”会被项目全貌截走。
-    if re.search(r"(学习闭环|失败教训|技能库|技能检索|检索命中率|"
-                 r"教训.{0,6}技能|修复回执)", t):
+    if (re.search(r"(学习闭环|失败教训|技能库|技能检索|检索命中率|"
+                  r"教训.{0,6}技能|修复回执)", t)
+            and not re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能|失败教训|教训)", t)):
         try:
             from . import failure_reflection as _fr_xs
             from . import skill_lifecycle as _sl_xs
@@ -642,6 +643,40 @@ def answer_query(text: str) -> dict:
                     "answer": _ans_xs,
                     "evidence": [str(_fr_xs.LESSONS), str(_sl_xs.SKILLS_PATH),
                                  str(_lr_xs.RECEIPTS)]}
+        except Exception:
+            pass
+    # 学习资产检索：技能 / 失败教训，本地直答。
+    _msk = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能)\s*[：:]?\s*(.+)$", t)
+    if _msk:
+        try:
+            from . import skill_lifecycle as _sl_q
+            _q = _msk.group(1).strip()
+            _rows = _sl_q.retrieve(_q, 5)
+            if _rows:
+                _txt = chr(10).join("- %s（%s，%s）" % (
+                    r.get('name'), r.get('status'), r.get('id')) for r in _rows)
+                _ans = "技能检索：%s，找到 %d 条。\n%s" % (_q, len(_rows), _txt)
+            else:
+                _ans = "技能检索：%s，没有相关技能。" % _q
+            return {"handled": True, "kind": "skill_retrieval",
+                    "answer": _ans, "evidence": [str(_sl_q.SKILLS_PATH)]}
+        except Exception:
+            pass
+    _mls = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:失败教训|教训)\s*[：:]?\s*(.+)$", t)
+    if _mls:
+        try:
+            from . import failure_reflection as _fr_q
+            _q = _mls.group(1).strip()
+            _rows = _fr_q.lessons(_q, 5)
+            if _rows:
+                _txt = chr(10).join("- %s（%s，checks=%s，rec=%s）" % (
+                    str(r.get('symptom') or '')[:120], r.get('status'),
+                    r.get('checks'), r.get('recurrence')) for r in _rows)
+                _ans = "失败教训检索：%s，找到 %d 条。\n%s" % (_q, len(_rows), _txt)
+            else:
+                _ans = "失败教训检索：%s，没有相关教训。" % _q
+            return {"handled": True, "kind": "lesson_retrieval",
+                    "answer": _ans, "evidence": [str(_fr_q.LESSONS)]}
         except Exception:
             pass
     try:
