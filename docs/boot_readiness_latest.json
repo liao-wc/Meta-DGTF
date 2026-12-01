@@ -28,13 +28,13 @@
   {
    "name": "app_service_supervisor",
    "ok": true,
-   "detail": "pid=6728",
+   "detail": "pid=16340",
    "hard": true
   },
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=15340 age_s=0.9 stopped=False",
+   "detail": "pid=1276 age_s=2.9 stopped=False",
    "hard": true
   },
   {
@@ -81,5 +81,5 @@
   }
  ],
  "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-12-01T18:18:57"
+ "ts": "2026-12-02T00:19:15"
 }

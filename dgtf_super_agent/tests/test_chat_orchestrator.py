@@ -121,3 +121,23 @@ def test_safe_command_git_status():
 def test_safe_command_rejects_shell_metachar():
     assert co.try_local_task('运行 "git status; rm -rf /"') is None
     assert co.try_local_task('运行 "rm -rf /"') is None
+
+def test_memory_cache_reused(monkeypatch):
+    calls = {'n': 0}
+
+    def fake_search(q, limit=8):
+        calls['n'] += 1
+        return {'ok': True, 'results': [{'source': 'fact', 'score': 30,
+                                          'key': 'k', 'text': 'v'}]}
+    from dgtf_super_agent.src import memory_search as ms
+    monkeypatch.setattr(ms, 'search', fake_search)
+    co._MEM_CACHE.clear()
+    assert 'k' in co._mem_cached('test-cache-q')
+    assert 'k' in co._mem_cached('test-cache-q')
+    assert calls['n'] == 1
+
+def test_can_local_task_predicate():
+    assert co.can_local_task('读取 README.md 第一行标题')
+    assert co.can_local_task('运行 python -c "print(1+1)" 并只回答数字')
+    assert co.can_local_task('运行 "git status --short"')
+    assert not co.can_local_task('你好')

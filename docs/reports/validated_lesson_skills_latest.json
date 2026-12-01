@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-02T00:05:28",
+ "at": "2026-12-02T00:14:57",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -224,14 +224,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796140943.1619446,
+    "last_used": 1796141468.1470435,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 190
+    "use_count": 192
    },
    {
     "id": "skill-e79448ffc4",
@@ -727,7 +727,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 43,
+    "success_count": 46,
     "fail_count": 10,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -784,15 +784,18 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-02T00:01:39",
+    "updated": "2026-12-02T00:13:16",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-02T00:01:39"
+     "at": "2026-12-02T00:13:16"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -859,14 +862,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796140943.183113,
+    "last_used": 1796141468.1743548,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 36
+    "use_count": 38
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -963,8 +966,8 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796140943.173571,
-    "use_count": 34,
+    "last_used": 1796141468.1600614,
+    "use_count": 36,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
@@ -1125,14 +1128,14 @@
     ],
     "created": 1796123067.1433544,
     "updated": "2026-12-01T19:04:27",
-    "last_used": 1796140943.2190807,
+    "last_used": 1796141468.2093074,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T19:04:27"
     },
     "promoted_at": "2026-12-01T19:04:27",
-    "use_count": 12
+    "use_count": 14
    },
    {
     "id": "skill-2da85312dc",
@@ -1163,14 +1166,14 @@
     ],
     "created": 1796123121.2993474,
     "updated": "2026-12-01T19:05:21",
-    "last_used": 1796140943.2076442,
+    "last_used": 1796141468.1990185,
     "last_validation": {
      "passed": true,
      "note": "second release evidence",
      "at": "2026-12-01T19:05:21"
     },
     "promoted_at": "2026-12-01T19:05:21",
-    "use_count": 12
+    "use_count": 14
    },
    {
     "id": "skill-7f157d4d9c",

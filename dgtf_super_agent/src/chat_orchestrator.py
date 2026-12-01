@@ -100,20 +100,8 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
         return {"ok": False, "reason": "tool_task", "backend": ""}
     timeout = max(5.0, min(60.0, float(timeout or 25.0)))
     reg = build_registry({})
-    # 长期记忆注入：只做背景，不作为答案；无命中不注入。
-    _mem_block = ""
-    try:
-        from . import memory_search as _ms
-        _mr = _ms.search(t, limit=3)
-        _facts = [r for r in (_mr.get("results") or [])
-                  if r.get("source") == "fact" and int(r.get("score") or 0) >= 8]
-        if _facts:
-            _lines = ["- %s: %s" % (r.get("key"), str(r.get("text"))[:220])
-                      for r in _facts[:3]]
-            _mem_block = ("以下是与用户问题可能相关的SA长期记忆，仅作背景参考，"
-                          "不要照抄；若与当前问题无关请忽略：\n" + "\n".join(_lines))
-    except Exception:
-        _mem_block = ""
+    # 长期记忆注入：只做背景，不作为答案；无命中不注入。带 TTL 缓存。
+    _mem_block = _mem_cached(t)
     ctx = {"budget_mode": "balanced", "skip_balance_probe": True,
            "backend_timeout_s": min(20.0, timeout), "allow_relay": True,
            "history": list(history or [])[-8:],
@@ -149,7 +137,9 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     # 本地 worker 后台继续作为备用；只有 remote 失败才等本地结果。
     ex = cf.ThreadPoolExecutor(max_workers=2)
     fr = ex.submit(_remote)
-    fl = ex.submit(_local) if local_chain else None
+    # 短对话 remote 通常秒回：不预先启动本地 worker（省 CPU/本地模型）。
+    # 长问题才并行；本地仅作为 remote 失败后的兜底。
+    fl = ex.submit(_local) if (local_chain and len(t) >= 32) else None
     try:
         rr = fr.result(timeout=timeout)
     except Exception as exc:  # noqa: BLE001
@@ -185,6 +175,11 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
                     "quality": _r2why}
         rr = rr2
     lr = {"ok": False, "backend": ""}
+    if fl is None and local_chain:
+        try:
+            fl = ex.submit(_local)
+        except Exception:
+            fl = None
     if fl is not None:
         try:
             lr = fl.result(timeout=max(1.0, timeout - 2.0))
@@ -377,3 +372,56 @@ def _safe_command_task(text: str):
     return {"ok": cp.returncode == 0, "answer": out[:1500] or "(无输出)",
             "backend": "local_exec", "detail": "command",
             "exit_code": cp.returncode, "command": " ".join(run)}
+
+# ★ 效率：记忆检索缓存（短TTL）。重复问题/追问不必反复扫事实库。
+_MEM_CACHE = {}
+_MEM_TTL = 300.0
+
+
+def _mem_cached(text: str) -> str:
+    import hashlib as _h
+    import time as _t
+    key = _h.sha1(str(text or "").strip().encode("utf-8")).hexdigest()
+    now = _t.time()
+    rec = _MEM_CACHE.get(key) or {}
+    if rec and now - float(rec.get("t") or 0) < _MEM_TTL:
+        return str(rec.get("block") or "")
+    block = ""
+    try:
+        from . import memory_search as _ms
+        _mr = _ms.search(text, limit=3)
+        _facts = [r for r in (_mr.get("results") or [])
+                  if r.get("source") == "fact" and int(r.get("score") or 0) >= 8]
+        if _facts:
+            _lines = ["- %s: %s" % (r.get("key"), str(r.get("text"))[:220])
+                      for r in _facts[:3]]
+            block = ("以下是与用户问题可能相关的SA长期记忆，仅作背景参考，"
+                     "不要照抄；若与当前问题无关请忽略：\n" + "\n".join(_lines))
+    except Exception:  # noqa: BLE001
+        block = ""
+    _MEM_CACHE[key] = {"t": now, "block": block}
+    if len(_MEM_CACHE) > 256:
+        for k in sorted(_MEM_CACHE, key=lambda x: _MEM_CACHE[x]["t"])[:128]:
+            _MEM_CACHE.pop(k, None)
+    return block
+
+_LOCAL_EXEC_RE = re.compile(
+    r"python3?\s+-c\s+[\"'].*?print\s*\("
+    r"|(?:运行|执行|跑一下).*(?:git\s+(?:status|diff|log|rev-parse|branch))"
+    r"|(?:运行|执行|跑一下).*[\w./-]+\.py",
+    re.S)
+
+
+
+
+_LOCAL_RE = re.compile(
+    r"(读取|查看|打开|看看|读一下).+\.(?:md|py|json|txt|yaml|yml|toml|log|js|ts|css|html)"
+    r"|(列出|查看|看看).+(目录|文件夹)", re.S)
+
+def can_local_task(text: str) -> bool:
+    """Cheap predicate: can this be served by the local fast paths?
+
+    Must NOT execute anything (used to skip DSH bind before the worker).
+    """
+    t = str(text or "")
+    return bool(_LOCAL_RE.search(t) or _LOCAL_EXEC_RE.search(t))

@@ -29,3 +29,19 @@ def test_task_never_downgraded_to_chat(monkeypatch):
     monkeypatch.setattr(o, '_remote_plan', fake)
     d = o.decide('运行 python -c "print(1+1)" 并回答', allow_remote=True)
     assert d['route'] == 'task'
+
+def test_route_cache(monkeypatch):
+    calls = {'n': 0}
+
+    def fake(text, history, timeout=8.0):
+        calls['n'] += 1
+        return {'ok': True, 'route': 'task', 'reason': 'x',
+                'tools': ['dsh_agent'], 'plan': []}
+    monkeypatch.setattr(o, '_remote_plan', fake)
+    o._ROUTE_CACHE.clear()
+    q = 'cache-test-task-xyz 运行命令'
+    a = o.decide(q, allow_remote=True)
+    b = o.decide(q, allow_remote=True)
+    assert a['route'] == b['route']
+    assert b.get('cached') is True
+    assert calls['n'] == 1

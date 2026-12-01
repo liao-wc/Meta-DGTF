@@ -89,8 +89,23 @@ def _remote_plan(text: str, history, timeout: float = 8.0) -> dict:
             "tools": tools, "plan": [], "elapsed_ms": None}
 
 
+_ROUTE_CACHE = {}
+_ROUTE_TTL = 300.0
+
+
 def decide(text: str, history=None, allow_remote: bool = True) -> dict:
     t = str(text or "").strip()
+    import hashlib as _h
+    import time as _t
+    _ck = _h.sha1((str(allow_remote) + "|" + t).encode("utf-8")).hexdigest()
+    _now = _t.time()
+    _rec = _ROUTE_CACHE.get(_ck) or {}
+    if _rec and _now - float(_rec.get("t") or 0) < _ROUTE_TTL:
+        out = dict(_rec.get("dec") or {})
+        out["cached"] = True
+        out["elapsed_ms"] = 0
+        _record(t, out)
+        return out
     rule = _rule_route(t)
     out = {"ok": True, "route": rule, "rule_route": rule,
            "planner": "rule", "reason": "deterministic", "tools": [],
@@ -116,6 +131,14 @@ def decide(text: str, history=None, allow_remote: bool = True) -> dict:
         else:
             out["planner_error"] = p.get("error") or "unknown"
     out["elapsed_ms"] = int((time.time() - t0) * 1000)
+    out["cached"] = False
+    try:
+        _ROUTE_CACHE[_ck] = {"t": _now, "dec": dict(out)}
+        if len(_ROUTE_CACHE) > 256:
+            for _k in sorted(_ROUTE_CACHE, key=lambda x: _ROUTE_CACHE[x]["t"])[:128]:
+                _ROUTE_CACHE.pop(_k, None)
+    except Exception:
+        pass
     _record(t, out)
     return out
 
