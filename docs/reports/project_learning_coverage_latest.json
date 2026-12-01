@@ -1,15 +1,13 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T15:31:32",
+ "at": "2026-12-01T15:33:19",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
     "version": "2.16.279",
-    "warnings": [
-     "health_warming"
-    ]
+    "warnings": []
    },
    "gap": "health warnings"
   },
@@ -35,7 +33,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 0,
+    "cycles": 1,
     "last_error": ""
    },
    "gap": "autopilot not running"
@@ -88,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 904
+    "runs": 905
    },
    "gap": "no feedback runs"
   },
@@ -142,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-3df723cc97",
+    "latest_id": "sa-5504542817",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -150,14 +148,12 @@
   },
   {
    "domain": "health_recovery",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "warnings": [
-     "health_warming"
-    ],
-    "storage_ok": null,
-    "storage_age_s": null
+    "warnings": [],
+    "storage_ok": true,
+    "storage_age_s": 209.5
    },
    "gap": "health/storage recovery not current"
   },
@@ -165,7 +161,11 @@
    "domain": "external_links",
    "ok": true,
    "evidence": {
-    "balance": {}
+    "balance": {
+     "amount_cny": 1.74,
+     "threshold_cny": 1.0,
+     "low": false
+    }
    },
    "gap": "balance/external link issue"
   },
@@ -244,13 +244,13 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 19,
+ "passed": 20,
  "total": 21,
- "coverage_ratio": 0.905,
+ "coverage_ratio": 0.952,
  "external_blocked": [
   "dsh_mcp"
  ],
  "actionable_total": 20,
- "actionable_ratio": 0.95,
- "ok": false
+ "actionable_ratio": 1.0,
+ "ok": true
 }
