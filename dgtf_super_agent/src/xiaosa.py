@@ -563,6 +563,36 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
 
 def answer_query(text: str) -> dict:
     t = str(text or "").strip()
+    # 学习闭环可执行意图：在动作门之前处理，本地执行、不调用外部。
+    _root_lr = __import__("pathlib").Path(__file__).resolve().parents[2]
+    try:
+        if re.search(r"(运行|执行|做一次|跑一次).{0,8}(学习闭环自检|闭环自检|学习自检)", t):
+            import subprocess as _sp_lr
+            import sys as _sys_lr
+            _cp = _sp_lr.run([_sys_lr.executable,
+                              str(_root_lr / "scripts" / "selfcheck_learning_loop.py")],
+                             cwd=str(_root_lr), capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=120)
+            _ok = _cp.returncode == 0
+            return {"handled": True, "kind": "learning_loop_selfcheck",
+                    "answer": "学习闭环自检：%s。报告：%s" % (
+                        "PASS" if _ok else "FAIL",
+                        "docs/reports/learning_loop_selfcheck_latest.json"),
+                    "evidence": ["scripts/selfcheck_learning_loop.py"]}
+        if re.search(r"(处理|执行|运行|清空).{0,8}(复发|修复回执|remediation)", t):
+            from . import lesson_remediation as _lr_xa
+            _out = _lr_xa.run_pending()
+            _n = int(_out.get("n") or 0)
+            _resolved = sum(1 for x in (_out.get("results") or [])
+                            if x.get("status") == "resolved")
+            return {"handled": True, "kind": "learning_loop_remediation",
+                    "answer": ("复发修复处理：待处理 %d 条，resolved %d 条，ok=%s。"
+                               % (_n, _resolved, bool(_out.get("ok")))),
+                    "evidence": ["scripts/run_lesson_remediations.py"]}
+    except Exception as _exc_lr:  # noqa: BLE001
+        return {"handled": True, "kind": "learning_loop_action_error",
+                "answer": "学习闭环动作失败：%s: %s" % (
+                    type(_exc_lr).__name__, str(_exc_lr)[:200]), "evidence": []}
     # 动作任务不是自我问答：交给 action_governor / direct capability。
     _action_re = (r"(Excel|Word|Office|文件|窗口|浏览器|打开|写入|读取|执行|"
                   r"运行|调用|安装|启动|停止|关闭|创建|删除|修改|移动|"

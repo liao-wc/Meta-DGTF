@@ -52,7 +52,15 @@ def open_remediation(lesson, evidence=''):
         return {}
     rows = _rows()
     for r in rows:
-        if r.get('lesson') == lid and r.get('status') in ('open', 'running'):
+        if r.get('lesson') == lid:
+            # 同一教训只保留一条 remediation；再次复发复用它并重置状态。
+            r['handler'] = _handler_for(lesson)
+            r['evidence'] = str(evidence or '')[:500]
+            r['status'] = 'open'
+            r['attempts'] = 0
+            r['last_result'] = ''
+            r['at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            _save(rows)
             return {'ok': True, 'deduplicated': True, 'remediation': r}
     rec = {'id': 'rem-' + lid, 'lesson': lid,
            'symptom': str(lesson.get('symptom') or '')[:300],

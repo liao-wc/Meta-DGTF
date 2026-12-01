@@ -8,13 +8,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import failure_reflection as fr  # noqa: E402
 from dgtf_super_agent.src import skill_lifecycle as sl  # noqa: E402
+from dgtf_super_agent.src import lesson_remediation as lr  # noqa: E402
 
 OUT = ROOT / 'docs' / 'reports' / 'learning_loop_selfcheck_latest.json'
 
 
 def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix='dgtf-learning-selfcheck-'))
-    orig = (fr.LESSONS, fr.RECURRENCES, sl.SKILLS_DIR, sl.SKILLS_PATH, sl.RETRIEVALS)
+    orig = (fr.LESSONS, fr.RECURRENCES, sl.SKILLS_DIR, sl.SKILLS_PATH,
+            sl.RETRIEVALS, lr.REMEDIATIONS, lr.RECEIPTS)
     steps = []
     try:
         fr.LESSONS = tmp / 'lessons.jsonl'
@@ -22,6 +24,8 @@ def main() -> int:
         sl.SKILLS_DIR = tmp
         sl.SKILLS_PATH = tmp / 'skills.jsonl'
         sl.RETRIEVALS = tmp / 'retrievals.jsonl'
+        lr.REMEDIATIONS = tmp / 'remediations.jsonl'
+        lr.RECEIPTS = tmp / 'receipts.jsonl'
         lesson = fr.record('缓存击穿导致接口超时', 'cache miss',
                            '加互斥锁并设置空值缓存',
                            '并发请求下只回源一次且超时消失',
@@ -60,7 +64,8 @@ def main() -> int:
                       'ok': fr.RECURRENCES.is_file() and fr.RECURRENCES.stat().st_size > 0})
         ok = all(x['ok'] for x in steps)
     finally:
-        fr.LESSONS, fr.RECURRENCES, sl.SKILLS_DIR, sl.SKILLS_PATH, sl.RETRIEVALS = orig
+        (fr.LESSONS, fr.RECURRENCES, sl.SKILLS_DIR, sl.SKILLS_PATH,
+         sl.RETRIEVALS, lr.REMEDIATIONS, lr.RECEIPTS) = orig
     rep = {'schema': 'dgtf.learning_loop_selfcheck.v1',
            'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
            'ok': bool(ok), 'steps': steps, 'sandbox': str(tmp)}

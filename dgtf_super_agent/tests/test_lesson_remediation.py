@@ -33,3 +33,6 @@ def test_recurrence_remediation_roundtrip(tmp_path, monkeypatch):
     assert skill['status'] == 'candidate'
     assert (tmp_path / 'receipts.jsonl').is_file()
     assert lr.receipts(10)[0]['verified'] is True
+    # 同教训再次复用时复用单行，不追加重复 ID
+    fr.on_recurrence(lesson['id'], 'again')
+    assert len(lr._rows()) == 1
