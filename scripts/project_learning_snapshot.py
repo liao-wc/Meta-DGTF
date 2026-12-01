@@ -29,7 +29,9 @@ def main() -> int:
                     'coverage_passed': cov.get('passed'),
                     'coverage_total': cov.get('total'),
                     'coverage_gaps': [d.get('domain') for d in (cov.get('domains') or [])
-                                      if not d.get('ok')]})
+                                      if not d.get('ok')],
+                    'external_blocked': cov.get('external_blocked') or [],
+                    'actionable_ratio': cov.get('actionable_ratio')})
     except Exception:  # noqa: BLE001
         pass
     try:

@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T13:49:42",
+ "at": "2026-12-01T13:50:36",
  "domains": [
   {
    "domain": "app_health",
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 1351.4
+    "storage_age_s": 1409.4
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 9.54,
+     "amount_cny": 9.46,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2777
+    "docs_md": 2778
    },
    "gap": "no docs"
   },
@@ -228,9 +228,11 @@
    "evidence": {
     "config_mcp_sa": true,
     "verified_marker": true,
-    "direct_tool_proof": false
+    "direct_tool_proof": false,
+    "blocked_external": true,
+    "blocked_reason": "plugin_incompatible"
    },
-   "gap": "need direct DSH session tool-call proof (sa_status)"
+   "gap": "external blocked: plugin incompatible"
   },
   {
    "domain": "ui_api",
@@ -245,5 +247,10 @@
  "passed": 20,
  "total": 21,
  "coverage_ratio": 0.952,
- "ok": false
+ "external_blocked": [
+  "dsh_mcp"
+ ],
+ "actionable_total": 20,
+ "actionable_ratio": 1.0,
+ "ok": true
 }

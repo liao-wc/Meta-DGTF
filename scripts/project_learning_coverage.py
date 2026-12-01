@@ -164,10 +164,22 @@ def main() -> int:
             direct_ok = bool(_dp.get('ok')) and bool(_dp.get('tool') == 'sa_status')
     except Exception:  # noqa: BLE001
         direct_ok = False
+    _blocked = False
+    _block_reason = ''
+    try:
+        _bp = ROOT / 'dgtf_memory' / 'dsh_mcp_plugin_incompatible.json'
+        if _bp.is_file():
+            _bd = json.loads(_bp.read_text(encoding='utf-8'))
+            _blocked = bool(_bd.get('installed') is False)
+            _block_reason = str(_bd.get('reason') or '')
+    except Exception:  # noqa: BLE001
+        _blocked = False
     add('dsh_mcp', cfg_ok and proof.is_file() and direct_ok,
         {'config_mcp_sa': cfg_ok, 'verified_marker': proof.is_file(),
-         'direct_tool_proof': direct_ok},
-        'need direct DSH session tool-call proof (sa_status)')
+         'direct_tool_proof': direct_ok, 'blocked_external': _blocked,
+         'blocked_reason': _block_reason},
+        'external blocked: plugin incompatible' if _blocked
+        else 'need direct DSH session tool-call proof (sa_status)')
     # UI/API endpoints
     try:
         lat = ROOT / 'docs' / 'reports' / 'sa_latency_latest.json'
@@ -177,11 +189,18 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         add('ui_api', False, {'error': str(exc)[:200]})
     passed = sum(1 for d in domains if d['ok'])
+    _blocked_domains = [d['domain'] for d in domains
+                        if (d.get('evidence') or {}).get('blocked_external')]
+    _actionable_total = len(domains) - len(_blocked_domains)
     out = {'schema': 'dgtf.project_learning_coverage.v1',
            'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
            'domains': domains, 'passed': passed, 'total': len(domains),
            'coverage_ratio': round(passed / max(1, len(domains)), 3),
-           'ok': passed == len(domains)}
+           'external_blocked': _blocked_domains,
+           'actionable_total': _actionable_total,
+           'actionable_ratio': round(passed / max(1, _actionable_total), 3),
+           'ok': (passed == len(domains)) or
+                 (passed == _actionable_total and bool(_blocked_domains))}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps(out, ensure_ascii=False, indent=1)[:5000])
