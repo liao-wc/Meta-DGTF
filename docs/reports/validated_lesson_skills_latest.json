@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-01T15:42:30",
+ "at": "2026-12-01T15:44:10",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -54,9 +54,9 @@
  ],
  "skills": {
   "ok": true,
-  "total": 22,
+  "total": 23,
   "active": 14,
-  "candidate": 3,
+  "candidate": 4,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -727,13 +727,14 @@
     ],
     "created": 1796108673.2694411,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 0,
+    "last_used": 1796110986.7739868,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
-    "promoted_at": "2026-12-01T15:16:54"
+    "promoted_at": "2026-12-01T15:16:54",
+    "use_count": 10
    },
    {
     "id": "skill-7b3572ed9c",
@@ -762,14 +763,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796110230.8714507,
+    "last_used": 1796110987.1113248,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 12
+    "use_count": 22
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -796,13 +797,14 @@
     ],
     "created": 1796108673.370929,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 0,
+    "last_used": 1796110986.602172,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
-    "promoted_at": "2026-12-01T15:16:54"
+    "promoted_at": "2026-12-01T15:16:54",
+    "use_count": 2
    },
    {
     "id": "skill-6161331239",
@@ -829,14 +831,14 @@
     ],
     "created": 1796108673.4162798,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796110230.60098,
+    "last_used": 1796110987.0940166,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 3
+    "use_count": 13
    },
    {
     "id": "skill-066ec9861b",
@@ -865,14 +867,48 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796110231.2691858,
-    "use_count": 10,
+    "last_used": 1796110987.069105,
+    "use_count": 20,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54"
+   },
+   {
+    "id": "skill-308ddb3a38",
+    "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "signature": "1a4a8b9aacd41857",
+    "goal_pattern": "用本机工具完成真实任务",
+    "preconditions": [],
+    "steps": [
+     "jq -r .app file",
+     "tabulate(rows)",
+     "humanize.naturaltime(delta)"
+    ],
+    "tools": [
+     "jq",
+     "tabulate",
+     "humanize"
+    ],
+    "verifier": "self_tooling.exercise checks",
+    "status": "candidate",
+    "success_count": 0,
+    "fail_count": 1,
+    "evidence": [
+     "dgtf_memory/self/practice/tool_task.json",
+     "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
+     "self_tooling.exercise"
+    ],
+    "created": 1796110958.6676035,
+    "updated": "2026-12-01T15:42:38",
+    "last_used": 0,
+    "last_validation": {
+     "passed": false,
+     "note": "local tools",
+     "at": "2026-12-01T15:42:38"
+    }
    }
   ]
  }

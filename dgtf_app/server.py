@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.280"
+APP_VERSION = "2.16.281"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1910,6 +1910,20 @@ def _autopilot_cycle(force=False):
     if not force and not _autopilot_cfg_load().get("enabled", True):
         return
     import time as _t
+    # 低余额政策：<¥2 告警；<¥1 自动停止后台自治（手动 force 可放行）。
+    try:
+        from dgtf_app import balance_policy as _bp
+        _pol = _bp.evaluate(runner.current_balance())
+        _AUTOPILOT["low_balance_warn"] = bool(_pol.get("warn"))
+        _AUTOPILOT["low_balance_stop"] = bool(_pol.get("stop"))
+        _AUTOPILOT["balance_cny"] = _pol.get("balance")
+        if _pol.get("stop") and not force:
+            _AUTOPILOT["last_error"] = "low_balance_stop"
+            _sa_guard_feedback("余额低于 ¥1，已暂停后台自治；请充值或降低消耗后再恢复。",
+                               kind="低余额自动停止")
+            return
+    except Exception:  # noqa: BLE001
+        pass
     if force:
         # ★ 2026-12-01 巡检修复：force 每轮入队一条 sa_patrol，标题带秒级时间戳
         #   使 append_task 的按标题去重失效；而 agent_worker 没有该 kind 分支，
@@ -2120,6 +2134,9 @@ def _autopilot_status():
         "last_failure_lessons": _AUTOPILOT.get("last_failure_lessons") or 0,
         "last_failure_monitor": _AUTOPILOT.get("last_failure_monitor") or 0,
         "last_lesson_promote": _AUTOPILOT.get("last_lesson_promote") or 0,
+        "low_balance_warn": bool(_AUTOPILOT.get("low_balance_warn")),
+        "low_balance_stop": bool(_AUTOPILOT.get("low_balance_stop")),
+        "balance_cny": _AUTOPILOT.get("balance_cny"),
         "last_project_coverage": _AUTOPILOT.get("last_project_coverage") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
