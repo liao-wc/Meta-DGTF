@@ -6415,7 +6415,7 @@ def _ecosystem_task(text):
             "evidence": "docs/ECOSYSTEM_GRAPH.json",
             "answer": "\n".join(lines)[:4000]}
 
-def _research_llm(question, items, official=None):
+def _research_llm(question, items, official=None, history=""):
     import json
     from .llm import OpenAICompatibleClient
     ev = "\n".join(
@@ -6431,7 +6431,9 @@ def _research_llm(question, items, official=None):
         "问题：" + str(question)[:1200] + "\n\n候选：\n" + ev +
         ("\n官方文档：\n" + "\n".join(
             "- %s %s" % (x["name"], x["url"]) for x in (official or []))
-         if official else ""))
+         if official else "") +
+        ("\n历史研究笔记（可复用/避免重复）：\n" + str(history)[:1200] +
+         "\n" if history else ""))
     llm = OpenAICompatibleClient(
         base_url="https://api.deepseek.com/v1", model="deepseek-flash",
         api_key_env="Super_Agent_API_KEY", timeout=90)
@@ -6468,6 +6470,7 @@ def _research_answer_task(text):
         return None
     r = {"ok": False, "query": "", "items": [], "error": "empty"}
     official = _official_docs_for(question)
+    _history = _research_notes_brief(3)
     items = []
     for _q in (_research_query(question), question):
         if not _q:
@@ -6480,7 +6483,8 @@ def _research_answer_task(text):
     answer = ""
     if items:
         try:
-            answer = _research_llm(question, items, official=official)
+            answer = _research_llm(question, items, official=official,
+                                   history=_history)
         except Exception as exc:
             answer = ""
             lines.append("（LLM 综合不可用：%s，以下为检索证据）" %
