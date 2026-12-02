@@ -317,6 +317,18 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _dp = _deploy_plan_task(t)
+    if _dp is not None:
+        return _dp
+    _dd = _deploy_dry_run_task(t)
+    if _dd is not None:
+        return _dd
+    _dg = _deploy_gate_task(t)
+    if _dg is not None:
+        return _dg
+    _ep = _external_publish_task(t)
+    if _ep is not None:
+        return _ep
     _tci = _toolchain_install_task(t)
     if _tci is not None:
         return _tci
@@ -636,7 +648,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:运行|执行|推进).*(?:产品)?任务|产品验收|验收产品"
     r"|(?:安装|下载|升级).*(?:工具链|Go|Golang|Java|JDK)"
     r"|(?:创建|新建|生成|初始化).*(?:Go|Golang|Java|Rust|\.NET|dotnet)\s*项目"
-    r"|go\s+(?:build|test|run|version)|java(?:c)?\s+-?\w",
+    r"|go\s+(?:build|test|run|version)|java(?:c)?\s+-?\w"
+    r"|(?:生成|准备|创建).*(?:部署方案|部署产物|部署包)|部署\s*dry[- ]?run|部署演练|部署检查"
+    r"|批准部署|执行部署|开始部署|外部发布|发布到外部|对外发布",
     re.S)
 
 
@@ -3064,3 +3078,262 @@ def _multilang_scaffold_task(text: str):
     except Exception as exc:
         return {"ok": False, "backend": "local_multilang",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:140])}
+
+
+def _deploy_project(text: str):
+    import re
+    t = str(text or "")
+    m = re.search(r"([\w./\\-]*projects[/\\][\w.-]+)", t)
+    if m:
+        p = _safe_path(m.group(1))
+        if p and p.is_dir():
+            return p
+    return None
+
+
+def _deploy_source_files(proj):
+    from pathlib import Path
+    dist = proj / "dist"
+    if (dist / "index.html").is_file():
+        return dist, [p for p in dist.iterdir() if p.is_file()]
+    names = ["index.html", "styles.css", "app.js", "favicon.svg", "README.md"]
+    files = [proj / n for n in names if (proj / n).is_file()]
+    return proj, files
+
+
+def _deploy_plan_task(text: str):
+    """Build deploy artifact + manifest + pending gate (no execution)."""
+    import hashlib
+    import json
+    import re
+    import secrets
+    import shutil
+    import time
+    from pathlib import Path
+    t = str(text or "").strip()
+    if not re.search(r"(?:生成|准备|创建).*(?:部署方案|部署产物|部署包)|准备部署", t):
+        return None
+    proj = _deploy_project(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_deploy",
+                "error": "project_not_found"}
+    if not ((proj / "index.html").is_file() or (proj / "package.json").is_file()
+            or (proj / "go.mod").is_file()):
+        return {"ok": False, "backend": "local_deploy",
+                "error": "not_a_runnable_project"}
+    art = proj / "deploy"
+    shutil.rmtree(art, ignore_errors=True)
+    art.mkdir(parents=True)
+    files = []
+    src_dir, src_files = _deploy_source_files(proj)
+    for p in src_files:
+        dst = art / p.name
+        shutil.copyfile(p, dst)
+        files.append(dst)
+    if (proj / "go.mod").is_file():
+        tc = _dsh_toolchain()
+        if tc.get("go"):
+            import subprocess
+            try:
+                subprocess.run([tc["go"], "build", "-o", str(art / "app.exe"), "."],
+                               cwd=str(proj), capture_output=True, timeout=120)
+                if (art / "app.exe").is_file():
+                    files.append(art / "app.exe")
+            except Exception:
+                pass
+    manifest = {"schema": "dgtf.deploy.manifest.v1",
+                "product": proj.name, "source": str(proj.relative_to(_root())),
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "kind": "static" if (art / "index.html").is_file() else "binary",
+                "files": [{"name": p.name,
+                           "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                           "size": p.stat().st_size} for p in files]}
+    gate = secrets.token_hex(8)
+    manifest["gate_id"] = gate
+    manifest["approval_required"] = True
+    (art / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    gdir = _root() / "dgtf_memory" / "deploy_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gpath = gdir / (gate + ".json")
+    gpath.write_text(json.dumps({
+        "schema": "dgtf.deploy.gate.v1", "gate_id": gate,
+        "product": proj.name, "status": "planned",
+        "created_at": manifest["created_at"],
+        "expires_at": time.strftime(
+            "%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 3600)),
+        "artifact": str(art.relative_to(_root())),
+        "irreversible": True,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / ("deploy_plan_" + proj.name + ".json")).write_text(
+        json.dumps({"manifest": manifest, "gate": gate}, ensure_ascii=False,
+                   indent=1) + "\n", encoding="utf-8")
+    rel = str(art.relative_to(_root()))
+    return {"ok": True, "backend": "local_deploy", "detail": "deploy_plan",
+            "path": rel, "gate_id": gate,
+            "answer": ("部署产物已生成：" + rel + "\n文件 " + str(len(files)) + " 个\n"
+                       "显式门：" + gate + "（1小时有效，未批准）\n"
+                       "下一步：部署 dry-run " + str(proj.relative_to(_root())) +
+                       " → 批准部署 " + gate + " → 执行部署 " + gate)}
+
+
+def _deploy_dry_run_task(text: str):
+    """Validate deploy artifact checksums and local serving (no production change)."""
+    import hashlib
+    import json
+    import http.server
+    import threading
+    import time
+    import urllib.request
+    t = str(text or "").strip()
+    if not re.search(r"部署\s*dry[- ]?run|部署演练|部署检查", t, re.I):
+        return None
+    proj = _deploy_project(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_deploy",
+                "error": "project_not_found"}
+    art = proj / "deploy"
+    mf = art / "manifest.json"
+    if not mf.is_file():
+        return {"ok": False, "backend": "local_deploy",
+                "error": "deploy_manifest_missing"}
+    man = json.loads(mf.read_text(encoding="utf-8"))
+    checks = []
+    for f in man.get("files") or []:
+        p = art / str(f.get("name"))
+        ok = p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == \
+            f.get("sha256")
+        checks.append({"name": "checksum:" + str(f.get("name")), "ok": ok})
+    if (art / "index.html").is_file():
+        class _H(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *a, **kw):
+                super().__init__(*a, directory=str(art), **kw)
+
+            def log_message(self, *a):
+                pass
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _H)
+        th = threading.Thread(target=httpd.serve_forever, daemon=True)
+        th.start()
+        try:
+            port = httpd.server_address[1]
+            with urllib.request.urlopen(
+                    "http://127.0.0.1:%d/index.html" % port, timeout=5) as r:
+                body = r.read(4096)
+            checks.append({"name": "http_index", "ok": r.status == 200
+                           and b"<html" in body.lower()})
+        except Exception as exc:
+            checks.append({"name": "http_index", "ok": False,
+                           "detail": str(exc)[:120]})
+        finally:
+            try:
+                httpd.shutdown()
+                httpd.server_close()
+            except Exception:
+                pass
+    gate = str(man.get("gate_id") or "")
+    gp = _root() / "dgtf_memory" / "deploy_gates" / (gate + ".json")
+    checks.append({"name": "gate_pending", "ok": gp.is_file()})
+    ok = all(x.get("ok") for x in checks)
+    ev = _root() / "docs" / "reports"
+    (ev / ("deploy_dry_run_" + proj.name + ".json")).write_text(
+        json.dumps({"product": proj.name, "ok": ok, "checks": checks,
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S")},
+                   ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    lines = ["部署 dry-run " + str(proj.relative_to(_root())) +
+             "：" + ("PASS" if ok else "FAIL")]
+    for x in checks:
+        lines.append("  " + ("PASS" if x.get("ok") else "FAIL") + " " + x["name"])
+    return {"ok": ok, "backend": "local_deploy", "detail": "deploy_dry_run",
+            "gate_id": gate, "checks": checks,
+            "answer": "\n".join(lines)[:3000]}
+
+
+def _deploy_gate_task(text: str):
+    """Approve or execute a deploy gate (explicit, one-time)."""
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return None
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "deploy_gates" / (gate + ".json")
+    if not gp.is_file():
+        return None
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if re.search(r"批准部署|同意部署|授权部署", t):
+        if g.get("status") != "planned":
+            return {"ok": False, "backend": "local_deploy",
+                    "error": "gate_status:" + str(g.get("status"))}
+        g["status"] = "approved"
+        g["approved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        g["approved_by"] = "explicit_gate"
+        gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+        return {"ok": True, "backend": "local_deploy", "detail": "gate_approved",
+                "gate_id": gate,
+                "answer": "部署门 " + gate + " 已批准（不可逆动作仍需执行步骤）。"}
+    if re.search(r"执行部署|开始部署", t):
+        if g.get("status") != "approved":
+            return {"ok": False, "backend": "local_deploy",
+                    "error": "gate_not_approved:" + str(g.get("status"))}
+        if str(g.get("expires_at") or "") < time.strftime("%Y-%m-%dT%H:%M:%S"):
+            return {"ok": False, "backend": "local_deploy", "error": "gate_expired"}
+        import shutil
+        prod = str(g.get("product") or "")
+        src = _safe_path(str(g.get("artifact") or ""))
+        if src is None or not src.is_dir():
+            return {"ok": False, "backend": "local_deploy",
+                    "error": "artifact_missing"}
+        dst = _root() / "deployments" / (prod + "_" + time.strftime("%Y%m%d_%H%M%S"))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, dst)
+        receipt = {"schema": "dgtf.deploy.receipt.v1", "product": prod,
+                   "gate_id": gate, "deployed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                   "path": str(dst.relative_to(_root())),
+                   "rollback": "deployments 下删除该目录或恢复上一版本",
+                   "status": "deployed"}
+        (dst / "deployment.json").write_text(
+            json.dumps(receipt, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
+        g["status"] = "executed"
+        g["executed_at"] = receipt["deployed_at"]
+        gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+        return {"ok": True, "backend": "local_deploy", "detail": "deploy_executed",
+                "gate_id": gate, "path": str(dst.relative_to(_root())),
+                "answer": ("本地受控部署完成：" + str(dst.relative_to(_root())) +
+                           "\n回执：deployment.json\n回滚：" + receipt["rollback"])}
+    return None
+
+
+def _external_publish_task(text: str):
+    """External publish is always gated: create request, never auto-post."""
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:外部发布|发布到外部|对外发布|publish)", t, re.I):
+        return None
+    proj = _deploy_project(t)
+    gate = secrets.token_hex(8)
+    ev = _root() / "dgtf_memory" / "publish_requests"
+    ev.mkdir(parents=True, exist_ok=True)
+    req = {"schema": "dgtf.publish.request.v1", "gate_id": gate,
+           "product": (proj.name if proj else ""), "status": "blocked",
+           "reason": "external_publish_requires_human_target_and_explicit_approval",
+           "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "note": "未配置外部平台目标/凭据；SA 不会自动对外发布。"}
+    p = ev / (gate + ".json")
+    p.write_text(json.dumps(req, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+    return {"ok": False, "backend": "local_deploy", "detail": "publish_gate",
+            "gate_id": gate,
+            "error": "external_publish_requires_human_target_and_explicit_approval",
+            "answer": ("外部发布已阻断：需要先配置目标平台/凭据并由人类显式批准。\n"
+                       "已生成请求回执：" + str(p.relative_to(_root())) +
+                       "\n门：" + gate)}

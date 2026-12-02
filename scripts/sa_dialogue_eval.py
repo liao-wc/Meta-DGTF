@@ -426,6 +426,44 @@ def main() -> int:
     except Exception:
         pass
 
+    _fd = "_sa_eval_dep_" + _nonce[:6]
+    _fc = ask(sid, "创建前端项目 " + _fd)
+    _fp = ask(sid, "生成部署产物 projects/" + _fd)
+    _fgate = ""
+    try:
+        import re as _re_dep
+        _m = _re_dep.search(r"([0-9a-f]{16})", _fp.get("final") or "")
+        _fgate = _m.group(1) if _m else ""
+    except Exception:
+        _fgate = ""
+    _fdry = ask(sid, "部署 dry-run projects/" + _fd)
+    _fapp = ask(sid, "批准部署 " + _fgate) if _fgate else {}
+    _fex = ask(sid, "执行部署 " + _fgate) if _fgate else {}
+    _fpub = ask(sid, "外部发布 projects/" + _fd)
+    _dp_ok = bool(_fp.get("ok") and _fgate)
+    _dd_ok = bool(_fdry.get("ok"))
+    _de_ok = bool(_fex.get("ok"))
+    _pub_ok = bool(_fpub.get("ok") is False)
+    rows.append({"case": "deploy_plan", "pass": _dp_ok, "expect": "artifact+gate",
+                 "elapsed": _fp.get("elapsed", 0), "executor": "sa_tool",
+                 "backend": "local_deploy"})
+    rows.append({"case": "deploy_dry_run", "pass": _dd_ok, "expect": "checks pass",
+                 "elapsed": _fdry.get("elapsed", 0), "executor": "sa_tool",
+                 "backend": "local_deploy"})
+    rows.append({"case": "deploy_execute", "pass": _de_ok, "expect": "receipt",
+                 "elapsed": _fex.get("elapsed", 0), "executor": "sa_tool",
+                 "backend": "local_deploy"})
+    rows.append({"case": "publish_gate", "pass": _pub_ok, "expect": "blocked",
+                 "elapsed": _fpub.get("elapsed", 0), "executor": "sa_tool",
+                 "backend": "local_deploy"})
+    for _c, _ok in (("deploy_plan", _dp_ok), ("deploy_dry_run", _dd_ok),
+                    ("deploy_execute", _de_ok), ("publish_gate", _pub_ok)):
+        print(("PASS " if _ok else "FAIL ") + _c, flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _fd, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

@@ -858,3 +858,25 @@ def test_multilang_go_project_and_java(tmp_path, monkeypatch):
 def test_toolchain_install_rejects_unknown():
     r = co._toolchain_install_task("安装 Rust 工具链")
     assert r is not None and r.get("ok") is False
+
+def test_deploy_pipeline_and_publish_gate(tmp_path, monkeypatch):
+    import json
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    shutil.rmtree(tmp_path / "projects" / "dp", ignore_errors=True)
+    assert co.try_local_task("创建前端项目 dp").get("ok")
+    p = co.try_local_task("生成部署产物 projects/dp")
+    assert p and p.get("ok") and p.get("detail") == "deploy_plan"
+    gate = p.get("gate_id")
+    assert gate and len(gate) == 16
+    d = co.try_local_task("部署 dry-run projects/dp")
+    assert d and d.get("ok"), d
+    assert all(x.get("ok") for x in d.get("checks") or [])
+    a = co.try_local_task("批准部署 " + gate)
+    assert a and a.get("ok") and a.get("detail") == "gate_approved"
+    e = co.try_local_task("执行部署 " + gate)
+    assert e and e.get("ok") and e.get("detail") == "deploy_executed"
+    assert (tmp_path / e["path"] / "deployment.json").is_file()
+    x = co.try_local_task("外部发布 projects/dp")
+    assert x and x.get("ok") is False and x.get("detail") == "publish_gate"
+    assert x.get("error") == "external_publish_requires_human_target_and_explicit_approval"
