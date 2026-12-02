@@ -59,10 +59,24 @@ def build_graph(root: Path | None = None, http_get=None):
         guard = json.loads((root / "dgtf_memory" / "autonomy" / "guard.json").read_text(encoding="utf-8"))
     except Exception:
         pass
-    gok = bool(guard.get("project_ok")) and not (guard.get("project_anomalies") or [])
+    _maint = {}
+    try:
+        _mp = root / "dgtf_memory" / "autonomy" / "maintenance.json"
+        if _mp.is_file():
+            _maint = json.loads(_mp.read_text(encoding="utf-8"))
+    except Exception:
+        _maint = {}
+    _now_ts = time.time()
+    _maint_active = bool(_maint.get("active")) and \
+        float(_maint.get("start_ts") or 0) <= _now_ts <= float(_maint.get("end_ts") or 0)
+    _exempt = {"app_restart_hot", "app_flapping", "external_automation_action"}
+    _anoms = list(guard.get("project_anomalies") or [])
+    _effective_anoms = [a for a in _anoms if not (_maint_active and a in _exempt)]
+    gok = (bool(guard.get("project_ok")) or (_maint_active and not _effective_anoms)) and not _effective_anoms
     add("guard", "Guard", "ok" if gok else "degraded",
         {"project_ok": guard.get("project_ok"),
-         "anomalies": guard.get("project_anomalies") or []})
+         "anomalies": _anoms,
+         "maintenance_active": _maint_active})
 
     for key, label, url, critical in (
         ("local_llm_05", "Qwen2.5-0.5B + LoRA", "http://127.0.0.1:8772/health", True),
@@ -136,15 +150,16 @@ def build_graph(root: Path | None = None, http_get=None):
         score = min(score, 60)
     if pending not in (0, None):
         score = min(score, 55)
-    if guard.get("project_ok") is False:
+    if not gok:
         score = min(score, 65)
     balance = {
         "score": score,
         "status": "balanced" if score >= 70 and crit_ok else "degraded",
         "nodes_ok": ok, "nodes_total": len(nodes),
         "critical_ok": crit_ok, "pending": pending,
-        "guard_ok": guard.get("project_ok"),
-        "anomalies": [n for n in guard.get("project_anomalies") or []],
+        "guard_ok": gok,
+        "anomalies": _anoms,
+        "maintenance_active": _maint_active,
     }
     graph = {"schema": "dgtf.ecosystem_graph.v1",
              "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),

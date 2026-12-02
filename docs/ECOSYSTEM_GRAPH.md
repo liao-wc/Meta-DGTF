@@ -1,16 +1,16 @@
 # 生态链路图
 
-生成：2026-12-02T21:32:01
+生成：2026-12-02T21:54:22
 
-- 平衡分：65/100（degraded）
-- 节点：14/16 ok
+- 平衡分：94/100（balanced）
+- 节点：15/16 ok
 - pending：0
 
 | 节点 | 状态 | 详情 |
 |---|---|---|
 | app | ok |  |
 | autonomy | ok | {'pending': 0} |
-| guard | degraded | {'project_ok': False, 'anomalies': ['app_restart_hot', 'external_automation_action']} |
+| guard | ok | {'project_ok': False, 'anomalies': ['app_restart_hot', 'external_automation_action'], 'maintenance_a |
 | local_llm_05 | ok |  |
 | shim | ok |  |
 | llama35b | ok |  |
@@ -19,11 +19,11 @@
 | lodedb | ok |  |
 | dsh | off | HTTPError: HTTP Error 401: Unauthorized |
 | memory | ok | {'facts_bytes': 1094} |
-| delivery | ok | {'packages': 16} |
-| tech_radar | ok | {'radars': 1} |
+| delivery | ok | {'packages': 19} |
+| tech_radar | ok | {'radars': 2} |
 | research | ok | {'reports': 1} |
-| traces | ok | {'events': 13} |
-| research_notes | ok | {'notes': 4} |
+| traces | ok | {'events': 28} |
+| research_notes | ok | {'notes': 7} |
 
 ## 链路
 
