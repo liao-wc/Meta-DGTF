@@ -320,6 +320,12 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _tr = _tech_research_task(t)
     if _tr is not None:
         return _tr
+    _pic = _product_iteration_confirm_task(t)
+    if _pic is not None:
+        return _pic
+    _pi = _product_iterate_task(t)
+    if _pi is not None:
+        return _pi
     _ad = _autonomous_delivery_task(t)
     if _ad is not None:
         return _ad
@@ -4863,6 +4869,17 @@ def _autonomous_delivery_task(text: str):
     if not (proj / "docs" / "BASELINE_APPROVED.json").is_file():
         return {"ok": False, "backend": "local_delivery",
                 "error": "baseline_not_approved"}
+    try:
+        _td0 = json.loads((proj / "docs" / "TASKS.json").read_text(
+            encoding="utf-8"))
+        if str(_td0.get("baseline_status")) == "iteration_draft":
+            _ig = str(_td0.get("iteration_gate") or "")
+            return {"ok": False, "backend": "local_delivery",
+                    "error": "iteration_not_approved",
+                    "gate_id": _ig,
+                    "answer": "迭代任务尚未确认；请先：确认迭代 " + _ig}
+    except Exception:
+        pass
     docs = _delivery_read_docs(proj)
     stack = ""
     try:
@@ -6121,3 +6138,131 @@ def _tech_research_task(text):
             "detail": "github_tech_research", "items": items,
             "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines)[:4000]}
+
+def _product_iterate_task(text):
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:产品)?迭代|升级产品|修改产品|新增需求", t):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_not_found"}
+    if not (proj / "docs" / "BASELINE_APPROVED.json").is_file():
+        return {"ok": False, "backend": "local_product",
+                "error": "baseline_not_approved"}
+    m = re.search(r"[：:]\s*(.+)$", t)
+    feedback = (m.group(1).strip() if m else "")[:800]
+    if not feedback:
+        return {"ok": False, "backend": "local_product",
+                "error": "iteration_feedback_missing"}
+    now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    gate = secrets.token_hex(8)
+    itdir = proj / "docs" / "iterations"
+    itdir.mkdir(parents=True, exist_ok=True)
+    tf = proj / "docs" / "TASKS.json"
+    try:
+        td = json.loads(tf.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "backend": "local_product",
+                "error": "tasks_missing"}
+    (itdir / (gate + ".TASKS.before.json")).write_text(
+        json.dumps(td, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    old = td.get("tasks") or []
+    seq = 1
+    new_tasks = [
+        {"id": "I%d" % seq, "title": "实现迭代变更：" + feedback,
+         "type": "manual", "target": "src/App.tsx",
+         "acceptance": ["A5"], "status": "pending", "evidence": "",
+         "iteration": gate},
+        {"id": "I%d" % (seq + 1), "title": "补充迭代变更测试：" + feedback,
+         "type": "manual", "target": "src/App.test.tsx",
+         "acceptance": ["A5"], "status": "pending", "evidence": "",
+         "iteration": gate},
+    ]
+    td["tasks"] = old + new_tasks
+    td["baseline_status"] = "iteration_draft"
+    td["iteration_gate"] = gate
+    td["updated_at"] = now
+    tf.write_text(json.dumps(td, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    try:
+        spec = proj / "docs" / "PRODUCT_SPEC.md"
+        spec.write_text(
+            spec.read_text(encoding="utf-8", errors="replace") +
+            "\n\n## 迭代 " + gate + "\n- " + feedback + "\n",
+            encoding="utf-8")
+    except Exception:
+        pass
+    (itdir / (gate + ".md")).write_text(
+        "# 产品迭代 " + gate + "\n\n- 产品：" + proj.name +
+        "\n- 反馈：" + feedback + "\n- 新任务：" +
+        ", ".join(x["id"] for x in new_tasks) + "\n"
+        "- 状态：待人类确认\n", encoding="utf-8")
+    gdir = _root() / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    (gdir / (gate + ".json")).write_text(json.dumps({
+        "schema": "dgtf.product.iteration_gate.v1", "gate_id": gate,
+        "kind": "product_iteration", "product": proj.name,
+        "status": "pending_human_confirmation", "created_at": now,
+        "feedback": feedback, "tasks": [x["id"] for x in new_tasks],
+        "artifact": str(proj.relative_to(_root())),
+        "irreversible": False,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_product", "detail": "product_iteration",
+            "path": str(proj.relative_to(_root())), "gate_id": gate,
+            "tasks": [x["id"] for x in new_tasks],
+            "answer": ("已生成产品迭代：" + feedback +
+                       "\n新任务：" + ", ".join(x["id"] for x in new_tasks) +
+                       "\n迭代门：" + gate + "（待人类确认）" +
+                       "\n下一步：确认迭代 " + gate)}
+
+
+def _product_iteration_confirm_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"确认迭代|批准迭代", t):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return None
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "product_gates" / (gate + ".json")
+    if not gp.is_file():
+        return None
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("kind") != "product_iteration":
+        return None
+    if g.get("status") != "pending_human_confirmation":
+        return {"ok": False, "backend": "local_product",
+                "error": "iteration_status:" + str(g.get("status"))}
+    g["status"] = "approved"
+    g["confirmed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    g["confirmed_by"] = "human_gate"
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    proj = _safe_path(str(g.get("artifact") or ""))
+    if proj and proj.is_dir():
+        (proj / "docs" / "ITERATION_APPROVED.json").write_text(
+            json.dumps({"gate_id": gate, "product": g.get("product"),
+                        "approved_at": g["confirmed_at"],
+                        "schema": "dgtf.product.iteration_approved.v1"},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        tf = proj / "docs" / "TASKS.json"
+        try:
+            td = json.loads(tf.read_text(encoding="utf-8"))
+            td["baseline_status"] = "iteration_approved"
+            td["iteration_gate"] = gate
+            td["updated_at"] = g["confirmed_at"]
+            tf.write_text(json.dumps(td, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+        except Exception:
+            pass
+    return {"ok": True, "backend": "local_product",
+            "detail": "iteration_confirmed", "gate_id": gate,
+            "answer": "产品迭代 " + gate + " 已由人类确认；可以自主交付。"}

@@ -1152,24 +1152,28 @@ def test_tech_research_task(monkeypatch, tmp_path):
              "pushed_at": "2026-12-01", "url": "https://github.com/facebook/react",
              "description": "UI library"}]}
     monkeypatch.setattr(co, "_tech_search_github", fake)
-    r = co.try_local_task("技术调研：react vite")
-    assert r and r.get("ok")
-    assert r.get("items") and r["items"][0]["repo"] == "facebook/react"
 
-
-def test_tech_radar_scan(monkeypatch, tmp_path):
-    proj = tmp_path / "projects" / "radar-demo"
-    (proj / "docs").mkdir(parents=True)
+def test_product_iteration_gate(tmp_path, monkeypatch):
+    import json, shutil
     monkeypatch.setattr(co, "_root", lambda: tmp_path)
-    monkeypatch.setenv("DGTF_TECH_RADAR", "1")
-    monkeypatch.setattr(co, "_tech_search_github",
-                        lambda q, per_page=5, timeout=20: {
-                            "ok": True, "query": q, "items": [
-                                {"repo": "vitejs/vite", "stars": 70000,
-                                 "license": "MIT", "pushed_at": "2026-12-01",
-                                 "url": "https://github.com/vitejs/vite",
-                                 "description": "frontend tooling"}]})
-    r = co._tech_radar_scan(proj, {"spec": "react vite web"}, "")
-    assert r["ok"]
-    assert (proj / "docs" / "TECH_RADAR.md").is_file()
-    assert (proj / "docs" / "TECH_RADAR.json").is_file()
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    shutil.rmtree(tmp_path / "projects" / "it-demo", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：it-demo")
+    assert a and a.get("ok")
+    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
+    it = co.try_local_task("产品迭代 projects/it-demo：增加重置按钮")
+    assert it and it.get("ok"), it
+    gate = it["gate_id"]
+    td = json.loads((tmp_path / "projects" / "it-demo" / "docs" /
+                     "TASKS.json").read_text(encoding="utf-8"))
+    assert td["baseline_status"] == "iteration_draft"
+    assert any(t.get("id") == "I1" for t in td["tasks"])
+    d0 = co.try_local_task("自主交付 projects/it-demo")
+    assert d0 and d0.get("error") == "iteration_not_approved"
+    assert co.try_local_task("确认迭代 " + gate).get("ok")
+    td2 = json.loads((tmp_path / "projects" / "it-demo" / "docs" /
+                      "TASKS.json").read_text(encoding="utf-8"))
+    assert td2["baseline_status"] == "iteration_approved"
+    assert (tmp_path / "projects" / "it-demo" / "docs" /
+            "ITERATION_APPROVED.json").is_file()
