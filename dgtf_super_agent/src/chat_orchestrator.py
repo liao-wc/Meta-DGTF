@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _agt = _agent_loop_task(t)
+    if _agt is not None:
+        return _agt
     _t3x = _today_three_execute_task(t)
     if _t3x is not None:
         return _t3x
@@ -851,6 +854,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|日报推送|推送日报|push\s*daily\s*brief"
     r"|趋势修复|异常修复|trend\s*repair"
     r"|模板交付|template\s*delivery"
+    r"|通用代理|工具循环|agent\s*loop"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9253,3 +9257,24 @@ def _template_delivery_task(text):
             "delivery": dr,
             "answer": ("模板交付 " + name + "：" +
                        ("PASS" if dr and dr.get("ok") else "FAIL"))}
+
+def _agent_loop_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"通用代理|工具循环|agent\s*loop", t, re.I):
+        return None
+    q = re.sub(r"^(?:通用代理|工具循环|agent\s*loop)[：:\s]*", "", t,
+               flags=re.I).strip()
+    if not q:
+        return {"ok": False, "backend": "local_agent",
+                "error": "question_missing"}
+    try:
+        from . import agent_loop
+        r = agent_loop.run(q, max_steps=5)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    return {"ok": bool(r.get("ok")), "backend": "local_agent",
+            "detail": "tool_loop", "steps": r.get("steps") or [],
+            "step_count": r.get("step_count"),
+            "answer": str(r.get("answer") or r.get("error") or "")[:8000]}

@@ -574,3 +574,13 @@ def test_today_execute_push_repair_and_template_delivery(tmp_path, monkeypatch):
     assert td and td.get("ok"), td
     assert (tmp_path / "projects" / "td-demo" / "docs" /
             "BASELINE_APPROVED.json").is_file()
+
+def test_agent_loop_task(monkeypatch):
+    from dgtf_super_agent.src import agent_loop
+    monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5: {
+        "ok": True, "answer": "组合分 89.9", "steps": [{"tool": "portfolio"}],
+        "step_count": 1})
+    r = co._agent_loop_task("通用代理 当前组合健康分")
+    assert r and r.get("ok")
+    assert r.get("detail") == "tool_loop"
+    assert "89.9" in r.get("answer", "")
