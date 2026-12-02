@@ -10,20 +10,70 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 CONFIG = ROOT / "dgtf_memory" / "vision_config.json"
 
 
+def _load_sa_env():
+    if os.environ.get("_DGTF_ENV_LOADED") == "1":
+        return
+    try:
+        for ln in (ROOT / ".env").read_text(
+                encoding="utf-8", errors="replace").splitlines():
+            ln = ln.strip()
+            if not ln or ln.startswith("#") or "=" not in ln:
+                continue
+            k, v = ln.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and k not in os.environ:
+                os.environ[k] = v
+    except Exception:
+        pass
+    os.environ["_DGTF_ENV_LOADED"] = "1"
+
+
 def provider_status():
+    _load_sa_env()
     base = os.environ.get("DG_VLM_BASE_URL", "")
     key = os.environ.get("DG_VLM_API_KEY", "")
     model = os.environ.get("DG_VLM_MODEL", "")
+    provider = "none"
     if not (base and key and model):
         try:
             d = json.loads(CONFIG.read_text(encoding="utf-8"))
             base = base or str(d.get("base_url") or "")
             key = key or str(d.get("api_key") or "")
             model = model or str(d.get("model") or "")
+            if base and key and model:
+                provider = "config"
         except Exception:
             pass
+    if not (base and key and model):
+        dk = os.environ.get("DEEPSEEK_API_KEY") or ""
+        if dk:
+            base = (os.environ.get("DEEPSEEK_BASE_URL") or
+                    os.environ.get("DGTF_BASE_URL") or
+                    "https://api.deepseek.com")
+            key = dk
+            model = os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash"
+            provider = "deepseek_text"
+    if not (base and key and model):
+        qk = os.environ.get("QWEN_API_KEY") or os.environ.get(
+            "Qwen_API_key") or os.environ.get("DASHSCOPE_API_KEY") or ""
+        if qk:
+            base = os.environ.get("QWEN_BASE_URL") or \
+                "https://dashscope.aliyuncs.com/compatible-mode/v1"
+            key = qk
+            model = os.environ.get("QWEN_VL_MODEL") or \
+                "qwen2.5-vl-72b-instruct"
+            provider = "qwen"
+    if not (base and key and model):
+        ok = os.environ.get("OPENAI_API_KEY") or ""
+        if ok:
+            base = os.environ.get("OPENAI_BASE_URL") or \
+                "https://api.openai.com/v1"
+            key = ok
+            model = os.environ.get("OPENAI_VLM_MODEL") or "gpt-4o-mini"
+            provider = "openai"
     return {"configured": bool(base and key and model),
-            "base_url": base, "model": model,
+            "provider": provider, "base_url": base, "model": model,
             "has_key": bool(key)}
 
 
@@ -33,6 +83,7 @@ def _post_vision(path, prompt):
         return {"ok": False, "error": "no_vision_provider",
                 "provider": {k: st[k] for k in ("configured", "model",
                                                 "has_key")}}
+    _load_sa_env()
     key = os.environ.get("DG_VLM_API_KEY") or ""
     if not key:
         try:
@@ -40,6 +91,47 @@ def _post_vision(path, prompt):
                 "api_key") or "")
         except Exception:
             key = ""
+    if not key and st.get("provider") == "deepseek_text":
+        key = os.environ.get("DEEPSEEK_API_KEY") or ""
+    if not key and st.get("provider") == "qwen":
+        key = (os.environ.get("QWEN_API_KEY") or
+               os.environ.get("Qwen_API_key") or
+               os.environ.get("DASHSCOPE_API_KEY") or "")
+    if not key and st.get("provider") == "openai":
+        key = os.environ.get("OPENAI_API_KEY") or ""
+    if st.get("provider") == "deepseek_text":
+        o = ocr_image(path)
+        ocr_text = str(o.get("text") or "")
+        prompt = (str(prompt or "描述图片") +
+                  "\n\n[图片 OCR 文本]\n" + ocr_text[:2500] +
+                  "\n\n只根据 OCR 文本回答；如果 OCR 不足请说明。")
+        body = json.dumps({
+            "model": st["model"],
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0, "max_tokens": 300}).encode()
+        req = urllib.request.Request(
+            st["base_url"].rstrip("/") + "/chat/completions", data=body,
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + key})
+        try:
+            op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            d = json.loads(op.open(req, timeout=60).read().decode(
+                "utf-8", "replace"))
+            txt = str(((d.get("choices") or [{}])[0].get("message") or {})
+                      .get("content") or "")
+            return {"ok": True, "text": txt,
+                    "provider": "deepseek_text",
+                    "mode": "ocr_text_reasoning",
+                    "ocr_text": ocr_text[:1000]}
+        except Exception as exc:
+            try:
+                detail = exc.read().decode("utf-8", "replace")[:200]
+            except Exception:
+                detail = ""
+            return {"ok": False, "error": "%s: %s %s" % (
+                type(exc).__name__, str(exc)[:120], detail),
+                "provider": "deepseek_text",
+                "ocr_text": ocr_text[:1000]}
     b64 = base64.b64encode(Path(path).read_bytes()).decode()
     body = json.dumps({
         "model": st["model"],
@@ -106,7 +198,8 @@ def describe_image(path, prompt="Describe this image."):
 
 def ground_image(path, target):
     st = provider_status()
-    if st["configured"]:
+    if st["configured"] and st.get("provider") in (
+            "qwen", "openai", "config"):
         r = _post_vision(
             path, "Locate the UI element containing text '%s'. Reply only "
                   "JSON {\"bbox\":[x,y,w,h]} in image pixels." % target)

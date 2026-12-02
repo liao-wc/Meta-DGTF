@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.467"
+APP_VERSION = "2.16.468"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24338,6 +24338,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_ag.list_goals((_gq.get("status") or [""])[0]))
             except Exception as _ge:
                 return self._json({"ok": False, "error": str(_ge)[:300]}, 500)
+
+        if p == "/api/agent/vision/status":
+            try:
+                from dgtf_super_agent.src import vision as _vi_st
+                return self._json({"ok": True, "provider": _vi_st.provider_status()})
+            except Exception as _vse:
+                return self._json({"ok": False, "error": str(_vse)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:

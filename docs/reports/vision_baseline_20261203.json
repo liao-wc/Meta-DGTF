@@ -1,10 +1,18 @@
 {
- "schema": "dgtf.vision.baseline.v1",
+ "schema": "dgtf.vision.deepseek_pipeline.v1",
  "provider": {
-  "configured": false,
-  "base_url": "",
-  "model": "",
-  "has_key": false
+  "configured": true,
+  "provider": "deepseek_text",
+  "base_url": "https://api.deepseek.com/v1",
+  "model": "deepseek-flash",
+  "has_key": true
+ },
+ "describe": {
+  "ok": true,
+  "text": "VISION GROUND TARGET 123",
+  "provider": "deepseek_text",
+  "mode": "ocr_text_reasoning",
+  "ocr_text": "VISION GROUND TARGET 123"
  },
  "ground": {
   "ok": true,
@@ -12,9 +20,9 @@
   "text": "VISIONGROUNDTARGET123",
   "bbox": {
    "x": 40.0,
-   "y": 106.0,
-   "width": 529.0,
-   "height": 28.0
+   "y": 104.0,
+   "width": 501.0,
+   "height": 27.0
   }
  }
 }
