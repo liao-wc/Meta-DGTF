@@ -409,6 +409,61 @@ def research(question, max_pages=2):
             "pages": pages}
 
 
+
+
+def browser_click(url, text, max_chars=6000):
+    u = str(url or "").strip()
+    label = str(text or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme", "url": u}
+    if not label:
+        return {"ok": False, "error": "text_required"}
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            el = None
+            for by, sel in (
+                    (By.PARTIAL_LINK_TEXT, label),
+                    (By.XPATH, "//a[contains(normalize-space(.), '%s')]" % label),
+                    (By.XPATH, "//*[normalize-space(text())='%s']" % label)):
+                try:
+                    el = drv.find_element(by, sel)
+                    if el:
+                        break
+                except Exception:
+                    el = None
+            if el is None:
+                return {"ok": False, "url": u, "error": "element_not_found",
+                        "text": label}
+            try:
+                drv.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+                el.click()
+            except Exception:
+                drv.execute_script("arguments[0].click();", el)
+            time.sleep(1.5)
+            txt = str(drv.execute_script(
+                "return document.body ? document.body.innerText : ''"))
+            return {"ok": bool(txt.strip()), "url": drv.current_url,
+                    "title": str(drv.title or ""),
+                    "text": txt[:max_chars], "chars": len(txt),
+                    "clicked": label, "engine": "selenium_click"}
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def browser_deep_fetch(url, scroll_steps=3, max_chars=20000):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):

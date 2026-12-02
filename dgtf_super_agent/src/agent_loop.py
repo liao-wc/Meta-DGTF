@@ -191,6 +191,7 @@ TOOLS = {
     "list_files": "列出仓库目录，参数 {path,max}",
     "repo_status": "仓库分支/最后提交，参数 {}",
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
+    "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
 }
@@ -385,6 +386,11 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "browser_click":
+            from dgtf_super_agent.src import web_research as _wr
+            return _wr.browser_click(str(args.get("url") or ""),
+                                     str(args.get("text") or ""),
+                                     max_chars=6000)
         if name == "write_file":
             return _exec_write_file(args)
         if name == "run_tests":
@@ -487,6 +493,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
+    "browser_click",
 }
 PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
@@ -576,6 +583,21 @@ def _exec_run_tests(args):
 def _code_fastpath(question):
     q = str(question or "").strip()
     try:
+        m = re.match(r"浏览器点击\s+(https?://\S+)\s+中的\s+(.+)$", q)
+        if m:
+            from dgtf_super_agent.src import web_research as _wr
+            r = _wr.browser_click(m.group(1), m.group(2).strip(),
+                                  max_chars=6000)
+            return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
+                    "answer": ("浏览器点击：" + m.group(1) + "\n标题：" +
+                               str(r.get("title") or "") + "\nURL：" +
+                               str(r.get("url") or "") + "\n" +
+                               str(r.get("text") or r.get("error") or "")[:3000]),
+                    "steps": [{"tool": "browser_click",
+                               "args": {"url": m.group(1),
+                                        "text": m.group(2).strip()},
+                               "result": r}],
+                    "step_count": 1}
         m = re.match(r"(?:浏览器抓取|browser\s*fetch)[：:\s]+(https?://\S+)", q, re.I)
         if m:
             from dgtf_super_agent.src import web_research as _wr

@@ -377,6 +377,14 @@
    "expect": {
     "contains": "json"
    }
+  },
+  {
+   "id": "browser-53",
+   "category": "browser",
+   "prompt": "浏览器点击 https://docs.python.org/3/ 中的 Library",
+   "expect": {
+    "contains": "standard library"
+   }
   }
  ]
 }

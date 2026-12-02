@@ -1,0 +1,56 @@
+{
+ "schema": "dgtf.agent.eval.result.v1",
+ "adapter": "loop",
+ "total": 5,
+ "pass": 5,
+ "score": 100.0,
+ "elapsed_s": 35.4,
+ "categories": {
+  "browser": {
+   "total": 5,
+   "pass": 5
+  }
+ },
+ "rows": [
+  {
+   "id": "browser-39",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/asyncio.html",
+   "ok": true,
+   "elapsed_s": 7.94,
+   "error": ""
+  },
+  {
+   "id": "browser-50",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+   "ok": true,
+   "elapsed_s": 7.37,
+   "error": ""
+  },
+  {
+   "id": "browser-51",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://example.com",
+   "ok": true,
+   "elapsed_s": 5.97,
+   "error": ""
+  },
+  {
+   "id": "browser-52",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/json.html",
+   "ok": true,
+   "elapsed_s": 6.72,
+   "error": ""
+  },
+  {
+   "id": "browser-53",
+   "category": "browser",
+   "prompt": "浏览器点击 https://docs.python.org/3/ 中的 Library",
+   "ok": true,
+   "elapsed_s": 7.39,
+   "error": ""
+  }
+ ]
+}
