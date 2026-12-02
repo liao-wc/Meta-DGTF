@@ -68,14 +68,25 @@
    ]
   },
   {
-   "name": "simpleqa_official_prompt_combined",
-   "file": "n=4",
-   "n": 270,
-   "k": 130,
-   "pct": 48.1,
+   "name": "simpleqa_official_n100_offset800",
+   "file": "agent_simpleqa_20261203_041255.json",
+   "n": 100,
+   "k": 53,
+   "pct": 53.0,
    "ci95": [
-    42.3,
-    54.1
+    43.3,
+    62.5
+   ]
+  },
+  {
+   "name": "simpleqa_official_prompt_combined",
+   "file": "n=5",
+   "n": 370,
+   "k": 183,
+   "pct": 49.5,
+   "ci95": [
+    44.4,
+    54.5
    ]
   }
  ]

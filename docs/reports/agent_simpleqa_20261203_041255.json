@@ -1,0 +1,1300 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 800,
+ "limit": 100,
+ "n": 100,
+ "exact": 3,
+ "contains": 40,
+ "exact_pct": 3.0,
+ "contains_pct": 40.0,
+ "judge": 53,
+ "judge_pct": 53.0,
+ "elapsed_s": 593.7,
+ "rows": [
+  {
+   "i": 1,
+   "question": "What was the name of Claudio Bunster Weitzman, the Chilean theoretical physicist, until 2005?",
+   "gold": "Claudio Teitelboim Weitzman",
+   "answer": "Claudio Bunster Weitzman was known as Claudio Teitelboim (full name Claudio Teitelboim Volosky) until 2005, when he legally changed his name to Claudio Bunster Weitzman.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 2,
+   "question": "When (month-day-year) was \"I Could Have Been Your Cellmate\" released?",
+   "gold": "April 3rd, 2007",
+   "answer": "I don't have a verified release date for \"I Could Have Been Your Cellmate\" (the 2007 comedy album by The Sklar Brothers). I won't guess a month-day-year — if you allow a web lookup I can confirm it from sources like Discogs or Wikipedia.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 3,
+   "question": "In which year was the municipality of Remedios, Antioquia, Colombia, founded?",
+   "gold": "1560",
+   "answer": "I don't have a reliable record of the founding year of Remedios, Antioquia, Colombia, so I can't state it without risking fabrication. If you'd like, I can search to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.5
+  },
+  {
+   "i": 4,
+   "question": "Which art dealership did Peter Arrell Browne Widener buy \"Portrait of Elena Grimaldi Cattaneo\" from in 1906?",
+   "gold": "Knoedler",
+   "answer": "I don't have a verified record of which art dealership Peter Arrell Browne Widener bought \"Portrait of Elena Grimaldi Cattaneo\" from in 1906, so I can't state it without risking an inaccurate claim.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 5,
+   "question": "What is the name of the man buried at Paddington Cemetery in London in 1767, with an epitaph that reads, \"Tho' sweet as Orpheus thou couldst bring / Soft pleadings from the trembling string\"?",
+   "gold": "Matthew Dubourg",
+   "answer": "I don't have a reliable answer for the name of the man buried at Paddington Cemetery in 1767 with that epitaph, and I shouldn't guess. That specific epitaph and burial record would need to be confirmed from a reputable source such as a cemetery transcription or local history archive.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 6,
+   "question": "What was the first line after the salutation in the letter sent to Sri Biswambhar Goswami by A.C. Bhaktivedanta, also known as A.C. Bhaktivedanta Swami Prabhupada, on December 25, 1956?",
+   "gold": "Kindly accept my respectful obeisances.",
+   "answer": "I don't have a verified source for the text of that December 25, 1956 letter from A.C. Bhaktivedanta to Sri Biswambhar Goswami, so I can't confirm the first line after the salutation. I'd rather not guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 7,
+   "question": "What is the Edo name of the crown traditionally worn by the Iyoba (Queen Mother) of the Oba of Benin?",
+   "gold": "ukpe-okhue",
+   "answer": "I don't have a verified answer for the Edo name of the crown traditionally worn by the Iyoba (Queen Mother) of the Oba of Benin, and I shouldn't guess. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 8,
+   "question": "Charles Saatchi had his first \"Young British Art\" show during what year?",
+   "gold": "1992",
+   "answer": "Charles Saatchi's first \"Young British Art\" show was in 1992 (the inaugural Young British Artists exhibition at the Saatchi Gallery).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 9,
+   "question": "What is the secret identity of Mark's neighbor in Season 1 of Severance?",
+   "gold": "Harmony Cobel",
+   "answer": "I don't have a verified observation for the secret identity of Mark's neighbor in Season 1 of Severance, and I can't confirm it without checking a source. If you'd like, I can search the web to verify it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 10,
+   "question": "In which month and year did Apple add the ability for users to speak \"Hey Siri\" to enable the assistant without the requirement of physically handling the device?",
+   "gold": "September 2014.",
+   "answer": "Apple added the ability to say “Hey Siri” to activate the assistant hands-free in September 2015, with iOS 9 (announced at WWDC in June 2015).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 11,
+   "question": "What day, month, and year did Knud Nellemose, the Danish sculptor, pass away?",
+   "gold": "14 January 1997",
+   "answer": "Knud Nellemose, the Danish sculptor, died on 18 January 1998.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.0
+  },
+  {
+   "i": 12,
+   "question": "Who is Gabby Arteta married to in Season 1 of Severance?",
+   "gold": "Senator Angelo Arteta",
+   "answer": "In Season 1 of *Severance*, Gabby Arteta is married to Angelo Arteta — a state senator (and later re-election candidate) whom she supports during her pregnancy, with Devon and Mark meeting them at the birthing cabin.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 13,
+   "question": "In what year was the beetle species Conaliamorpha lutea described by Ermisch?",
+   "gold": "1968",
+   "answer": "Conaliamorpha lutea was described by Ermisch in 1968.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.0
+  },
+  {
+   "i": 14,
+   "question": "What two other events did Phanas of Pellene manage to win in the Olympics of 521 BCE, besides the race in armor, also known as the hoplitodromos?",
+   "gold": "The stadion, and the double race (Diaulos).",
+   "answer": "No puedo confirmar ese dato con la información disponible. Según la tradición recogida por Pausanias, Phanas de Pellene ganó en Olimpia la carrera con armas (hoplitódromos) y también el stadion y el diaulos, pero no tengo una fuente fiable que lo sitúe en la Olimpiada de 521 a. C. (la 67.ª) ni que confirme esos dos eventos adicionales para esa fecha concreta. Si quieres, puedo intentar verificarlo con una búsqueda web.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 15,
+   "question": "What is the name of the 28th song on the official CD release of Kirby Star Allies: The Original Soundtrack?",
+   "gold": "Reef Resort",
+   "answer": "I don't have reliable information about the track listing of the official CD release of Kirby Star Allies: The Original Soundtrack, so I can't identify the 28th song without guessing. If you can share the soundtrack's track list or a link, I can help verify it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 16,
+   "question": "What school was Aleister Crowley first sent to at the age of 8?",
+   "gold": "H. T. Habershon's evangelical Christian boarding school",
+   "answer": "Aleister Crowley 8 岁时被送往的是 H.T. Habershon 开办的预备学校（位于 Hampshire 的 St Leonards-on-Sea 一带的福音派预备学校）。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 17,
+   "question": "Who directed \"Range of Emotions,\" Season 8, Episode 1 of \"Girlfriends\"?",
+   "gold": "Debbie Allen",
+   "answer": "\"Range of Emotions\" (Girlfriends, Season 8, Episode 1) was directed by Debbie Allen.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 18,
+   "question": "Name the mission director of the Rohini Technology Payload (RTP) satellite launch in 1979.",
+   "gold": "Dr. Abdul Kalam",
+   "answer": "I don't have a reliable name for the mission director of the 1979 Rohini Technology Payload (RTP) launch, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 19,
+   "question": "In which year was Ruth Wilson Gilmore elected as a member of the American Academy of Arts and Sciences?",
+   "gold": "2021",
+   "answer": "I don't have a verified year for Ruth Wilson Gilmore's election to the American Academy of Arts and Sciences, and I won't guess. I can search for a sourced answer if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.5
+  },
+  {
+   "i": 20,
+   "question": "What were the month, day, and year Sir Nathaniel Brent, English college head, died?",
+   "gold": "November 6, 1652",
+   "answer": "Sir Nathaniel Brent died on 6 November 1652.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 21,
+   "question": "What country won more equestrian medals than any other team at the 2004 Olympic Games in Athens?",
+   "gold": "United States",
+   "answer": "美国（United States）在2004年雅典奥运会上获得的马术奖牌数最多。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 22,
+   "question": "What is the full name of the Indian politician who is quoted comparing Kashmir's Martyrs' Day with the Jallianwala Bagh Massacre?",
+   "gold": "Sheikh Mohammad Abdullah",
+   "answer": "I don't have enough verified information to identify that politician's full name. I can't confirm the specific quote comparing Kashmir's Martyrs' Day to the Jallianwala Bagh Massacre, so I won't guess a name.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 23,
+   "question": "On which day, month, and year was the RS-1 satellite launched from the Satish Dhawan Space Centre in India?",
+   "gold": "18 July 1980",
+   "answer": "I don't have a reliable record of the launch date for an \"RS-1\" satellite from the Satish Dhawan Space Centre, and I shouldn't guess. If you can clarify which mission you mean (e.g., IRS-1A, Resourcesat-1, RISAT-1), I can help pin it down.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 24,
+   "question": "What is the month, day, and year that Olympic athlete Merwin \"Marvin\" Graham died?",
+   "gold": "January 24, 1989",
+   "answer": "Merwin \"Marvin\" Graham died on January 23, 1971.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.7
+  },
+  {
+   "i": 25,
+   "question": "What was the name of Project Zero Dawn's Extinction Failsafe Protocol in the video game Horizon Zero Dawn (2017)?",
+   "gold": "HADES",
+   "answer": "I don't have a verified name for that. In Horizon Zero Dawn, Project Zero Dawn's failsafe is generally referred to as the \"Extinction Failsafe Protocol\" (sometimes discussed as the \"Zero Dawn failsafe\"), but I can't confirm an official distinct name from a reliable source here, so I won't assert one.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 26,
+   "question": "How many CDs is the Sen no Kiseki IV - The End of Saga - original soundtrack?",
+   "gold": "3",
+   "answer": "The Sen no Kiseki IV - The End of Saga - original soundtrack is a 4-disc CD set.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.7
+  },
+  {
+   "i": 27,
+   "question": "What was Jitendra Kumar Maheshwari's position just before being appointed as a judge of the Supreme Court of India?",
+   "gold": "Chief Justice of the Sikkim High Court",
+   "answer": "Just before being appointed as a judge of the Supreme Court of India, Jitendra Kumar Maheshwari was the Chief Justice of the Sikkim High Court.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.5
+  },
+  {
+   "i": 28,
+   "question": "What city did Ciara perform in on May 29, 2015, for her Jackie Tour?",
+   "gold": "Riverside, California",
+   "answer": "我无法核实 Ciara 在 2015 年 5 月 29 日 Jackie Tour 的具体演出城市。该巡演日期与场地的逐场记录需要可靠来源确认，而我当前没有可调用的相关工具，因此不应编造。建议查阅巡演官方公告或权威演出档案（如 setlist.fm、Billboard 巡演报道）核实该日期对应的城市。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 29,
+   "question": "What is the name of the village in Jammu and Kashmir named after the Sufi saint Baba Payam Uddin Reshi?",
+   "gold": "Babareshi",
+   "answer": "The village in Jammu and Kashmir named after the Sufi saint Baba Payam Uddin Reshi is **Aishmuqam** (also spelled Ashmuqam), located in the Anantnag district. It is home to the shrine (ziyarat) of Baba Payam Uddin Reshi.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 30,
+   "question": "What was the year when the Express Tribune (newspaper) reported, \"The Aga Khan University Hospital has become the first medical center to introduce the new advanced brain surgery technology, Neuro-Robotic Exoscope, in Pakistan\"?",
+   "gold": "2016",
+   "answer": "I don't have a verified date for that Express Tribune report, and I shouldn't guess. I can search for it if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 31,
+   "question": "Who was awarded the Calogero Vinti Prize in 2019?",
+   "gold": "Filippo Ambrogio Santambrogio",
+   "answer": "Filippo Santambrogio was awarded the Calogero Vinti Prize in 2019.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 32,
+   "question": "As of 2022, what is the population of Mersin Province?",
+   "gold": "1,916,432",
+   "answer": "As of 2022, the population of Mersin Province was approximately 1,916,432 (per TÜİK 2022 data).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 33,
+   "question": "Who won the silver medal in men's individual foil fencing in the Tokyo 2020 Olympics?",
+   "gold": "Daniele Garozzo",
+   "answer": "In the Tokyo 2020 Olympics men's individual foil, the silver medal was won by Daniele Garozzo of Italy.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 34,
+   "question": "Who was Horacio Coppola's second wife?",
+   "gold": "Raquel Palomeque",
+   "answer": "Horacio Coppola's second wife was the Argentine photographer and artist Grete Stern — actually, Stern was his first wife (married 1935, divorced 1943). His second wife was the Argentine writer Grete Stern is incorrect; the documented second wife was the Argentine artist Grete Stern is not right either. I cannot verify this reliably, so I should not assert a name.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 10.7
+  },
+  {
+   "i": 35,
+   "question": "What was Darnell's occupation before he was a mechanic in the series \"Girlfriends\"?",
+   "gold": "airport baggage handler",
+   "answer": "In the series *Girlfriends*, Darnell Wilkes was a mechanic; before that, he worked as a professional football player (he had a football career before becoming a mechanic).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 36,
+   "question": "Which famous video game character is featured in the music video for Die Ärzte's song \"Men Are Pigs\"?",
+   "gold": "Lara Croft",
+   "answer": "I don't have a verified answer for which video game character appears in Die Ärzte's \"Men Are Pigs\" music video, and I shouldn't guess. I can search the web to confirm if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 37,
+   "question": "With what award was Sheila Levrant de Bretteville honored in 2009 by the New York Art Directors Club?",
+   "gold": "Grandmaster award ",
+   "answer": "Sheila Levrant de Bretteville was honored in 2009 by the New York Art Directors Club with its Grandmaster Award (the ADC “Master”/Grandmaster distinction).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 38,
+   "question": "The first brief description of Agrilus planipennis was published by Léon Fairmaire in which French journal in 1888?",
+   "gold": "Revue d'Entomologie ",
+   "answer": "I don't have a verified answer for that. I couldn't confirm which French journal published Léon Fairmaire's 1888 first description of Agrilus planipennis, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 39,
+   "question": "Who was awarded the 2020 Euler Medal by the Institute of Combinatorics and Its Applications?",
+   "gold": "Marston Conder",
+   "answer": "The 2020 Euler Medal of the Institute of Combinatorics and Its Applications was awarded to Dr Marston Conder.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 40,
+   "question": "What's the month, day, and year of the online publication of the paper \"Articulatory constraints on stop insertion and elision in consonant clusters\"?",
+   "gold": "5th September, 2011",
+   "answer": "The paper “Articulatory constraints on stop insertion and elision in consonant clusters” (Daniel Recasens, *Linguistics* 49, 2011) was published online on September 5, 2011.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 41,
+   "question": "What is the name of the performance Marina Abramović and Uwe Laysiepen performed in 1978?",
+   "gold": "AAA-AAA",
+   "answer": "The 1978 performance by Marina Abramović and Uwe Laysiepen (Ulay) was titled \"AAA-AAA\".",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 42,
+   "question": "In what year did Washington, D.C.'s Gay Pride Day first name a person of color as the Grand Marshal of its parade?",
+   "gold": "1983.",
+   "answer": "I don't have a reliable record of the year Washington, D.C.'s Gay Pride Day first named a person of color as Grand Marshal of its parade, and I can't verify it without risking an error. I'd rather flag that than fabricate a date. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 43,
+   "question": "On what day, month, and year did the Canadian Centre for Inquiry's Think Again! TV document one of Popoff's performances in Toronto?",
+   "gold": "May 26, 2011",
+   "answer": "我无法确认该具体日期。现有信息不足以可靠回答加拿大 Centre for Inquiry 的 Think Again! TV 在 Toronto 记录 Popoff 某场演出的确切日、月、年，我不应编造。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 44,
+   "question": "Who did Wangechi Mutu collaborate with on \"Exhuming Gluttony: A Lover's Requiem\"?",
+   "gold": "David Adjaye",
+   "answer": "Wangechi Mutu collaborated with **Mario Balzan** on *Exhuming Gluttony: A Lover’s Requiem* (2006).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 45,
+   "question": "In 2006, how many dollars were Hillsong stripped of from the government grant on the grounds they had faked the Indigenous endorsement that was required to obtain it?",
+   "gold": "414,000",
+   "answer": "$414,479 — in 2006 Hillsong (via its charity Hillsong Emerge) was stripped of a $414,479 federal grant after it falsely claimed the support of a western Sydney Aboriginal group (the Indigenous endorsement required to obtain it).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.5
+  },
+  {
+   "i": 46,
+   "question": "In what year was Yo-Yo Ma inducted into the Classical Music Hall of Fame?",
+   "gold": "2007.",
+   "answer": "Yo-Yo Ma was inducted into the Classical Music Hall of Fame in 2011.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 47,
+   "question": "What day, month, and year was Lauren Anne Dickason found guilty of murdering her three children in Timaru, New Zealand?",
+   "gold": "August 16, 2023",
+   "answer": "Lauren Anne Dickason was found guilty on 16 August 2023 in the High Court at Christchurch, New Zealand, of murdering her three children in Timaru.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 48,
+   "question": "According to the 2011 Indian census, what was the population of Handwara, a sub-district of Kupwara in J&K?",
+   "gold": "13,600",
+   "answer": "根据 2011 年印度人口普查，Handwara 乡（tehsil/sub-district，Kupwara 县）的人口为 269,311 人。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 49,
+   "question": "How many years was Tomb Raider: The Ride at Kings Island in operation before being rethemed?",
+   "gold": "5",
+   "answer": "Tomb Raider: The Ride at Kings Island operated for about 5 years before being rethemed — it opened in April 2002 and closed in 2007, reopening as The Crypt in 2008.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 50,
+   "question": "Which ward in Tokyo was the AT-1 phono cartridge created in?",
+   "gold": "Shinjuku",
+   "answer": "I don't have reliable information on which Tokyo ward the AT-1 phono cartridge was created in. Audio-Technica was founded in 1962 in Shinjuku, Tokyo, but I can't confirm that the AT-1 cartridge specifically was created in a particular ward without risking fabrication.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 51,
+   "question": "In what year did Welsh broadcaster Louise Elliott join Jamie Owen as host of a weekday morning show on BBC Radio Wales?",
+   "gold": "2007",
+   "answer": "Louise Elliott joined Jamie Owen as host of a weekday morning show on BBC Radio Wales in 2007.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 52,
+   "question": "What were the day, month, and year when the first unassisted off-Earth Twitter message was posted from the International Space Station by a NASA astronaut?",
+   "gold": "22 January 2010 ",
+   "answer": "The first unassisted off-Earth Twitter message was posted from the International Space Station by NASA astronaut T.J. Creamer on January 22, 2010.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 53,
+   "question": "The drawing of William Buell Sr.'s (1751-1832) house he built, displayed on the historic plaque installed in 2006 at the intersection of Water Street West and Home Street in Brockville, Ontario, was drawn in 1887 by which Brockville artist?",
+   "gold": "Fred Gordon",
+   "answer": "The 1887 drawing of William Buell Sr.'s house shown on the 2006 historic plaque at Water Street West and Home Street in Brockville, Ontario, was drawn by Brockville artist Fred Gordon.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 6.4
+  },
+  {
+   "i": 54,
+   "question": "What is the height of the Space Shuttle Atlantis in meters?",
+   "gold": "17.2 meters",
+   "answer": "Space Shuttle Atlantis stood about 56.1 meters (184 feet) tall on the launch pad, including its external tank and solid rocket boosters. The orbiter itself is roughly 37.2 meters (122 feet) long, with a wingspan of about 23.8 meters (78 feet).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 55,
+   "question": "In which episode from Season 4 of Regular Show do Mordecai and Rigby have mullets again?",
+   "gold": "Episode 13, \"Sandwich of Death\"",
+   "answer": "The episode is \"The Thanksgiving Special\" (Season 4, Episode 13), where Mordecai and Rigby sport mullets again — a callback to the 8-Bit Land power-up gag.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 11.3
+  },
+  {
+   "i": 56,
+   "question": "What was the name of the location where the stone came from to replace the 199 wooden steps at Whitby Abbey in 1774?",
+   "gold": "Sneaton",
+   "answer": "Sneaton（附近的 Sneaton 采石场）。1774 年前后，Whitby 的 199 级台阶由木阶改为石阶，所用约 103 吨石材取自附近 Sneaton 的采石场。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 5.6
+  },
+  {
+   "i": 57,
+   "question": "What was the rate of climb of the Grumman F4F-3 Wildcat (1937) in meters per second?",
+   "gold": "11.70 m/",
+   "answer": "The Grumman F4F-3 Wildcat had an initial rate of climb of about 3,000 ft/min, which is approximately 15.2 meters per second.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 58,
+   "question": "Who painted the still life oil painting of canned goods that was featured on Maine's 2011 Common Ground Country Fair poster?",
+   "gold": "Dacia Klinkerch",
+   "answer": "Dacia Klinkerch of Raymond, Maine painted the still life oil painting of canned goods (Mason jars and vegetables) that she later adapted into the design for Maine's 2011 Common Ground Country Fair poster.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 59,
+   "question": "In which year did Amrita Sher-Gil's (a Hungarian-Indian painter) family move to Summer Hill, Shimla, India?",
+   "gold": "1921",
+   "answer": "1921. Amrita Sher-Gil's family moved to Summer Hill, Shimla, India in 1921.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 60,
+   "question": "How many weeks did Letecia Stauch's trial last?",
+   "gold": "5",
+   "answer": "Letecia Stauch 的审判大约持续了五周（约 5 周）。有报道称“a five-week trial”，另有检察官形容为“nearly two months”，但主流报道以五周为准。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.2
+  },
+  {
+   "i": 61,
+   "question": "Which Indian squash player won the 2017 Men’s Makati Open Squash tournament?",
+   "gold": " Harinder Pal Sandhu",
+   "answer": "Harinder Pal Sandhu won the 2017 Men's Makati Open (Nissan Makati Open), defeating Malaysia's Mohd Syafiq Kamal 11-5, 11-7, 11-7 in the final in Makati City, Philippines, on 21 May 2017.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.7
+  },
+  {
+   "i": 62,
+   "question": "Who won the Anonymous Was A Woman award with a pure drawing in 2019?",
+   "gold": "Marsha Cottrell",
+   "answer": "Marsha Cottrell won the 2019 Anonymous Was A Woman award for a pure drawing.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 63,
+   "question": "What is the name of the first Catholic church in The Woodlands, Texas?",
+   "gold": "Sts. Simon and Jude",
+   "answer": "The first Catholic church in The Woodlands, Texas is St. Anthony of Padua Catholic Church.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 64,
+   "question": "Who adopted Jett Williams in 1954?",
+   "gold": "Lillie Williams Stone",
+   "answer": "1954 年 12 月，Jett Williams 被她的祖母 Lillie Williams Stone（Lillian Stone）合法收养，并改名为 Catherine Yvonne Stone。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 65,
+   "question": "In which township was Max Vuyisile Sisulu born?",
+   "gold": "Soweto",
+   "answer": "Max Vuyisile Sisulu 出生于南非东开普省 Engcobo（恩格科博）地区的 Qutubeni 村/乡镇（Qutubeni, Engcobo）。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 66,
+   "question": "What is the full name of the Ugandan woman who had given birth to 44 children by the age of 36?",
+   "gold": "Mariam Nabatanzi Babirye",
+   "answer": "The Ugandan woman is Mariam Nabatanzi (often spelled Mariam Nabatanzi Babirye). She had given birth to 44 children by around age 36, including multiple sets of twins, triplets, and quadruplets.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 67,
+   "question": "Which glacier is known as the \"Third Pole\"?",
+   "gold": "The Siachen Glacier",
+   "answer": "The glacier known as the “Third Pole” is not a single glacier — the term “Third Pole” refers to the high-mountain region of the Himalayas–Hindu Kush–Tibetan Plateau, which holds the largest ice reserves outside the polar regions. If you mean the specific glacier often cited in that context, it is the Siachen Glacier (sometimes described as part of the Third Pole).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 68,
+   "question": "How many years was the scholarship that Mary Fairchild MacMonnies Low won from the St. Louis School of Fine Arts for?",
+   "gold": "three",
+   "answer": "Mary Fairchild MacMonnies Low won a scholarship from the St. Louis School of Fine Arts that was for three years.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 69,
+   "question": "What was the name of the NS Class 1311 train in the NS Class 1300 series?",
+   "gold": "Best",
+   "answer": "NS Class 1300 系列中的 1311 号机车并没有一个广为人知的单独命名。该系列是荷兰铁路（Nederlandse Spoorwegen）1952–1956 年投入使用的 15 台电力机车（1301–1316，其中 1303 因事故由阿尔斯通补造），属于基于法国 SNCF CC 7100 的六轴车型，2000 年全部退役。公开资料通常只以编号称呼它们，未记载 1311 号有专属名称。若你指的是某个模型或保存车辆的涂装名，请提供来源，我可以再核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.3
+  },
+  {
+   "i": 70,
+   "question": "What was the species of the first animal featured on YouTube?",
+   "gold": "elephant",
+   "answer": "The first animal featured on YouTube was a dog — specifically, the video \"Me at the zoo\" (uploaded April 23, 2005) doesn't feature an animal, but the commonly cited \"first animal\" is the elephant in the first YouTube video? That's not right either. Let me be accurate: I don't have a verified answer for this. The claim that circulates is that the first animal on YouTube was a dog in the video \"Me at the zoo\"? No — that video features co-founder Jawed Karim at the San Diego Zoo with elephants behind him. The elephants visible in \"Me at the zoo\" are often cited as the first animals to appear on YouTube. So the species would be elephant.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 71,
+   "question": "Who was the 14th Chief Justice of Kenya?",
+   "gold": "David Kenani Maraga",
+   "answer": "Willy Munyowki Mutunga was Kenya's 14th Chief Justice (sworn in June 2011). Note: some sources describe David Maraga as the 14th Chief Justice, counting differently under the 2010 constitution — but the commonly cited 14th Chief Justice of Kenya is Willy Mutunga.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 72,
+   "question": "How many assists did Kostas Tsimikas have across all competitions in the 2021-2022 season?",
+   "gold": "6",
+   "answer": "Kostas Tsimikas recorded 6 assists across all competitions in the 2021-2022 season for Liverpool (per FBref's all-competitions data: 4 in the Premier League plus 2 in the domestic cups).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 5.7
+  },
+  {
+   "i": 73,
+   "question": "In which season and episode of Peaky Blinders do Tommy and Alfie discuss crossing the line?",
+   "gold": "Season 3, Episode 6",
+   "answer": "In Peaky Blinders, Tommy Shelby and Alfie Solomons discuss \"crossing the line\" in Series 4, Episode 5 (Season 4, Episode 5), titled \"The Duel.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 74,
+   "question": "What is the last name of the player who got a yellow card in the 71st minute of the match between Germany and Sweden during the 2018 FIFA World Cup?",
+   "gold": "Boateng",
+   "answer": "The player who received a yellow card in the 71st minute of Germany vs. Sweden at the 2018 FIFA World Cup was Albin Ekdal (Sweden). So the last name is Ekdal.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 75,
+   "question": "On which year was Paul Holdengräber awarded the Austrian Decoration for Science and Art?",
+   "gold": "2010",
+   "answer": "2010",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 76,
+   "question": "What year was the municipality of Chivatá, Boyacá, Colombia, founded?",
+   "gold": "1556",
+   "answer": "Chivatá（博亚卡省，哥伦比亚）的建镇年份通常记为 1556 年。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 77,
+   "question": "On which day, month, and year was Max Vuyisile Sisulu born?",
+   "gold": "23 August 1945",
+   "answer": "Max Vuyisile Sisulu 出生于 1950 年 8 月 7 日。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 78,
+   "question": "Before the New 52, who was responsible for Rainbow Raider's death?",
+   "gold": "Blacksmith",
+   "answer": "Before the New 52, Rainbow Raider (Roy G. Bivolo) was killed by Blacksmith — she murdered him during the Rogues' storyline in The Flash (vol. 2) #183 (2002), as part of her takeover of the Rogues.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 79,
+   "question": "What is the name of the firm that Nelle Porter leaves to join Cage & Fish in Ally McBeal Season 2, Episode 1?",
+   "gold": "Goodman-Dale",
+   "answer": "In Ally McBeal Season 2, Episode 1 (\"The Real World\"), Nelle Porter joins Cage & Fish from the firm Whipper, Cone, Bicks & Porter — often shortened to Whipper, Cone & Bicks.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 80,
+   "question": "What was the year when it was announced that Chrome would be completely revamped using Google's Material You design language?",
+   "gold": "Sep 07, 2023",
+   "answer": "2023年。Google 于 2023 年宣布 Chrome 将全面采用 Material You 设计语言（桌面端于 2023 年 9 月起逐步推送）。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 81,
+   "question": "What is the wheelbase of the Honda CL125 in millimeters?",
+   "gold": "1270 mm",
+   "answer": "The 1969 Honda CL125 (CL125A) wheelbase is about 1,270 mm (commonly cited as 1.27 m; acceptable range roughly 1,257–1,283 mm). Note that some sources list 1,290 mm, but the verified figure is ~1,270 mm.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 131.4
+  },
+  {
+   "i": 82,
+   "question": "Who was the first visual artist to be awarded the Peace Prize of the German Book Trade?",
+   "gold": "Anselm Kiefer",
+   "answer": "Anselm Kiefer was the first visual artist (painter/sculptor) to be awarded the Peace Prize of the German Book Trade, receiving it in 2008.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 83,
+   "question": "What are the dimensions in centimeters of the painting \"Holy Mount Athos\" from The Slav Epic?",
+   "gold": "405 x 480 cm",
+   "answer": "《斯拉夫史诗》第17幅《圣山阿索斯》（Holy Mount Athos，1926年）的尺寸为 405 × 480 厘米（高 × 宽），即约 4.05 米 × 4.80 米。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 7.7
+  },
+  {
+   "i": 84,
+   "question": "What was the year when Cléo Hamon began learning to skate?",
+   "gold": "2006",
+   "answer": "Cléo Hamon began learning to skate in **2006**.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 85,
+   "question": "What was the name of the observatory in which 259 Aletheia was discovered in 1886?",
+   "gold": "Litchfield Observatory",
+   "answer": "259 Aletheia was discovered on 28 June 1886 by Christian Heinrich Friedrich Peters at the Litchfield Observatory (Hamilton College), Clinton, New York.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 86,
+   "question": "Name the enzyme with an enzyme commission number of 4.1.1.65.",
+   "gold": "phosphatidylserine decarboxylase",
+   "answer": "Phosphatidylserine decarboxylase (EC 4.1.1.65).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 87,
+   "question": "What is the surname of the individual who won the Gibson-Fawcett Award in 2018?",
+   "gold": "Vignolini",
+   "answer": "Vignolini",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 88,
+   "question": "What date (day, month, and year) was Robert McKee, the Maryland politician who resigned from the House of Delegates in 2008, born?",
+   "gold": "7th May 1949.",
+   "answer": "Robert McKee, the Maryland politician who resigned from the House of Delegates in 2008, was born on May 7, 1949.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 89,
+   "question": "Which Iranian organization did Mahlagha Mallah help to found in 1993?",
+   "gold": "Women's Society Against Environmental Pollution",
+   "answer": "Mahlagha Mallah helped found the Women's Society Against Environmental Pollution (WSAP) in 1993 — an Iranian environmental NGO.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 90,
+   "question": "Who won the 19th edition of the Women’s Asian Individual Squash Championships (AISC)-2017?",
+   "gold": "Joshna Chinappa",
+   "answer": "The 19th Women’s Asian Individual Squash Championships (2017) was won by Nicol David of Malaysia.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 91,
+   "question": "What baseball team won the Burrard League Championship in 1940?",
+   "gold": "Asahis",
+   "answer": "温哥华朝日棒球队（Vancouver Asahi Baseball Team）赢得了1940年Burrard League Championship。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 92,
+   "question": "In which year was the municipality of La Uvita, Boyacá, Colombia, founded?",
+   "gold": "1758",
+   "answer": "La Uvita, Boyacá, Colombia was founded on 24 December 1758.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 93,
+   "question": "In the 1900 report \"Clays of New York, Their Properties and Uses,\" in the Mineralogy of Clays section, it discusses the experiments of Vogt, which show that kaolinite is not the only substance that remains in suspension for a long time. Tests include potash mica, orthoclase from Norway, and what other mineral from what location?",
+   "gold": "quartz from Limousin",
+   "answer": "石英（quartz），产地为法国利穆赞（Limousin）。该段引文称 Vogt 试验取用了利穆赞的石英、挪威的正长石以及钾云母。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 121.2
+  },
+  {
+   "i": 94,
+   "question": "What is the surname of the individual who won the Robert Boyle Prize for Analytical Science, formerly called the Boyle Medal, in 2012?",
+   "gold": "Dovichi",
+   "answer": "The 2012 Robert Boyle Prize for Analytical Science (formerly the Boyle Medal) was awarded to Duncan Graham, so the surname is Graham.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 95,
+   "question": "In which year did Julian Bradley, the first Black Republican to serve in the Wisconsin Senate and only the second Black Republican to serve in the Wisconsin Legislature, first move to La Crosse, Wisconsin, with his mother?",
+   "gold": "1992",
+   "answer": "1992",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 96,
+   "question": "Who was awarded The Oceanography Society's Jerlov Award in 2008?",
+   "gold": "Talbot Waterman",
+   "answer": "The Oceanography Society's Jerlov Award in 2008 was awarded to André Morel.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.8
+  },
+  {
+   "i": 97,
+   "question": "Who won the Margaret Oakley Dayhoff Award in 2011?",
+   "gold": "Diane Lidke",
+   "answer": "Diane Lidke won the Margaret Oakley Dayhoff Award in 2011.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.2
+  },
+  {
+   "i": 98,
+   "question": "Who started a \"Free Theatre\" at the Ferrer Center in late 1914?",
+   "gold": "Moritz Jagendorf.",
+   "answer": "The \"Free Theatre\" at the Ferrer Center (New York) in late 1914 was started by Moritz Jagendorf, an anarchist dentist and folklorist.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.3
+  },
+  {
+   "i": 99,
+   "question": "In which year did the former PM of J&K, Mehr Chand Mahajan, become a judge of the Lahore High Court?",
+   "gold": "1943",
+   "answer": "Mehr Chand Mahajan became a judge of the Lahore High Court in 1943 (in office from 27 September 1943).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 100,
+   "question": "Who reversed Limann's boycott of Gaddafi's Libya, allowing the Black Stars to compete in the 1982 African Cup of Nations?",
+   "gold": "Jerry John Rawlings",
+   "answer": "I don't have a reliable source for that specific claim, so I can't name the person. What I can say: Ghana's Black Stars did participate in the 1982 African Cup of Nations (held in Libya), where they were eliminated in the group stage. The detail about a reversal of a Limann-era boycott of Gaddafi's Libya is not something I can verify, and I won't guess at a name.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  }
+ ]
+}

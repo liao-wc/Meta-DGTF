@@ -8,6 +8,7 @@
 | simpleqa_official_n50_offset450 | 50 | 15 | 30.0% | 19.1-43.8% | agent_simpleqa_20261203_034132.json |
 | simpleqa_official_n100_offset500 | 100 | 62 | 62.0% | 52.2-70.9% | agent_simpleqa_20261203_034928.json |
 | simpleqa_official_n100_offset600 | 100 | 50 | 50.0% | 40.4-59.6% | agent_simpleqa_20261203_035650.json |
-| simpleqa_official_prompt_combined | 270 | 130 | 48.1% | 42.3-54.1% | n=4 |
+| simpleqa_official_n100_offset800 | 100 | 53 | 53.0% | 43.3-62.5% | agent_simpleqa_20261203_041255.json |
+| simpleqa_official_prompt_combined | 370 | 183 | 49.5% | 44.4-54.5% | n=5 |
 
 说明：CI 基于二项 Wilson 区间；不同子集不可直接合并。

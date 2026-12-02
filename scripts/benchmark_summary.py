@@ -62,6 +62,8 @@ def main():
         REP / "agent_simpleqa_20261203_034928.json")
     add(rows, "simpleqa_official_n100_offset600",
         REP / "agent_simpleqa_20261203_035650.json")
+    add(rows, "simpleqa_official_n100_offset800",
+        REP / "agent_simpleqa_20261203_041255.json")
     off = [r for r in rows if r["name"].startswith("simpleqa_official")]
     if off:
         n = sum(r["n"] for r in off)
