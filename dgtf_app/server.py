@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.409"
+APP_VERSION = "2.16.410"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23960,6 +23960,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _dre:
                 return self._json({"ok": False, "error": str(_dre)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/self_release_policy_history":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ph
+                return self._json(_co_ph._self_release_policy_history_task(
+                    "发布策略历史") or {"ok": False})
+            except Exception as _phe:
+                return self._json({"ok": False, "error": str(_phe)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -23993,18 +24001,21 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"relPolicy('auto')\">策略 auto</button> "
                          "<button onclick=\"relPolicy('approval')\">approval</button> "
                          "<button onclick=\"relPolicy('disabled')\">disabled</button> "
+                         "<button onclick=\"relPolicyHist()\">策略审计</button> "
                          "<button onclick=\"relDrill()\">回滚演练</button>"
-                         "<pre id=\"relout\"></pre></div>"
+                         "<pre id=\"relout\"></pre>"
+                         "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre></div>"
                          "<script>function relReq(){const v=document.getElementById('relver').value.trim();const r=document.getElementById('relreason').value.trim();fetch('/api/sa/autonomy/self_release_request?version='+encodeURIComponent(v)+'&reason='+encodeURIComponent(r)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relStatus(){fetch('/api/sa/autonomy/self_release_status'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relRollback(){if(!confirm('确认回滚到上一快照？'))return;fetch('/api/sa/autonomy/self_release_rollback?confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relSnaps(){fetch('/api/sa/autonomy/self_release_snapshots'+location.search).then(x=>x.json()).then(d=>{let h='';for(const s of (d.snapshots||[])){h+=s.snapshot+' v'+s.version+'<br>'}document.getElementById('snaps').innerHTML=h})}"
-                         "function relDiff(){fetch('/api/sa/autonomy/self_release_diff'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relDiff(){fetch('/api/sa/autonomy/self_release_diff'+location.search).then(x=>x.json()).then(d=>{let h='';const ps=(d.diff||{}).patches||{};for(const k in ps){h+='<b>'+k+'</b>\n';for(const ln of ps[k].split('\n')){const c=ln.startsWith('+')?'#4ade80':ln.startsWith('-')?'#f87171':'#94a3b8';const t=ln.replace(/&/g,'&amp;').replace(/</g,'&lt;');h+='<span style=\"color:\"'+c+'\">'+t+'</span>\n'}}document.getElementById('diffout').innerHTML=h})}"
                          "function relHistory(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relRollbackSnap(s){if(!confirm('确认回滚到 '+s+' ?'))return;fetch('/api/sa/autonomy/self_release_rollback?snapshot='+encodeURIComponent(s)+'&confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relPolicy(m){fetch('/api/sa/autonomy/self_release_policy?mode='+encodeURIComponent(m)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relDrill(){fetch('/api/sa/autonomy/self_release_drill'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
-                         "function relTimeline(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const x of (d.history||[])){h+='<div class=card>'+x.ts+' · '+x.action+' · v'+x.target+' · '+(x.ok?'OK':'FAIL')+'</div>'}document.getElementById('timeline').innerHTML=h})}</script>"
+                         "function relPolicyHist(){fetch('/api/sa/autonomy/self_release_policy_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relTimeline(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const g of (d.groups||[])){h+='<details class=card><summary>v'+g.version+' ('+g.count+')</summary>';for(const x of (g.items||[])){h+=x.ts+' · '+x.action+' · '+(x.ok?'OK':'FAIL')+'<br>'}h+='</details>'}document.getElementById('timeline').innerHTML=h})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"

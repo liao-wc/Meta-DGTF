@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _sph = _self_release_policy_history_task(t)
+    if _sph is not None:
+        return _sph
     _spl = _self_release_policy_task(t)
     if _spl is not None:
         return _spl
@@ -785,6 +788,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|发布快照|快照列表|release\s*snapshots"
     r"|快照差异|版本差异|release\s*diff"
     r"|自发布策略|发布策略|release\s*policy"
+    r"|发布策略历史|策略审计|release\s*policy\s*history"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
     r"|发布历史|自发布历史|release\s*history"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
@@ -8470,9 +8474,14 @@ def _self_release_history_task(text):
             encoding="utf-8"))
     except Exception:
         st = {}
+    groups = {}
+    for x in rows:
+        groups.setdefault(str(x.get("target") or "?"), []).append(x)
+    grouped = [{"version": v, "count": len(g), "items": g}
+               for v, g in groups.items()]
     return {"ok": True, "backend": "local_release",
             "detail": "release_history", "history": rows,
-            "state": st,
+            "groups": grouped, "state": st,
             "answer": ("发布历史 %d 条；最近状态 %s %s" % (
                 len(rows), st.get("last_result"), st.get("last_target")) +
                 "\n" + "\n".join(
@@ -8549,11 +8558,66 @@ def _self_release_drill_task(text):
         cp = subprocess.run([__import__("sys").executable, "-m", "py_compile",
                              str(sp)], capture_output=True, text=True, timeout=60)
         compile_ok = cp.returncode == 0
+    def _ver(path):
+        try:
+            s = path.read_text(encoding="utf-8")
+            mm = re.search(r'APP_VERSION\s*=\s*"([0-9.]+)"', s)
+            return mm.group(1) if mm else ""
+        except Exception:
+            return ""
+    cur_ver = _ver(_root() / "dgtf_app" / "server.py")
+    snap_ver = _ver(src / "dgtf_app" / "server.py")
+    would_change = []
+    for rel in copied:
+        try:
+            a = (_root() / rel).read_bytes()
+            b = (dst / rel).read_bytes()
+            if a != b:
+                would_change.append(rel)
+        except Exception:
+            would_change.append(rel)
     out = {"schema": "dgtf.self_release.rollback_drill.v1",
            "snapshot": tag, "copied": copied, "compile_ok": compile_ok,
-           "production_touched": False}
+           "current_version": cur_ver, "snapshot_version": snap_ver,
+           "would_change": would_change, "production_touched": False}
     _autonomy_audit(None, "rollback_drill", out)
     return {"ok": bool(compile_ok), "backend": "local_release",
             "detail": "rollback_drill", "drill": out,
             "answer": ("回滚演练（未触碰生产）：快照 " + tag +
                        "，复制 %d 文件，py_compile=%s" % (len(copied), compile_ok))}
+
+def _self_release_policy_history_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"发布策略历史|策略审计|release\s*policy\s*history",
+                     t, re.I):
+        return None
+    d = _root() / "dgtf_memory" / "autonomy"
+    rows = []
+    try:
+        for ln in (d / "auto_decisions.jsonl").read_text(
+                encoding="utf-8").splitlines():
+            try:
+                x = json.loads(ln)
+            except Exception:
+                continue
+            if x.get("event") == "self_release_policy":
+                rows.append({"ts": x.get("ts"),
+                             "mode": (x.get("data") or {}).get("mode")})
+    except Exception:
+        pass
+    cur = "auto"
+    try:
+        pol = json.loads((_root() / "dgtf_memory" /
+                          "autonomy_policy.json").read_text(encoding="utf-8"))
+        cur = str(pol.get("self_release_mode") or "auto")
+    except Exception:
+        pass
+    return {"ok": True, "backend": "local_release",
+            "detail": "release_policy_history", "current": cur,
+            "history": rows[-30:],
+            "answer": ("自发布策略审计 %d 条；当前 %s" % (len(rows), cur) +
+                       "\n" + "\n".join(
+                           "- %s %s" % (x["ts"], x["mode"])
+                           for x in rows[-10:]))}
