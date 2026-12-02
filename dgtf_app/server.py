@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.456"
+APP_VERSION = "2.16.457"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24296,6 +24296,27 @@ class Handler(BaseHTTPRequestHandler):
                                    "episodes": _eps})
             except Exception as _epe:
                 return self._json({"ok": False, "error": str(_epe)[:300]}, 500)
+
+        if p == "/api/agent/goals":
+            from urllib.parse import parse_qs as _pq_goal
+            _gq = _pq_goal(urlparse(self.path).query)
+            _ga = (_gq.get("action") or ["list"])[0]
+            try:
+                from dgtf_super_agent.src import agent_goals as _ag
+                if _ga == "create":
+                    _steps = [x.strip() for x in (_gq.get("steps") or [""])[0].split("|") if x.strip()]
+                    return self._json(_ag.create_goal((_gq.get("title") or [""])[0], _steps))
+                if _ga == "update":
+                    return self._json(_ag.update_goal(
+                        (_gq.get("id") or [""])[0],
+                        (_gq.get("status") or [""])[0],
+                        (_gq.get("step") or [None])[0],
+                        (_gq.get("note") or [""])[0]))
+                if _ga == "next":
+                    return self._json(_ag.next_goal())
+                return self._json(_ag.list_goals((_gq.get("status") or [""])[0]))
+            except Exception as _ge:
+                return self._json({"ok": False, "error": str(_ge)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:

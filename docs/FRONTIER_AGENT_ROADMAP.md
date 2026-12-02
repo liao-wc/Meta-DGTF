@@ -3,18 +3,17 @@
 ## 当前能力
 
 ```text
-Episode 轨迹记忆 + 召回 + App API
-工具 32（含 recall_episodes）
+P5：多智能体 1/1、episode 记忆、持久目标板（SQLite）
+工具 36（含 goal_*）
 浏览器 9/9、重构 10/10、requests 4/4
-多智能体 1/1
 内部 54 任务：98.1%
 官方口径 n=370：49.5%（CI 44.4–54.5）
-App 2.16.456，health=[]，pending=0，余额 ¥7.21
+App 2.16.457，health=[]，pending=0，余额 ¥7.02
 ```
 
 ## 下一步
 
-- P5：长期目标/任务板；
+- P5：目标驱动的自动执行循环；
 - P4：VLM grounding；
 - P3：桌面操作；
-- P1：全量 benchmark 分批。
+- P1：全量分批。

@@ -187,6 +187,10 @@ TOOLS = {
     "eval_status": "最近一次 agent 评测分数，参数 {}",
     "agent_sessions": "最近 Agent 会话记忆，参数 {}",
     "recall_episodes": "召回过往 agent 轨迹记忆，参数 {query,limit}",
+    "goal_create": "创建长期目标，参数 {title,steps}",
+    "goal_list": "列出目标，参数 {status}",
+    "goal_update": "更新目标状态/步骤，参数 {id,status,step,note}",
+    "goal_next": "取下一个 active 目标，参数 {}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -503,6 +507,21 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "goal_create":
+            from dgtf_super_agent.src import agent_goals as _ag
+            return _ag.create_goal(args.get("title") or "",
+                                   args.get("steps") or [])
+        if name == "goal_list":
+            from dgtf_super_agent.src import agent_goals as _ag
+            return _ag.list_goals(str(args.get("status") or ""))
+        if name == "goal_update":
+            from dgtf_super_agent.src import agent_goals as _ag
+            return _ag.update_goal(args.get("id") or "",
+                                   str(args.get("status") or ""),
+                                   args.get("step"), str(args.get("note") or ""))
+        if name == "goal_next":
+            from dgtf_super_agent.src import agent_goals as _ag
+            return _ag.next_goal()
         if name == "recall_episodes":
             return _exec_recall_episodes(args)
         if name == "read_function":
@@ -615,7 +634,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
-    "recall_episodes",
+    "recall_episodes", "goal_list", "goal_next",
     "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
     "browser_ocr_click",
 }
@@ -624,7 +643,7 @@ PRIVILEGED_TOOLS = {
     "cooling_finalize", "local_safe_task",
 }
 WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
-               "move_function", "run_tests"}
+               "move_function", "run_tests", "goal_create", "goal_update"}
 
 
 def tool_catalog():
