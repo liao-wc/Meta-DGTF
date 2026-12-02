@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
+import os
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import chat_orchestrator as co  # noqa: E402
 import pytest  # noqa: E402
+
+os.environ.setdefault("DGTF_TECH_RADAR", "0")
 
 
 @pytest.fixture(autouse=True)
@@ -1140,3 +1143,33 @@ def test_infer_task_scope_templates():
     assert co._infer_task_scope({"title": "调整样式"}) == ["src/index.css"]
     assert co._infer_task_scope({"title": "运行文档"}) == ["README.md"]
     assert co._infer_task_scope({"title": "核心逻辑"}) == ["src/App.tsx"]
+
+def test_tech_research_task(monkeypatch, tmp_path):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    def fake(q, per_page=5, timeout=20):
+        return {"ok": True, "query": q, "cached": False, "items": [
+            {"repo": "facebook/react", "stars": 200000, "license": "MIT",
+             "pushed_at": "2026-12-01", "url": "https://github.com/facebook/react",
+             "description": "UI library"}]}
+    monkeypatch.setattr(co, "_tech_search_github", fake)
+    r = co.try_local_task("技术调研：react vite")
+    assert r and r.get("ok")
+    assert r.get("items") and r["items"][0]["repo"] == "facebook/react"
+
+
+def test_tech_radar_scan(monkeypatch, tmp_path):
+    proj = tmp_path / "projects" / "radar-demo"
+    (proj / "docs").mkdir(parents=True)
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setenv("DGTF_TECH_RADAR", "1")
+    monkeypatch.setattr(co, "_tech_search_github",
+                        lambda q, per_page=5, timeout=20: {
+                            "ok": True, "query": q, "items": [
+                                {"repo": "vitejs/vite", "stars": 70000,
+                                 "license": "MIT", "pushed_at": "2026-12-01",
+                                 "url": "https://github.com/vitejs/vite",
+                                 "description": "frontend tooling"}]})
+    r = co._tech_radar_scan(proj, {"spec": "react vite web"}, "")
+    assert r["ok"]
+    assert (proj / "docs" / "TECH_RADAR.md").is_file()
+    assert (proj / "docs" / "TECH_RADAR.json").is_file()

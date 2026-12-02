@@ -317,6 +317,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _tr = _tech_research_task(t)
+    if _tr is not None:
+        return _tr
     _ad = _autonomous_delivery_task(t)
     if _ad is not None:
         return _ad
@@ -4684,6 +4687,9 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
            if backend else "")
         + ("上次构建/测试错误：\n" + str(error)[:2500] + "\n" if error else "")
         + ("\n当前任务：" + str(task)[:500] + "\n" if task else "")
+        + ("\n技术雷达候选（仅参考，不要自动引入依赖）：\n"
+           + docs.get("_tech_radar_md", "")[:2500] + "\n"
+           if docs.get("_tech_radar_md") else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
         + "\n架构文档：\n" + docs.get("arch", "")[:3000]
         + "\n当前代码：\n" + current[:4000])
@@ -4870,11 +4876,23 @@ def _autonomous_delivery_task(text: str):
         k in _alltext for k in ("后端", "backend", "rest api",
                                 "api 服务", "fullstack", "全栈"))
     docs["_backend"] = need_backend
+    _radar = _tech_radar_scan(proj, docs, stack)
+    docs["_tech_radar"] = _radar
+    try:
+        docs["_tech_radar_md"] = (proj / "docs" / "TECH_RADAR.md").read_text(
+            encoding="utf-8", errors="replace")[:4000]
+    except Exception:
+        docs["_tech_radar_md"] = ""
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
     stages = []
     applied_all = []
+    stages.append({"stage": "tech_scan",
+                   "ok": bool(_radar.get("ok") or _radar.get("skipped")),
+                   "detail": {"queries": _radar.get("queries"),
+                              "items": len(_radar.get("items") or []),
+                              "skipped": bool(_radar.get("skipped"))}})
     _delivery_scaffold(proj, kind, backend=need_backend)
     stages.append({"stage": "scaffold", "ok": True,
                    "kind": kind + ("+backend" if need_backend else "")})
@@ -5948,3 +5966,158 @@ def _task_conflict_groups(tasks):
         else:
             groups.append([tk])
     return groups
+
+def _tech_search_github(query, per_page=5, timeout=20):
+    import hashlib
+    import json
+    import os
+    import time
+    import urllib.parse
+    import urllib.request
+    from pathlib import Path
+    q = str(query or "").strip()[:200]
+    if not q:
+        return {"ok": False, "error": "empty_query", "items": []}
+    cache_dir = _root() / "dgtf_memory" / "tech_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha256((q + "|" + str(per_page)).encode("utf-8")).hexdigest()[:20]
+    cp = cache_dir / (key + ".json")
+    try:
+        if cp.is_file() and time.time() - cp.stat().st_mtime < 3600:
+            d = json.loads(cp.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                d["cached"] = True
+                return d
+    except Exception:
+        pass
+    url = ("https://api.github.com/search/repositories?q=" +
+           urllib.parse.quote(q) + "&sort=stars&order=desc&per_page=" +
+           str(max(1, min(int(per_page), 10))))
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "dgtf-sa-tech-radar",
+            "Accept": "application/vnd.github+json"})
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with op.open(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        items = []
+        for x in d.get("items") or []:
+            lic = (x.get("license") or {}).get("spdx_id") or "NOASSERTION"
+            items.append({
+                "repo": str(x.get("full_name") or ""),
+                "stars": int(x.get("stargazers_count") or 0),
+                "license": lic,
+                "pushed_at": str(x.get("pushed_at") or "")[:10],
+                "url": str(x.get("html_url") or ""),
+                "description": str(x.get("description") or "")[:220],
+                "archived": bool(x.get("archived")),
+            })
+        out = {"ok": True, "query": q, "total": int(d.get("total_count") or 0),
+               "items": items, "cached": False}
+        try:
+            cp.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+        except Exception:
+            pass
+        return out
+    except Exception as exc:
+        return {"ok": False, "query": q, "items": [],
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def _tech_radar_queries(docs, stack):
+    import re
+    text = (str(stack or "") + "\n" + str((docs or {}).get("spec", ""))).lower()
+    qs = []
+    if "react" in text or "vite" in text or "前端" in text or "web" in text:
+        qs.append("react vite typescript")
+    if "python" in text or "api" in text or "后端" in text:
+        qs.append("python sqlite api server")
+    if "test" in text or "测试" in text:
+        qs.append("vitest testing library e2e")
+    if not qs:
+        qs.append("fullstack template sqlite react")
+    return qs[:3]
+
+
+def _tech_radar_scan(proj, docs, stack=""):
+    import json
+    if (__import__("os").environ.get("DGTF_TECH_RADAR") or "1") == "0":
+        return {"ok": True, "skipped": True, "queries": [], "items": []}
+    queries = _tech_radar_queries(docs, stack)
+    all_items = []
+    results = []
+    for q in queries:
+        r = _tech_search_github(q, per_page=4)
+        results.append(r)
+        if r.get("ok"):
+            all_items.extend(r.get("items") or [])
+    seen = set()
+    items = []
+    for x in sorted(all_items, key=lambda y: y.get("stars") or 0, reverse=True):
+        if x.get("repo") in seen:
+            continue
+        seen.add(x.get("repo"))
+        items.append(x)
+    permissive = {"MIT", "APACHE-2.0", "BSD-3-CLAUSE", "BSD-2-CLAUSE",
+                  "ISC", "MPL-2.0", "0BSD"}
+    for x in items:
+        lic = str(x.get("license") or "NOASSERTION").upper()
+        x["license_risk"] = "ok" if lic in permissive else "review"
+    radar = {"schema": "dgtf.tech_radar.v1",
+             "product": proj.name, "queries": queries,
+             "ok": any(r.get("ok") for r in results),
+             "items": items[:12]}
+    try:
+        ev = proj / "docs"
+        ev.mkdir(parents=True, exist_ok=True)
+        (ev / "TECH_RADAR.json").write_text(
+            json.dumps(radar, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
+        lines = ["# 技术雷达（" + proj.name + "）", "",
+                 "> 自动检索 GitHub；不自动安装依赖，采用需人类确认。", ""]
+        for x in items[:10]:
+            lines.append("- **%s** ★%s · %s · %s · %s" % (
+                x.get("repo"), x.get("stars"), x.get("license"),
+                x.get("pushed_at"), x.get("license_risk")))
+            if x.get("description"):
+                lines.append("  - " + str(x.get("description")))
+        if not items:
+            lines.append("- 未检索到结果（网络/限流）；不影响交付，记录为不可用。")
+        (ev / "TECH_RADAR.md").write_text("\n".join(lines) + "\n",
+                                          encoding="utf-8")
+    except Exception:
+        pass
+    return radar
+
+
+def _tech_research_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar", t, re.I):
+        return None
+    m = re.search(r"(?:技术调研|前沿技术|开源技术|github\s*检索)[：:\s]+(.+)", t, re.I)
+    topic = (m.group(1).strip() if m else t).strip()[:160]
+    if not topic or topic == t:
+        topic = "react vite typescript python api"
+    r = _tech_search_github(topic, per_page=8)
+    items = r.get("items") or []
+    lines = ["技术调研：" + topic + ("（缓存）" if r.get("cached") else "")]
+    if not r.get("ok"):
+        lines.append("检索失败：" + str(r.get("error") or "unknown"))
+    else:
+        for x in items:
+            lines.append("  %s ★%s %s 更新 %s 许可证 %s" % (
+                x.get("repo"), x.get("stars"), x.get("url"),
+                x.get("pushed_at"), x.get("license")))
+        lines.append("建议：先评估许可证/维护活跃度，再小范围 PoC；不自动安装。")
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    fp = ev / ("tech_research_" + re.sub(r"[^A-Za-z0-9_-]+", "_", topic)[:40] + ".json")
+    fp.write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    return {"ok": bool(r.get("ok")), "backend": "local_tech",
+            "detail": "github_tech_research", "items": items,
+            "evidence": str(fp.relative_to(_root())),
+            "answer": "\n".join(lines)[:4000]}
