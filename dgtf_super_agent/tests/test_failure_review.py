@@ -694,3 +694,17 @@ def test_agent_write_test_sandbox(monkeypatch, tmp_path):
     assert w1.get("ok") and w2.get("ok") and r.get("ok")
     bad = al._exec_write_file({"path": "../escape.txt", "content": "x"})
     assert bad.get("ok") is False
+
+def test_agent_replace_in_file(monkeypatch, tmp_path):
+    from dgtf_super_agent.src import agent_loop as al
+    monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
+    w = al._exec_write_file({"path": "demo.py",
+                             "content": "def f(x):\n    return x + 1\n"})
+    r = al._exec_replace_in_file({"path": "demo.py", "old": "x + 1",
+                                  "new": "x + 2"})
+    assert w.get("ok") and r.get("ok")
+    text = (tmp_path / "demo.py").read_text(encoding="utf-8")
+    assert "x + 2" in text and "x + 1" not in text
+    bad = al._exec_replace_in_file({"path": "demo.py", "old": "nope",
+                                    "new": "x"})
+    assert bad.get("ok") is False

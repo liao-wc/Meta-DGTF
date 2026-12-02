@@ -186,8 +186,8 @@ TOOLS = {
     "system_status": "App 健康/版本/余额/pending，参数 {}",
     "eval_status": "最近一次 agent 评测分数，参数 {}",
     "agent_sessions": "最近 Agent 会话记忆，参数 {}",
-    "read_file": "读取仓库内文本文件，参数 {path,max_lines}",
-    "search_code": "搜索仓库代码，参数 {pattern,include,max}",
+    "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
+    "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
     "repo_status": "仓库分支/最后提交，参数 {}",
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
@@ -195,6 +195,7 @@ TOOLS = {
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
+    "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
 }
 
@@ -238,9 +239,11 @@ def _exec_read_file(args):
         return {"ok": False, "error": "file_not_found_or_denied"}
     try:
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
-        n = max(1, min(int(args.get("max_lines") or 200), 800))
+        n = max(1, min(int(args.get("max_lines") or 200), 2500))
+        off = max(0, int(args.get("offset") or 0))
         return {"ok": True, "path": str(p.relative_to(ROOT)),
-                "lines": lines[:n], "total_lines": len(lines)}
+                "offset": off, "lines": lines[off:off + n],
+                "total_lines": len(lines)}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
 
@@ -251,28 +254,40 @@ def _exec_search_code(args):
     inc = str(args.get("include") or "*.py")
     if not pat:
         return {"ok": False, "error": "pattern_required"}
-    roots = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
-             ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"]
     out = []
+    target = str(args.get("path") or "").strip()
+    files = []
     try:
-        for base in roots:
-            if not base.is_dir():
-                continue
-            for p in base.rglob("*"):
-                if len(out) >= int(args.get("max") or 30):
-                    break
-                if not p.is_file() or not fnmatch.fnmatch(p.name, inc):
-                    continue
-                try:
-                    for i, ln in enumerate(p.read_text(encoding="utf-8",
-                                                       errors="replace").splitlines(), 1):
-                        if pat.lower() in ln.lower():
-                            out.append({"path": str(p.relative_to(ROOT)),
-                                        "line": i, "text": ln.strip()[:300]})
-                            if len(out) >= int(args.get("max") or 30):
-                                break
-                except Exception:
-                    pass
+        if target:
+            p0 = _safe_repo_path(target)
+            if p0 is None or not p0.exists():
+                return {"ok": False, "error": "path_denied_or_missing"}
+            if p0.is_file():
+                files = [p0]
+            else:
+                files = [p for p in p0.rglob("*")
+                         if p.is_file() and fnmatch.fnmatch(p.name, inc)]
+        else:
+            roots = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+                     ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"]
+            for base in roots:
+                if base.is_dir():
+                    files.extend([p for p in base.rglob("*")
+                                  if p.is_file() and
+                                  fnmatch.fnmatch(p.name, inc)])
+        for p in files:
+            if len(out) >= int(args.get("max") or 30):
+                break
+            try:
+                for i, ln in enumerate(p.read_text(encoding="utf-8",
+                                                   errors="replace").splitlines(), 1):
+                    if pat.lower() in ln.lower():
+                        out.append({"path": str(p.relative_to(ROOT)),
+                                    "line": i, "text": ln.strip()[:300]})
+                        if len(out) >= int(args.get("max") or 30):
+                            break
+            except Exception:
+                pass
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
     return {"ok": True, "matches": out, "count": len(out)}
@@ -398,6 +413,8 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "replace_in_file":
+            return _exec_replace_in_file(args)
         if name == "append_file":
             return _exec_append_file(args)
         if name == "write_file":
@@ -508,7 +525,7 @@ PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
     "cooling_finalize", "local_safe_task",
 }
-WRITE_TOOLS = {"write_file", "append_file", "run_tests"}
+WRITE_TOOLS = {"write_file", "append_file", "replace_in_file", "run_tests"}
 
 
 def tool_catalog():
@@ -552,6 +569,31 @@ def _safe_work_path(path, must_exist=False):
         return None
 
 
+
+
+
+
+def _exec_replace_in_file(args):
+    p = _safe_work_path(args.get("path"))
+    if p is None or not p.is_file():
+        return {"ok": False, "error": "path_denied"}
+    old = str(args.get("old") or "")
+    new = str(args.get("new") or "")
+    if not old or len(old) > 20000 or len(new) > 20000:
+        return {"ok": False, "error": "old_new_invalid"}
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        occ = text.count(old)
+        if occ <= 0:
+            return {"ok": False, "error": "old_not_found"}
+        cnt = int(args.get("count") or 1)
+        if cnt <= 0 or cnt > occ:
+            cnt = occ
+        p.write_text(text.replace(old, new, cnt), encoding="utf-8")
+        return {"ok": True, "occurrences": occ, "replaced": cnt,
+                "path": str(p.relative_to(WORK_ROOT))}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _exec_append_file(args):
