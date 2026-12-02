@@ -1,0 +1,50 @@
+{
+ "schema": "dgtf.vision.gpu_baseline.v1",
+ "ts": "2026-12-03T05:52:13",
+ "hardware": {
+  "gpu": "NVIDIA GeForce GTX 1660 Ti",
+  "vram_mib": 6143,
+  "free_mib": 5128,
+  "driver": "581.29"
+ },
+ "stack": {
+  "runtime": "llama.cpp b12811 CUDA (ollama cudart v12)",
+  "model": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "mmproj": "mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf",
+  "model_gb": 1.8,
+  "mmproj_gb": 0.79
+ },
+ "provider": {
+  "configured": true,
+  "provider": "llama_mtmd",
+  "base_url": "",
+  "model": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "has_key": true
+ },
+ "describe": {
+  "ok": true,
+  "text": "VISION GROUND TARGET 123",
+  "provider": "llama_mtmd"
+ },
+ "ground": {
+  "ok": true,
+  "provider": "vlm",
+  "bbox": {
+   "x": 39.0,
+   "y": 98.0,
+   "width": 501.0,
+   "height": 32.0
+  },
+  "center": [
+   289.5,
+   114.0
+  ],
+  "label": "VISION GROUND TARGET"
+ },
+ "app_end_to_end": {
+  "elapsed_s": 21.4,
+  "step": "vision_describe",
+  "ok": true,
+  "answer": "VISION GROUND TARGET 123"
+ }
+}

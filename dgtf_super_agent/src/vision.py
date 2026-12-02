@@ -3,11 +3,17 @@
 import base64
 import json
 import os
+import subprocess
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONFIG = ROOT / "dgtf_memory" / "vision_config.json"
+LLAMA_EXE = ROOT / "tools" / "llama-b12811" / "llama-mtmd-cli.exe"
+LLAMA_DIR = ROOT / "local_model" / "models" / "Qwen2.5-VL-3B-Instruct-GGUF"
+LLAMA_MODEL = LLAMA_DIR / "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf"
+LLAMA_MMPROJ = LLAMA_DIR / "mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf"
+CUDA_RUNTIME = ROOT / "tools" / "ollama" / "lib" / "ollama" / "cuda_v12"
 
 
 def _load_sa_env():
@@ -29,6 +35,30 @@ def _load_sa_env():
     os.environ["_DGTF_ENV_LOADED"] = "1"
 
 
+
+
+def _parse_bbox(raw):
+    import re
+    try:
+        m = re.search(r"\{.*\}", str(raw), re.S)
+        if not m:
+            return None
+        d = json.loads(m.group(0))
+        box = d.get("bbox_2d") or d.get("bbox") or d.get("box")
+        if not (isinstance(box, list) and len(box) == 4):
+            return None
+        a, b, c, e = [float(x) for x in box]
+        if d.get("bbox_2d"):
+            x, y, w, h = a, b, c - a, e - b
+        else:
+            x, y, w, h = a, b, c, e
+        return {"bbox": {"x": x, "y": y, "width": w, "height": h},
+                "center": [round(x + w / 2, 1), round(y + h / 2, 1)],
+                "label": d.get("label") or ""}
+    except Exception:
+        return None
+
+
 def provider_status():
     _load_sa_env()
     base = os.environ.get("DG_VLM_BASE_URL", "")
@@ -45,6 +75,11 @@ def provider_status():
                 provider = "config"
         except Exception:
             pass
+    if not (base and key and model) and LLAMA_EXE.is_file() and \
+            LLAMA_MODEL.is_file() and LLAMA_MMPROJ.is_file():
+        return {"configured": True, "provider": "llama_mtmd",
+                "base_url": "", "model": LLAMA_MODEL.name,
+                "has_key": True}
     if not (base and key and model):
         dk = os.environ.get("DEEPSEEK_API_KEY") or ""
         if dk:
@@ -99,6 +134,29 @@ def _post_vision(path, prompt):
                os.environ.get("DASHSCOPE_API_KEY") or "")
     if not key and st.get("provider") == "openai":
         key = os.environ.get("OPENAI_API_KEY") or ""
+    if st.get("provider") == "llama_mtmd":
+        cmd = [str(LLAMA_EXE), "-m", str(LLAMA_MODEL),
+               "--mmproj", str(LLAMA_MMPROJ),
+               "--image", str(path), "-p", str(prompt or "描述图片"),
+               "-n", "256", "--temp", "0", "-ngl", "99"]
+        env = dict(os.environ)
+        if CUDA_RUNTIME.is_dir():
+            env["PATH"] = str(CUDA_RUNTIME) + ";" + env.get("PATH", "")
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace",
+                               env=env, timeout=240)
+            txt = str(r.stdout or "").strip()
+            if r.returncode == 0 and txt:
+                return {"ok": True, "text": txt,
+                        "provider": "llama_mtmd"}
+            return {"ok": False, "error": "llama_mtmd_failed rc=%s" %
+                    r.returncode, "stdout": txt[-500:],
+                    "provider": "llama_mtmd"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200]),
+                "provider": "llama_mtmd"}
     if st.get("provider") == "deepseek_text":
         o = ocr_image(path)
         ocr_text = str(o.get("text") or "")
@@ -199,12 +257,16 @@ def describe_image(path, prompt="Describe this image."):
 def ground_image(path, target):
     st = provider_status()
     if st["configured"] and st.get("provider") in (
-            "qwen", "openai", "config"):
+            "qwen", "openai", "config", "llama_mtmd"):
         r = _post_vision(
             path, "Locate the UI element containing text '%s'. Reply only "
                   "JSON {\"bbox\":[x,y,w,h]} in image pixels." % target)
         if r.get("ok"):
-            return {"ok": True, "provider": "vlm", "raw": r.get("text")}
+            parsed = _parse_bbox(r.get("text"))
+            out = {"ok": True, "provider": "vlm", "raw": r.get("text")}
+            if parsed:
+                out.update(parsed)
+            return out
     o = ocr_image(path)
     if not o.get("ok"):
         return {"ok": False, "error": o.get("error"),
