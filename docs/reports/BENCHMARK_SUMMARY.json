@@ -24,6 +24,17 @@
    ]
   },
   {
+   "name": "real_repo_refactor_batch",
+   "file": "real_repo_refactor_20261203_044445.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "simpleqa_old_prompt_n400",
    "file": "agent_simpleqa_400_raw_20261203_011739.json",
    "n": 400,

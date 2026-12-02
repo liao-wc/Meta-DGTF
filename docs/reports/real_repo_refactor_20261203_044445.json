@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.real_repo_refactor_batch.v1",
+ "ts": "2026-12-03T04:44:45",
+ "repo": "psf/requests v2.32.3",
+ "n": 4,
+ "pass": 4,
+ "rows": [
+  {
+   "case": "append_compat",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 3,
+   "elapsed_s": 12.2,
+   "answer": "已在 dgtf_memory/evals/work/repo_append_compat/src/requests/compat.py 末尾追加 slugify(text)（小写、空白转连字符、去首尾连字符），并运行目标测试 dgtf_memory/evals/work/test_realrepo_append_compat.py：1 passed（returncode 0）。"
+  },
+  {
+   "case": "append_utils",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 9.9,
+   "answer": "已在 dgtf_memory/evals/work/repo_append_utils/src/requests/utils.py 末尾追加 truncate(s, n) 返回 s[:n]，并运行目标测试 dgtf_memory/evals/work/test_realrepo_append_utils.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "replace_bug",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 9.7,
+   "answer": "已完成：在 dgtf_memory/evals/work/repo_replace/src/requests/compat.py 中将 `return a - b` 替换为 `return a + b`（命中并替换 1 处）。随后运行目标测试 dgtf_memory/evals/work/test_realrepo_replace.py，结果 1 passed（returncode 0，仅有一条无关的 pytest 弃用警告）。"
+  },
+  {
+   "case": "multi_file",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 5,
+   "elapsed_s": 13.2,
+   "answer": "已完成：在 dgtf_memory/evals/work/repo_multi/src/requests/compat.py 末尾追加 slugify(text)，在 .../utils.py 末尾追加 truncate(s, n)。运行目标测试 dgtf_memory/evals/work/test_realrepo_multi.py 结果：1 passed（returncode 0，仅一条无关的 pytest 弃用警告）。"
+  }
+ ]
+}

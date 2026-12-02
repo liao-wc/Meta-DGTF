@@ -62,6 +62,15 @@ def main():
                                   max(1, d1.get("n") or 1), 1),
                      "ci95": wilson(int(d1.get("pass") or 0),
                                     int(d1.get("n") or 1))})
+    rr = latest("real_repo_refactor_*.json")
+    if rr:
+        d2 = json.loads(rr.read_text(encoding="utf-8"))
+        rows.append({"name": "real_repo_refactor_batch", "file": rr.name,
+                     "n": d2.get("n"), "k": d2.get("pass"),
+                     "pct": round(100 * (d2.get("pass") or 0) /
+                                  max(1, d2.get("n") or 1), 1),
+                     "ci95": wilson(int(d2.get("pass") or 0),
+                                    int(d2.get("n") or 1))})
     add(rows, "simpleqa_old_prompt_n400",
         latest("agent_simpleqa_400_raw_*.json"))
     add(rows, "simpleqa_official_n20_offset400",
