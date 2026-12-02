@@ -6855,6 +6855,25 @@ def _delivery_tech_brief(proj, docs, radar):
                 x.get("repo"), x.get("stars"), x.get("license"), x.get("url")))
     else:
         lines.append("- 本次未获取到候选（网络/限流不影响交付）。")
+    try:
+        import os as _os_tb
+        if ((_os_tb.environ.get("DGTF_WEB_RESEARCH") or "1") != "0"
+                and official):
+            from . import web_research as _wr_tb
+            _ex = []
+            for _off in official[:2]:
+                _pg = _wr_tb.fetch_page(_off["url"], max_chars=2500)
+                if _pg.get("ok"):
+                    _ex.append((_off, _pg))
+            if _ex:
+                lines += ["", "## 官方文档正文摘录", ""]
+                for _off, _pg in _ex:
+                    lines.append("### " + _off["name"] + "（" +
+                                 str(_pg.get("engine")) + "）")
+                    lines.append(str(_pg.get("text") or "")[:1500])
+                    lines.append("")
+    except Exception:
+        pass
     lines += ["", "## 最近研究记忆", ""]
     lines.append(notes if notes else "- 暂无研究笔记。")
     lines += ["", "## 约束", "",
