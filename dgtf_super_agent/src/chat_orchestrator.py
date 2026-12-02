@@ -317,6 +317,15 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _tci = _toolchain_install_task(t)
+    if _tci is not None:
+        return _tci
+    _ms = _multilang_scaffold_task(t)
+    if _ms is not None:
+        return _ms
+    _ml = _safe_multilang_task(t)
+    if _ml is not None:
+        return _ml
     _pc = _product_create_task(t)
     if _pc is not None:
         return _pc
@@ -624,7 +633,10 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:创建|新建|搭建|生成|初始化).*(?:前端|网页|Web|web|前端项目)"
     r"|浏览器\s*E2E|浏览器验收|端到端测试|页面验收"
     r"|(?:创建|新建|立项|初始化).*(?:产品|项目立项)"
-    r"|(?:运行|执行|推进).*(?:产品)?任务|产品验收|验收产品",
+    r"|(?:运行|执行|推进).*(?:产品)?任务|产品验收|验收产品"
+    r"|(?:安装|下载|升级).*(?:工具链|Go|Golang|Java|JDK)"
+    r"|(?:创建|新建|生成|初始化).*(?:Go|Golang|Java|Rust|\.NET|dotnet)\s*项目"
+    r"|go\s+(?:build|test|run|version)|java(?:c)?\s+-?\w",
     re.S)
 
 
@@ -1966,7 +1978,24 @@ def _dsh_toolchain():
         node = shutil.which("node") or ""
     if not pnpm:
         pnpm = shutil.which("pnpm") or ""
-    _TOOLCHAIN_CACHE.update({"node": node, "pnpm": pnpm})
+    go = ""
+    java = ""
+    try:
+        tcroot = _root() / "dgtf_memory" / "toolchains"
+        gp = tcroot / "go" / "bin" / "go.exe"
+        if gp.is_file():
+            go = str(gp)
+        for jp in tcroot.glob("java*/bin/java.exe"):
+            java = str(jp)
+            break
+    except Exception:
+        pass
+    if not go:
+        go = shutil.which("go") or ""
+    if not java:
+        java = shutil.which("java") or ""
+    _TOOLCHAIN_CACHE.update({"node": node, "pnpm": pnpm,
+                             "go": go, "java": java})
     return _TOOLCHAIN_CACHE
 
 
@@ -2692,3 +2721,346 @@ def _product_verify_task(text: str):
             "auto_passed": len(passed), "auto_total": len(auto),
             "manual_pending": len(manual),
             "answer": "\n".join(out)[:4000]}
+
+
+_TOOLCHAIN_DIR = None
+
+
+def _toolchains_root():
+    from pathlib import Path
+    d = _root() / "dgtf_memory" / "toolchains"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _toolchain_manifest() -> dict:
+    import json
+    from pathlib import Path
+    p = _toolchains_root() / "manifest.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema": "dgtf.toolchains.v1", "items": {}}
+
+
+def _toolchain_save(man: dict) -> None:
+    import json
+    from pathlib import Path
+    p = _toolchains_root() / "manifest.json"
+    p.write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+
+
+def _toolchain_install_task(text: str):
+    """Download a portable toolchain into dgtf_memory/toolchains (rollbackable)."""
+    import hashlib
+    import os
+    import re
+    import shutil
+    import time
+    import urllib.request
+    import zipfile
+    t = str(text or "").strip()
+    if not re.search(r"(?:安装|下载|升级).*(?:工具链|Go|Golang|Java|JDK)", t, re.I):
+        return None
+    low = t.lower()
+    if "go" in low or "golang" in low:
+        name, ver = "go", "1.27.4"
+        urls = ["https://mirrors.aliyun.com/golang/go%s.windows-amd64.zip" % ver,
+                "https://golang.google.cn/dl/go%s.windows-amd64.zip" % ver]
+    elif "java" in low or "jdk" in low:
+        name, ver = "java", "21"
+        urls = ["https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/"
+                "hotspot/normal/eclipse?project=jdk"]
+    else:
+        return {"ok": False, "backend": "local_toolchain",
+                "error": "toolchain_not_supported"}
+    dest = _toolchains_root() / name
+    tc = _dsh_toolchain()
+    exe_name = "go.exe" if name == "go" else "java.exe"
+    if name == "go" and tc.get("go"):
+        return {"ok": True, "backend": "local_toolchain", "detail": "already",
+                "answer": "Go 已安装：" + str(tc.get("go"))}
+    if name == "java" and tc.get("java"):
+        return {"ok": True, "backend": "local_toolchain", "detail": "already",
+                "answer": "Java 已安装：" + str(tc.get("java"))}
+    dl = _toolchains_root() / "downloads"
+    dl.mkdir(parents=True, exist_ok=True)
+    zpath = dl / (name + ".zip")
+    last_err = ""
+    got = False
+    for u in urls:
+        try:
+            req = urllib.request.Request(
+                u, headers={"User-Agent": "SA-portable-toolchain"})
+            with urllib.request.urlopen(req, timeout=90) as r, \
+                    open(zpath, "wb") as fh:
+                while True:
+                    chunk = r.read(1024 * 256)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+            got = True
+            break
+        except Exception as exc:
+            last_err = "%s: %s" % (type(exc).__name__, str(exc)[:120])
+            try:
+                if zpath.exists():
+                    zpath.unlink()
+            except Exception:
+                pass
+    if not got:
+        return {"ok": False, "backend": "local_toolchain",
+                "error": "download_failed:" + last_err}
+    try:
+        sha = hashlib.sha256(zpath.read_bytes()).hexdigest()
+        tmp = _toolchains_root() / (name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        with zipfile.ZipFile(str(zpath)) as zf:
+            for info in zf.infolist():
+                nm = info.filename.replace("\\", "/")
+                if nm.startswith("/") or ".." in nm.split("/"):
+                    continue
+                parts = nm.split("/")
+                if name == "go":
+                    if parts and parts[0] == "go":
+                        rel = "/".join(parts[1:])
+                        if not rel or nm.endswith("/"):
+                            continue
+                        out = tmp / rel
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        with zf.open(info) as src, open(out, "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                else:
+                    zf.extract(info, str(tmp))
+        if name == "java":
+            cand = None
+            for p in tmp.rglob("java.exe"):
+                if p.parent.name == "bin":
+                    cand = p.parent.parent
+                    break
+            if cand is None:
+                return {"ok": False, "backend": "local_toolchain",
+                        "error": "java_layout_unexpected"}
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.move(str(cand), str(dest))
+        else:
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.move(str(tmp), str(dest))
+        shutil.rmtree(tmp, ignore_errors=True)
+        man = _toolchain_manifest()
+        man.setdefault("items", {})[name] = {
+            "version": ver, "source": urls[0], "sha256": sha,
+            "path": str(dest.relative_to(_root())),
+            "installed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+        _toolchain_save(man)
+        _TOOLCHAIN_CACHE.clear()
+        tc = _dsh_toolchain()
+        exe = tc.get(name) or str(dest / "bin" / exe_name)
+        return {"ok": True, "backend": "local_toolchain", "detail": "installed",
+                "path": str(dest.relative_to(_root())),
+                "answer": ("已安装 %s %s（工作区便携，可删除回滚）\n可执行文件：%s\nsha256：%s"
+                           % (name, ver, exe, sha))}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_toolchain",
+                "error": "install_failed:%s:%s" % (type(exc).__name__,
+                                                   str(exc)[:160])}
+
+
+def _go_argv(text: str):
+    import re
+    from pathlib import Path
+    t = str(text or "").strip()
+    mq = re.search(r"[\"']([^\"']{2,300})[\"']", t)
+    cmd = mq.group(1).strip() if mq else ""
+    if not cmd:
+        mk = re.search(r"((?:go|java|javac|cargo|dotnet)\s+[^，。；\n]{1,200})", t)
+        if mk:
+            cmd = mk.group(1).strip()
+    cmd = re.sub(r"[\u4e00-\u9fff].*$", "", str(cmd or "")).strip().strip("\"'")
+    if not cmd or any(ch in cmd for ch in (";", "&", "|", ">", "<", "$", "\n", "\r")):
+        return None
+    import shlex
+    try:
+        argv = shlex.split(cmd, posix=False)
+    except Exception:
+        return None
+    argv = [str(x).strip('"') for x in argv]
+    if not argv:
+        return None
+    exe = argv[0].lower()
+    cwd = _root()
+    mc = re.search(r"(?:在|目录\s*[:：])\s*[\"']?([\w./\\-]{1,200})[\"']?\s*"
+                   r"(?:目录)?\s*(?:下|中)?\s*(?:运行|执行|构建|编译|测试|安装)",
+                   t)
+    if mc:
+        pp = _safe_path(mc.group(1))
+        if pp is None or not pp.is_dir():
+            return {"error": "path_outside_workspace"}
+        cwd = pp
+    tc = _dsh_toolchain()
+    if exe == "go":
+        go = tc.get("go") or "go"
+        rest = argv[1:]
+        if rest in (["version"],):
+            return {"argv": [go, "version"], "cwd": cwd, "detail": "go_version"}
+        if rest[:2] == ["mod", "init"] and len(rest) == 3 and re.fullmatch(
+                r"[\w./-]{1,120}", rest[2]):
+            return {"argv": [go, "mod", "init", rest[2]], "cwd": cwd,
+                    "detail": "go_mod_init"}
+        if rest in (["build"], ["build", "."]):
+            if not (cwd / "go.mod").is_file():
+                return {"error": "go_mod_required"}
+            return {"argv": [go, "build", "./..."], "cwd": cwd,
+                    "detail": "go_build"}
+        if rest in (["test"], ["test", "./..."], ["test", "."]):
+            if not (cwd / "go.mod").is_file():
+                return {"error": "go_mod_required"}
+            return {"argv": [go, "test", "./..."], "cwd": cwd,
+                    "detail": "go_test"}
+        if rest in (["run"], ["run", "."]):
+            if not (cwd / "go.mod").is_file():
+                return {"error": "go_mod_required"}
+            return {"argv": [go, "run", "."], "cwd": cwd,
+                    "detail": "go_run"}
+        return {"error": "go_command_not_allowed"}
+    if exe in ("java", "javac"):
+        java = tc.get("java") or "java"
+        if exe == "java" and argv[1:] in (["-version"], ["--version"]):
+            return {"argv": [java, "-version"], "cwd": cwd,
+                    "detail": "java_version"}
+        if exe == "java" and len(argv) == 4 and argv[1] == "-cp":
+            cp = _safe_path(str(cwd / argv[2])) if not Path(argv[2]).is_absolute() \
+                else _safe_path(argv[2])
+            cls = argv[3]
+            if cp is None or not cp.exists() or not re.fullmatch(
+                    r"[A-Za-z_$][\w.$-]{1,120}", cls):
+                return {"error": "java_classpath_invalid"}
+            return {"argv": [java, "-cp", str(cp), cls], "cwd": cwd,
+                    "detail": "java_run"}
+        if exe == "javac" and len(argv) == 2 and argv[1].lower().endswith(".java"):
+            fp = _safe_path(str(cwd / argv[1])) if not Path(argv[1]).is_absolute() \
+                else _safe_path(argv[1])
+            if fp is None or not fp.is_file():
+                return {"error": "java_source_not_found"}
+            return {"argv": [str(Path(java).parent / "javac.exe"), str(fp)],
+                    "cwd": cwd, "detail": "javac_build"}
+        return {"error": "java_command_not_allowed"}
+    if exe == "cargo":
+        if not tc.get("cargo"):
+            return {"error": "cargo_not_installed"}
+        return {"error": "cargo_command_not_allowed"}
+    if exe == "dotnet":
+        return {"error": "dotnet_sdk_missing"}
+    return None
+
+
+def _safe_multilang_task(text: str):
+    import os
+    from pathlib import Path
+    import subprocess
+    spec = _go_argv(text)
+    if spec is None:
+        return None
+    if spec.get("error"):
+        return {"ok": False, "backend": "local_multilang",
+                "error": str(spec.get("error"))}
+    argv = spec["argv"]
+    cwd = str(spec["cwd"])
+    env = dict(os.environ)
+    tc = _dsh_toolchain()
+    for key in ("go", "java"):
+        p = str(tc.get(key) or "")
+        if p:
+            env["PATH"] = str(Path(p).parent) + os.pathsep + env.get("PATH", "")
+    try:
+        cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace",
+                            timeout=300, env=env)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "timeout_300s", "command": " ".join(argv)}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120]),
+                "command": " ".join(argv)}
+    out = ((cp.stdout or "") + ("\n" + cp.stderr if cp.stderr else "")).strip()
+    return {"ok": cp.returncode == 0, "answer": out[:4000] or "(无输出)",
+            "backend": "local_multilang",
+            "detail": str(spec.get("detail") or "multilang"),
+            "exit_code": cp.returncode, "command": " ".join(argv),
+            "cwd": cwd}
+
+
+def _multilang_scaffold_task(text: str):
+    """Scaffold Go / Java / Rust / .NET minimal projects (files only)."""
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:创建|新建|生成|初始化).*(?:Go|Golang|Java|Rust|\.NET|dotnet)\s*项目", t, re.I):
+        return None
+    mn = re.search(r"(?:Go|Golang|Java|Rust|\.NET|dotnet)\s*项目\s*[：:]?\s*[\"']?([A-Za-z0-9_][\w-]{1,39})", t, re.I)
+    if not mn:
+        return None
+    name = mn.group(1)
+    low = t.lower()
+    kind = ("go" if "go" in low and "golang" not in () else
+            "java" if "java" in low else
+            "rust" if "rust" in low else "dotnet")
+    proj = _root() / "projects" / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_multilang",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    try:
+        if kind == "go":
+            proj.mkdir(parents=True)
+            (proj / "go.mod").write_text("module %s\n\ngo 1.21\n" % name,
+                                         encoding="utf-8")
+            (proj / "main.go").write_text(
+                "package main\n\nimport \"fmt\"\n\nfunc main() {\n"
+                "\tfmt.Println(\"hello from %s\")\n}\n" % name,
+                encoding="utf-8")
+            (proj / "main_test.go").write_text(
+                "package main\n\nimport \"testing\"\n\n"
+                "func TestHello(t *testing.T) {\n"
+                "\tif 1+1 != 2 { t.Fatal(\"math broken\") }\n}\n",
+                encoding="utf-8")
+            (proj / "README.md").write_text(
+                "# " + name + "\n\nGo 项目。\n\n构建：go build ./...\n测试：go test ./...\n运行：go run .\n",
+                encoding="utf-8")
+        elif kind == "java":
+            (proj / "src").mkdir(parents=True)
+            (proj / "src" / "Main.java").write_text(
+                "public class Main {\n  public static void main(String[] args) {\n"
+                "    System.out.println(\"hello from %s\");\n  }\n}\n" % name,
+                encoding="utf-8")
+            (proj / "README.md").write_text(
+                "# " + name + "\n\nJava 项目。\n\n编译：javac src/Main.java\n运行：java -cp src Main\n",
+                encoding="utf-8")
+        elif kind == "rust":
+            (proj / "src").mkdir(parents=True)
+            (proj / "Cargo.toml").write_text(
+                "[package]\nname = \"%s\"\nversion = \"0.1.0\"\nedition = \"2021\"\n" % name,
+                encoding="utf-8")
+            (proj / "src" / "main.rs").write_text(
+                "fn main() { println!(\"hello from %s\"); }\n" % name,
+                encoding="utf-8")
+        else:
+            proj.mkdir(parents=True)
+            (proj / (name + ".csproj")).write_text(
+                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup>"
+                "<OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>"
+                "</PropertyGroup></Project>\n", encoding="utf-8")
+            (proj / "Program.cs").write_text(
+                "Console.WriteLine(\"hello from %s\");\n" % name,
+                encoding="utf-8")
+        rel = str(proj.relative_to(_root()))
+        return {"ok": True, "backend": "local_multilang",
+                "detail": "scaffold_" + kind, "path": rel,
+                "answer": ("已创建 " + kind + " 项目 " + rel +
+                           "\n下一步：go test ./... / go run .（Go）或对应工具链命令")}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:140])}

@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.toolchains.v1",
+ "items": {
+  "go": {
+   "version": "1.27.4",
+   "source": "https://mirrors.aliyun.com/golang/go1.27.4.windows-amd64.zip",
+   "sha256": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e",
+   "path": "dgtf_memory\\toolchains\\go",
+   "installed_at": "2026-12-02T13:18:31"
+  },
+  "java": {
+   "version": "21",
+   "source": "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse?project=jdk",
+   "sha256": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2",
+   "path": "dgtf_memory\\toolchains\\java",
+   "installed_at": "2026-12-02T13:22:12"
+  }
+ }
+}

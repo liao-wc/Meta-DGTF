@@ -396,6 +396,36 @@ def main() -> int:
     except Exception:
         pass
 
+    _rg = ask(sid, '运行 "go version"。')
+    _gv_ok = bool(_rg.get("ok") and "go version" in (_rg.get("final") or "").lower())
+    rows.append({"case": "go_version", "pass": _gv_ok, "expect": "go version",
+                 **(_rg or {})})
+    print(("PASS " if _gv_ok else "FAIL ") + "go_version %.2fs %s/%s" % (
+        _rg.get("elapsed", 0), _rg.get("executor"), _rg.get("backend")), flush=True)
+    _gj = ask(sid, '运行 "java -version"。')
+    _jv_ok = bool(_gj.get("ok") and ("openjdk" in (_gj.get("final") or "").lower()
+                                      or "version" in (_gj.get("final") or "").lower()))
+    rows.append({"case": "java_version", "pass": _jv_ok, "expect": "java version",
+                 **(_gj or {})})
+    print(("PASS " if _jv_ok else "FAIL ") + "java_version %.2fs %s/%s" % (
+        _gj.get("elapsed", 0), _gj.get("executor"), _gj.get("backend")), flush=True)
+    _gname = "_sa_eval_go_" + _nonce[:6]
+    _gc = ask(sid, "创建 Go 项目 " + _gname)
+    _gt = ask(sid, "在 projects/" + _gname + ' 目录运行 "go test ./..."')
+    _gr = ask(sid, "在 projects/" + _gname + ' 目录运行 "go run ."')
+    _gp_ok = bool(_gc.get("ok") and _gt.get("ok") and _gr.get("ok")
+                  and "hello" in (_gr.get("final") or "").lower())
+    rows.append({"case": "go_project", "pass": _gp_ok,
+                 "expect": "scaffold + test + run",
+                 "elapsed": sum(x.get("elapsed", 0) for x in (_gc, _gt, _gr)),
+                 "executor": "sa_tool", "backend": "local_multilang"})
+    print(("PASS " if _gp_ok else "FAIL ") + "go_project %.2fs sa_tool/local_multilang" % (
+        sum(x.get("elapsed", 0) for x in (_gc, _gt, _gr))), flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _gname, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

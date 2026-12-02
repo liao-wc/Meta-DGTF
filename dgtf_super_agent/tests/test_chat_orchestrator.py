@@ -827,3 +827,34 @@ def test_product_create_and_verify(tmp_path, monkeypatch):
     assert v.get("ok") is True
     t = co.try_local_task("运行产品任务 demo-prod T1")
     assert t and t.get("ok") is True
+
+def test_multilang_go_project_and_java(tmp_path, monkeypatch):
+    import pytest
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    tc = co._dsh_toolchain()
+    if not tc.get("go") and not tc.get("java"):
+        pytest.skip("no portable toolchains")
+    if tc.get("go"):
+        shutil.rmtree(tmp_path / "projects" / "gt", ignore_errors=True)
+        r = co.try_local_task("创建 Go 项目 gt")
+        assert r and r.get("ok") and r.get("detail") == "scaffold_go"
+        t = co.try_local_task('在 projects/gt 目录运行 "go test ./..."')
+        assert t and t.get("ok"), t
+        b = co.try_local_task('在 projects/gt 目录运行 "go build"')
+        assert b and b.get("ok"), b
+        run = co.try_local_task('在 projects/gt 目录运行 "go run ."')
+        assert run and run.get("ok") and "hello" in (run.get("answer") or "")
+    if tc.get("java"):
+        shutil.rmtree(tmp_path / "projects" / "jt", ignore_errors=True)
+        r = co.try_local_task("创建 Java 项目 jt")
+        assert r and r.get("ok") and r.get("detail") == "scaffold_java"
+        c = co.try_local_task('在 projects/jt 目录运行 "javac src/Main.java"')
+        assert c and c.get("ok"), c
+        run = co.try_local_task('在 projects/jt 目录运行 "java -cp src Main"')
+        assert run and run.get("ok") and "hello" in (run.get("answer") or "")
+
+
+def test_toolchain_install_rejects_unknown():
+    r = co._toolchain_install_task("安装 Rust 工具链")
+    assert r is not None and r.get("ok") is False
