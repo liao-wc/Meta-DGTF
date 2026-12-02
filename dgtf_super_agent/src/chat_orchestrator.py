@@ -5442,9 +5442,19 @@ def _autonomous_delivery_task(text: str):
         lines.append("签署命令：最终确认验收 " + final_gate)
     lines.append("交付包：" + str(pkg.relative_to(_root())))
     _next_action = ""
+    _auto_gate = ""
     if not ok:
         _next_action = "失败修复 " + rel
-        lines.append("下一步：" + _next_action)
+        try:
+            _afr = _failure_repair_task("失败修复 " + rel)
+            if _afr and _afr.get("ok") and _afr.get("gate_id"):
+                _auto_gate = str(_afr.get("gate_id"))
+                _next_action = "确认迭代 " + _auto_gate
+                lines.append("已自动生成修复提案；下一步：" + _next_action)
+            else:
+                lines.append("下一步：" + _next_action)
+        except Exception:
+            lines.append("下一步：" + _next_action)
     try:
         _lp = _root() / "dgtf_memory" / "learning" / "lessons.jsonl"
         _lp.parent.mkdir(parents=True, exist_ok=True)
@@ -5462,6 +5472,7 @@ def _autonomous_delivery_task(text: str):
     return {"ok": ok, "backend": "local_delivery", "detail": "autonomous_delivery",
             "path": rel, "final_gate": final_gate,
             "next_action": _next_action,
+            "auto_repair_gate": _auto_gate,
             "package": str(pkg.relative_to(_root())), "stages": stages,
             "answer": "\n".join(lines)[:5000]}
 
