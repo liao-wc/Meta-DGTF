@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1796175391.9167502,
+ "ts": 1796185642.7659595,
  "n": 66,
  "fails": [],
  "warnings": [
@@ -16,17 +16,17 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 496ms"
+   "detail": "code=200 1232ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 546ms"
+   "detail": "code=200 1808ms"
   },
   {
    "name": "GET /api/tasks",
@@ -36,17 +36,17 @@
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 59ms"
+   "detail": "code=200 56ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 23ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 145ms"
+   "detail": "code=200 163ms"
   },
   {
    "name": "GET /api/status/sidebar",
@@ -56,42 +56,42 @@
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 81ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 270ms"
+   "detail": "code=200 285ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 57ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 117ms"
+   "detail": "code=200 128ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.372-local-fast"
+   "detail": "2.16.374-table-tools"
   },
   {
    "name": "GET /static/index.html",
@@ -266,17 +266,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"06fb9bbfc5baa82ae8c1f64e564752059d8c0678b7cac379cdca9bcac8597673\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112193,\n   \"error\": \"\",\n   \"sha256\": \"a557f7e2ae12169d5db7bb13494c99bd19d714864d437d90c0c4eb2dc5f63814\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"06fb9bbfc5baa82ae8c1f64e564752059d8c0678b7cac379cdca9bcac8597673\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112197,\n   \"error\": \"\",\n   \"sha256\": \"460d7c9e2ba76f0fca97ba2c44034913c78149318b2115b36677d92822f5b92e\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.372\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.372\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.372\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.374\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.374\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.374\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.21s"
+   "detail": "startup=9.65s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -286,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1176883B/12.5ms"
+   "detail": "app.js=1176883B/21.8ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -321,7 +321,7 @@
   {
    "name": "SA 延迟守卫",
    "ok": true,
-   "detail": "latency_guard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 25, \"coverage_ms\": 66, \"action_ms\": 67}, \"rows\": [{\"i\": 0, \"health_ms\": 22, \"coverage_ms\": 7, \"action_ms\": 60, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1,"
+   "detail": "1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 149, \"coverage_ms\": 367, \"action_ms\": 241}, \"rows\": [{\"i\": 0, \"health_ms\": 49, \"coverage_ms\": 19, \"action_ms\": 192, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1, \"health_m"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
