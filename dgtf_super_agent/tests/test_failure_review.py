@@ -541,3 +541,36 @@ def test_today_three_and_combo_template(tmp_path, monkeypatch):
     assert s and s.get("ok"), s
     assert (tmp_path / "projects" / "combo-demo" / "api" / "server.py").is_file()
     assert (tmp_path / "projects" / "combo-demo" / "src" / "lib" / "api.test.ts").is_file()
+
+def test_today_execute_push_repair_and_template_delivery(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    auto = tmp_path / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True)
+    (auto / "proactive_proposals.json").write_text(json.dumps({
+        "proposals": [
+            {"priority": "P1", "score": 120, "project": "a",
+             "action": "生态修复", "reason": "x"},
+            {"priority": "P1", "score": 100, "project": "b",
+             "action": "确认基线 b", "reason": "y"}]}), encoding="utf-8")
+    monkeypatch.setattr(co, "try_local_task", lambda s: {"ok": True})
+    r = co._today_three_execute_task("一键三件事")
+    assert r and r.get("ok")
+    assert len(r.get("executed") or []) == 1
+    (tmp_path / "docs" / "reports").mkdir(parents=True)
+    (tmp_path / "docs" / "reports" / "sa_daily_20261202.md").write_text(
+        "# daily", encoding="utf-8")
+    p = co._daily_brief_push_task("日报推送")
+    assert p and p.get("ok")
+    assert (tmp_path / "dgtf_memory" / "agent_console" /
+            "outbox_delivery.jsonl").is_file()
+    tr = co._trend_repair_task("趋势修复")
+    assert tr and tr.get("ok")
+    src = tmp_path / "projects" / "td-src"
+    (src / "src").mkdir(parents=True)
+    (src / "package.json").write_text('{"name":"td-src"}', encoding="utf-8")
+    (src / "src" / "App.tsx").write_text("export default 1\n", encoding="utf-8")
+    td = co._template_delivery_task("模板交付 td-demo")
+    assert td and td.get("ok"), td
+    assert (tmp_path / "projects" / "td-demo" / "docs" /
+            "BASELINE_APPROVED.json").is_file()

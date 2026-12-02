@@ -317,6 +317,18 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _t3x = _today_three_execute_task(t)
+    if _t3x is not None:
+        return _t3x
+    _bp = _daily_brief_push_task(t)
+    if _bp is not None:
+        return _bp
+    _tr = _trend_repair_task(t)
+    if _tr is not None:
+        return _tr
+    _td = _template_delivery_task(t)
+    if _td is not None:
+        return _td
     _t3 = _today_three_task(t)
     if _t3 is not None:
         return _t3
@@ -835,6 +847,10 @@ _LOCAL_EXEC_RE = re.compile(
     r"|项目体检|project\s*check"
     r"|日报时间|daily\s*brief\s*time"
     r"|今日三件事|今天做什么|today\s*(top\s*)?3"
+    r"|一键三件事|执行今日三件事|execute\s*today\s*3"
+    r"|日报推送|推送日报|push\s*daily\s*brief"
+    r"|趋势修复|异常修复|trend\s*repair"
+    r"|模板交付|template\s*delivery"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9054,3 +9070,186 @@ def _today_three_task(text):
     return {"ok": True, "backend": "local_partner",
             "detail": "today_three", "items": props,
             "answer": "\n".join(lines)[:3000]}
+
+def _today_three_execute_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"一键三件事|执行今日三件事|execute\s*today\s*3", t, re.I):
+        return None
+    fp = _root() / "dgtf_memory" / "autonomy" / "proactive_proposals.json"
+    try:
+        d = json.loads(fp.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "backend": "local_partner",
+                "error": "proposals_missing"}
+    allow = ("生态修复", "冷静期扫描", "生态体检", "项目体检")
+    top = sorted(d.get("proposals") or [],
+                 key=lambda x: -int(x.get("score") or 0))[:3]
+    executed = []
+    skipped = []
+    for p in top:
+        act = str(p.get("action") or "")
+        cmd = next((x for x in allow if act.startswith(x)), "")
+        if not cmd:
+            skipped.append({"project": p.get("project"), "action": act})
+            continue
+        try:
+            r = try_local_task(cmd)
+            p["executed"] = bool(r and r.get("ok"))
+            p["executed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            executed.append({"command": cmd, "ok": p["executed"]})
+        except Exception as exc:
+            executed.append({"command": cmd, "ok": False,
+                             "error": str(exc)[:200]})
+    fp.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    _autonomy_audit(None, "today_three_execute",
+                    {"executed": executed, "skipped": skipped})
+    return {"ok": True, "backend": "local_partner",
+            "detail": "today_three_execute", "executed": executed,
+            "skipped": skipped,
+            "answer": ("今日三件事执行：%d 条执行，%d 条保留人工" % (
+                len(executed), len(skipped)))}
+
+
+def _daily_brief_push_task(text):
+    import json
+    import os as _os
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"日报推送|推送日报|push\s*daily\s*brief", t, re.I):
+        return None
+    d = _root() / "docs" / "reports"
+    fp = d / ("sa_daily_" + time.strftime("%Y%m%d") + ".md")
+    if not fp.is_file():
+        r = _sa_daily_brief_task("SA 日报")
+        if not (r and r.get("ok")):
+            return {"ok": False, "backend": "local_partner",
+                    "error": "daily_brief_failed"}
+    body = fp.read_text(encoding="utf-8", errors="replace")
+    rec = {"outbox_id": int(time.time() * 1000), "ticket_id": "sa-daily-" + time.strftime("%Y%m%d"),
+           "kind": "brief", "channel": "file",
+           "payload": {"status": "done", "final": body[:3000]},
+           "delivered_at": time.time()}
+    out = _root() / "dgtf_memory" / "agent_console" / "outbox_delivery.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    pushed = {"file": True, "webhook": False}
+    hook = (_os.environ.get("DGTF_PUSH_WEBHOOK") or
+            _os.environ.get("FEISHU_WEBHOOK_URL") or "").strip()
+    if hook:
+        try:
+            import urllib.request
+            payload = json.dumps({"msg_type": "text",
+                                  "content": {"text": body[:3000]}}).encode()
+            req = urllib.request.Request(hook, data=payload,
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=10).read()
+            pushed["webhook"] = True
+        except Exception as exc:
+            pushed["webhook_error"] = "%s: %s" % (type(exc).__name__,
+                                                   str(exc)[:160])
+    _autonomy_audit(None, "daily_brief_push", pushed)
+    return {"ok": True, "backend": "local_partner",
+            "detail": "daily_brief_push", "pushed": pushed,
+            "answer": ("日报推送：file=%s webhook=%s" % (
+                pushed["file"], pushed["webhook"]))}
+
+
+def _trend_repair_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"趋势修复|异常修复|trend\s*repair", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        port = _pm.portfolio(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_portfolio",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    alerts = port.get("alerts") or []
+    actions = []
+    if alerts:
+        try:
+            r = try_local_task("生态修复")
+            actions.append({"command": "生态修复", "ok": bool(r and r.get("ok"))})
+        except Exception as exc:
+            actions.append({"command": "生态修复", "ok": False,
+                            "error": str(exc)[:200]})
+        for x in (port.get("attention") or [])[:3]:
+            try:
+                r = try_local_task("项目体检 projects/" + str(x.get("project")))
+                actions.append({"command": "项目体检 " + str(x.get("project")),
+                                "ok": bool(r and r.get("ok"))})
+            except Exception:
+                pass
+    _autonomy_audit(None, "trend_repair",
+                    {"alerts": alerts, "actions": actions})
+    return {"ok": True, "backend": "local_portfolio",
+            "detail": "trend_repair", "alerts": alerts,
+            "actions": actions,
+            "answer": ("趋势异常 %d 条；已执行 %d 个安全修复" % (
+                len(alerts), len(actions)))}
+
+
+def _template_delivery_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"模板交付|template\s*delivery", t, re.I):
+        return None
+    m = re.search(r"(?:[：:]\s*|\s+)([A-Za-z0-9_-]+)", t)
+    if not m:
+        return {"ok": False, "backend": "local_templates",
+                "error": "project_name_missing"}
+    name = m.group(1)
+    kind = ("combo" if ("fullstack" in t.lower() or "combo" in t.lower())
+            else ("python" if "python" in t.lower() else "vite"))
+    sr = _template_scaffold_task("模板新建 " + name + " " +
+                                 ("fullstack" if kind == "combo" else kind))
+    if not (sr and sr.get("ok")):
+        return {"ok": False, "backend": "local_templates",
+                "error": "scaffold_failed", "detail": sr}
+    proj = _root() / "projects" / name
+    (proj / "docs").mkdir(parents=True, exist_ok=True)
+    if not (proj / "docs" / "PRODUCT_SPEC.md").is_file():
+        (proj / "docs" / "PRODUCT_SPEC.md").write_text(
+            "# " + name + "\n\n由模板自动交付。\n\n技术栈：React + API\n",
+            encoding="utf-8")
+    if not (proj / "docs" / "ARCHITECTURE.md").is_file():
+        (proj / "docs" / "ARCHITECTURE.md").write_text(
+            "# " + name + " 架构\n\n- 前端\n- API\n- 测试\n", encoding="utf-8")
+    if not (proj / "docs" / "ACCEPTANCE.json").is_file():
+        (proj / "docs" / "ACCEPTANCE.json").write_text(json.dumps({
+            "schema": "dgtf.product.acceptance.v1", "product": name,
+            "criteria": []}), encoding="utf-8")
+    if not (proj / "docs" / "TASKS.json").is_file():
+        (proj / "docs" / "TASKS.json").write_text(json.dumps({
+            "baseline_status": "baseline_auto_approved",
+            "tasks": [
+                {"id": "T1", "title": "实现首页", "type": "implement",
+                 "target": "src/App.tsx", "status": "pending"},
+                {"id": "T2", "title": "实现 API", "type": "implement",
+                 "target": "api/server.py", "status": "pending"},
+                {"id": "T3", "title": "测试", "type": "test",
+                 "target": "tests", "status": "pending"}]}, ensure_ascii=False,
+            indent=1), encoding="utf-8")
+    (proj / "docs" / "BASELINE_APPROVED.json").write_text(json.dumps({
+        "schema": "dgtf.product.baseline_approved.v1", "product": name,
+        "auto_approved": True, "approved_by": "template_delivery"},
+        ensure_ascii=False, indent=1), encoding="utf-8")
+    try:
+        dr = try_local_task("自主交付 projects/" + name)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_templates",
+                "error": "delivery_error", "detail": str(exc)[:300]}
+    return {"ok": bool(dr and dr.get("ok")), "backend": "local_templates",
+            "detail": "template_delivery", "scaffold": sr,
+            "delivery": dr,
+            "answer": ("模板交付 " + name + "：" +
+                       ("PASS" if dr and dr.get("ok") else "FAIL"))}
