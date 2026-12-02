@@ -407,3 +407,41 @@ def research(question, max_pages=2):
     return {"ok": bool(s.get("results")), "query": question,
             "engine": s.get("engine"), "results": s.get("results") or [],
             "pages": pages}
+
+
+def browser_deep_fetch(url, scroll_steps=3, max_chars=20000):
+    u = str(url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme", "url": u}
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            for _ in range(max(1, min(int(scroll_steps), 8))):
+                drv.execute_script(
+                    "window.scrollBy(0, Math.max(400, window.innerHeight*0.9));")
+                time.sleep(0.5)
+            txt = str(drv.execute_script(
+                "return document.body ? document.body.innerText : ''"))
+            links = drv.execute_script(
+                "return Array.from(document.querySelectorAll('a[href]'))"
+                ".slice(0,80).map(a=>a.href)")
+            return {"ok": bool(txt.strip()), "url": u,
+                    "title": str(drv.title or ""),
+                    "text": txt[:max_chars], "chars": len(txt),
+                    "links": links[:40], "engine": "selenium_deep"}
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+

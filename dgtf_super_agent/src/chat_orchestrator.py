@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _bct = _browser_crawl_task(t)
+    if _bct is not None:
+        return _bct
     _wft = _web_fetch_task(t)
     if _wft is not None:
         return _wft
@@ -335,6 +338,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _frp = _failure_repair_task(t)
     if _frp is not None:
         return _frp
+    _dga = _dependency_auto_install_task(t)
+    if _dga is not None:
+        return _dga
     _dgc = _dependency_confirm_task(t)
     if _dgc is not None:
         return _dgc
@@ -726,11 +732,13 @@ _LOCAL_EXEC_RE = re.compile(
     r"|研究回答|先检索再回答|检索后回答|深度调研回答"
     r"|全网检索|网页检索|web\s*research"
     r"|网页抓取|抓取网页|web\s*fetch"
+    r"|浏览器抓取|深度抓取|browser\s*crawl"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
     r"|产品迭代|确认迭代|批准迭代|确认修复|批准修复"
     r"|依赖提案|评估依赖|添加依赖|确认依赖|批准依赖"
+    r"|依赖自动安装|自动安装依赖|auto\s*install\s*dependency"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
 
@@ -4737,6 +4745,9 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
            if docs.get("_research_decisions_md") else "")
         + ("\n全网研究：\n" + docs.get("_web_research_md", "")[:1600] + "\n"
            if docs.get("_web_research_md") else "")
+        + ("\n依赖提案（不自动安装高风险）：\n"
+           + docs.get("_dependency_proposals_md", "")[:1000] + "\n"
+           if docs.get("_dependency_proposals_md") else "")
         + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
            if docs.get("_ecosystem_brief") else "")
         + ("\n最近研究笔记：\n" + _research_notes_brief()[:1200] + "\n"
@@ -4975,6 +4986,13 @@ def _autonomous_delivery_task(text: str):
             encoding="utf-8", errors="replace")[:3000]
     except Exception:
         docs["_web_research_md"] = ""
+    _dsug = _delivery_dependency_suggestions(proj, docs, _radar)
+    try:
+        docs["_dependency_proposals_md"] = (
+            proj / "docs" / "DEPENDENCY_PROPOSALS.md").read_text(
+                encoding="utf-8", errors="replace")[:2000]
+    except Exception:
+        docs["_dependency_proposals_md"] = ""
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
@@ -4991,6 +5009,9 @@ def _autonomous_delivery_task(text: str):
                    "detail": _dec})
     stages.append({"stage": "web_research", "ok": bool(_webbr.get("ok")),
                    "detail": _webbr})
+    stages.append({"stage": "dependency_proposals",
+                   "ok": bool(_dsug.get("ok")),
+                   "detail": _dsug})
     _delivery_scaffold(proj, kind, backend=need_backend)
     stages.append({"stage": "scaffold", "ok": True,
                    "kind": kind + ("+backend" if need_backend else "")})
@@ -5421,6 +5442,14 @@ def _autonomous_delivery_task(text: str):
         (pkg / "manifest.json").write_text(json.dumps({
             "schema": "dgtf.delivery.v1", "product": proj.name,
             "kind": kind, "backend": bool(need_backend),
+            "research": {
+                "tech_brief": (proj / "docs" / "TECH_BRIEF.md").is_file(),
+                "web_research": (proj / "docs" / "WEB_RESEARCH.md").is_file(),
+                "decisions": (proj / "docs" / "RESEARCH_DECISIONS.md").is_file(),
+                "tech_radar": (proj / "docs" / "TECH_RADAR.md").is_file(),
+                "dependency_proposals":
+                    (proj / "docs" / "DEPENDENCY_PROPOSALS.json").is_file(),
+            },
             "created_at": ts, "stages": stages,
             "final_gate": final_gate,
             "package": str(pkg.relative_to(_root()))},
@@ -7271,3 +7300,224 @@ def _delivery_web_brief(proj, docs, stack):
     except Exception as exc:
         return {"ok": False, "skipped": False, "error":
                 "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+_NPM_PERMISSIVE = {"MIT", "APACHE-2.0", "BSD-3-CLAUSE", "BSD-2-CLAUSE",
+                   "ISC", "MPL-2.0", "0BSD"}
+
+
+def _npm_search(text, size=5):
+    import json
+    import urllib.parse
+    import urllib.request
+    q = str(text or "").strip()
+    if not q:
+        return {"ok": False, "error": "empty_query", "objects": []}
+    try:
+        u = ("https://registry.npmjs.org/-/v1/search?text=" +
+             urllib.parse.quote(q) + "&size=" + str(max(1, min(int(size), 10))))
+        req = urllib.request.Request(u, headers={
+            "User-Agent": "dgtf-dependency-research"})
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with op.open(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        out = []
+        for o in d.get("objects") or []:
+            p = o.get("package") or {}
+            out.append({"name": p.get("name"),
+                        "version": p.get("version"),
+                        "description": str(p.get("description") or "")[:220],
+                        "license": str(p.get("license") or "UNKNOWN"),
+                        "date": str(p.get("date") or "")[:10],
+                        "links": p.get("links") or {}})
+        return {"ok": bool(out), "query": q, "objects": out}
+    except Exception as exc:
+        return {"ok": False, "query": q, "objects": [],
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def _pnpm_install(proj, timeout=180):
+    import subprocess
+    import sys
+    try:
+        tc = _dsh_toolchain()
+        pnpm = tc.get("pnpm") or "pnpm"
+        node = tc.get("node") or "node"
+        _cmd = [str(node), str(pnpm), "install"] \
+            if str(pnpm).lower().endswith((".mjs", ".js")) \
+            else [str(pnpm), "install"]
+        cp = subprocess.run(_cmd, cwd=str(proj),
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="replace",
+                            timeout=timeout)
+        return {"ok": cp.returncode == 0,
+                "code": cp.returncode,
+                "output": ((cp.stdout or "") + (cp.stderr or ""))[-3000:]}
+    except Exception as exc:
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
+def _dependency_auto_install_task(text):
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"依赖自动安装|自动安装依赖|auto\s*install\s*dependency",
+                     t, re.I):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None or not (proj / "package.json").is_file():
+        return {"ok": False, "backend": "local_dependency",
+                "error": "package_json_missing"}
+    m = re.search(r"[：:]\s*([@a-z0-9._/-]+)", t, re.I)
+    if not m:
+        return {"ok": False, "backend": "local_dependency",
+                "error": "package_missing"}
+    pkg = m.group(1).strip()
+    meta = _npm_meta(pkg)
+    if not meta.get("ok"):
+        return {"ok": False, "backend": "local_dependency",
+                "error": meta.get("error"), "package": pkg}
+    lic = str(meta.get("license") or "UNKNOWN").upper()
+    gate = secrets.token_hex(8)
+    gdir = _root() / "dgtf_memory" / "dependency_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gp = gdir / (gate + ".json")
+    base = {"schema": "dgtf.dependency.auto_install.v1", "gate_id": gate,
+            "product": proj.name, "package": pkg,
+            "version": meta.get("latest"), "license": lic,
+            "repository": meta.get("repository"),
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "artifact": str(proj.relative_to(_root()))}
+    if lic not in _NPM_PERMISSIVE:
+        base.update(status="pending_review", approved_by="sa_auto",
+                    policy="risky_license_requires_review")
+        gp.write_text(json.dumps(base, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+        return {"ok": False, "backend": "local_dependency",
+                "detail": "risk_license_review", "gate_id": gate,
+                "package": pkg, "license": lic,
+                "error": "license_review_required",
+                "answer": ("依赖 " + pkg + "@" + str(meta.get("latest")) +
+                           " 许可证 " + lic + " 需人工复核；已生成门 " + gate)}
+    pj_path = proj / "package.json"
+    old = pj_path.read_text(encoding="utf-8")
+    try:
+        pj = json.loads(old)
+        pj.setdefault("dependencies", {})[pkg] = "^" + str(
+            meta.get("latest") or "1.0.0")
+        pj_path.write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
+        inst = _pnpm_install(proj)
+        if not inst.get("ok"):
+            pj_path.write_text(old, encoding="utf-8")
+            base.update(status="install_failed", approved_by="sa_auto",
+                        error=str(inst.get("error") or inst.get("output"))[:1000])
+            gp.write_text(json.dumps(base, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+            return {"ok": False, "backend": "local_dependency",
+                    "error": "install_failed", "gate_id": gate,
+                    "package": pkg, "detail": inst}
+        base.update(status="auto_installed", approved_by="sa_auto",
+                    installed_at=time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    output_tail=str(inst.get("output") or "")[-1500:])
+        gp.write_text(json.dumps(base, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+        return {"ok": True, "backend": "local_dependency",
+                "detail": "dependency_auto_installed", "gate_id": gate,
+                "package": pkg, "version": meta.get("latest"),
+                "license": lic,
+                "answer": ("SA 已自动安装依赖 " + pkg + "@" +
+                           str(meta.get("latest")) + "\n许可证：" + lic +
+                           "\n审计门：" + gate)}
+    except Exception as exc:
+        try:
+            pj_path.write_text(old, encoding="utf-8")
+        except Exception:
+            pass
+        return {"ok": False, "backend": "local_dependency",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
+def _delivery_dependency_suggestions(proj, docs, radar):
+    import json
+    import os as _os_ds
+    if (_os_ds.environ.get("DGTF_WEB_RESEARCH") or "1") == "0" or \
+            (_os_ds.environ.get("DGTF_DEP_SUGGEST") or "1") == "0":
+        return {"ok": True, "skipped": True, "packages": 0}
+    spec = str((docs or {}).get("spec", ""))
+    low = spec.lower()
+    terms = []
+    for k in ("react", "vite", "typescript", "python", "sqlite",
+              "testing", "form", "router", "ui"):
+        if k in low:
+            terms.append(k)
+    q = (" ".join(terms[:4]) + " npm package").strip() if terms else \
+        "react ui package"
+    try:
+        r = _npm_search(q, size=5)
+        permissive = _NPM_PERMISSIVE
+        props = []
+        for x in (r.get("objects") or []):
+            lic = str(x.get("license") or "UNKNOWN").upper()
+            props.append({"name": x.get("name"), "version": x.get("version"),
+                          "license": lic,
+                          "risk": "ok" if lic in permissive else "review",
+                          "description": x.get("description") or "",
+                          "auto_install_eligible": lic in permissive})
+        ev = proj / "docs"
+        ev.mkdir(parents=True, exist_ok=True)
+        out = {"schema": "dgtf.dependency.proposals.v1",
+               "query": q, "ok": bool(r.get("ok")),
+               "proposals": props, "policy": "no_install_until_gate"}
+        (ev / "DEPENDENCY_PROPOSALS.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
+        md = ["# 依赖提案（" + proj.name + "）", "",
+              "- query：" + q,
+              "- policy：不自动安装，先过依赖门；许可证安全可选 SA 自动安装。", ""]
+        for x in props:
+            md.append("- %s@%s · %s · risk=%s" % (
+                x["name"], x["version"], x["license"], x["risk"]))
+        (ev / "DEPENDENCY_PROPOSALS.md").write_text(
+            "\n".join(md) + "\n", encoding="utf-8")
+        return {"ok": bool(r.get("ok")), "skipped": False, "query": q,
+                "packages": len(props)}
+    except Exception as exc:
+        return {"ok": False, "skipped": False,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+def _browser_crawl_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    m = re.search(r"^(?:浏览器抓取|深度抓取|browser\s*crawl)[：:\s]+(https?://\S+)",
+                  t, re.S | re.I)
+    if not m:
+        return None
+    url = m.group(1).strip().rstrip("。，,;；")
+    from . import web_research as _wr
+    r = _wr.browser_deep_fetch(url, scroll_steps=3, max_chars=12000)
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    fp = ev / ("browser_crawl_" + re.sub(r"[^A-Za-z0-9_-]+", "_", url)[:40] +
+               "_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
+    fp.write_text(json.dumps(r, ensure_ascii=False, indent=1)[:200000] + "\n",
+                  encoding="utf-8")
+    lines = ["浏览器深度抓取：" + url,
+             "引擎：" + str(r.get("engine")) +
+             "，标题：" + str(r.get("title"))[:160] +
+             "，字符：" + str(r.get("chars")) +
+             "，链接：" + str(len(r.get("links") or []))]
+    if r.get("ok"):
+        lines.append("预览：" + str(r.get("text") or "")[:1200])
+    else:
+        lines.append("失败：" + str(r.get("error") or "")[:300])
+    lines.append("证据：" + str(fp.relative_to(_root())))
+    return {"ok": bool(r.get("ok")), "backend": "local_web",
+            "detail": "browser_crawl", "url": url,
+            "engine": r.get("engine"), "chars": r.get("chars"),
+            "links": len(r.get("links") or []),
+            "evidence": str(fp.relative_to(_root())),
+            "answer": "\n".join(lines)[:5000]}

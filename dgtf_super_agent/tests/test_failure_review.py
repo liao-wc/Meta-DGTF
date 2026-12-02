@@ -142,3 +142,44 @@ def test_delivery_web_brief(tmp_path, monkeypatch):
     r = co._delivery_web_brief(proj, {"spec": "python api"}, "")
     assert r["ok"] and r["pages"] == 1
     assert (proj / "docs" / "WEB_RESEARCH.md").is_file()
+
+def test_dependency_auto_install(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "auto-dep"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "package.json").write_text('{"dependencies": {}}', encoding="utf-8")
+    monkeypatch.setattr(co, "_npm_meta", lambda n: {
+        "ok": True, "package": n, "latest": "2.0.0", "license": "MIT",
+        "repository": "https://github.com/x/y", "deprecated": False})
+    called = {"n": 0}
+    def fake_install(p, timeout=180):
+        called["n"] += 1
+        return {"ok": True, "code": 0, "output": "installed"}
+    monkeypatch.setattr(co, "_pnpm_install", fake_install)
+    r = co.try_local_task("依赖自动安装 projects/auto-dep：is-number")
+    assert r and r.get("ok"), r
+    assert r.get("detail") == "dependency_auto_installed"
+    assert called["n"] == 1
+    pj = json.loads((proj / "package.json").read_text(encoding="utf-8"))
+    assert pj["dependencies"]["is-number"] == "^2.0.0"
+
+def test_delivery_dependency_suggestions(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setenv("DGTF_WEB_RESEARCH", "1")
+    monkeypatch.setenv("DGTF_DEP_SUGGEST", "1")
+    monkeypatch.setattr(co, "_npm_search", lambda q, size=5: {
+        "ok": True, "objects": [
+            {"name": "react-router-dom", "version": "7.0.0",
+             "license": "MIT", "description": "router"},
+            {"name": "risky", "version": "1.0.0",
+             "license": "GPL-3.0", "description": "x"}]})
+    proj = tmp_path / "projects" / "deps-demo"
+    (proj / "docs").mkdir(parents=True)
+    r = co._delivery_dependency_suggestions(
+        proj, {"spec": "react router ui"}, {"items": []})
+    assert r["ok"] and r["packages"] == 2
+    import json
+    d = json.loads((proj / "docs" / "DEPENDENCY_PROPOSALS.json").read_text(encoding="utf-8"))
+    assert d["proposals"][0]["auto_install_eligible"] is True
+    assert d["proposals"][1]["risk"] == "review"
