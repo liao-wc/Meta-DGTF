@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _mat = _multi_agent_task(t)
+    if _mat is not None:
+        return _mat
     _ent = _engineering_task(t)
     if _ent is not None:
         return _ent
@@ -879,6 +882,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|Agent审计|工具审计|agent\s*audit"
     r"|工具清单|工具注册表|tool\s*catalog"
     r"|工程任务|工程修复|沙箱编程"
+    r"|多智能体|multi[\s-]?agent"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9534,4 +9538,25 @@ def _engineering_task(text, session_id="", test_path=""):
             "answer_short": r.get("answer_short") or "",
             "steps": [{"tool": x.get("tool"), "args": x.get("args")}
                       for x in (r.get("steps") or [])],
+            "answer": str(r.get("answer") or r.get("error") or "")[:8000]}
+
+def _multi_agent_task(text, session_id=""):
+    import re
+    t = str(text or "").strip()
+    m = re.match(r"^(?:多智能体|multi[-\s]?agent)[：:\s]*(.*)$", t, re.S | re.I)
+    if not m:
+        return None
+    q = m.group(1).strip()
+    if not q:
+        return {"ok": False, "backend": "local_agent",
+                "error": "empty_multi_agent_prompt"}
+    try:
+        from . import agent_loop
+        r = agent_loop.multi_agent_run(q)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+    return {"ok": bool(r.get("ok")), "backend": "local_agent",
+            "detail": "multi_agent", "subtask_count": r.get("subtask_count"),
+            "subtasks": r.get("subtasks"),
             "answer": str(r.get("answer") or r.get("error") or "")[:8000]}

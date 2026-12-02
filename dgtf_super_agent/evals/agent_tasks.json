@@ -417,6 +417,14 @@
    "expect": {
     "contains": "Form submitted"
    }
+  },
+  {
+   "id": "multi-agent-58",
+   "category": "multi_agent",
+   "prompt": "多智能体 当前 App 版本和 pending 是多少？",
+   "expect": {
+    "contains": "2.16."
+   }
   }
  ]
 }

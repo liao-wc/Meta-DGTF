@@ -922,6 +922,55 @@ def _verify_answer(question, answer, obs):
         return None
 
 
+
+
+def multi_agent_run(question, max_subtasks=3):
+    q = str(question or "").strip()
+    if not q:
+        return {"ok": False, "adapter": "multi_agent", "error": "empty"}
+    _rid = __import__("time").strftime("%Y%m%d_%H%M%S_ma")
+    _audit("multi_start", _rid, q)
+    plan_prompt = (
+        "你是规划 agent。把问题拆成 1-3 个可独立执行的子任务，"
+        "每个子任务必须能用工具单独完成。只输出 JSON："
+        "{\"subtasks\":[\"子任务1\",\"子任务2\"]}。\n问题：" + q)
+    subtasks = [q]
+    try:
+        content = _llm([{"role": "user", "content": plan_prompt}])
+        plan = json.loads(content)
+        if isinstance(plan.get("subtasks"), list) and plan["subtasks"]:
+            subtasks = [str(x)[:400] for x in plan["subtasks"][:max_subtasks]]
+    except Exception:
+        pass
+    results = []
+    total_steps = 0
+    for st in subtasks:
+        r = run(st, max_steps=4, deadline_s=120)
+        total_steps += len(r.get("steps") or [])
+        results.append({"task": st, "ok": bool(r.get("ok")),
+                        "answer": str(r.get("answer") or r.get("error") or "")[:2000]})
+        _audit("multi_subtask", _rid, q, tool="executor", step=len(results),
+               result={"ok": bool(r.get("ok"))})
+    verify_prompt = (
+        "你是独立验证 agent。根据子任务结果回答问题；"
+        "如果证据不足就说明。只输出 JSON："
+        "{\"ok\":true,\"answer\":\"最终答案\"}。\n问题：" + q +
+        "\n子任务结果：" + json.dumps(results, ensure_ascii=False)[:4000])
+    answer = "\n".join("- " + x["answer"] for x in results)
+    try:
+        content = _llm([{"role": "user", "content": verify_prompt}])
+        v = json.loads(content)
+        if v.get("answer"):
+            answer = str(v["answer"])[:8000]
+            _audit("multi_verified", _rid, q)
+    except Exception:
+        pass
+    return {"ok": True, "adapter": "multi_agent",
+            "answer": answer, "subtasks": results,
+            "subtask_count": len(results), "step_count": total_steps,
+            "run_id": _rid}
+
+
 def list_sessions(limit=10):
     rows = []
     try:
