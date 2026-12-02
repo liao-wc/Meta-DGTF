@@ -1,16 +1,16 @@
 # 生态链路图
 
-生成：2026-12-02T21:22:55
+生成：2026-12-02T21:27:19
 
-- 平衡分：81/100（balanced）
-- 节点：13/16 ok
+- 平衡分：88/100（balanced）
+- 节点：14/16 ok
 - pending：0
 
 | 节点 | 状态 | 详情 |
 |---|---|---|
 | app | ok |  |
 | autonomy | ok | {'pending': 0} |
-| guard | degraded | {'project_ok': True, 'anomalies': ['app_flapping', 'external_automation_action']} |
+| guard | degraded | {'project_ok': True, 'anomalies': ['app_flapping']} |
 | local_llm_05 | ok |  |
 | shim | ok |  |
 | llama35b | ok |  |
@@ -22,8 +22,8 @@
 | delivery | ok | {'packages': 16} |
 | tech_radar | ok | {'radars': 1} |
 | research | ok | {'reports': 1} |
-| traces | ok | {'events': 3} |
-| research_notes | degraded | {'notes': 0} |
+| traces | ok | {'events': 5} |
+| research_notes | ok | {'notes': 2} |
 
 ## 链路
 

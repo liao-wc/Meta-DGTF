@@ -1168,3 +1168,60 @@ def test_ecosystem_repair_task(monkeypatch, tmp_path):
     assert r and r.get("ok")
     assert r.get("actions")
     assert (tmp_path / "docs" / "reports").is_dir()
+
+
+def test_research_answer_task(monkeypatch):
+    monkeypatch.setattr(co, "_tech_search_github",
+                        lambda q, per_page=5, timeout=20: {
+                            "ok": True, "query": q, "items": [
+                                {"repo": "vitejs/vite", "stars": 70000,
+                                 "url": "https://github.com/vitejs/vite",
+                                 "license": "MIT", "pushed_at": "2026-12-01",
+                                 "description": "frontend tooling"}]})
+    monkeypatch.setattr(co, "_research_llm",
+                        lambda q, items, **kw: "建议使用 Vite；参考 https://github.com/vitejs/vite")
+    assert co.can_local_task("研究回答：Vite 适合什么项目")
+    r = co.try_local_task("研究回答：Vite 适合什么项目")
+    assert r and r.get("ok")
+    assert "参考" in r.get("answer", "")
+    assert "vitejs/vite" in r.get("answer", "")
+    assert "Vite 官方文档" in r.get("answer", "")
+    assert co.can_local_task("React 和 Vite 的最佳实践是什么")
+    r2 = co.try_local_task("React 和 Vite 的最佳实践是什么")
+    assert r2 and r2.get("ok")
+
+
+def test_ecosystem_graph_and_brief(tmp_path, monkeypatch):
+    from dgtf_super_agent.src import ecosystem as eco
+    (tmp_path / "dgtf_memory" / "agent_memory").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "agent_memory" / "notes.jsonl").write_text(
+        '{"n":1}\n', encoding="utf-8")
+    (tmp_path / "dgtf_memory" / "autonomy").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "autonomy" / "guard.json").write_text(
+        '{"project_ok": true, "project_anomalies": []}', encoding="utf-8")
+    (tmp_path / "deliveries").mkdir()
+    (tmp_path / "docs" / "reports").mkdir(parents=True)
+    (tmp_path / "docs" / "reports" / "tech_research_x.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "projects" / "p" / "docs").mkdir(parents=True)
+    (tmp_path / "projects" / "p" / "docs" / "TECH_RADAR.json").write_text("{}", encoding="utf-8")
+    def fake_get(url, timeout=2.0):
+        if "autonomy/status" in url:
+            return {"ok": True, "data": {"pending_proposals": 0}}
+        return {"ok": True, "data": {"version": "t"}}
+    g = eco.build_graph(root=tmp_path, http_get=fake_get)
+    assert g["balance"]["critical_ok"] is True
+    assert g["balance"]["score"] >= 70
+    assert (tmp_path / "docs" / "ECOSYSTEM_GRAPH.md").is_file()
+    assert "生态平衡" in eco.brief(tmp_path)
+
+
+def test_ecosystem_task(monkeypatch):
+    from dgtf_super_agent.src import ecosystem as eco
+    monkeypatch.setattr(eco, "build_graph", lambda: {
+        "balance": {"score": 90, "status": "balanced", "nodes_ok": 10,
+                    "nodes_total": 10, "critical_ok": True, "pending": 0,
+                    "guard_ok": True, "anomalies": []},
+        "nodes": []})
+    r = co.try_local_task("生态体检")
+    assert r and r.get("ok")
+    assert "生态体检" in r.get("answer", "")

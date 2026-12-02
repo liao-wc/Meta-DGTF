@@ -183,9 +183,18 @@ def brief(root: Path | None = None) -> str:
         pass
     tail = ""
     if lessons:
-        tail = "；最近交付：" + ", ".join(
+        tail += "；最近交付：" + ", ".join(
             "%s:%s" % (x.get("product"), "PASS" if x.get("ok") else "FAIL")
             for x in lessons)
+    research = []
+    try:
+        rp = root / "dgtf_memory" / "learning" / "research_notes.jsonl"
+        research = [json.loads(x) for x in rp.read_text(encoding="utf-8").splitlines()[-2:] if x.strip()]
+    except Exception:
+        pass
+    if research:
+        tail += "；最近研究：" + ", ".join(
+            str(x.get("question") or "")[:40] for x in research)
     return ("生态平衡 %s/100（%s），节点 %s/%s，pending=%s，anomalies=%s" % (
         b.get("score"), b.get("status"), b.get("nodes_ok"),
         b.get("nodes_total"), b.get("pending"), b.get("anomalies")) + tail)

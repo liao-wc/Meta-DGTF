@@ -6332,7 +6332,7 @@ def _ecosystem_task(text):
             "evidence": "docs/ECOSYSTEM_GRAPH.json",
             "answer": "\n".join(lines)[:4000]}
 
-def _research_llm(question, items):
+def _research_llm(question, items, official=None):
     import json
     from .llm import OpenAICompatibleClient
     ev = "\n".join(
@@ -6345,7 +6345,10 @@ def _research_llm(question, items):
         "要求：\n"
         "1) 区分事实与推断；2) 引用候选 URL；3) 给出选型/风险/下一步；\n"
         "4) 不自动安装依赖；5) 中文简洁回答。\n\n"
-        "问题：" + str(question)[:1200] + "\n\n候选：\n" + ev)
+        "问题：" + str(question)[:1200] + "\n\n候选：\n" + ev +
+        ("\n官方文档：\n" + "\n".join(
+            "- %s %s" % (x["name"], x["url"]) for x in (official or []))
+         if official else ""))
     llm = OpenAICompatibleClient(
         base_url="https://api.deepseek.com/v1", model="deepseek-flash",
         api_key_env="Super_Agent_API_KEY", timeout=90)
@@ -6381,6 +6384,7 @@ def _research_answer_task(text):
     else:
         return None
     r = {"ok": False, "query": "", "items": [], "error": "empty"}
+    official = _official_docs_for(question)
     items = []
     for _q in (_research_query(question), question):
         if not _q:
@@ -6393,7 +6397,7 @@ def _research_answer_task(text):
     answer = ""
     if items:
         try:
-            answer = _research_llm(question, items)
+            answer = _research_llm(question, items, official=official)
         except Exception as exc:
             answer = ""
             lines.append("（LLM 综合不可用：%s，以下为检索证据）" %
@@ -6401,6 +6405,9 @@ def _research_answer_task(text):
         if answer:
             lines.append(answer)
             lines.append("")
+            lines.append("官方文档：")
+            for x in official:
+                lines.append("- [%s](%s)" % (x["name"], x["url"]))
             lines.append("参考：")
             for x in items[:6]:
                 lines.append("- [%s](%s) ★%s %s" % (
@@ -6450,6 +6457,8 @@ def _ecosystem_repair_task(text):
     nodes = g.get("nodes") or []
     anomalies = list(b.get("anomalies") or [])
     actions = []
+    _apply_safe = not bool(re.search(r"只计划|仅计划|plan\s*only|dry[- ]?run", t, re.I))
+    executed = []
     for a in anomalies:
         if a == "app_flapping":
             actions.append({"anomaly": a, "action": "冷却：禁止继续重启，等待窗口收敛",
@@ -6471,6 +6480,50 @@ def _ecosystem_repair_task(text):
                         "action": "人工审核 pending proposals", "safe": False})
     off = [n["id"] for n in nodes if n.get("status") == "off"]
     deg = [n["id"] for n in nodes if n.get("status") == "degraded"]
+    if _apply_safe:
+        _mem = _root() / "dgtf_memory"
+        for _need in ("agent_traces/events.jsonl",
+                      "learning/research_notes.jsonl",
+                      "learning/lessons.jsonl"):
+            _fp = _mem / _need
+            try:
+                _fp.parent.mkdir(parents=True, exist_ok=True)
+                _fp.touch(exist_ok=True)
+                executed.append({"action": "ensure_file", "path": _need})
+            except Exception:
+                pass
+        if any(a in ("app_flapping", "app_cpu_high") for a in anomalies):
+            try:
+                _cp = _mem / "autonomy" / "repair_cooldown.json"
+                _cp.parent.mkdir(parents=True, exist_ok=True)
+                _cp.write_text(json.dumps({
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "reason": "ecosystem_repair",
+                    "no_restart": True}), encoding="utf-8")
+                executed.append({"action": "cooldown_marker",
+                                 "path": "dgtf_memory/autonomy/repair_cooldown.json"})
+            except Exception:
+                pass
+        if "dsh" in off or "dsh_web" in anomalies:
+            try:
+                import ssl as _ssl
+                import urllib.request as _ur
+                _tok = (_mem / ".access_token").read_text(encoding="utf-8").strip()
+                _ctx = _ssl._create_unverified_context()
+                _u = ("https://127.0.0.1:8765/api/dsh/health?deep=1&t=" + _tok)
+                with _ur.urlopen(_u, context=_ctx, timeout=30) as _r:
+                    _d = json.loads(_r.read().decode("utf-8", "replace"))
+                executed.append({"action": "dsh_health_probe",
+                                 "ok": bool(_d.get("ok")),
+                                 "state": _d.get("state")})
+            except Exception as _exc:
+                executed.append({"action": "dsh_health_probe",
+                                 "ok": False, "error": type(_exc).__name__})
+    try:
+        from .ecosystem import build_graph as _bg2
+        after = _bg2()
+    except Exception:
+        after = {}
     ev = _root() / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d_%H%M%S")
@@ -6482,6 +6535,10 @@ def _ecosystem_repair_task(text):
     for a in actions:
         lines.append("- [%s] %s → %s" % (
             "安全" if a["safe"] else "人工", a["anomaly"], a["action"]))
+    if executed:
+        lines += ["", "## 已执行安全动作"]
+        for x in executed:
+            lines.append("- " + json.dumps(x, ensure_ascii=False))
     if not actions:
         lines.append("- 无异常；保持监测。")
     fp.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -6502,6 +6559,32 @@ def _ecosystem_repair_task(text):
         pass
     return {"ok": bool(b.get("critical_ok")),
             "backend": "local_ecosystem", "detail": "ecosystem_repair",
-            "actions": actions, "evidence": str(fp.relative_to(_root())),
+            "actions": actions, "executed": executed,
+            "before": b, "after": (after.get("balance") if after else None),
+            "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines + ["", "证据：" +
                                           str(fp.relative_to(_root()))])[:4000]}
+
+_OFFICIAL_DOCS = {
+    "react": ("React 官方文档", "https://react.dev/learn"),
+    "vite": ("Vite 官方文档", "https://vite.dev/guide/"),
+    "typescript": ("TypeScript 官方文档", "https://www.typescriptlang.org/docs/"),
+    "vitest": ("Vitest 官方文档", "https://vitest.dev/guide/"),
+    "playwright": ("Playwright 官方文档", "https://playwright.dev/docs/intro"),
+    "python": ("Python 官方文档", "https://docs.python.org/3/"),
+    "fastapi": ("FastAPI 官方文档", "https://fastapi.tiangolo.com/"),
+    "sqlite": ("SQLite 官方文档", "https://www.sqlite.org/docs.html"),
+    "docker": ("Docker 官方文档", "https://docs.docker.com/"),
+    "github actions": ("GitHub Actions 文档", "https://docs.github.com/actions"),
+    "nextjs": ("Next.js 官方文档", "https://nextjs.org/docs"),
+    "rust": ("Rust 官方文档", "https://doc.rust-lang.org/book/"),
+}
+
+
+def _official_docs_for(text):
+    low = str(text or "").lower()
+    out = []
+    for key, val in _OFFICIAL_DOCS.items():
+        if key in low:
+            out.append({"name": val[0], "url": val[1]})
+    return out[:5]

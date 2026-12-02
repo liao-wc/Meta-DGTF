@@ -1,17 +1,16 @@
 {
  "schema": "dgtf.ecosystem_graph.v1",
- "generated_at": "2026-12-02T21:22:55",
+ "generated_at": "2026-12-02T21:27:19",
  "balance": {
-  "score": 81,
+  "score": 88,
   "status": "balanced",
-  "nodes_ok": 13,
+  "nodes_ok": 14,
   "nodes_total": 16,
   "critical_ok": true,
   "pending": 0,
   "guard_ok": true,
   "anomalies": [
-   "app_flapping",
-   "external_automation_action"
+   "app_flapping"
   ]
  },
  "nodes": [
@@ -38,8 +37,7 @@
    "detail": {
     "project_ok": true,
     "anomalies": [
-     "app_flapping",
-     "external_automation_action"
+     "app_flapping"
     ]
    },
    "critical": false
@@ -134,16 +132,16 @@
    "label": "Agent traces",
    "status": "ok",
    "detail": {
-    "events": 3
+    "events": 5
    },
    "critical": false
   },
   {
    "id": "research_notes",
    "label": "Research memory notes",
-   "status": "degraded",
+   "status": "ok",
    "detail": {
-    "notes": 0
+    "notes": 2
    },
    "critical": false
   }
