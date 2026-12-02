@@ -1,0 +1,95 @@
+{
+ "schema": "dgtf.vision.tasks.v1",
+ "ts": "2026-12-03T06:06:36",
+ "provider": {
+  "configured": true,
+  "provider": "llama_mtmd",
+  "base_url": "",
+  "model": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "has_key": true
+ },
+ "n": 5,
+ "pass": 5,
+ "rows": [
+  {
+   "task": "read_text",
+   "ok": true,
+   "detail": {
+    "text": "ALPHA BETA 42",
+    "provider": "llama_mtmd",
+    "elapsed_s": 23.7,
+    "ok_api": true
+   }
+  },
+  {
+   "task": "ground_submit",
+   "ok": true,
+   "detail": {
+    "target": "Submit",
+    "bbox": {
+     "x": 116.0,
+     "y": 208.0,
+     "width": 93.0,
+     "height": 23.0
+    },
+    "center": [
+     162.5,
+     219.5
+    ],
+    "expected": [
+     80,
+     180,
+     300,
+     260
+    ],
+    "inside": true,
+    "elapsed_s": 0.2,
+    "provider": "ocr_anchor"
+   }
+  },
+  {
+   "task": "ground_cancel",
+   "ok": true,
+   "detail": {
+    "target": "Cancel",
+    "bbox": {
+     "x": 376.0,
+     "y": 208.0,
+     "width": 85.0,
+     "height": 23.0
+    },
+    "center": [
+     418.5,
+     219.5
+    ],
+    "expected": [
+     340,
+     180,
+     560,
+     260
+    ],
+    "inside": true,
+    "elapsed_s": 0.1,
+    "provider": "ocr_anchor"
+   }
+  },
+  {
+   "task": "buttons_semantics",
+   "ok": true,
+   "detail": {
+    "text": "3 Submit, Cancel, Help",
+    "elapsed_s": 35.8,
+    "provider": "llama_mtmd"
+   }
+  },
+  {
+   "task": "shapes",
+   "ok": true,
+   "detail": {
+    "text": "The image contains two shapes: a red circle on the left and a blue rectangle on the right.",
+    "elapsed_s": 24.0,
+    "provider": "llama_mtmd"
+   }
+  }
+ ]
+}

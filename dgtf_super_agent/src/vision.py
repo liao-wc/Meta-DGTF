@@ -256,7 +256,29 @@ def describe_image(path, prompt="Describe this image."):
             "ocr_fallback": o}
 
 
-def ground_image(path, target):
+def _ocr_ground(path, target):
+    o = ocr_image(path)
+    if not o.get("ok"):
+        return None
+    low = str(target or "").replace(" ", "").lower()
+    for ln in o.get("lines") or []:
+        if low and low in str(ln["text"]).replace(" ", "").lower():
+            r = ln["rect"]
+            return {"ok": True, "provider": "ocr_anchor",
+                    "text": ln["text"], "bbox": r,
+                    "center": [round(float(r.get("x", 0)) +
+                                     float(r.get("width", 0)) / 2, 1),
+                               round(float(r.get("y", 0)) +
+                                     float(r.get("height", 0)) / 2, 1)],
+                    "latency": "fast"}
+    return None
+
+
+def ground_image(path, target, prefer_ocr=True):
+    if prefer_ocr:
+        fast = _ocr_ground(path, target)
+        if fast:
+            return fast
     st = provider_status()
     if st["configured"] and st.get("provider") in (
             "qwen", "openai", "config", "llama_mtmd"):
