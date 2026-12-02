@@ -5043,6 +5043,48 @@ def _autonomous_delivery_task(text: str):
         e2e = _run_e2e()
         quality = _delivery_quality(proj, kind, build, e2e, backend_test)
         q_ok = all(x.get("ok") for x in quality)
+    # task-level re-planning rounds (stateful, bounded)
+    for _rnd in range(2, 4):
+        if q_ok or kind != "web":
+            break
+        _failed_tids = [str(_tid) for _tid in (_state.get("tasks") or {})
+                        if str((_state["tasks"][_tid] or {}).get("status"))
+                        not in ("done",)]
+        if not _failed_tids:
+            break
+        _qerr = "；".join(
+            str(c.get("name")) + ": " + str(c.get("detail") or "")[:700]
+            for c in quality if not c.get("ok"))[:2400]
+        for _tid in _failed_tids[:4]:
+            _st = _state["tasks"][_tid]
+            _st["attempts"] = int(_st.get("attempts") or 0) + 1
+            _st.setdefault("rounds", []).append(
+                {"round": _rnd, "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                 "reason": "quality_replan"})
+            _st["status"] = "replanning"
+            _save_state("replan:%s:%d" % (_tid, _rnd))
+            _gen = _delivery_llm_files(
+                proj, docs, kind, error="第%d轮任务重规划，质量门失败：\n%s" % (_rnd, _qerr),
+                task=str(_st.get("title") or _tid))
+            _ap = _delivery_apply(proj, _gen.get("files") or [], backup)
+            applied_all.extend(_ap)
+            _st["files"] = _ap
+            _st["status"] = "generated" if _ap else "failed"
+            stages.append({"stage": "replan_%s_%d" % (_tid, _rnd),
+                           "ok": bool(_ap), "files": _ap,
+                           "source": _gen.get("source")})
+        build = _safe_engineering_task(
+            '在 ' + rel + ' 目录运行 "pnpm run build"')
+        stages.append({"stage": "rebuild_replan_%d" % _rnd,
+                       "ok": bool(build and build.get("ok")),
+                       "detail": str((build or {}).get("answer") or "")[-700:]})
+        if not (build and build.get("ok")):
+            break
+        e2e = _run_e2e()
+        quality = _delivery_quality(proj, kind, build, e2e, backend_test)
+        q_ok = all(x.get("ok") for x in quality)
+        _state["round"] = _rnd
+        _save_state("round:%d:%s" % (_rnd, "PASS" if q_ok else "FAIL"))
     stages.append({"stage": "quality", "ok": q_ok, "checks": quality})
     # auto acceptance + final gate
     vr = _product_verify_task("验收产品 " + rel)
