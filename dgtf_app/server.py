@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.412"
+APP_VERSION = "2.16.413"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23986,6 +23986,38 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _ppe:
                 return self._json({"ok": False, "error": str(_ppe)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/daily_brief":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_db
+                return self._json(_co_db._sa_daily_brief_task(
+                    "SA 日报") or {"ok": False})
+            except Exception as _dbe:
+                return self._json({"ok": False, "error": str(_dbe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/portfolio":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_pf
+                return self._json(_co_pf._portfolio_task(
+                    "项目组合") or {"ok": False})
+            except Exception as _pfe:
+                return self._json({"ok": False, "error": str(_pfe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/templates":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_tp
+                return self._json(_co_tp._template_index_task(
+                    "模板复用") or {"ok": False})
+            except Exception as _tpe:
+                return self._json({"ok": False, "error": str(_tpe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/proposal_execute":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_pe
+                return self._json(_co_pe._proposal_execute_task(
+                    "提案执行") or {"ok": False})
+            except Exception as _pee:
+                return self._json({"ok": False, "error": str(_pee)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -24022,7 +24054,11 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"relPolicyHist()\">策略审计</button> "
                          "<button onclick=\"relDrill()\">回滚演练</button> "
                          "<button onclick=\"pmem()\">项目记忆</button> "
-                         "<button onclick=\"pprop()\">主动巡检</button>"
+                         "<button onclick=\"pprop()\">主动巡检</button> "
+                         "<button onclick=\"sdaily()\">SA日报</button> "
+                         "<button onclick=\"sport()\">组合健康</button> "
+                         "<button onclick=\"stpl()\">模板复用</button> "
+                         "<button onclick=\"sexec()\">执行低风险提案</button>"
                          "<pre id=\"relout\"></pre>"
                          "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
                          "<pre id=\"projout\"></pre></div>"
@@ -24038,7 +24074,11 @@ class Handler(BaseHTTPRequestHandler):
                          "function relPolicyHist(){fetch('/api/sa/autonomy/self_release_policy_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relTimeline(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const g of (d.groups||[])){h+='<details class=card><summary>v'+g.version+' ('+g.count+')</summary>';for(const x of (g.items||[])){h+=x.ts+' · '+x.action+' · '+(x.ok?'OK':'FAIL')+'<br>'}h+='</details>'}document.getElementById('timeline').innerHTML=h})}"
                          "function pmem(){fetch('/api/sa/autonomy/project_memory'+location.search).then(x=>x.json()).then(d=>{let h='';for(const p of (d.projects||[])){h+=p.name+' ['+p.status+']<br>'}document.getElementById('projout').innerHTML=h})}"
-                         "function pprop(){fetch('/api/sa/autonomy/proactive'+location.search).then(x=>x.json()).then(d=>{let h='';for(const p of (d.proposals||[])){h+='['+p.priority+'] '+p.project+' '+p.reason+'<br>'}document.getElementById('projout').innerHTML=h})}</script>"
+                         "function pprop(){fetch('/api/sa/autonomy/proactive'+location.search).then(x=>x.json()).then(d=>{let h='';for(const p of (d.proposals||[])){h+='['+p.priority+'] '+p.project+' '+p.reason+'<br>'}document.getElementById('projout').innerHTML=h})}"
+                         "function sdaily(){fetch('/api/sa/autonomy/daily_brief'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
+                         "function sport(){fetch('/api/sa/autonomy/portfolio'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.portfolio||d,null,2)})}"
+                         "function stpl(){fetch('/api/sa/autonomy/templates'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.patterns||d,null,2)})}"
+                         "function sexec(){if(!confirm('执行低风险提案？'))return;fetch('/api/sa/autonomy/proposal_execute'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"

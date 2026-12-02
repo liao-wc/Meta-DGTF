@@ -317,6 +317,18 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _sdb = _sa_daily_brief_task(t)
+    if _sdb is not None:
+        return _sdb
+    _pf = _portfolio_task(t)
+    if _pf is not None:
+        return _pf
+    _tpl = _template_index_task(t)
+    if _tpl is not None:
+        return _tpl
+    _pex = _proposal_execute_task(t)
+    if _pex is not None:
+        return _pex
     _pmt = _project_memory_task(t)
     if _pmt is not None:
         return _pmt
@@ -797,6 +809,10 @@ _LOCAL_EXEC_RE = re.compile(
     r"|发布策略历史|策略审计|release\s*policy\s*history"
     r"|项目记忆|项目记忆检索|project\s*memory"
     r"|主动巡检|主动提案|proactive\s*(scan|proposal)"
+    r"|SA\s*日报|今日简报|每日简报|daily\s*brief"
+    r"|项目组合|组合健康|portfolio"
+    r"|模板复用|模板索引|template\s*(reuse|index)"
+    r"|提案执行|执行低风险提案|proposal\s*execute"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
     r"|发布历史|自发布历史|release\s*history"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
@@ -7888,11 +7904,23 @@ def _autonomy_dashboard_task(text):
                            "proactive_proposals.json").read_text(encoding="utf-8"))
     except Exception:
         _ppj = {}
+    try:
+        from . import project_memory as _pm
+        _port = _pm.portfolio(root)
+        _tpl = _pm.template_index(root)
+    except Exception:
+        _port, _tpl = {}, {}
     out = {"schema": "dgtf.autonomy.dashboard.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "policy": pol,
            "project_memory": {"count": len(_pmj.get("projects") or []),
                               "projects": (_pmj.get("projects") or [])[:8]},
+           "portfolio": {"overall": _port.get("overall"),
+                         "count": _port.get("count"),
+                         "completed": _port.get("completed"),
+                         "failed": _port.get("failed"),
+                         "attention": (_port.get("attention") or [])[:6]},
+           "templates": _tpl.get("patterns") or [],
            "proactive": {"count": _ppj.get("count", 0),
                          "proposals": (_ppj.get("proposals") or [])[:8]},
            "decision_events": events,
@@ -8688,3 +8716,140 @@ def _proactive_scan_task(text):
             "detail": "proactive_scan", "count": r.get("count"),
             "proposals": r.get("proposals") or [],
             "answer": "\n".join(lines)[:5000]}
+
+def _portfolio_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"项目组合|组合健康|portfolio", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        d = _pm.portfolio(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_portfolio",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    return {"ok": True, "backend": "local_portfolio",
+            "detail": "portfolio", "portfolio": d,
+            "answer": ("项目组合健康分 %.1f / %d 项目；完成 %d，失败 %d\n" % (
+                d.get("overall", 0), d.get("count", 0),
+                d.get("completed", 0), d.get("failed", 0)) +
+                "\n".join("- %s %.1f %s" % (x["project"], x["score"],
+                                             ",".join(x.get("reasons") or []))
+                          for x in (d.get("attention") or [])[:10]))}
+
+
+def _template_index_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"模板复用|模板索引|template\s*(reuse|index)", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        d = _pm.template_index(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_templates",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    return {"ok": True, "backend": "local_templates",
+            "detail": "template_index", "patterns": d.get("patterns") or [],
+            "answer": ("模板复用索引：\n" + "\n".join(
+                "- %s ×%d：%s" % (x["pattern"], x["count"], x["reuse"])
+                for x in (d.get("patterns") or [])))}
+
+
+def _sa_daily_brief_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"SA\s*日报|今日简报|daily\s*brief|每日简报", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        pm = _pm.portfolio(_root())
+        pp = _pm.proactive_scan(_root())
+        ti = _pm.template_index(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_brief",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    rel = {}
+    try:
+        rel = json.loads((_root() / "dgtf_memory" / "autonomy" /
+                          "self_release_state.json").read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    eco = {}
+    try:
+        eco = json.loads((_root() / "docs" / "ECOSYSTEM_GRAPH.json").read_text(
+            encoding="utf-8"))
+    except Exception:
+        pass
+    bal = eco.get("balance") or {}
+    lines = ["# SA 日报 " + time.strftime("%Y-%m-%d"), "",
+             "## 组合", "- 健康分：%s / %d 项目" % (
+                 pm.get("overall"), pm.get("count")),
+             "- 完成：%s，失败：%s" % (pm.get("completed"), pm.get("failed")),
+             "", "## 需要关注"]
+    for x in (pm.get("attention") or [])[:8]:
+        lines.append("- %s %.1f %s" % (x["project"], x["score"],
+                                        x.get("reasons")))
+    lines += ["", "## 主动提案"]
+    for x in (pp.get("proposals") or [])[:10]:
+        lines.append("- [%s] %s：%s" % (x.get("priority"), x.get("project"),
+                                        x.get("reason")))
+    lines += ["", "## 自发布", "- 最近：%s %s" % (
+        rel.get("last_result"), rel.get("last_target")),
+              "", "## 生态", "- 状态：%s 分数：%s" % (
+                  bal.get("status"), bal.get("score")),
+              "", "## 模板复用"]
+    for x in (ti.get("patterns") or []):
+        lines.append("- %s ×%d" % (x["pattern"], x["count"]))
+    md = "\n".join(lines) + "\n"
+    fp = _root() / "docs" / "reports" / ("sa_daily_" + time.strftime("%Y%m%d") + ".md")
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    fp.write_text(md, encoding="utf-8")
+    return {"ok": True, "backend": "local_brief", "detail": "sa_daily_brief",
+            "portfolio": pm, "proposals": pp.get("proposals") or [],
+            "evidence": str(fp.relative_to(_root())),
+            "answer": md[:5000]}
+
+
+def _proposal_execute_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"提案执行|执行低风险提案|proposal\s*execute", t, re.I):
+        return None
+    fp = _root() / "dgtf_memory" / "autonomy" / "proactive_proposals.json"
+    try:
+        d = json.loads(fp.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "backend": "local_proposals",
+                "error": "proposals_missing"}
+    allow = ("生态修复", "冷静期扫描", "生态体检")
+    executed = []
+    skipped = []
+    for p in d.get("proposals") or []:
+        act = str(p.get("action") or "")
+        if p.get("executed"):
+            continue
+        cmd = next((x for x in allow if act.startswith(x)), "")
+        if not cmd:
+            skipped.append({"project": p.get("project"), "action": act})
+            continue
+        try:
+            r = try_local_task(cmd)
+            p["executed"] = bool(r and r.get("ok"))
+            p["executed_at"] = __import__("time").strftime("%Y-%m-%dT%H:%M:%S")
+            executed.append({"command": cmd, "ok": p["executed"]})
+        except Exception as exc:
+            executed.append({"command": cmd, "ok": False,
+                             "error": str(exc)[:200]})
+    fp.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    _autonomy_audit(None, "proposal_execute",
+                    {"executed": executed, "skipped": len(skipped)})
+    return {"ok": True, "backend": "local_proposals",
+            "detail": "proposal_execute", "executed": executed,
+            "skipped": skipped[:20],
+            "answer": ("低风险提案执行：%d 条执行，%d 条保留人工/待处理" % (
+                len(executed), len(skipped)))}

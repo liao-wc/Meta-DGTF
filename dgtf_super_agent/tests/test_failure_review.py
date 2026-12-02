@@ -428,3 +428,33 @@ def test_project_memory_and_proactive(tmp_path, monkeypatch):
     assert p and p.get("ok")
     kinds = {x["kind"] for x in (p.get("proposals") or [])}
     assert "baseline_missing" in kinds
+
+def test_portfolio_template_daily_and_proposal_exec(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    auto = tmp_path / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True)
+    (auto / "proactive_proposals.json").write_text(json.dumps({
+        "proposals": [
+            {"priority": "P1", "kind": "ecosystem_degraded", "project": "-",
+             "action": "生态修复", "reason": "x"},
+            {"priority": "P2", "kind": "baseline_missing", "project": "p",
+             "action": "确认基线 p", "reason": "y"}]}), encoding="utf-8")
+    p = co.try_local_task("项目组合")
+    assert p and p.get("ok") and "portfolio" in p
+    t = co.try_local_task("模板复用")
+    assert t and t.get("ok")
+    b = co.try_local_task("SA 日报")
+    assert b and b.get("ok") and (tmp_path / "docs" / "reports").is_dir()
+    (auto / "proactive_proposals.json").write_text(json.dumps({
+        "proposals": [
+            {"priority": "P1", "kind": "ecosystem_degraded", "project": "-",
+             "action": "生态修复", "reason": "x"},
+            {"priority": "P2", "kind": "baseline_missing", "project": "p",
+             "action": "确认基线 p", "reason": "y"}]}), encoding="utf-8")
+    monkeypatch.setattr(co, "try_local_task",
+                        lambda s: {"ok": True, "detail": s})
+    e = co._proposal_execute_task("提案执行")
+    assert e and e.get("ok")
+    assert len(e.get("executed") or []) == 1
+    assert len(e.get("skipped") or []) == 1

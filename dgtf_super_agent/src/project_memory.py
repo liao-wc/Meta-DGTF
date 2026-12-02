@@ -74,6 +74,11 @@ def index_projects(root):
             if "栈" in line or "stack" in line.lower():
                 stack = line.strip()[:160]
                 break
+        _low = spec.lower()
+        if "react" in _low or "vite" in _low:
+            stack = "Vite + React + TypeScript"
+        elif "python" in _low:
+            stack = "Python stdlib API + SQLite"
         status = "unknown"
         if counts.get("failed"):
             status = "failed"
@@ -197,6 +202,86 @@ def proactive_scan(root):
            "count": len(props), "proposals": props[:100]}
     try:
         fp = root / "dgtf_memory" / "autonomy" / "proactive_proposals.json"
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+    except Exception:
+        pass
+    return out
+
+
+def portfolio(root):
+    idx = index_projects(root)
+    rows = []
+    total = 0.0
+    for p in idx.get("projects") or []:
+        score = 100.0
+        reasons = []
+        t = p.get("tasks") or {}
+        if t.get("failed"):
+            score -= 20
+            reasons.append("failed_tasks")
+        if not p.get("baseline_approved"):
+            score -= 15
+            reasons.append("baseline_missing")
+        if p.get("status") == "completed" and not p.get("final_signed"):
+            score -= 10
+            reasons.append("unsigned")
+        if p.get("stale_days") is not None and p["stale_days"] > 7 \
+                and p.get("status") != "completed":
+            score -= min(20, 5 + p["stale_days"])
+            reasons.append("stale")
+        if p.get("has_web_research"):
+            score += 3
+        score = max(0.0, min(100.0, score))
+        total += score
+        rows.append({"project": p["name"], "status": p["status"],
+                     "score": round(score, 1), "reasons": reasons,
+                     "signed": p.get("final_signed"),
+                     "stale_days": p.get("stale_days")})
+    rows.sort(key=lambda x: (x["score"], x.get("stale_days") or 0))
+    overall = round(total / max(1, len(rows)), 1)
+    out = {"schema": "dgtf.project_portfolio.v1",
+           "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "overall": overall, "count": len(rows),
+           "completed": sum(1 for x in rows if x["status"] == "completed"),
+           "failed": sum(1 for x in rows if x["status"] == "failed"),
+           "attention": [x for x in rows if x["score"] < 80][:10],
+           "projects": rows[:50]}
+    try:
+        fp = Path(root) / "dgtf_memory" / "project_portfolio.json"
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+    except Exception:
+        pass
+    return out
+
+
+def template_index(root):
+    idx = index_projects(root)
+    groups = {}
+    for p in idx.get("projects") or []:
+        stack = str(p.get("stack") or "").strip() or "unknown"
+        key = "vite-react-ts" if ("react" in stack.lower() or "vite" in stack.lower()) \
+            else ("python-api" if "python" in stack.lower() else "other")
+        groups.setdefault(key, []).append(p["name"])
+    patterns = []
+    for k, names in groups.items():
+        patterns.append({"pattern": k, "count": len(names),
+                         "projects": names[:10],
+                         "reuse": ("Vite+React+TS 脚手架、Vitest、质量门模板"
+                                   if k == "vite-react-ts" else
+                                   ("Python stdlib API + SQLite 模板"
+                                    if k == "python-api" else "通用文档/交付模板"))})
+    out = {"schema": "dgtf.templates.v1",
+           "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "patterns": patterns,
+           "shared_docs": ["docs/PRODUCT_SPEC.md", "docs/TASKS.json",
+                           "docs/ACCEPTANCE.json", "docs/TECH_BRIEF.md",
+                           "docs/WEB_RESEARCH.md", "manifest.json"]}
+    try:
+        fp = Path(root) / "dgtf_memory" / "templates.json"
         fp.parent.mkdir(parents=True, exist_ok=True)
         fp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
                       encoding="utf-8")
