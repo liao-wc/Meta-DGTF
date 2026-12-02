@@ -67,6 +67,53 @@ def _hist_save(sid, question, answer, tools):
 
 
 
+
+
+AUDIT_DIR = ROOT / "dgtf_memory" / "agent_loop"
+AUDIT = AUDIT_DIR / "audit.jsonl"
+
+
+def _safe_args(args):
+    out = {}
+    for k, v in (args or {}).items():
+        ks = str(k).lower()
+        if any(x in ks for x in ("key", "token", "password", "secret")):
+            out[k] = "***"
+        else:
+            out[k] = str(v)[:300]
+    return out
+
+
+def _audit(event, run_id, question, tool="", args=None, result=None,
+           step=0):
+    try:
+        AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+        row = {"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
+               "event": event, "run_id": run_id,
+               "question": str(question)[:500], "tool": tool,
+               "args": _safe_args(args), "step": int(step),
+               "ok": (result or {}).get("ok") if isinstance(result, dict) else None,
+               "error": str((result or {}).get("error") or "")[:200]
+               if isinstance(result, dict) else ""}
+        with AUDIT.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def list_audit(limit=50):
+    rows = []
+    try:
+        for ln in AUDIT.read_text(encoding="utf-8").splitlines()[-limit:]:
+            try:
+                rows.append(json.loads(ln))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return rows[-limit:]
+
+
 TASK_DIR = ROOT / "dgtf_memory" / "agent_tasks"
 
 
@@ -343,6 +390,9 @@ def run(question, max_steps=5, session_id="", task_id=""):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
+    _rid = __import__("time").strftime("%Y%m%d_%H%M%S_") + str(
+        abs(hash(question)) % 100000)
+    _audit("start", _rid, question, step=0)
     _hist = _hist_load(session_id)
     _fp = ("项目记忆", "主动巡检", "组合健康", "组合趋势", "SA 日报",
            "发布历史", "发布快照", "快照差异", "回滚演练", "自发布状态",
@@ -409,6 +459,8 @@ def run(question, max_steps=5, session_id="", task_id=""):
             _ans = str(action.get("answer") or "")
             _hist_save(session_id, question, _ans,
                        [x.get("tool") for x in obs])
+            _audit("final", _rid, question, step=step + 1,
+                   result={"ok": True})
             if task_id:
                 _task_save(task_id, question, messages, obs, step + 1,
                            "done", session_id, _ans)
@@ -424,6 +476,7 @@ def run(question, max_steps=5, session_id="", task_id=""):
                              "content": "工具不存在，必须从列表选择或 final。"})
             continue
         result = _exec_tool(name, args)
+        _audit("tool", _rid, question, name, args, result, step + 1)
         obs.append({"tool": name, "args": args, "result": result})
         messages.append({"role": "assistant", "content": content})
         messages.append({"role": "user", "content":
@@ -433,6 +486,8 @@ def run(question, max_steps=5, session_id="", task_id=""):
         if task_id:
             _task_save(task_id, question, messages, obs, step + 1,
                        "running", session_id)
+    _audit("max_steps", _rid, question, step=max_steps,
+           result={"ok": False, "error": "max_steps"})
     if task_id:
         _task_save(task_id, question, messages, obs, max_steps,
                    "failed", session_id)

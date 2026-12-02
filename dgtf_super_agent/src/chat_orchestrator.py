@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _aat = _agent_audit_task(t)
+    if _aat is not None:
+        return _aat
     _rst = _routing_stats_task(t)
     if _rst is not None:
         return _rst
@@ -867,6 +870,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|Agent\s*会话|会话记忆|agent\s*sessions"
     r"|长任务|long\s*task"
     r"|路由统计|routing\s*stats|自动路由成功率"
+    r"|Agent审计|工具审计|agent\s*audit"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9411,3 +9415,24 @@ def _routing_stats_task(text):
                        "\n".join("- %s: %d (%.1f%%)" % (k, v, pct[k])
                                  for k, v in sorted(counts.items(),
                                                     key=lambda x: -x[1])))}
+
+def _agent_audit_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"Agent\s*审计|agent\s*audit|工具审计", t, re.I):
+        return None
+    try:
+        from . import agent_loop
+        rows = agent_loop.list_audit(50)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    tools = [x for x in rows if x.get("event") == "tool"]
+    return {"ok": True, "backend": "local_agent",
+            "detail": "agent_audit", "count": len(rows),
+            "tool_calls": len(tools), "rows": rows,
+            "answer": ("Agent 审计 %d 条，工具调用 %d 条\n" % (
+                len(rows), len(tools)) +
+                "\n".join("- %s %s ok=%s" % (x.get("tool"), x.get("error"),
+                                             x.get("ok"))
+                          for x in tools[-10:]))}
