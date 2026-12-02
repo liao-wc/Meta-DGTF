@@ -715,7 +715,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
-    r"|产品迭代|确认迭代|批准迭代"
+    r"|产品迭代|确认迭代|批准迭代|确认修复|批准修复"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
 
@@ -4978,6 +4978,12 @@ def _autonomous_delivery_task(text: str):
         tasks = []
     if not tasks:
         tasks = [{"id": "T0", "title": "实现产品全部核心需求"}]
+    _base_ids = {str(t.get("id") or "?") for t in tasks}
+    tasks = _augment_tasks_from_decisions(tasks, need_backend, _dec)
+    _added = [t for t in tasks if str(t.get("id") or "?") not in _base_ids]
+    if _added:
+        stages.append({"stage": "research_tasks", "ok": True,
+                       "added": [t.get("id") for t in _added]})
     _waves = _task_waves(tasks)
     _state = {"schema": "dgtf.task_state.v1", "product": proj.name,
               "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -6320,7 +6326,7 @@ def _product_iteration_confirm_task(text):
     import re
     import time
     t = str(text or "").strip()
-    if not re.search(r"确认迭代|批准迭代", t):
+    if not re.search(r"确认迭代|批准迭代|确认修复|批准修复", t):
         return None
     mg = re.search(r"\b([0-9a-f]{16})\b", t)
     if not mg:
@@ -6885,3 +6891,30 @@ def _delivery_stack_check(docs):
                             "或扩展模板后再交付。")}
     return {"ok": True, "unsupported": [],
             "supported": ["vite+react+typescript", "python stdlib api"]}
+
+def _augment_tasks_from_decisions(tasks, need_backend, decisions):
+    out = list(tasks or [])
+    existing = []
+    for t in out:
+        try:
+            existing.extend(_task_scope_paths(t))
+        except Exception:
+            pass
+    def has(p):
+        return any(x == p or x.startswith(p.rstrip("/") + "/")
+                   for x in existing)
+    if need_backend and not has("server.py"):
+        out.append({"id": "R1", "title": "补齐后端 API 与集成测试",
+                    "type": "manual", "target": "server.py",
+                    "acceptance": ["A5"], "status": "pending",
+                    "evidence": "", "source": "research_decisions"})
+    if not has("src/App.test.tsx"):
+        out.append({"id": "R2", "title": "补充业务测试与覆盖率",
+                    "type": "manual", "target": "src/App.test.tsx",
+                    "acceptance": ["A5"], "status": "pending",
+                    "evidence": "", "source": "research_decisions"})
+    # 记录决策依据，不改变既有任务
+    for t in out:
+        if t.get("source") == "research_decisions":
+            t["decision"] = "research_decisions"
+    return out

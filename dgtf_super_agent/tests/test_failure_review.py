@@ -76,3 +76,12 @@ def test_delivery_stack_check_gate(tmp_path, monkeypatch):
     (proj / "docs" / "PRODUCT_SPEC.md").write_text("使用 Vue 3 开发", encoding="utf-8")
     r = co.try_local_task("自主交付 projects/vue-demo")
     assert r and r.get("error") == "unsupported_stack"
+
+def test_augment_tasks_from_decisions():
+    base = [{"id": "T1", "title": "核心", "target": "src/App.tsx"}]
+    aug = co._augment_tasks_from_decisions(base, True, {"ok": True})
+    ids = [t["id"] for t in aug]
+    assert "R1" in ids and "R2" in ids
+    web = co._augment_tasks_from_decisions(base, False, {"ok": True})
+    assert "R1" not in [t["id"] for t in web]
+    assert any(t["id"] == "R2" for t in web)
