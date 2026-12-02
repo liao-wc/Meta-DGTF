@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.428"
+APP_VERSION = "2.16.432"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6634,6 +6634,53 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         else:
             _set_phase("remote" if (not _route or _route == "chat")
                        else ("local_tool" if _route == "local_tool" else "dsh"))
+        # ── Agent tool-loop auto-routing (read-only/factual) ──────────
+        try:
+            _alc_path2 = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_loop_auto.json"
+            try:
+                _alc2 = json.loads(_alc_path2.read_text(encoding="utf-8"))
+            except Exception:
+                _alc2 = {}
+            _explicit2 = text.strip().lower().startswith(("/loop", "@loop", "通用代理"))
+            _ro2 = bool(re.search(r"(为什么|是什么|多少|比较|查看|查询|分析|解释|是否|怎么|如何|哪里|哪个|推荐|总结|评估|预测|who|when|what|which|where|how many|how much|capital|born|died|date|year|name)", text, re.I))
+            _rw2 = bool(re.search(r"(写|实现|修改|删除|运行|部署|发布|创建|生成|安装|修复|提交|回滚)", text))
+            _auto_on2 = bool(_alc2.get("enabled")) and bool(_alc2.get("read_only", True))
+            if _explicit2 or (_auto_on2 and _ro2 and not _rw2):
+                _prompt2 = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
+                                  flags=re.I).strip() or text
+                from dgtf_super_agent.src import agent_loop as _al2
+                _ar2 = _al2.run(_prompt2, max_steps=5, session_id=local_sid)
+                if _ar2.get("ok"):
+                    _full2 = str(_ar2.get("answer") or "")
+                    _short2 = str(_ar2.get("answer_short") or "").strip()
+                    final = ((_short2 + "\n\n" + _full2)
+                             if _short2 and _short2 != _full2 else _full2)
+                    status = "done"
+                    last = 0
+                    steps = [{"type": "agent_loop", "tool": x.get("tool"),
+                              "args": x.get("args")}
+                             for x in (_ar2.get("steps") or [])]
+                    try:
+                        def _al_mut2(_e):
+                            _e.update({"final": final, "ts": _time.time(),
+                                       "executor": "agent_loop",
+                                       "steps": steps, "status": status})
+                            _e.pop("progress", None)
+                        _local_history_update(
+                            local_sid,
+                            matcher=lambda e: (str(e.get("status") or "") == "running"
+                                               and _entry_match(e)),
+                            mutator=_al_mut2,
+                            append={"task": text, "final": final,
+                                    "ts": _time.time(), "session_id": local_sid,
+                                    "executor": "agent_loop",
+                                    "steps": steps, "ticket_id": ticket_id,
+                                    "status": status})
+                    except Exception:
+                        pass
+                    return
+        except Exception:
+            pass
         # ── 纯对话直连：remote 主 worker + 本地备份并行 ──────────────
         # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
@@ -6904,7 +6951,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             except Exception:
                 _alc = {}
             _explicit = text.strip().lower().startswith(("/loop", "@loop", "通用代理"))
-            _ro = bool(re.search(r"(为什么|是什么|多少|比较|查看|查询|分析|解释|是否|怎么|如何|哪里|哪个|推荐|总结|评估|预测)", text))
+            _ro = bool(re.search(r"(为什么|是什么|多少|比较|查看|查询|分析|解释|是否|怎么|如何|哪里|哪个|推荐|总结|评估|预测|who|when|what|which|where|how many|how much|capital|born|died|date|year|name)", text, re.I))
             _rw = bool(re.search(r"(写|实现|修改|删除|运行|部署|发布|创建|生成|安装|修复|提交|回滚)", text))
             _auto_on = bool(_alc.get("enabled")) and bool(_alc.get("read_only", True))
             if _explicit or (_auto_on and _ro and not _rw):
@@ -6916,7 +6963,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     _full = str(_ar.get("answer") or "")
                     _short = str(_ar.get("answer_short") or "").strip()
                     final = ((_short + "\n\n" + _full)
-                             if _short and _short not in _full else _full)
+                             if _short and _short != _full else _full)
                     status = "done"
                     last = 0
                     steps = [{"type": "agent_loop",

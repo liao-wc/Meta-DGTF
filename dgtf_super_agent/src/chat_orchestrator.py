@@ -9394,11 +9394,19 @@ def _routing_stats_task(text):
         return {"ok": False, "backend": "local_stats",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
     pct = {k: round(100.0 * v / max(1, total), 1) for k, v in counts.items()}
+    quality = {}
+    for ex, sts in (executor_status or {}).items():
+        tt = sum(int(v) for v in sts.values())
+        done = int((sts or {}).get("done") or 0)
+        err = int((sts or {}).get("error") or 0)
+        quality[ex] = {"total": tt, "done": done, "error": err,
+                       "success_pct": round(100.0 * done / max(1, done + err), 1)}
     return {"ok": True, "backend": "local_stats",
             "detail": "routing_stats", "window_days": 7,
             "total": total, "counts": counts, "pct": pct,
             "status_counts": status_counts,
             "executor_status": executor_status,
+            "quality": quality,
             "answer": ("近 7 天路由统计：总计 %d\n" % total +
                        "\n".join("- %s: %d (%.1f%%)" % (k, v, pct[k])
                                  for k, v in sorted(counts.items(),
