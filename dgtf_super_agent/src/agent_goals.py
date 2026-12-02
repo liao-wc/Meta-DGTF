@@ -63,6 +63,15 @@ def _conn():
         c.execute("ALTER TABLE steps ADD COLUMN verify TEXT DEFAULT ''")
     except Exception:
         pass
+    try:
+        c.execute("ALTER TABLE steps ADD COLUMN approved INTEGER DEFAULT 0")
+    except Exception:
+        pass
+    try:
+        c.execute("ALTER TABLE steps ADD COLUMN approval_required "
+                  "INTEGER DEFAULT 0")
+    except Exception:
+        pass
     return c
 
 
@@ -82,11 +91,19 @@ def create_goal(title, steps=None, notes=""):
             if isinstance(s, dict):
                 text = str(s.get("text") or "")[:300]
                 verify = str(s.get("verify") or "")[:300]
+                need = 1 if (s.get("approval") or s.get("risk") == "high") else 0
             else:
                 text = str(s)[:300]
                 verify = ""
-            c.execute("INSERT INTO steps(goal_id,idx,text,done,verify) "
-                      "VALUES(?,?,?,?,?)", (gid, i, text, 0, verify))
+                need = 0
+            import re as _re
+            if not need and _re.search(
+                    r"(发布|回滚|删除|付款|转账|生产环境|部署|安装|sudo|rm\s+-rf)",
+                    text):
+                need = 1
+            c.execute("INSERT INTO steps(goal_id,idx,text,done,verify,"
+                      "approval_required) VALUES(?,?,?,?,?,?)",
+                      (gid, i, text, 0, verify, need))
         c.commit()
     finally:
         c.close()
@@ -101,10 +118,13 @@ def get_goal(gid):
         if not row:
             return {"ok": False, "error": "goal_not_found"}
         steps = [{"idx": r[0], "text": r[1], "done": bool(r[2]),
-                  "verify": r[3] or ""}
+                  "verify": r[3] or "",
+                  "approval_required": bool(r[4]),
+                  "approved": bool(r[5])}
                  for r in c.execute(
-                     "SELECT idx,text,done,verify FROM steps WHERE goal_id=? "
-                     "ORDER BY idx", (str(gid),)).fetchall()]
+                     "SELECT idx,text,done,verify,approval_required,approved "
+                     "FROM steps WHERE goal_id=? ORDER BY idx",
+                     (str(gid),)).fetchall()]
     finally:
         c.close()
     return {"ok": True, "goal": {"id": row[0], "title": row[1],
@@ -154,6 +174,28 @@ def update_goal(gid, status="", step=None, note=""):
     return get_goal(gid)
 
 
+
+
+def approve_step(gid, idx=None):
+    g = get_goal(gid)
+    if not g.get("ok"):
+        return g
+    c = _conn()
+    try:
+        if idx is None:
+            c.execute("UPDATE steps SET approved=1 WHERE goal_id=?",
+                      (str(gid),))
+        else:
+            c.execute("UPDATE steps SET approved=1 WHERE goal_id=? AND idx=?",
+                      (str(gid), int(idx)))
+        c.execute("UPDATE goals SET status='active',updated=? WHERE id=?",
+                  (time.strftime("%Y-%m-%dT%H:%M:%S"), str(gid)))
+        c.commit()
+    finally:
+        c.close()
+    return get_goal(gid)
+
+
 def claim_goal(gid):
     gid = str(gid or "")
     c = _conn()
@@ -187,6 +229,12 @@ def run_goal_loop(gid="", max_steps=5, retry=1):
     runs = []
     steps = [s for s in g["goal"]["steps"] if not s["done"]]
     for st in steps[:max(1, int(max_steps))]:
+        if st.get("approval_required") and not st.get("approved"):
+            update_goal(gid, status="awaiting_approval",
+                        note="step %s requires human approval" % st["idx"])
+            return {"ok": False, "error": "awaiting_approval",
+                    "goal": get_goal(gid)["goal"], "runs": [],
+                    "detail": "human_approval_required"}
         attempts = 0
         r = {"ok": False, "error": "not_run"}
         q = st["text"]
