@@ -62,16 +62,147 @@ def _resolve_bing(u):
     return u
 
 
+def _load_env_key(name):
+    try:
+        p = ROOT / ".env"
+        for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.startswith(name + "="):
+                return ln.split("=", 1)[1].strip().strip('"').strip("'")
+    except Exception:
+        pass
+    import os as _os
+    return str(_os.environ.get(name) or "")
+
+
+def _norm_results(items):
+    out = []
+    for x in items or []:
+        u = str(x.get("url") or x.get("link") or "")
+        t = str(x.get("title") or "")
+        sn = str(x.get("content") or x.get("snippet") or
+                 x.get("description") or "")
+        if u.startswith("http") and t:
+            out.append({"title": t[:220], "url": u,
+                        "snippet": sn[:600]})
+    return out
+
+
+def _deepseek_search(q, limit, timeout):
+    key = _load_env_key("DGTF_API_KEY") or _load_env_key("DEEPSEEK_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"query": str(q)[:128],
+                       "count": max(1, min(limit, 10)),
+                       "need_content": False}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.deepseek.com/v1/tools/search", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    out = []
+    for x in (d.get("results") or []):
+        u = str(x.get("url") or "")
+        t = str(x.get("title") or "")
+        sn = str(x.get("summary") or x.get("content") or "")
+        if u.startswith("http") and t:
+            out.append({"title": t[:220], "url": u,
+                        "snippet": sn[:600],
+                        "date": str(x.get("date") or x.get("published") or "")[:40],
+                        "authority": x.get("authority") or 0})
+    return {"ok": bool(out), "engine": "deepseek_search", "query": q,
+            "results": out}
+
+
+def _tavily_search(q, limit, timeout):
+    key = _load_env_key("TAVILY_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"api_key": key, "query": q,
+                       "search_depth": "advanced",
+                       "max_results": max(1, min(limit, 10)),
+                       "include_answer": True}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.tavily.com/search", data=body,
+        headers={"Content-Type": "application/json",
+                 "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    res = _norm_results(d.get("results") or [])
+    return {"ok": bool(res), "engine": "tavily", "query": q,
+            "results": res, "answer": str(d.get("answer") or "")[:1500]}
+
+
+def _brave_search(q, limit, timeout):
+    key = _load_env_key("BRAVE_API_KEY")
+    if not key:
+        return None
+    u = ("https://api.search.brave.com/res/v1/web/search?q=" +
+         urllib.parse.quote(q) + "&count=" + str(limit))
+    req = urllib.request.Request(u, headers={
+        "Accept": "application/json", "X-Subscription-Token": key,
+        "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    raw = ((d.get("web") or {}).get("results") or [])
+    return {"ok": bool(raw), "engine": "brave", "query": q,
+            "results": _norm_results(raw)}
+
+
+def _serper_search(q, limit, timeout):
+    key = _load_env_key("SERPER_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"q": q, "num": max(1, min(limit, 10))}).encode()
+    req = urllib.request.Request(
+        "https://google.serper.dev/search", data=body,
+        headers={"Content-Type": "application/json",
+                 "X-API-KEY": key, "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    return {"ok": bool(d.get("organic")), "engine": "serper_google",
+            "query": q, "results": _norm_results(d.get("organic") or [])}
+
+
+def _google_cse_search(q, limit, timeout):
+    key = _load_env_key("GOOGLE_API_KEY")
+    cx = _load_env_key("GOOGLE_CSE_ID")
+    if not key or not cx:
+        return None
+    u = ("https://www.googleapis.com/customsearch/v1?key=" +
+         urllib.parse.quote(key) + "&cx=" + urllib.parse.quote(cx) +
+         "&q=" + urllib.parse.quote(q) + "&num=" + str(max(1, min(limit, 10))))
+    req = urllib.request.Request(u, headers={"User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    return {"ok": bool(d.get("items")), "engine": "google_cse",
+            "query": q, "results": _norm_results(d.get("items") or [])}
+
+
 def web_search(query, limit=6, timeout=20, use_cache=True):
     q = str(query or "").strip()
     if not q:
         return {"ok": False, "error": "empty_query", "results": []}
-    ck = "bing|%s|%s" % (q, limit)
+    ck = "webv2|%s|%s" % (q, limit)
     if use_cache:
         c = _cache_get(ck)
         if isinstance(c, dict):
             c["cached"] = True
             return c
+    errors = []
+    for fn in (_deepseek_search, _tavily_search, _brave_search, _serper_search,
+               _google_cse_search):
+        try:
+            r = fn(q, limit, timeout)
+            if r and r.get("results"):
+                r["cached"] = False
+                _cache_put(ck, r)
+                return r
+            if r is not None and not r.get("results"):
+                errors.append(fn.__name__ + ":empty")
+        except Exception as exc:
+            errors.append(fn.__name__ + ":" + type(exc).__name__)
     url = ("https://www.bing.com/search?q=" + urllib.parse.quote(q) +
            "&count=" + str(max(1, min(limit * 2, 20))) + "&setlang=en&cc=US")
     try:
@@ -93,14 +224,15 @@ def web_search(query, limit=6, timeout=20, use_cache=True):
                         "snippet": snippet[:500]})
             if len(out) >= limit:
                 break
-        res = {"ok": bool(out), "engine": "bing", "query": q,
-               "results": out, "cached": False}
+        res = {"ok": bool(out), "engine": "bing_html", "query": q,
+               "results": out, "cached": False, "provider_errors": errors[:4]}
         if out:
             _cache_put(ck, res)
         return res
     except Exception as exc:
-        return {"ok": False, "engine": "bing", "query": q, "results": [],
-                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+        return {"ok": False, "engine": "none", "query": q, "results": [],
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160]),
+                "provider_errors": errors[:4]}
 
 
 class _TextParser(HTMLParser):
