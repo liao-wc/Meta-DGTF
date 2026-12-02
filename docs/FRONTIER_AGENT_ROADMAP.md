@@ -3,18 +3,18 @@
 ## 当前能力
 
 ```text
+P1 全量 runner：checkpoint/resume/balance-gate（未跑全量）
 工具 32
-浏览器 9/9（含 OCR 坐标点击）
-结构化重构 10/10 + requests 4/4
-多智能体 planner/executor/verifier：1/1
+浏览器 9/9、结构化重构 10/10、真实仓库 4/4
+多智能体 1/1
 内部 54 任务：98.1%
 官方口径 n=370：49.5%（CI 44.4–54.5）
-App 2.16.455，health=[]，pending=0，余额 ¥7.53
+App 2.16.455，health=[]，pending=0，余额 ¥7.35
 ```
 
 ## 下一步
 
+- P1：按预算分批跑全量；
 - P5：长期目标/任务板；
 - P4：VLM grounding；
-- P3：OSWorld 桌面；
-- P1：官方 benchmark 全量。
+- P3：桌面操作。
