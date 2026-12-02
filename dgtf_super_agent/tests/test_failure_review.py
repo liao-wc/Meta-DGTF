@@ -354,3 +354,20 @@ def test_self_release_rollback_request(tmp_path, monkeypatch):
                      "self_release_request.json").read_text(encoding="utf-8"))
     assert req["action"] == "rollback"
     assert req["snapshot"] == "20261202_230517"
+
+def test_release_snapshots_task(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    snap = tmp_path / "dgtf_memory" / "autonomy" / "release_snapshots" / "20261202_230900"
+    (snap / "dgtf_app").mkdir(parents=True)
+    (snap / "MANIFEST.json").write_text('{"files": ["a"]}', encoding="utf-8")
+    (snap / "dgtf_app" / "server.py").write_text(
+        'APP_VERSION = "2.16.405"\n', encoding="utf-8")
+    (tmp_path / "dgtf_app").mkdir()
+    (tmp_path / "dgtf_app" / "server.py").write_text(
+        'APP_VERSION = "2.16.406"\n', encoding="utf-8")
+    r = co.try_local_task("发布快照")
+    assert r and r.get("ok")
+    assert r["current"] == "2.16.406"
+    assert r["snapshots"][0]["snapshot"] == "20261202_230900"
+    assert r["snapshots"][0]["version"] == "2.16.405"

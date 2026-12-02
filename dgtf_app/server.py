@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.406"
+APP_VERSION = "2.16.407"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23900,12 +23900,25 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_sb
             _q = _pq_sb(urlparse(self.path).query)
             _snap = (_q.get("snapshot") or [""])[0]
+            _confirm = (_q.get("confirm") or [""])[0]
+            if _confirm != "yes":
+                return self._json({"ok": False,
+                                   "error": "confirm_required"},
+                                  400)
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_sb
                 return self._json(_co_sb._self_release_rollback_task(
                     "回滚自发布 " + _snap) or {"ok": False})
             except Exception as _sbe:
                 return self._json({"ok": False, "error": str(_sbe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/self_release_snapshots":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_sn
+                return self._json(_co_sn._self_release_snapshots_task(
+                    "发布快照") or {"ok": False})
+            except Exception as _sne:
+                return self._json({"ok": False, "error": str(_sne)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:
@@ -23933,11 +23946,14 @@ class Handler(BaseHTTPRequestHandler):
                          "<input id=\"relreason\" placeholder=\"发布原因\" style=\"padding:6px;border-radius:6px\"> "
                          "<button onclick=\"relReq()\">排队发布</button> "
                          "<button onclick=\"relStatus()\">刷新状态</button> "
+                         "<button onclick=\"relSnaps()\">快照列表</button> "
                          "<button onclick=\"relRollback()\">回滚上一版本</button>"
                          "<pre id=\"relout\"></pre></div>"
                          "<script>function relReq(){const v=document.getElementById('relver').value.trim();const r=document.getElementById('relreason').value.trim();fetch('/api/sa/autonomy/self_release_request?version='+encodeURIComponent(v)+'&reason='+encodeURIComponent(r)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relStatus(){fetch('/api/sa/autonomy/self_release_status'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
-                         "function relRollback(){fetch('/api/sa/autonomy/self_release_rollback'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}</script>"
+                         "function relRollback(){if(!confirm('确认回滚到上一快照？'))return;fetch('/api/sa/autonomy/self_release_rollback?confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relSnaps(){fetch('/api/sa/autonomy/self_release_snapshots'+location.search).then(x=>x.json()).then(d=>{let h='';for(const s of (d.snapshots||[])){h+=s.snapshot+' v'+s.version+'<br>'}document.getElementById('snaps').innerHTML=h})}</script>"
+                         "<div id=\"snaps\"></div>"
                          "<div id=\"cards\" class=\"grid\"></div><h2>最近决策</h2><pre id=\"recent\"></pre>"
                          "<p><a style=\"color:#60a5fa\" href=\"/\">返回 App</a></p></div>"
                          "<script>const q=location.search;fetch(\"/api/sa/autonomy/dashboard\"+q)"

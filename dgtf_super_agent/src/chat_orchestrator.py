@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _snl = _self_release_snapshots_task(t)
+    if _snl is not None:
+        return _snl
     _srb = _self_release_rollback_task(t)
     if _srb is not None:
         return _srb
@@ -767,6 +770,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|高风险沙箱|高风险复核|双重复核|high\s*risk\s*(sandbox|review)"
     r"|自发布请求|自动发布|self\s*release"
     r"|回滚自发布|回滚上一版本|rollback\s*release"
+    r"|发布快照|快照列表|release\s*snapshots"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
@@ -7682,6 +7686,7 @@ def _autonomy_policy():
     base = {"schema": "dgtf.autonomy.policy.v1", "mode": "supervised",
             "allow_auto_baseline": False, "allow_auto_final_signoff": False,
             "max_risk": "low", "cooling_hours": 24,
+            "allow_self_release": True, "self_release_cooldown_s": 1800,
             "forbidden": ["external_publish", "cloud_deploy", "destructive"]}
     try:
         if p.is_file():
@@ -7823,6 +7828,28 @@ def _autonomy_dashboard_task(text):
                                 "reason": g.get("revoked_reason")})
     except Exception:
         pass
+    ad = root / "dgtf_memory" / "autonomy"
+    def _rj(n):
+        try:
+            return json.loads((ad / n).read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    release_state = _rj("self_release_state.json")
+    release_hb = _rj("release_guard_heartbeat.json")
+    notifications = []
+    try:
+        notifications = [json.loads(x) for x in
+                         (ad / "notifications.jsonl").read_text(
+                             encoding="utf-8").splitlines()[-30:] if x.strip()]
+    except Exception:
+        pass
+    snapshots = []
+    try:
+        snapshots = [x.name for x in
+                     sorted((ad / "release_snapshots").glob("*"), reverse=True)
+                     if x.is_dir()][:10]
+    except Exception:
+        pass
     out = {"schema": "dgtf.autonomy.dashboard.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "policy": pol,
@@ -7830,7 +7857,11 @@ def _autonomy_dashboard_task(text):
            "auto_baselines": auto_base[-20:],
            "auto_signed": auto_signed[-20:],
            "revoked": revoked[-20:],
-           "recent_decisions": decisions[-10:]}
+           "recent_decisions": decisions[-10:],
+           "self_release": {"state": release_state,
+                            "heartbeat": release_hb,
+                            "snapshots": snapshots},
+           "release_notifications": notifications[-10:]}
     ev = root / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
     fp = ev / ("autonomy_dashboard_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
@@ -8270,3 +8301,48 @@ def _self_release_rollback_task(text):
             "available": snaps[-8:],
             "answer": ("已提交回滚请求：快照 " + tag +
                        "\n守护将恢复快照→重启→健康验证；失败保留现场。")}
+
+def _self_release_snapshots_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"发布快照|快照列表|release\s*snapshots", t, re.I):
+        return None
+    d = _root() / "dgtf_memory" / "autonomy" / "release_snapshots"
+    items = []
+    try:
+        for p in sorted(d.glob("*"), reverse=True):
+            if not p.is_dir() or not (p / "MANIFEST.json").is_file():
+                continue
+            try:
+                m = json.loads((p / "MANIFEST.json").read_text(encoding="utf-8"))
+            except Exception:
+                m = {}
+            ver = ""
+            try:
+                s = (p / "dgtf_app" / "server.py").read_text(encoding="utf-8")
+                mm = re.search(r'APP_VERSION\s*=\s*"([0-9.]+)"', s)
+                ver = mm.group(1) if mm else ""
+            except Exception:
+                pass
+            items.append({"snapshot": p.name, "version": ver,
+                          "files": len(m.get("files") or [])})
+            if len(items) >= 30:
+                break
+    except Exception:
+        pass
+    cur = ""
+    try:
+        s = (_root() / "dgtf_app" / "server.py").read_text(encoding="utf-8")
+        mm = re.search(r'APP_VERSION\s*=\s*"([0-9.]+)"', s)
+        cur = mm.group(1) if mm else ""
+    except Exception:
+        pass
+    return {"ok": True, "backend": "local_release",
+            "detail": "release_snapshots", "current": cur,
+            "snapshots": items,
+            "answer": ("发布快照 " + str(len(items)) + " 个；当前 " + cur +
+                       "\n" + "\n".join(
+                           "- %s v%s files=%s" % (x["snapshot"], x["version"],
+                                                  x["files"])
+                           for x in items[:8]))}

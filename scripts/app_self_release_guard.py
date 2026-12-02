@@ -51,6 +51,18 @@ def _write_json(p, obj):
                        encoding="utf-8")
 
 
+def _notify(kind, data=None):
+    try:
+        AUTO.mkdir(parents=True, exist_ok=True)
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "kind": kind, "data": data or {},
+               "unread": True}
+        with (AUTO / "notifications.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def _audit(event, data=None):
     try:
         AUTO.mkdir(parents=True, exist_ok=True)
@@ -436,6 +448,13 @@ def run_once(root=None):
         st["last_error"] = out.get("error") or ""
         st["last_finished_ts"] = time.time()
         _write_json(STATE, st)
+        _notify("self_release_success" if out.get("ok") else
+                "self_release_failed",
+                {"action": req.get("action") or "release",
+                 "target": out.get("target") or req.get("version") or "",
+                 "snapshot": out.get("snapshot") or req.get("snapshot") or "",
+                 "error": out.get("error") or "",
+                 "detail": str(out.get("detail") or "")[:600]})
         if out.get("ok"):
             _act = str(req.get("action") or "release")
             req["status"] = ("rolled_back" if _act == "rollback"
