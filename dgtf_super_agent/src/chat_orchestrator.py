@@ -9511,7 +9511,8 @@ def _engineering_task(text, session_id="", test_path="", max_steps=16):
     q = prompt
     if test_path:
         q += ("\n目标测试文件：" + test_path +
-              "。只以该测试为准，改动后运行它，必须通过。")
+              "。只以该测试为准，改动后运行它，必须通过。"
+              "\n必须实际调用工具读取/修改/运行测试；不要只回复方案。")
     try:
         r = agent_loop.run(q, max_steps=int(max_steps or 16),
                            session_id=session_id, deadline_s=240)

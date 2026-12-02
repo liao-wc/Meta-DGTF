@@ -1,0 +1,75 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T07:06:12",
+ "repo": "psf/requests v2.32.3",
+ "n": 6,
+ "pass": 6,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 26.8,
+   "answer": "已完成三文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/slug.py`：`slugify(text)` 小写、空白转连字符、去首尾连字符。\n2. `src/requests/utils.py`：导入 `slugify`，新增 `build_url_slug(base, text)` 返回 `base + slugify(text)`。\n3. `src/requests/api.py`：导入 `slugify`，新增 `slug_url(url)`，用 `rpartition('/')` 取最后一段 slug 化后拼回。\n\n测试 `dgtf_memory/evals/work/test_multifile_new.py` 运行结果：returncode 0，1 passed。"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 20.5,
+   "answer": "重命名已完成，目标测试通过（1 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`def normalize_name(text)` → `def slug_name(text)`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import slug_name`，调用改为 `return slug_name(value)`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import slug_name`，调用改为 `return slug_name(value)`。\n\n测试：`dgtf_memory/evals/work/test_multifile_rename.py` 运行结果 `1 passed`（returncode 0）。"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 21.3,
+   "answer": "已完成四文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 src/requests/tokenize.py：split_tokens(text) 按逗号/空白分割、转小写、去空项。\n2. src/requests/utils.py 追加 normalize_tokens(text)：用 split_tokens 以逗号拼接。\n3. src/requests/api.py 追加 token_count(text)：返回 token 数。\n4. src/requests/compat.py 追加 is_tokenized(text)：含逗号返回 True。\n\n测试：dgtf_memory/evals/work/test_multifile_four.py → 1 passed。"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 19.8,
+   "answer": "已修复并验证通过。\n\n- 修改：dgtf_memory/evals/work/repo_multifile_bugfix/src/requests/urlutil.py 中的 join_parts，改为 `str(a).strip() + '/' + str(b).strip()`，确保两部分之间有 '/' 分隔符。\n- 调用检查：src/requests/utils.py 的 path_join 与 src/requests/api.py 的 url_join 均直接委托 join_parts，无需改动，行为随之正确。\n- 测试：运行 dgtf_memory/evals/work/test_multifile_bugfix.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 36.5,
+   "answer": "已完成重命名，目标测试通过（1 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`class legacyName:` → `class UrlName:`\n2. `src/requests/utils.py`：`from .urlutil import legacyName` → `UrlName`，调用 `legacyName(value)` → `UrlName(value)`\n3. `src/requests/api.py`：同样更新 import 与调用\n\n验证：运行 `dgtf_memory/evals/work/test_multifile_class.py`，结果 `1 passed, 1 warning in 1.05s`（returncode 0）。"
+  },
+  {
+   "case": "feature_6files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 19.7,
+   "answer": "已完成六文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 src/requests/textnorm.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n2. src/requests/utils.py 增加 norm_value(text)。\n3. src/requests/api.py 增加 norm_api(text)。\n4. src/requests/compat.py 增加 norm_compat(text)。\n5. src/requests/models.py 增加 norm_model(text)。\n6. src/requests/structures.py 增加 norm_struct(text)。\n\n后 5 个函数均直接调用 normalize_space。运行 dgtf_memory/evals/work"
+  }
+ ]
+}

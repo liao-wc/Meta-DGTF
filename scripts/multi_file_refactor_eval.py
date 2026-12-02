@@ -20,7 +20,7 @@ def token():
         encoding="utf-8").strip()
 
 
-def call(prompt, test_path, steps=24):
+def call(prompt, test_path, steps=32):
     u = (BASE + "/api/agent/loop/engineer?q=" + urllib.parse.quote(prompt) +
          "&test=" + urllib.parse.quote(test_path) +
          "&steps=" + str(steps) + "&t=" + token())
@@ -183,6 +183,36 @@ def main():
         "src/requests/urlutil.py 的类 legacyName 重命名为 UrlName，"
         "并同步更新 src/requests/utils.py 与 src/requests/api.py 的 import 和调用；"
         "然后运行目标测试 dgtf_memory/evals/work/test_multifile_class.py，不要搜索。", test))
+
+    repo = prep("repo_multifile_six")
+    test = write_test("six", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_six' / 'src'))
+from requests.textnorm import normalize_space
+from requests.utils import norm_value
+from requests.api import norm_api
+from requests.compat import norm_compat
+from requests.models import norm_model
+from requests.structures import norm_struct
+
+def test_six():
+    assert normalize_space(' A  B ') == 'a b'
+    assert norm_value(' A  B ') == 'a b'
+    assert norm_api(' A  B ') == 'a b'
+    assert norm_compat(' A  B ') == 'a b'
+    assert norm_model(' A  B ') == 'a b'
+    assert norm_struct(' A  B ') == 'a b'
+""")
+    cases.append(("feature_6files",
+        "在 dgtf_memory/evals/work/repo_multifile_six 中完成六文件特性："
+        "1) 新建 src/requests/textnorm.py，提供 normalize_space(text)（转小写、连续空白压成一个空格、去首尾空格）；"
+        "2) src/requests/utils.py 增加 norm_value(text)；"
+        "3) src/requests/api.py 增加 norm_api(text)；"
+        "4) src/requests/compat.py 增加 norm_compat(text)；"
+        "5) src/requests/models.py 增加 norm_model(text)；"
+        "6) src/requests/structures.py 增加 norm_struct(text)；"
+        "后 5 个函数都直接调用 normalize_space。然后运行目标测试 "
+        "dgtf_memory/evals/work/test_multifile_six.py，不要搜索。", test))
 
     rows = []
     for name, prompt, test in cases:
