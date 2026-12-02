@@ -207,6 +207,24 @@ def _ensure_chief(st):
             pass
 
 
+def _syntax_ok(path=None):
+    """拉起前先做语法体检。
+
+    ★ 2026-12-02 巡检修复：并发编辑期间 server.py 会瞬时语法错误（实测
+    chief_app_err.log 出现 `IndentationError: unexpected indent`）。旧实现照常
+    spawn，结果秒崩 + 错误日志刷屏 + 进入退避循环，把「正在编辑」误判成
+    「服务坏了」。这里在启动前编译一次：不通过就本轮跳过、60s 后再试。
+    返回 (ok, 错误摘要)。path 仅用于自测。
+    """
+    src = Path(path) if path else (ROOT / "dgtf_app" / "server.py")
+    try:
+        import py_compile
+        py_compile.compile(str(src), doraise=True)
+        return True, ""
+    except Exception as exc:  # noqa: BLE001
+        return False, ("%s: %s" % (type(exc).__name__, exc))[:200]
+
+
 def _start_app():
     cmd = [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
            "--port", "8765",
@@ -377,6 +395,13 @@ def tick():
         return {"ok": False, "action": "none", "reason": "backoff",
                 "fails": int(st.get("fails") or 0),
                 "next_try_in_s": int(next_try - now)}
+    _ok, _err = _syntax_ok()
+    if not _ok:
+        _log("skip start: server.py 语法检查未通过（可能正在被编辑）：" + _err)
+        st["next_try_at"] = now + 60
+        _state_save(st)
+        return {"ok": False, "action": "none", "reason": "syntax_error",
+                "error": _err}
     pid = _start_app()
     _log("app down; started pid=" + str(pid))
     for _ in range(12):

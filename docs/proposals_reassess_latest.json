@@ -1,12 +1,20 @@
 {
  "ok": true,
- "ts": 1796169669.9151,
- "reviewed": 0,
- "updated": 0,
+ "ts": 1796175380.6442368,
+ "reviewed": 1,
+ "updated": 1,
  "closed": 0,
- "still_pending": 0,
- "skipped": 4,
- "details": [],
+ "still_pending": 1,
+ "skipped": 3,
+ "details": [
+  {
+   "id": "prop-audit-b76c48149b",
+   "category": "run",
+   "previous": 88,
+   "current": 121,
+   "verdict": "unchanged"
+  }
+ ],
  "knowledge": {
   "reviewed": 0,
   "updated": 0,
