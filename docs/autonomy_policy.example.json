@@ -1,0 +1,8 @@
+{
+  "schema": "dgtf.autonomy.policy.v1",
+  "mode": "autonomous",
+  "allow_auto_baseline": true,
+  "allow_auto_final_signoff": true,
+  "max_risk": "low",
+  "forbidden": ["external_publish", "cloud_deploy", "destructive"]
+}

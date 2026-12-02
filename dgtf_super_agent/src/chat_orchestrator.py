@@ -4446,23 +4446,60 @@ def _autonomous_product_task(text: str):
     gdir = _root() / "dgtf_memory" / "product_gates"
     gdir.mkdir(parents=True, exist_ok=True)
     gp = gdir / (gate + ".json")
-    gp.write_text(json.dumps({
+    _pol = _autonomy_policy()
+    _risk = _autonomy_risk(proj, json.dumps(draft, ensure_ascii=False))
+    _auto_base = bool(
+        _pol.get("allow_auto_baseline") and _risk.get("level") == "low"
+        and str(_pol.get("mode") or "") in ("autonomous", "autonomous_low_risk"))
+    _gate_doc = {
         "schema": "dgtf.product.baseline_gate.v1", "gate_id": gate,
         "kind": "product_baseline", "product": name,
-        "status": "pending_human_confirmation",
+        "status": ("approved_sa_autonomous" if _auto_base
+                   else "pending_human_confirmation"),
         "created_at": now, "source": "remote_llm" if used_llm else "fallback",
         "artifact": str(proj.relative_to(_root())),
-        "irreversible": False,
-    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        "risk": _risk, "irreversible": False,
+    }
+    if _auto_base:
+        _gate_doc.update(approved_at=now,
+                         approved_by="sa_autonomy_policy",
+                         auto_approved=True)
+    gp.write_text(json.dumps(_gate_doc, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    if _auto_base:
+        (proj / "docs" / "BASELINE_APPROVED.json").write_text(
+            json.dumps({"gate_id": gate, "product": name,
+                        "approved_at": now,
+                        "approved_by": "sa_autonomy_policy",
+                        "auto_approved": True,
+                        "risk": _risk,
+                        "schema": "dgtf.product.baseline_approved.v1"},
+                       ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
+        try:
+            tf = proj / "docs" / "TASKS.json"
+            td = json.loads(tf.read_text(encoding="utf-8"))
+            td["baseline_status"] = "baseline_auto_approved"
+            td["autonomy_gate"] = gate
+            tf.write_text(json.dumps(td, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+        except Exception:
+            pass
+        _autonomy_audit(proj, "auto_baseline_approve",
+                        {"gate": gate, "risk": _risk, "policy": _pol})
     rel = str(proj.relative_to(_root()))
     return {"ok": True, "backend": "local_product", "detail": "autonomous_baseline",
             "path": rel, "gate_id": gate, "llm": used_llm,
+            "auto_approved": _auto_base, "risk": _risk,
             "answer": ("已自主生成产品基线 " + rel + "\n"
                        "需求 %d / 非功能 %d / 验收 %d / 任务 %d\n"
-                       "来源：%s\n基线门：%s（待人类确认）\n"
-                       "下一步：确认产品基线 %s" % (
+                       "来源：%s\n基线门：%s（%s）\n"
+                       "下一步：%s" % (
                            len(reqs), len(nfrs), len(crit), len(tasks),
-                           "remote LLM" if used_llm else "模板回退", gate, gate))}
+                           "remote LLM" if used_llm else "模板回退", gate,
+                           ("SA 自动批准" if _auto_base else "待人类确认"),
+                           ("自主交付 " + rel if _auto_base
+                            else "确认产品基线 " + gate)))}
 
 
 def _product_baseline_confirm_task(text: str):
@@ -4549,7 +4586,7 @@ def _product_autonomous_accept_task(text: str):
                            vr.get("manual_pending"), gate, gate))}
 
 
-def _product_final_signoff_task(text: str):
+def _product_final_signoff_task(text: str, auto: bool = False):
     import json
     import re
     import time
@@ -4570,9 +4607,22 @@ def _product_final_signoff_task(text: str):
     if not g.get("auto_ok"):
         return {"ok": False, "backend": "local_product",
                 "error": "auto_acceptance_not_passed"}
+    _signer = "human_final"
+    if auto:
+        proj0 = _safe_path(str(g.get("artifact") or ""))
+        _pol = _autonomy_policy()
+        _risk = _autonomy_risk(proj0, "")
+        if not (_pol.get("allow_auto_final_signoff")
+                and _risk.get("level") == "low"
+                and str(_pol.get("mode") or "") in
+                ("autonomous", "autonomous_low_risk")):
+            return {"ok": False, "backend": "local_product",
+                    "error": "auto_signoff_policy_denied",
+                    "policy": _pol, "risk": _risk}
+        _signer = "sa_autonomy_policy"
     g["status"] = "signed"
     g["signed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    g["signed_by"] = "human_final"
+    g["signed_by"] = _signer
     gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
                   encoding="utf-8")
     proj = _safe_path(str(g.get("artifact") or ""))
@@ -4580,11 +4630,19 @@ def _product_final_signoff_task(text: str):
         (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").write_text(
             json.dumps({"schema": "dgtf.product.final_signed.v1",
                         "gate_id": gate, "product": g.get("product"),
-                        "signed_at": g["signed_at"], "signed_by": "human_final"},
+                        "signed_at": g["signed_at"], "signed_by": _signer},
                        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if auto:
+        try:
+            _autonomy_audit(proj, "auto_final_signoff",
+                            {"gate": gate, "signer": _signer})
+        except Exception:
+            pass
     return {"ok": True, "backend": "local_product", "detail": "final_signed",
-            "gate_id": gate,
-            "answer": "最终验收已由人类签署：" + gate}
+            "gate_id": gate, "signed_by": _signer,
+            "auto_signed": bool(auto),
+            "answer": (("最终验收已由 SA 策略自动签署：" if auto else
+                        "最终验收已由人类签署：") + gate)}
 
 
 def _delivery_read_docs(proj):
@@ -4955,6 +5013,12 @@ def _autonomous_delivery_task(text: str):
         k in _alltext for k in ("后端", "backend", "rest api",
                                 "api 服务", "fullstack", "全栈"))
     docs["_backend"] = need_backend
+    _pol = _autonomy_policy()
+    _risk = _autonomy_risk(proj, str(docs.get("spec", "")))
+    _auto_sign = bool(
+        _pol.get("allow_auto_final_signoff")
+        and _risk.get("level") == "low"
+        and str(_pol.get("mode") or "") in ("autonomous", "autonomous_low_risk"))
     try:
         from .ecosystem import brief as _eco_brief
         docs["_ecosystem_brief"] = _eco_brief()
@@ -5208,6 +5272,10 @@ def _autonomous_delivery_task(text: str):
     stages.append({"stage": "generate", "ok": bool(applied_total),
                    "source": "task_loop", "files": applied_total,
                    "sources": sources})
+    _css_fixed = _delivery_ensure_css(proj)
+    if _css_fixed:
+        stages.append({"stage": "ensure_css", "ok": True,
+                       "files": _css_fixed})
     rel = str(proj.relative_to(_root()))
     build = None
     e2e = None
@@ -5376,11 +5444,23 @@ def _autonomous_delivery_task(text: str):
     stages.append({"stage": "acceptance", "ok": bool(vr and vr.get("ok")),
                    "detail": (vr or {}).get("answer", "")[:1200]})
     final_gate = ""
+    final_signed = False
     if vr and vr.get("ok"):
         ar = _product_autonomous_accept_task("自主验收 " + rel)
         final_gate = str((ar or {}).get("gate_id") or "")
         stages.append({"stage": "final_gate", "ok": bool(ar and ar.get("ok")),
                        "gate_id": final_gate})
+        _pre_ok = bool(q_ok and build and build.get("ok")
+                       and e2e and e2e.get("ok")
+                       and (backend_test is None or backend_test.get("ok")))
+        if _auto_sign and final_gate and _pre_ok:
+            _fs = _product_final_signoff_task(
+                "最终确认验收 " + final_gate, auto=True)
+            final_signed = bool(_fs and _fs.get("ok"))
+            stages.append({"stage": "final_signed", "ok": final_signed,
+                           "gate_id": final_gate,
+                           "signed_by": (_fs or {}).get("signed_by"),
+                           "detail": (_fs or {}).get("error")})
     # deploy dry-run
     dep = _deploy_plan_task("生成部署产物 " + rel)
     dry = _deploy_dry_run_task("部署 dry-run " + rel)
@@ -5501,7 +5581,9 @@ def _autonomous_delivery_task(text: str):
     for s in stages:
         lines.append("  %s %s" % ("PASS" if s.get("ok") else "FAIL",
                                   s.get("stage")))
-    if final_gate:
+    if final_gate and final_signed:
+        lines.append("最终签署：SA 策略自动签署 " + final_gate)
+    elif final_gate:
         lines.append("最终签署门：" + final_gate + "（待人类签署）")
         lines.append("签署命令：最终确认验收 " + final_gate)
     lines.append("交付包：" + str(pkg.relative_to(_root())))
@@ -5535,6 +5617,8 @@ def _autonomous_delivery_task(text: str):
         pass
     return {"ok": ok, "backend": "local_delivery", "detail": "autonomous_delivery",
             "path": rel, "final_gate": final_gate,
+            "final_signed": final_signed,
+            "risk": _risk, "autonomy_policy": _pol.get("mode"),
             "next_action": _next_action,
             "auto_repair_gate": _auto_gate,
             "package": str(pkg.relative_to(_root())), "stages": stages,
@@ -7521,3 +7605,90 @@ def _browser_crawl_task(text):
             "links": len(r.get("links") or []),
             "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines)[:5000]}
+
+_HIGH_RISK_KEYWORDS = (
+    "支付", "交易", "转账", "权限", "认证", "登录", "删除", "sudo",
+    "rm -rf", "对外发布", "发布到外部", "云部署", "生产部署", "密钥",
+    "token", "支付", "金融", "医疗", "法律", "爬取登录态",
+)
+
+
+def _autonomy_policy():
+    import json
+    p = _root() / "dgtf_memory" / "autonomy_policy.json"
+    base = {"schema": "dgtf.autonomy.policy.v1", "mode": "supervised",
+            "allow_auto_baseline": False, "allow_auto_final_signoff": False,
+            "max_risk": "low",
+            "forbidden": ["external_publish", "cloud_deploy", "destructive"]}
+    try:
+        if p.is_file():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                base.update(d)
+    except Exception:
+        pass
+    return base
+
+
+def _autonomy_risk(proj, text=""):
+    spec = str(text or "")
+    low = spec.lower()
+    reasons = []
+    for k in _HIGH_RISK_KEYWORDS:
+        if k.lower() in low:
+            reasons.append("high_keyword:" + k)
+    for k in ("vue", "svelte", "angular", "next.js", "nextjs",
+              "django", "flask", "fastapi"):
+        if k in low:
+            reasons.append("unsupported_stack:" + k)
+    if proj is None or not str(proj.resolve()).startswith(
+            str(_root().resolve())):
+        reasons.append("outside_root")
+    return {"level": "low" if not reasons else "high",
+            "reasons": reasons[:10], "reversible": True}
+
+
+def _autonomy_audit(proj, event, data=None):
+    import json
+    import time
+    try:
+        d = _root() / "dgtf_memory" / "autonomy"
+        d.mkdir(parents=True, exist_ok=True)
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "event": event, "product": (proj.name if proj is not None else ""),
+               "project": (str(proj.relative_to(_root())) if proj is not None else ""),
+               "data": data or {},
+               "reversible": True}
+        with (d / "auto_decisions.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+def _delivery_ensure_css(proj):
+    import re
+    out = []
+    try:
+        src = proj / "src"
+        if not src.is_dir():
+            return out
+        for p in list(src.rglob("*.tsx")) + list(src.rglob("*.ts")):
+            try:
+                text = p.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            for rel in re.findall(
+                    r"import\s+['\"](\./[^'\"]+\.css)['\"]", text):
+                target = (p.parent / rel).resolve()
+                if not str(target).startswith(str(proj.resolve()) + "\\") \
+                        and target != proj.resolve():
+                    continue
+                if target.is_file():
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(
+                    "/* auto-generated by SA: missing CSS referenced by imported module */\n",
+                    encoding="utf-8")
+                out.append(str(target.relative_to(proj)))
+    except Exception:
+        pass
+    return out

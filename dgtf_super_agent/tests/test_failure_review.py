@@ -183,3 +183,33 @@ def test_delivery_dependency_suggestions(tmp_path, monkeypatch):
     d = json.loads((proj / "docs" / "DEPENDENCY_PROPOSALS.json").read_text(encoding="utf-8"))
     assert d["proposals"][0]["auto_install_eligible"] is True
     assert d["proposals"][1]["risk"] == "review"
+
+def test_autonomy_policy_auto_baseline_and_signoff(tmp_path, monkeypatch):
+    import json, shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_memory").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "autonomy_policy.json").write_text(
+        json.dumps({"mode": "autonomous", "allow_auto_baseline": True,
+                    "allow_auto_final_signoff": True}), encoding="utf-8")
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    shutil.rmtree(tmp_path / "projects" / "auto-demo", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：auto-demo")
+    assert a and a.get("ok")
+    assert a.get("auto_approved") is True
+    proj = tmp_path / "projects" / "auto-demo"
+    assert (proj / "docs" / "BASELINE_APPROVED.json").is_file()
+    td = json.loads((proj / "docs" / "TASKS.json").read_text(encoding="utf-8"))
+    assert td.get("baseline_status") == "baseline_auto_approved"
+    gate = "abcdef0123456789"
+    gdir = tmp_path / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    (gdir / (gate + ".json")).write_text(json.dumps({
+        "schema": "dgtf.product.final_gate.v1", "gate_id": gate,
+        "kind": "final_acceptance", "product": "auto-demo",
+        "status": "pending_human_signoff", "auto_ok": True,
+        "artifact": "projects/auto-demo", "irreversible": True}),
+        encoding="utf-8")
+    s = co._product_final_signoff_task("最终确认验收 " + gate, auto=True)
+    assert s and s.get("ok") and s.get("signed_by") == "sa_autonomy_policy"
+    assert (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").is_file()
