@@ -273,6 +273,32 @@ def _llm(messages):
 
 
 
+
+
+def _extract_short_llm(question, answer):
+    key = _key()
+    if not key:
+        return ""
+    prompt = ("Extract only the shortest factual answer (person/date/number/place) "
+              "from the answer. Output only the answer, no explanation.\n"
+              "Question: " + str(question)[:300] + "\nAnswer: " + str(answer)[:1000])
+    body = json.dumps({"model": "deepseek-chat",
+                       "messages": [{"role": "user", "content": prompt}],
+                       "temperature": 0, "max_tokens": 40}).encode()
+    req = urllib.request.Request(
+        "https://api.deepseek.com/chat/completions", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-short-extract"})
+    try:
+        with _op().open(req, timeout=30) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        return str(((d.get("choices") or [{}])[0].get("message") or {})
+                   .get("content") or "").strip().strip('"')[:200]
+    except Exception:
+        return ""
+
+
 def _short_answer(question, answer):
     text = str(answer or "").strip()
     if not text:
@@ -284,6 +310,10 @@ def _short_answer(question, answer):
         return ""
     first = text.splitlines()[0].strip()
     first = re.sub(r"(?i)^(the answer is|answer[:：]|答案是)[:：\s]*", "", first)
+    if len(first) > 80:
+        _llm_short = _extract_short_llm(question, text)
+        if _llm_short:
+            return _llm_short
     if len(first) > 180:
         parts = re.split(r"(?<=[.!?。])\s+", text)
         first = (parts[0] if parts else text[:180]).strip()

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.425"
+APP_VERSION = "2.16.428"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6913,7 +6913,10 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 from dgtf_super_agent.src import agent_loop as _al
                 _ar = _al.run(_prompt, max_steps=5, session_id=local_sid)
                 if _ar.get("ok"):
-                    final = str(_ar.get("answer") or "")
+                    _full = str(_ar.get("answer") or "")
+                    _short = str(_ar.get("answer_short") or "").strip()
+                    final = ((_short + "\n\n" + _full)
+                             if _short and _short not in _full else _full)
                     status = "done"
                     last = 0
                     steps = [{"type": "agent_loop",

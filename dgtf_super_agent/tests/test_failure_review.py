@@ -624,3 +624,19 @@ def test_agent_tool_error_recovery(monkeypatch):
     assert r and r.get("ok")
     assert r["steps"][0]["result"]["ok"] is False
     assert r["answer"] == "工具失败后已恢复"
+
+def test_agent_unknown_tool_recovery(monkeypatch):
+    import json
+    from dgtf_super_agent.src import agent_loop as al
+    calls = {"n": 0}
+    def fake_llm(messages):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"action": "tool", "tool": "not_a_tool",
+                               "args": {}})
+        return json.dumps({"action": "final", "answer": "已重新选择"})
+    monkeypatch.setattr(al, "_llm", fake_llm)
+    r = al.run("测试未知工具", max_steps=3)
+    assert r and r.get("ok")
+    assert r.get("answer") == "已重新选择"
+    assert calls["n"] == 2

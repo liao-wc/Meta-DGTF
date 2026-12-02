@@ -9369,6 +9369,7 @@ def _routing_stats_task(text):
     db = _root() / "dgtf_memory" / "agent_console" / "sessions_unified.sqlite3"
     counts = {}
     status_counts = {}
+    executor_status = {}
     total = 0
     try:
         con = sqlite3.connect(str(db))
@@ -9383,6 +9384,8 @@ def _routing_stats_task(text):
                     stt = str(e.get("status") or "unknown")
                     counts[ex] = counts.get(ex, 0) + 1
                     status_counts[stt] = status_counts.get(stt, 0) + 1
+                    executor_status.setdefault(ex, {})
+                    executor_status[ex][stt] = executor_status[ex].get(stt, 0) + 1
                     total += 1
             except Exception:
                 pass
@@ -9395,6 +9398,7 @@ def _routing_stats_task(text):
             "detail": "routing_stats", "window_days": 7,
             "total": total, "counts": counts, "pct": pct,
             "status_counts": status_counts,
+            "executor_status": executor_status,
             "answer": ("近 7 天路由统计：总计 %d\n" % total +
                        "\n".join("- %s: %d (%.1f%%)" % (k, v, pct[k])
                                  for k, v in sorted(counts.items(),
