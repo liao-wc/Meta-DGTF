@@ -191,6 +191,8 @@ TOOLS = {
     "list_files": "列出仓库目录，参数 {path,max}",
     "repo_status": "仓库分支/最后提交，参数 {}",
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
+    "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
+    "run_tests": "在沙箱目录运行 pytest，参数 {path}",
 }
 
 
@@ -383,6 +385,10 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "write_file":
+            return _exec_write_file(args)
+        if name == "run_tests":
+            return _exec_run_tests(args)
         if name == "browser_fetch":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_deep_fetch(str(args.get("url") or ""),
@@ -486,6 +492,7 @@ PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
     "cooling_finalize", "local_safe_task",
 }
+WRITE_TOOLS = {"write_file", "run_tests"}
 
 
 def tool_catalog():
@@ -495,10 +502,71 @@ def tool_catalog():
             safety = "privileged"
         elif name in READ_ONLY_TOOLS:
             safety = "read_only"
+        elif name in WRITE_TOOLS:
+            safety = "write_sandboxed"
         else:
             safety = "write_limited"
         out.append({"name": name, "description": desc, "safety": safety})
     return out
+
+
+
+
+WORK_ROOT = ROOT / "dgtf_memory" / "evals" / "work"
+
+
+def _safe_work_path(path, must_exist=False):
+    try:
+        WORK_ROOT.mkdir(parents=True, exist_ok=True)
+        p = (WORK_ROOT / str(path or "")).resolve()
+        root = WORK_ROOT.resolve()
+        if not str(p).startswith(str(root) + "\\") and p != root:
+            return None
+        if any(x in str(p).lower() for x in (".env", "token", "secret",
+                                              "key")):
+            return None
+        if must_exist and not p.exists():
+            return None
+        return p
+    except Exception:
+        return None
+
+
+def _exec_write_file(args):
+    p = _safe_work_path(args.get("path"))
+    if p is None:
+        return {"ok": False, "error": "path_denied"}
+    content = str(args.get("content") or "")
+    if len(content) > 50000:
+        return {"ok": False, "error": "content_too_large"}
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        try:
+            rel = str(p.relative_to(ROOT))
+        except Exception:
+            rel = str(p)
+        return {"ok": True, "path": rel,
+                "bytes": len(content.encode("utf-8"))}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+
+
+def _exec_run_tests(args):
+    import subprocess
+    import sys
+    p = _safe_work_path(args.get("path"), must_exist=True)
+    if p is None:
+        return {"ok": False, "error": "path_denied"}
+    try:
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q",
+                            str(p)], cwd=str(ROOT), capture_output=True,
+                           text=True, timeout=90)
+        return {"ok": r.returncode == 0, "returncode": r.returncode,
+                "stdout": (r.stdout or "")[-3000:],
+                "stderr": (r.stderr or "")[-1000:]}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _code_fastpath(question):

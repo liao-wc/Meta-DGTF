@@ -681,3 +681,16 @@ def test_agent_audit_redacts_secrets():
     out = al._safe_args({"token": "abc123", "query": "hello"})
     assert out["token"] == "***"
     assert out["query"] == "hello"
+
+def test_agent_write_test_sandbox(monkeypatch, tmp_path):
+    from dgtf_super_agent.src import agent_loop as al
+    monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
+    w1 = al._exec_write_file({"path": "demo/calc.py",
+                              "content": "def add(a, b):\n    return a + b\n"})
+    w2 = al._exec_write_file({"path": "demo/test_calc.py",
+                              "content": "from calc import add\n\ndef test_add():\n"
+                                         "    assert add(1, 2) == 3\n"})
+    r = al._exec_run_tests({"path": "demo"})
+    assert w1.get("ok") and w2.get("ok") and r.get("ok")
+    bad = al._exec_write_file({"path": "../escape.txt", "content": "x"})
+    assert bad.get("ok") is False

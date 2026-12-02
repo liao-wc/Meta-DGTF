@@ -64,6 +64,20 @@ def main():
         hist = al._exec_tool("self_release_history", {})
         add("release_history", bool(hist.get("ok")),
             {"ok": hist.get("ok")})
+        wd = "accept_chain_" + time.strftime("%H%M%S")
+        w1 = al._exec_tool("write_file", {
+            "path": wd + "/calc.py",
+            "content": "def add(a, b):\n    return a + b\n"})
+        w2 = al._exec_tool("write_file", {
+            "path": wd + "/test_calc.py",
+            "content": "from calc import add\n\ndef test_add():\n"
+                       "    assert add(2, 3) == 5\n"})
+        tr2 = al._exec_tool("run_tests", {"path": wd})
+        add("write_test_chain", bool(w1.get("ok")) and bool(w2.get("ok"))
+            and bool(tr2.get("ok")), {
+                "write": [w1.get("ok"), w2.get("ok")],
+                "tests": tr2.get("ok"),
+                "returncode": tr2.get("returncode")})
     except Exception as exc:
         add("agent_tools", False, "%s: %s" % (type(exc).__name__, str(exc)[:200]))
 
