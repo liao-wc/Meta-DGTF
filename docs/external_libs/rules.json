@@ -3,6 +3,52 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_074023",
+      "run_id": "20261202_074023",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显\n\n【候选】\n  [1×0] concept/Object/Q&A/热岛效应 线的方向上未生  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 concept/Object/Q&A/热岛效应 线的方向上未生（judge）\n\n【view】\n好的，我明白了。请继续进行下一步的分析和总结。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T07:49:10"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_073840",
+      "run_id": "20261202_073840",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 6 · & 0 · 线头 0\n\n【锚点】当下要处理：如何提高睡眠质量\n\n【候选】\n  [0×1] [concept/状态] HTTP 404 状态码表示该文档或页面在找到了一个解析错误，它无法解释为什么它要发给一个不可达的状态。如果相关服务（如HTTP服务器）发生了问题，则返回此代码  ⚡& 属性◈阴展开\n  [0×1] 拥有庞大的资源集合 `$self` 和 `self.queries`,确保足够的基准点和参考点来帮助你快速定位答案的方向。当你发现自己需要更多的悬置时，请继续探索知识的广度  ⚡& 属性◈阴展开\n  [0×1] 在发现这些非可判定性之前，考虑是否有边界条件、认可过程或是模型构造能够提供定性的优势？  ⚡& 属性◈阴展开\n  [0×1] 对于当前这个问题，并不代表没有人可以意识到是什么：问问自己有哪些现实世界的情境或经验可以帮助理解如何将关键词与特定实体关联起来？  ⚡& 属性◈阴展开\n  [1×1] 问题：HTTP 40",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T07:40:03"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261202_072240",
       "run_id": "20261202_072240",
       "question": "HTTP 404 状态码表示什么？",
@@ -6129,8 +6175,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 259,
+    "n": 261,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-02T07:34:19"
+  "updated_at": "2026-12-02T07:49:10"
 }

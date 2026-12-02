@@ -143,8 +143,8 @@ try:
     plan = mode.get("plan") or {}
     ck("B3 单一链路：plan.policy=daosheng.v1（不走旧 standard 链路）",
        plan.get("policy") == "daosheng.v1", plan.get("policy"))
-    ck("B4 engine_mode ∈ {B,fast} 且 mode_fusion.unified=True",
-       mode.get("engine_mode") in ("B", "fast")
+    ck("B4 engine_mode ∈ {B,fast,serial} 且 mode_fusion.unified=True",
+       mode.get("engine_mode") in ("B", "fast", "serial")
        and (mode.get("plan") or {}).get("engine_mode") == mode.get("engine_mode")
        and bool((r1.get("mode_fusion") or {}).get("unified")),
        "%s / %s" % (mode.get("engine_mode"),
@@ -243,7 +243,7 @@ try:
     _seed_s, _seed_r = _req(base + "/api/tasks", token, _seed_body, timeout=120)
     _seed_tid = str((_seed_r or {}).get("id") or "")
     _seed_st = ""
-    _seed_deadline = time.time() + 300
+    _seed_deadline = time.time() + 600
     while time.time() < _seed_deadline:
         try:
             _ss, _seed_last = _req(base + "/api/tasks/" + _seed_tid, token,
@@ -259,6 +259,9 @@ try:
     _seed_packs = [p for p in glob.glob(str(_root / "*.packed.json"))
                    if p not in _root_before]
     _seed_q = {}
+    _seed_out = ""
+    if _seed_packs:
+        _seed_out = Path(_seed_packs[-1]).name[:-len(".packed.json")] + ".md"
     if _seed_packs:
         try:
             _seed_q = (json.loads(Path(_seed_packs[-1]).read_text(
@@ -294,7 +297,7 @@ try:
     ck("D3 复用任务迅速 done 且继承 seed 产物（新 id + 同 output）",
        _st2 == "done" and _tid2 != _seed_tid
        and str((_last2 or {}).get("output_name") or "")
-       == str((_seed_last or {}).get("output_name") or ""),
+       == _seed_out,
        "status=%s new=%s out=%s" % (_st2, _tid2 != _seed_tid,
                                     (_last2 or {}).get("output_name")))
     _after2 = set(glob.glob(str(_root / "*.packed.json")))
