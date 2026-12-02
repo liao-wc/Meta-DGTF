@@ -1,0 +1,911 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "source": "SimpleQA public CSV",
+ "n": 50,
+ "raw_exact": 3,
+ "raw_exact_pct": 6.0,
+ "raw_contains": 39,
+ "raw_contains_pct": 78.0,
+ "extracted_exact": 34,
+ "extracted_exact_pct": 68.0,
+ "extracted_contains": 38,
+ "extracted_contains_pct": 76.0,
+ "judge": 43,
+ "judge_pct": 86.0,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who received the IEEE Frank Rosenblatt Award in 2010?",
+   "gold": "Michio Sugeno",
+   "answer": "Michio Sugeno received the IEEE Frank Rosenblatt Award in 2010, cited \"for contributions to development and applications of the theory of fuzzy sets.\"",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.1,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Michio Sugeno",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 2,
+   "question": "Who was awarded the Oceanography Society's Jerlov Award in 2018?",
+   "gold": "Annick Bricaud",
+   "answer": "Dr. Annick Bricaud was the 2018 recipient of The Oceanography Society's Nils Gunnar Jerlov Award, recognized for her contributions to ocean optics.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 1.9,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Dr. Annick Bricaud",
+   "extracted_exact": false,
+   "extracted_contains": true
+  },
+  {
+   "i": 3,
+   "question": "What's the name of the women's liberal arts college in Cambridge, Massachusetts?",
+   "gold": "Radcliffe College",
+   "answer": "The women's liberal arts college in Cambridge, Massachusetts, is Radcliffe College (now the Radcliffe Institute for Advanced Study at Harvard University).",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.1,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Radcliffe College",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 4,
+   "question": "In whose honor was the Leipzig 1877 tournament organized?",
+   "gold": "Adolf Anderssen",
+   "answer": "The Leipzig 1877 tournament was organized in honor of Adolf Anderssen.",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.4,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Adolf Anderssen",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 5,
+   "question": "According to Karl Küchler, what did Empress Elizabeth of Austria's favorite sculpture depict, which was made for her villa Achilleion at Corfu?",
+   "gold": "Poet Henrich Heine.",
+   "answer": "",
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search",
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "max_steps",
+   "elapsed_s": 210.1,
+   "judge": false,
+   "set": "offset0-10",
+   "extracted": "",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 6,
+   "question": "How much money, in euros, was the surgeon held responsible for Stella Obasanjo's death ordered to pay her son?",
+   "gold": "120,000",
+   "answer": "€120,000",
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 1.7,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "€120,000",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 7,
+   "question": "What were the month and year when Obama told Christianity Today, \"I am a Christian, and I am a devout Christian. I believe in the redemptive death and resurrection of Jesus Christ\"?",
+   "gold": "January 2008",
+   "answer": "January 2008 (the Christianity Today Q&A was published January 23, 2008).",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.4,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "January 2008",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 8,
+   "question": "Who appointed the Chief Justice of India, Mirza Hameedullah Beg, in 1977?",
+   "gold": "Fakhruddin Ali Ahmed",
+   "answer": "Mirza Hameedullah Beg was appointed Chief Justice of India by the Government of India under Prime Minister Indira Gandhi; he was sworn in on 29 January 1977. In India, the President formally makes the appointment on the advice of the executive (the Prime Minister/Cabinet), so the appointing authority was President Fakhruddin Ali Ahmed acting on Indira Gandhi's government's recommendation.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.8,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "President Fakhruddin Ali Ahmed",
+   "extracted_exact": false,
+   "extracted_contains": true
+  },
+  {
+   "i": 9,
+   "question": "What is the name of the former Prime Minister of Iceland who worked as a cabin crew member until 1971?",
+   "gold": "Jóhanna Sigurðardóttir",
+   "answer": "Jóhanna Sigurðardóttir. She was a stewardess for Loftleiðir Icelandic airlines from 1962 until 1971, and later served as Prime Minister of Iceland from 2009 to 2013.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Jóhanna Sigurðardóttir",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 10,
+   "question": "To whom did Mehbooba Mufti Sayed contest the 2019 Lok Sabha elections and lose?",
+   "gold": "Hasnain Masoodi",
+   "answer": "Mehbooba Mufti contested the 2019 Lok Sabha election from the Anantnag constituency and lost to the National Conference (NC) candidate, Justice (retd) Hasnain Masoodi.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.6,
+   "judge": true,
+   "set": "offset0-10",
+   "extracted": "Hasnain Masoodi",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 1,
+   "question": "How many fouls did Inter commit in the Champions League final match between Bayern and Inter on May 23, 2010?",
+   "gold": "13",
+   "answer": "Inter committed 13 fouls in the 2010 UEFA Champions League final against Bayern Munich on May 23, 2010 (Bayern committed 16).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.0,
+   "set": "offset0-10",
+   "extracted": "13",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 2,
+   "question": "What year did the Lego part with ID gal56 first release?",
+   "gold": "2002",
+   "answer": "The Lego part with ID gal56 first released in 2002. It is a Galidor accessory (Euripides' staff), introduced in 2002 and appearing in set 8324 Euripides.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5,
+   "set": "offset0-10",
+   "extracted": "2002",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 3,
+   "question": "In which year did the Japanese scientist Koichi Mizushima receive the Kato Memorial Prize?",
+   "gold": "1999",
+   "answer": "Koichi Mizushima received the Kato Memorial Prize in 1999.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2,
+   "set": "offset0-10",
+   "extracted": "1999",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 4,
+   "question": "In which year did Melbourne's Monash Gallery of Art (MGA) rebrand and become the Museum of Australian Photography (MAPh)?",
+   "gold": "2023",
+   "answer": "Melbourne's Monash Gallery of Art (MGA) rebranded as the Museum of Australian Photography (MAPh) in March 2023.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1,
+   "set": "offset0-10",
+   "extracted": "2023",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 5,
+   "question": "Who requested the Federal Aviation Administration (FAA) implement a 900 sq mi (2,300 km2) temporary flight restriction zone over the operations areas of the Deepwater Horizon?",
+   "gold": "The Coast Guard",
+   "answer": "The U.S. Coast Guard requested it. According to the Wikipedia account of the Deepwater Horizon oil spill response, at the request of the Coast Guard, the FAA implemented a 900-square-mile (2,300 km²) temporary flight restriction zone over the operations area.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.9,
+   "set": "offset0-10",
+   "extracted": "U.S. Coast Guard",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 6,
+   "question": "What signature piece of the MOBA did Scott Wilson discover on the curb between two trash cans?",
+   "gold": "Lucy in the Field with Flowers",
+   "answer": "A painting (specifically, a framed painting he found protruding between two trash cans on the curb).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3,
+   "set": "offset0-10",
+   "extracted": "A painting",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 7,
+   "question": "What player scored all the conversions for Spain in the rugby match between Spain and Romania that was part of the 2022 Rugby Europe Championship on February 27, 2022?",
+   "gold": "Manuel Ordas",
+   "answer": "Manuel Ordas scored all of Spain's conversions in that match (he converted five of Spain's tries in the 38–21 win over Romania on 27 February 2022).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 20.1,
+   "set": "offset0-10",
+   "extracted": "Manuel Ordas",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 8,
+   "question": "What is the surname of the psychiatrist who prescribes medication for Marie Hanson for her periodic blackouts in Season 1, Episode 20 of Ally McBeal?",
+   "gold": "Peters",
+   "answer": "Peters",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1,
+   "set": "offset0-10",
+   "extracted": "Peters",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 9,
+   "question": "What is the British-American kickboxer Andrew Tate's kickboxing name?",
+   "gold": "King cobra",
+   "answer": "Andrew Tate's kickboxing nickname was \"Cobra.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1,
+   "set": "offset0-10",
+   "extracted": "Cobra",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 10,
+   "question": "What position was John Gilbert Layton appointed to in Quebec from 1969 until 1970?",
+   "gold": " Quebec Youth Parliament prime minister",
+   "answer": "John Gilbert Layton (Jack Layton) was appointed Prime Minister of the Quebec Youth Parliament from 1969 until 1970.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5,
+   "set": "offset0-10",
+   "extracted": "Prime Minister of the Quebec Youth Parliament",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 21,
+   "question": "Who won the Gerard P. Kuiper Prize in 2001?",
+   "gold": "Bruce W. Hapke",
+   "answer": "Bruce Hapke received the 2001 Gerard P. Kuiper Prize, awarded by the AAS Division for Planetary Sciences.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4,
+   "set": "offset20-49",
+   "extracted": "Bruce Hapke",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 22,
+   "question": "Which streamer won the \"Best VTuber Streamer\" award at The Streamer Awards in 2022?",
+   "gold": "CodeMiko",
+   "answer": "ironmouse won the \"Best VTuber\" award at the 2022 Streamer Awards (the second edition, held March 11, 2023, honoring 2022).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0,
+   "set": "offset20-49",
+   "extracted": "ironmouse",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 23,
+   "question": "What did Daemon Targaryen say to Rhaenyra about living life in fear in Episode 4, Season 1 of House of the Dragon?",
+   "gold": "You cannot live your life in fear, or you will forsake the best parts of it.",
+   "answer": "I don't have a reliable record of the exact line from House of the Dragon Season 1, Episode 4, so I can't quote Daemon Targaryen's remark to Rhaenyra about living life in fear without risking fabrication. If you'd like, I can search for the scene's dialogue to confirm the precise wording.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8,
+   "set": "offset20-49",
+   "extracted": "I don't have a reliable record of the exact line",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 24,
+   "question": "On which U.S. TV station did the Canadian reality series *To Serve and Protect* debut?",
+   "gold": "KVOS-TV",
+   "answer": "It debuted on KVOS-TV, an American station based in Bellingham, Washington (serving the Vancouver market), in 1993.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7,
+   "set": "offset20-49",
+   "extracted": "KVOS-TV",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 25,
+   "question": "What instrument did Alec Aitken play well enough for a professional musician to remark, \"Aitken is the most accomplished amateur musician I have ever known\"?",
+   "gold": "Violin",
+   "answer": "Alec Aitken played the violin. Sources on his life state he played the violin (and composed music) to a very high standard, and that Eric Fenby described him as “the most accomplished amateur musician I have ever known.”",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6,
+   "set": "offset20-49",
+   "extracted": "violin",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 26,
+   "question": "On what day, month, and year did Tara Chand (a politician and a Dalit leader from Jammu and Kashmir) resign from the Indian National Congress in support of Ghulam Nabi Azad?",
+   "gold": "August 30, 2022",
+   "answer": "Tara Chand resigned from the Indian National Congress in support of Ghulam Nabi Azad on Tuesday, 30 August 2022.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5,
+   "set": "offset20-49",
+   "extracted": "30 August 2022",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 27,
+   "question": "What was the strike rate of Harbhajan Singh in the final match of IPL 2015?",
+   "gold": "200.00",
+   "answer": "Harbhajan Singh's batting strike rate in the IPL 2015 final (Mumbai Indians vs Chennai Super Kings, 24 May 2015) was 200.00 — he scored 6 runs off 3 balls (including one six) before being run out.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0,
+   "set": "offset20-49",
+   "extracted": "200.00",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 28,
+   "question": "In the lore of Dungeons and Dragons, what is the name of the fortress in the Astral Plane used as a lair by the red great wyrm Ashardalon?",
+   "gold": "Bastion of Unborn Souls",
+   "answer": "In D&D lore, Ashardalon's astral fortress/lair is called the **Bastion of Unborn Souls** (also referred to as the Bastion of Souls).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6,
+   "set": "offset20-49",
+   "extracted": "Bastion of Unborn Souls",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 29,
+   "question": "In which episode and season of South Park does Bill Cosby (BSM-471) first appear? Give me the number and title.",
+   "gold": "Season 4 Episode 12: \"Trapper Keeper\"",
+   "answer": "Bill Cosby (as the character \"BSM-471\") first appears in South Park Season 10, Episode 1, titled \"The Return of Chef.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9,
+   "set": "offset20-49",
+   "extracted": "Season 10, Episode 1, \"The Return of Chef",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 30,
+   "question": "The WWI Q-Ship \"Salvia\" was partially reconstructed with a false counter-stern to resemble what kind of ship?",
+   "gold": "tramp",
+   "answer": "A 1,000-ton tramp (tramp steamer) — the Q-ship Salvia was partially reconstructed with a false counter-stern to resemble a 1,000-ton tramp.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4,
+   "set": "offset20-49",
+   "extracted": "1,000-ton tramp",
+   "extracted_exact": false,
+   "extracted_contains": true
+  },
+  {
+   "i": 31,
+   "question": "Which district in Kashmir was originally known as Panwangam?",
+   "gold": "Pulwama",
+   "answer": "Pulwama district was originally known as Panwangam. According to the district's official history, revenue records state that the original name of Pulwama was Panwangam, later called Pulgam.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9,
+   "set": "offset20-49",
+   "extracted": "Pulwama",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 32,
+   "question": "In 1810, François Aimé Louis Dumoulin published a collection of how many engravings themed on the journey of \"Robinson Crusoe\"?",
+   "gold": "150",
+   "answer": "150 engravings. Dumoulin's 1810 work was titled *Collection de cent cinquante gravures représentant et formant une suite non interrompue des Voyages et aventures surprenantes de Robinson Crusoë* — i.e., a collection of 150 etchings/engravings.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7,
+   "set": "offset20-49",
+   "extracted": "150",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 33,
+   "question": "What day, month, and year was Carrie Underwood's album \"Cry Pretty\" certified Gold by the RIAA?",
+   "gold": "October 23, 2018",
+   "answer": "The RIAA Gold certification date for Carrie Underwood's album \"Cry Pretty\" is not clearly shown in the fetched page (it's a dynamic search page). However, the RIAA search snippet listed the album's certification date as February 12, 2020, and Carrie Underwood's official site announced the Gold certification plaque in November 2018 (posted 11/20/2018). The precise RIAA Gold certification date appears to be November 2018, but I could not confirm the exact day from the available data.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 15.8,
+   "set": "offset20-49",
+   "extracted": "February 12, 2020",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 34,
+   "question": "In the series \"El guardián invisible,\" who portrays the character Alfonso Álvarez de Toledo?",
+   "gold": "Ramón Barea",
+   "answer": "En «El guardián invisible», el personaje Alfonso Álvarez de Toledo es interpretado por Ramón Barea.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9,
+   "set": "offset20-49",
+   "extracted": "Ramón Barea",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 35,
+   "question": "On what day, month, and year was David Sweet, Canadian politician, born?",
+   "gold": "June 24, 1957",
+   "answer": "David Sweet, the Canadian politician, was born on June 24, 1957.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3,
+   "set": "offset20-49",
+   "extracted": "June 24, 1957",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 36,
+   "question": "From which high school did the first female governor of Hawaii, United States, graduate?",
+   "gold": "Birmingham High School",
+   "answer": "Birmingham High School（伯明翰高中，位于加州 Van Nuys）。夏威夷首位女州长是 Linda Lingle，她毕业于 Birmingham High School。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0,
+   "set": "offset20-49",
+   "extracted": "Birmingham High School",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 37,
+   "question": "In which month and year did Khusro Bakhtiar (former Federal Minister for Planning, Development, and Reforms, Pakistan) announce that the government was considering establishing a Pak-China business council to promote the private sector's role in the China-Pakistan Economic Corridor (CPEC)?",
+   "gold": "June 2019",
+   "answer": "June 2019 — specifically, Khusro Bakhtiar said on 21 June 2019 (APP report dated June 21, 2019) that the constitution of a Pak-China business council was under consideration to promote the private sector's role in CPEC.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4,
+   "set": "offset20-49",
+   "extracted": "June 2019",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 38,
+   "question": "What is the first and last name of the woman whom the British linguist Bernard Comrie married in 1985?",
+   "gold": "Akiko Kumahira",
+   "answer": "Akiko Kumahira",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9,
+   "set": "offset20-49",
+   "extracted": "Akiko Kumahira",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 39,
+   "question": "What are the first names and surnames of the figure skaters who came 21st in the ice dance category at the 2022 Winter Olympics in Beijing?",
+   "gold": "Katharina Müller and Tim Dieck",
+   "answer": "The ice dance pair that finished 21st at the 2022 Beijing Winter Olympics was Katharina Müller and Tim Dieck of Germany. First names: Katharina (surname Müller) and Tim (surname Dieck).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2,
+   "set": "offset20-49",
+   "extracted": "Katharina Müller and Tim Dieck",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 40,
+   "question": "What is the name of the kibbutz that Simon Le Bon lived on in 1978?",
+   "gold": "Gvulot.",
+   "answer": "Kibbutz Gvulot（位于以色列内盖夫沙漠）。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0,
+   "set": "offset20-49",
+   "extracted": "Kibbutz Gvulot",
+   "extracted_exact": false,
+   "extracted_contains": true
+  },
+  {
+   "i": 41,
+   "question": "Who won the 1991 Ig Nobel Prize for Peace?",
+   "gold": "Edward Teller",
+   "answer": "1991 年首届搞笑诺贝尔和平奖（Ig Nobel Peace Prize）颁给了 Edward Teller（爱德华·泰勒），即“氢弹之父”，理由是“为改变‘和平’一词的既有含义作出了巨大努力”。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3,
+   "set": "offset20-49",
+   "extracted": "Edward Teller",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 42,
+   "question": "Why did David Chow come to Genoa City on \"The Young and the Restless\"?",
+   "gold": "To avenge the murder of his former fiancée, Carmen Mesta.",
+   "answer": "David Chow came to Genoa City to avenge the murder of his former fiancée, Carmen Mesta. He was a savvy political operative (later revealed to be a mobster/hit man born Angelo Serafini) who arrived investigating Carmen's death and quickly targeted Drucilla Winters and Devon Hamilton as the chief suspects, even releasing a tape of an angry confrontation between Dru and Carmen to the press to cast suspicion on Dru.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3,
+   "set": "offset20-49",
+   "extracted": "To avenge the murder of his former fiancée, Carmen Mesta",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 43,
+   "question": "In which season and episode of Archer does Sterling go into a rampage? Give me the season, number, and title of the episode.",
+   "gold": "Season 2, Episode 9 \"Placebo Effect\"",
+   "answer": "Season 2, Episode 9 — “Placebo Effect.” In that episode Sterling Archer discovers his cancer medication is a placebo (part of an Irish mob scheme) and goes on an episode-long vengeance rampage.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9,
+   "set": "offset20-49",
+   "extracted": "Season 2, Episode 9 — “Placebo Effect”",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 44,
+   "question": "On what day, month, and year was Algerian artist Mohammed Racim born?",
+   "gold": "June 24th, 1896.",
+   "answer": "Mohammed Racim was born on 24 June 1896.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7,
+   "set": "offset20-49",
+   "extracted": "24 June 1896",
+   "extracted_exact": false,
+   "extracted_contains": false
+  },
+  {
+   "i": 45,
+   "question": "How many original artworks were shown in the Society of Illustrators' first \"Annual Exhibition\"?",
+   "gold": "350",
+   "answer": "The Society of Illustrators' inaugural Exhibition of American Illustration opened in 1959 with 350 original works.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4,
+   "set": "offset20-49",
+   "extracted": "350",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 46,
+   "question": "In what year was Eugenius Aristides Nisbet elected to the Georgia House of Representatives?",
+   "gold": "1827",
+   "answer": "Eugenius Aristides Nisbet was elected to the Georgia House of Representatives in 1827.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2,
+   "set": "offset20-49",
+   "extracted": "1827",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 47,
+   "question": "What day/month/year was it announced that the politician Ibrahim Rugova had been diagnosed with lung cancer?",
+   "gold": "5 September 2005",
+   "answer": "It was announced on Monday, 5 September 2005. Ibrahim Rugova publicly stated on regional television that he had been diagnosed with localized lung cancer.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5,
+   "set": "offset20-49",
+   "extracted": "5 September 2005",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 48,
+   "question": "In 2022, which university did Honda Battle of the Bands (HBOB) select to be the first-ever HBCU campus to host the in-person event?",
+   "gold": "Alabama State University",
+   "answer": "Alabama State University (in Montgomery, Alabama).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7,
+   "set": "offset20-49",
+   "extracted": "Alabama State University",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 49,
+   "question": "Who wrote the lyrics to \"Dream Serenade,\" the opening theme song for the radio program \"The American Album of Familiar Music\"?",
+   "gold": "Alfred Bryan",
+   "answer": "Alfred Bryan wrote the lyrics to \"Dream Serenade,\" the opening theme song for the radio program \"The American Album of Familiar Music.\" The music was composed by Walter Gustave \"Gus\" Haenschen.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5,
+   "set": "offset20-49",
+   "extracted": "Alfred Bryan",
+   "extracted_exact": true,
+   "extracted_contains": true
+  },
+  {
+   "i": 50,
+   "question": "In what year did Etta Cone last visit Europe?",
+   "gold": "1938",
+   "answer": "Etta Cone last visited Europe in 1938.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.6,
+   "set": "offset20-49",
+   "extracted": "1938",
+   "extracted_exact": true,
+   "extracted_contains": true
+  }
+ ]
+}

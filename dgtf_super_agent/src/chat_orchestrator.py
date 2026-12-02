@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _rst = _routing_stats_task(t)
+    if _rst is not None:
+        return _rst
     _lgt = _long_task_task(t)
     if _lgt is not None:
         return _lgt
@@ -863,6 +866,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|通用代理|工具循环|agent\s*loop"
     r"|Agent\s*会话|会话记忆|agent\s*sessions"
     r"|长任务|long\s*task"
+    r"|路由统计|routing\s*stats|自动路由成功率"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9352,3 +9356,41 @@ def _long_task_task(text):
             "steps": r.get("steps") or [],
             "answer": ("长任务 " + tid + "\n" + str(r.get("answer") or
                        r.get("error") or ""))[:5000]}
+
+def _routing_stats_task(text):
+    import json
+    import re
+    import sqlite3
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"路由统计|routing\s*stats|自动路由成功率", t, re.I):
+        return None
+    db = _root() / "dgtf_memory" / "agent_console" / "sessions_unified.sqlite3"
+    counts = {}
+    total = 0
+    try:
+        con = sqlite3.connect(str(db))
+        since = time.time() - 7 * 86400
+        rows = con.execute(
+            "select history from sessions where updated_at >= ?",
+            (since,)).fetchall()
+        for (h,) in rows:
+            try:
+                for e in json.loads(h or "[]"):
+                    ex = str(e.get("executor") or "unknown")
+                    counts[ex] = counts.get(ex, 0) + 1
+                    total += 1
+            except Exception:
+                pass
+        con.close()
+    except Exception as exc:
+        return {"ok": False, "backend": "local_stats",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    pct = {k: round(100.0 * v / max(1, total), 1) for k, v in counts.items()}
+    return {"ok": True, "backend": "local_stats",
+            "detail": "routing_stats", "window_days": 7,
+            "total": total, "counts": counts, "pct": pct,
+            "answer": ("近 7 天路由统计：总计 %d\n" % total +
+                       "\n".join("- %s: %d (%.1f%%)" % (k, v, pct[k])
+                                 for k, v in sorted(counts.items(),
+                                                    key=lambda x: -x[1])))}

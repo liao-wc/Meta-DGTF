@@ -48,6 +48,39 @@ def _key():
     return ""
 
 
+
+
+def _extract_answer(question, answer):
+    text = str(answer or "").strip()
+    if not text:
+        return ""
+    if "\n" in text:
+        first = text.splitlines()[0].strip()
+        if len(first) <= 120:
+            return first
+    key = _key()
+    if not key:
+        return text.split("\n")[0][:200]
+    prompt = ("Extract only the shortest factual answer (entity/date/number) "
+              "from the predicted answer. Output only the answer, no explanation.\n"
+              "Question: " + str(question)[:400] + "\nPredicted: " + text[:1200])
+    body = json.dumps({"model": "deepseek-chat",
+                       "messages": [{"role": "user", "content": prompt}],
+                       "temperature": 0, "max_tokens": 40}).encode()
+    req = urllib.request.Request(
+        "https://api.deepseek.com/chat/completions", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-simpleqa-extract"})
+    try:
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        d = json.loads(op.open(req, timeout=60).read().decode("utf-8", "replace"))
+        return str(((d.get("choices") or [{}])[0].get("message") or {})
+                   .get("content") or "").strip().strip('"')[:200]
+    except Exception:
+        return text.split("\n")[0][:200]
+
+
 def _judge(gold, answer):
     if not str(answer or "").strip():
         return False
