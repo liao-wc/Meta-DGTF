@@ -256,6 +256,64 @@ def describe_image(path, prompt="Describe this image."):
             "ocr_fallback": o}
 
 
+
+
+_COLOR_RULES = {
+    "red": lambda r, g, b: (r > 170) & (g < 110) & (b < 110),
+    "blue": lambda r, g, b: (b > 140) & (r < 130) & (g < 170),
+    "green": lambda r, g, b: (g > 130) & (r < 140) & (b < 140),
+    "yellow": lambda r, g, b: (r > 170) & (g > 170) & (b < 120),
+    "purple": lambda r, g, b: (r > 100) & (b > 100) & (g < 110),
+}
+
+
+def _find_color_shape(path, target):
+    try:
+        import numpy as np
+        from PIL import Image
+        t = str(target or "").lower()
+        colors = [c for c in _COLOR_RULES if c in t]
+        if not colors:
+            return None
+        img = Image.open(path).convert("RGB")
+        arr = np.asarray(img)
+        r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+        mask = np.zeros(arr.shape[:2], dtype=bool)
+        for c in colors:
+            mask |= _COLOR_RULES[c](r, g, b)
+        area = int(mask.sum())
+        if area < 50:
+            return None
+        ys, xs = np.where(mask)
+        x0, x1 = int(xs.min()), int(xs.max())
+        y0, y1 = int(ys.min()), int(ys.max())
+        w, h = max(1, x1 - x0 + 1), max(1, y1 - y0 + 1)
+        fill = round(area / float(w * h), 3)
+        aspect = round(w / float(h), 2)
+        shape = ""
+        if "circle" in t or "圆" in t:
+            shape = "circle"
+            ok = 0.55 <= fill <= 0.95 and 0.8 <= aspect <= 1.25
+        elif "triangle" in t or "三角" in t:
+            shape = "triangle"
+            ok = 0.3 <= fill <= 0.65
+        elif "square" in t or "方" in t or "rectangle" in t:
+            shape = "square" if ("square" in t or "方" in t) else "rectangle"
+            ok = fill >= 0.75 and (0.7 <= aspect <= 1.4
+                                   if shape == "square" else True)
+        else:
+            ok = fill >= 0.5
+        if not ok:
+            return None
+        return {"ok": True, "provider": "color_shape", "color": colors[0],
+                "shape": shape, "fill": fill, "aspect": aspect,
+                "bbox": {"x": float(x0), "y": float(y0),
+                         "width": float(w), "height": float(h)},
+                "center": [round(x0 + w / 2, 1), round(y0 + h / 2, 1)]}
+    except Exception:
+        return None
+
+
 def _ocr_ground(path, target):
     o = ocr_image(path)
     if not o.get("ok"):
@@ -277,6 +335,9 @@ def _ocr_ground(path, target):
 def ground_image(path, target, prefer_ocr=True):
     if prefer_ocr:
         fast = _ocr_ground(path, target)
+        if fast:
+            return fast
+        fast = _find_color_shape(path, target)
         if fast:
             return fast
     st = provider_status()

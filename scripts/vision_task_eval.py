@@ -39,12 +39,20 @@ def images():
     d.ellipse((80, 100, 300, 320), fill="red")
     d.rectangle((520, 120, 800, 300), fill="blue")
     img.save(p3)
-    return p1, p2, p3, boxes
+
+    p4 = OUT / "icons.png"
+    img = Image.new("RGB", (1000, 500), "white")
+    d = ImageDraw.Draw(img)
+    d.ellipse((80, 120, 320, 360), fill="red")
+    d.rectangle((420, 140, 680, 340), fill="blue")
+    d.polygon([(820, 340), (900, 160), (980, 340)], fill="green")
+    img.save(p4)
+    return p1, p2, p3, boxes, p4
 
 
 def main():
     from dgtf_super_agent.src import vision
-    p1, p2, p3, boxes = images()
+    p1, p2, p3, boxes, p4 = images()
     rows = []
 
     def add(name, ok, detail):
@@ -92,6 +100,23 @@ def main():
         ("blue" in low or "蓝" in txt),
         {"text": txt[:300], "elapsed_s": round(time.time() - t, 1),
          "provider": r.get("provider")})
+
+    icon_boxes = {"red circle": (80, 120, 320, 360),
+                  "blue square": (420, 140, 680, 340)}
+    for target in ("red circle", "blue square"):
+        t = time.time()
+        g = vision.ground_image(str(p4), target)
+        box = g.get("bbox") or {}
+        exp = icon_boxes[target]
+        cx = float(box.get("x", 0)) + float(box.get("width", 0)) / 2
+        cy = float(box.get("y", 0)) + float(box.get("height", 0)) / 2
+        inside = (exp[0] - 20 <= cx <= exp[2] + 20 and
+                  exp[1] - 20 <= cy <= exp[3] + 20)
+        add("ground_icon_" + target.replace(" ", "_"), inside,
+            {"target": target, "bbox": box, "center": [cx, cy],
+             "expected": exp, "inside": inside,
+             "elapsed_s": round(time.time() - t, 2),
+             "provider": g.get("provider")})
 
     passed = sum(1 for x in rows if x["ok"])
     out = {"schema": "dgtf.vision.tasks.v1",

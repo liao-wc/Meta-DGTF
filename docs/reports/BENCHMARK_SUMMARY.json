@@ -36,12 +36,12 @@
   },
   {
    "name": "vision_tasks_local",
-   "file": "vision_tasks_20261203_060636.json",
-   "n": 5,
-   "k": 5,
+   "file": "vision_tasks_20261203_061916.json",
+   "n": 7,
+   "k": 7,
    "pct": 100.0,
    "ci95": [
-    56.6,
+    64.6,
     100.0
    ]
   },
