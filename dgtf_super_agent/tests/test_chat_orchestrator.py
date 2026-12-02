@@ -1132,3 +1132,11 @@ def test_autonomous_delivery_parallel_wave(tmp_path, monkeypatch):
     assert active["max"] >= 2
     assert any(s.get("stage", "").startswith("parallel_wave")
                for s in d.get("stages") or [])
+
+def test_infer_task_scope_templates():
+    assert co._infer_task_scope({"title": "实现后端 API"}) == ["server.py"]
+    assert co._infer_task_scope({"title": "补充自动化测试"}) == ["src/App.test.tsx"]
+    assert co._infer_task_scope({"title": "实现组件 Header"}) == ["src/components/Header.tsx"]
+    assert co._infer_task_scope({"title": "调整样式"}) == ["src/index.css"]
+    assert co._infer_task_scope({"title": "运行文档"}) == ["README.md"]
+    assert co._infer_task_scope({"title": "核心逻辑"}) == ["src/App.tsx"]

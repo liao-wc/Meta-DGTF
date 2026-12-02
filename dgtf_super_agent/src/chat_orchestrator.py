@@ -3463,6 +3463,10 @@ def _deploy_gate_task(text: str):
             return {"ok": False, "backend": "local_deploy",
                     "error": "artifact_missing"}
         if _prov in ("webhook", "generic_webhook"):
+            if not _standing_approvals().get("external_publish"):
+                return {"ok": False, "backend": "local_deploy",
+                        "error": "cloud_publish_disabled",
+                        "note": "D 模式默认不执行云发布；需 STANDING_APPROVALS.external_publish=true"}
             if not _url.startswith(("http://", "https://")):
                 return {"ok": False, "backend": "local_deploy",
                         "error": "target_not_configured"}
@@ -4822,7 +4826,7 @@ def _delivery_quality(proj, kind, build, e2e, backend_test=None):
                        "detail": "pytest gate; coverage provider optional"})
     if (proj / "Dockerfile").is_file():
         _dk = (proj / "Dockerfile").read_text(encoding="utf-8", errors="replace")
-        _cloud_ok = ("FROM " in _dk and "CMD " in _dk)
+        _cloud_ok = ("FROM " in _dk and ("CMD " in _dk or "COPY " in _dk))
         checks.append({"name": "cloud_readiness", "ok": _cloud_ok,
                        "detail": {"dockerfile": True,
                                   "render": (proj / "render.yaml").is_file(),
@@ -4927,24 +4931,75 @@ def _autonomous_delivery_task(text: str):
             continue
         for _group in _task_conflict_groups(_selected):
             _gens = {}
+            _wss = {}
+            _merge_mode = "serial"
             if len(_group) > 1:
+                import tempfile
                 _titles = {str(t.get("id") or "?"):
                            str(t.get("title") or t.get("id") or "实现任务")
                            for t in _group}
+                _scopes = {str(t.get("id") or "?"): _task_scope_paths(t)
+                           for t in _group}
+                for _tk in _group:
+                    _tid = str(_tk.get("id") or "?")
+                    try:
+                        _ws = Path(tempfile.mkdtemp(
+                            prefix="dgtf_par_", dir=str(_root() / "dgtf_memory")))
+                        shutil.copytree(
+                            proj, _ws / "proj",
+                            ignore=shutil.ignore_patterns(
+                                "node_modules", "dist", ".git", "*.db"))
+                        _wss[_tid] = _ws
+                    except Exception:
+                        _wss[_tid] = None
                 with ThreadPoolExecutor(max_workers=min(4, len(_group))) as _ex:
-                    _futs = {_ex.submit(_delivery_llm_files, proj, docs, kind,
-                                        "", _titles[str(t.get("id") or "?")]):
-                             str(t.get("id") or "?") for t in _group}
+                    _futs = {}
+                    for _tk in _group:
+                        _tid = str(_tk.get("id") or "?")
+                        _srcp = (_wss.get(_tid) / "proj") if _wss.get(_tid) else proj
+                        _task_desc = (_titles[_tid] + "\n文件范围: " +
+                                      ", ".join(_scopes[_tid]))
+                        _futs[_ex.submit(_delivery_llm_files, _srcp, docs,
+                                         kind, "", _task_desc)] = _tid
                     for _f in as_completed(_futs):
                         _tid = _futs[_f]
                         try:
                             _gens[_tid] = _f.result()
                         except Exception:
                             _gens[_tid] = None
+                for _tk in _group:
+                    _tid = str(_tk.get("id") or "?")
+                    _gen = _gens.get(_tid)
+                    if not isinstance(_gen, dict):
+                        continue
+                    _files = _gen.get("files") or []
+                    _in_scope = []
+                    for _f in _files:
+                        _fp = str(_f.get("path") or "").replace("\\", "/")
+                        if any(_fp == _s.rstrip("/") or
+                               _fp.startswith(_s.rstrip("/") + "/")
+                               for _s in _scopes[_tid]):
+                            _in_scope.append(_f)
+                    if _in_scope:
+                        _gen["files"] = _in_scope
+                        _gen["scope_filtered"] = True
+                    else:
+                        _gen["scope_filtered"] = False
+                _seen_paths = set()
+                _conflict = False
+                for _tk in _group:
+                    for _f in ((_gens.get(str(_tk.get("id") or "?")) or {}).get("files") or []):
+                        _fp = str(_f.get("path") or "")
+                        if _fp in _seen_paths:
+                            _conflict = True
+                        _seen_paths.add(_fp)
+                _merge_mode = "workspace_merge" if not _conflict else "serial_conflict"
                 stages.append({"stage": "parallel_wave_%d" % _wi,
                                "ok": all(v is not None for v in _gens.values()),
                                "ids": [str(t.get("id") or "?") for t in _group],
-                               "count": len(_group)})
+                               "count": len(_group),
+                               "workspace_isolated": any(v for v in _wss.values()),
+                               "merge_mode": _merge_mode})
             for _tk in _group:
                 _tid = str(_tk.get("id") or "?")
                 _st = _state["tasks"].get(_tid) or {}
@@ -4968,12 +5023,19 @@ def _autonomous_delivery_task(text: str):
                 sources.append(generated.get("source"))
                 _st["files"] = applied
                 _st["parallel"] = len(_group) > 1
+                _st["merge_mode"] = _merge_mode
+                _st["workspace_isolated"] = bool(_wss.get(_tid))
                 _st["status"] = "generated"
                 _save_state("generated:" + _tid)
                 stages.append({"stage": "task_" + _tid,
                                "ok": bool(applied), "title": _task_title,
                                "source": generated.get("source"), "files": applied,
-                               "parallel": len(_group) > 1})
+                               "parallel": len(_group) > 1,
+                               "merge_mode": _merge_mode,
+                               "workspace_isolated": bool(_wss.get(_tid))})
+            for _ws0 in _wss.values():
+                if _ws0 is not None:
+                    shutil.rmtree(_ws0, ignore_errors=True)
     if kind == "web" and not (proj / "src" / "App.test.tsx").is_file():
         _fb_test = (
             "import { render, screen } from '@testing-library/react'\n"
@@ -5833,8 +5895,35 @@ def _task_scope_paths(task):
         if p:
             paths.append(p)
     if not paths:
-        paths = ["src/App.tsx"]
+        paths = _infer_task_scope(task)
     return paths
+
+
+def _infer_task_scope(task):
+    import re
+    title = str((task or {}).get("title") or "")
+    low = title.lower()
+    tid = str((task or {}).get("id") or "")
+    if any(k in low for k in ("后端", "server", "fastapi", "flask")):
+        return ["server.py"]
+    if any(k in low for k in ("api", "接口")):
+        return ["server.py"]
+    if any(k in low for k in ("sqlite", "数据库", "存储", "数据层")):
+        return ["server.py"]
+    if any(k in low for k in ("测试", "test")):
+        return ["src/App.test.tsx"]
+    if any(k in low for k in ("样式", "css")):
+        return ["src/index.css"]
+    if any(k in low for k in ("readme", "文档", "手册", "运行说明")):
+        return ["README.md"]
+    if any(k in low for k in ("部署", "docker", "发布")):
+        return ["Dockerfile", "docs/DEPLOY_CLOUD.md"]
+    m = re.search(r"(?:组件|component)[：:\s]+([A-Za-z][A-Za-z0-9_-]*)", title, re.I)
+    if m:
+        return ["src/components/" + m.group(1) + ".tsx"]
+    if any(k in low for k in ("组件", "component")):
+        return ["src/components/" + (tid or "Task") + ".tsx"]
+    return ["src/App.tsx"]
 
 
 def _scope_disjoint(a, b):
