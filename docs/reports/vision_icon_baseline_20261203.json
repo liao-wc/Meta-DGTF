@@ -1,0 +1,34 @@
+{
+ "schema": "dgtf.vision.icon_baseline.v1",
+ "ts": "2026-12-03T06:17:08",
+ "image": "dgtf_memory/evals/vision_tasks/icons.png",
+ "provider": "llama_mtmd",
+ "rows": [
+  {
+   "target": "red circle",
+   "ok": true,
+   "elapsed_s": 48.3,
+   "bbox": {
+    "x": 99.0,
+    "y": 151.0,
+    "width": 319.0,
+    "height": 316.0
+   },
+   "inside": true
+  },
+  {
+   "target": "blue square",
+   "ok": true,
+   "elapsed_s": 46.7,
+   "bbox": {
+    "x": 539.0,
+    "y": 179.0,
+    "width": 455.0,
+    "height": 265.0
+   },
+   "inside": false
+  }
+ ],
+ "pass": 1,
+ "n": 2
+}
