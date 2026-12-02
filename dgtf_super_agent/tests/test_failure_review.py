@@ -577,7 +577,7 @@ def test_today_execute_push_repair_and_template_delivery(tmp_path, monkeypatch):
 
 def test_agent_loop_task(monkeypatch):
     from dgtf_super_agent.src import agent_loop
-    monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5, session_id="": {
+    monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5, session_id="", verify=False: {
         "ok": True, "answer": "组合分 89.9", "steps": [{"tool": "portfolio"}],
         "step_count": 1})
     r = co._agent_loop_task("通用代理 当前组合健康分")
@@ -668,3 +668,16 @@ def test_agent_verify_answer_correction(monkeypatch, tmp_path):
     assert r and r.get("ok")
     assert r.get("answer") == "good"
     assert calls["n"] == 2
+
+def test_agent_safety_denies_unsafe_local_task():
+    from dgtf_super_agent.src import agent_loop as al
+    r = al._exec_tool("local_safe_task", {"command": "自发布请求 2.16.999"})
+    assert r.get("ok") is False
+    assert r.get("error") == "unsafe_local_task_denied"
+
+
+def test_agent_audit_redacts_secrets():
+    from dgtf_super_agent.src import agent_loop as al
+    out = al._safe_args({"token": "abc123", "query": "hello"})
+    assert out["token"] == "***"
+    assert out["query"] == "hello"
