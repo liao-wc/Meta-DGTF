@@ -5,6 +5,7 @@
 | internal_loop | 54 | 53 | 98.1% | 90.2-99.7% | agent_eval_loop_20261203_041643.json |
 | internal_refactor_batch | 10 | 10 | 100.0% | 72.2-100.0% | refactor_batch10_20261203_044231.json |
 | real_repo_refactor_batch | 4 | 4 | 100.0% | 51.0-100.0% | real_repo_refactor_20261203_044445.json |
+| browser_multipage | 1 | 1 | 100.0% | 20.7-100.0% | browser_multipage_20261203_075447.json |
 | browser_task_local | 1 | 1 | 100.0% | 20.7-100.0% | browser_task_20261203_075340.json |
 | second_repo_refactor | 1 | 1 | 100.0% | 20.7-100.0% | second_repo_refactor_20261203_071224.json |
 | multi_file_refactor | 12 | 12 | 100.0% | 75.7-100.0% | multi_file_refactor_20261203_075146.json |

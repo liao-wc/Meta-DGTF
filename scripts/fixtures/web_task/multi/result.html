@@ -1,0 +1,10 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Result</title></head>
+<body>
+<h1>Result</h1>
+<div id="result"></div>
+<script>
+var q = new URLSearchParams(location.search);
+document.getElementById('result').textContent = 'RESULT:' + (q.get('name') || '') + ':done';
+</script>
+</body></html>

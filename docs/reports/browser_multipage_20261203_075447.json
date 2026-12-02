@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.browser_multipage.v1",
+ "ts": "2026-12-03T07:54:47",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "multipage_form_chain",
+   "ok": true,
+   "elapsed_s": 12.3,
+   "done": [
+    "type",
+    "click",
+    "wait",
+    "click",
+    "wait"
+   ],
+   "url": "http://127.0.0.1:8900/result.html?name=SA_AGENT",
+   "title": "SA Result",
+   "text": "Result\nRESULT:SA_AGENT:done",
+   "error": null
+  }
+ ]
+}

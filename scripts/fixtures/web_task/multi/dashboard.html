@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Dashboard</title></head>
+<body>
+<h1>Dashboard</h1>
+<div id="welcome"></div>
+<button id="next">Next</button>
+<script>
+var q = new URLSearchParams(location.search);
+var n = q.get('name') || '';
+document.getElementById('welcome').textContent = 'WELCOME:' + n;
+document.getElementById('next').addEventListener('click', function(){
+  location.href = 'result.html?name=' + encodeURIComponent(n);
+});
+</script>
+</body></html>

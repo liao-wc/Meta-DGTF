@@ -71,6 +71,15 @@ def main():
                                   max(1, d2.get("n") or 1), 1),
                      "ci95": wilson(int(d2.get("pass") or 0),
                                     int(d2.get("n") or 1))})
+    bm = latest("browser_multipage_*.json")
+    if bm:
+        d8 = json.loads(bm.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_multipage", "file": bm.name,
+                     "n": d8.get("n"), "k": d8.get("pass"),
+                     "pct": round(100 * (d8.get("pass") or 0) /
+                                  max(1, d8.get("n") or 1), 1),
+                     "ci95": wilson(int(d8.get("pass") or 0),
+                                    int(d8.get("n") or 1))})
     bt = latest("browser_task_*.json")
     if bt:
         d7 = json.loads(bt.read_text(encoding="utf-8"))

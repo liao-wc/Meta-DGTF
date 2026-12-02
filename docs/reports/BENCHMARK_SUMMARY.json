@@ -35,6 +35,17 @@
    ]
   },
   {
+   "name": "browser_multipage",
+   "file": "browser_multipage_20261203_075447.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_task_local",
    "file": "browser_task_20261203_075340.json",
    "n": 1,
