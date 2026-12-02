@@ -64,6 +64,18 @@ def main():
         hist = al._exec_tool("self_release_history", {})
         add("release_history", bool(hist.get("ok")),
             {"ok": hist.get("ok")})
+        try:
+            dr = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "app_release.py"),
+                 "--version", "2.16.441", "--dry-run", "--skip-checks"],
+                cwd=str(ROOT), capture_output=True, text=True, timeout=90)
+            dr_out = (dr.stdout or "") + (dr.stderr or "")
+            add("release_dry_run", dr.returncode == 0 and
+                "DRY-RUN" in dr_out and "未写入任何文件" in dr_out, {
+                    "returncode": dr.returncode,
+                    "tail": dr_out[-300:]})
+        except Exception as exc:
+            add("release_dry_run", False, str(exc)[:200])
         wd = "accept_chain_" + time.strftime("%H%M%S")
         w1 = al._exec_tool("write_file", {
             "path": wd + "/calc.py",
@@ -84,9 +96,21 @@ def main():
     try:
         snaps = sorted((ROOT / "dgtf_memory" / "autonomy" /
                         "release_snapshots").glob("*"))
-        add("release_snapshot", bool(snaps),
-            {"count": len(snaps),
-             "latest": snaps[-1].name if snaps else ""})
+        latest = snaps[-1] if snaps else None
+        manifest = {}
+        ok_snap = False
+        if latest:
+            try:
+                manifest = json.loads((latest / "MANIFEST.json").read_text(
+                    encoding="utf-8"))
+                files = manifest.get("files") or []
+                ok_snap = bool(files) and all(
+                    (latest / f).is_file() for f in files)
+            except Exception:
+                ok_snap = False
+        add("release_snapshot", bool(snaps) and ok_snap, {
+            "count": len(snaps), "latest": latest.name if latest else "",
+            "manifest_files": len(manifest.get("files") or [])})
     except Exception as exc:
         add("release_snapshot", False, str(exc)[:200])
 
