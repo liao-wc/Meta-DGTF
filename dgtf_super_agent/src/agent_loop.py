@@ -191,6 +191,7 @@ TOOLS = {
     "goal_list": "列出目标，参数 {status}",
     "goal_update": "更新目标状态/步骤，参数 {id,status,step,note}",
     "goal_next": "取下一个 active 目标，参数 {}",
+    "desktop_ocr": "截取活动窗口并 OCR（桌面视觉），参数 {}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -507,6 +508,9 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "desktop_ocr":
+            from dgtf_super_agent.src import computer_use as _cu
+            return _cu.desktop_ocr()
         if name == "goal_create":
             from dgtf_super_agent.src import agent_goals as _ag
             return _ag.create_goal(args.get("title") or "",
@@ -634,7 +638,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
-    "recall_episodes", "goal_list", "goal_next",
+    "recall_episodes", "goal_list", "goal_next", "desktop_ocr",
     "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
     "browser_ocr_click",
 }
