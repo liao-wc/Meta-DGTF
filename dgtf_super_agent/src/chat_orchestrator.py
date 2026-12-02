@@ -4481,7 +4481,11 @@ def _delivery_scaffold(proj, kind: str):
             "    environment: 'jsdom',\n"
             "    setupFiles: ['./src/setupTests.ts'],\n"
             "    coverage: { provider: 'v8', reporter: ['text'],\n"
-            "                include: ['src/**/*.{ts,tsx}'] },\n"
+            "                include: ['src/App.tsx', 'src/lib/**/*.ts'],\n"
+            "                exclude: ['src/main.tsx', 'src/setupTests.ts',\n"
+            "                          '**/*.test.tsx'],\n"
+            "                thresholds: { statements: 50, branches: 40,\n"
+            "                              functions: 50, lines: 50 } },\n"
             "  },\n"
             "})\n", encoding="utf-8")
         (proj / "tsconfig.json").write_text(json.dumps({
@@ -4492,7 +4496,7 @@ def _delivery_scaffold(proj, kind: str):
                 "moduleResolution": "Bundler",
                 "allowImportingTsExtensions": True,
                 "resolveJsonModule": True, "isolatedModules": True,
-                "noEmit": True, "jsx": "react-jsx", "strict": False,
+                "noEmit": True, "jsx": "react-jsx", "strict": True,
                 "noUnusedLocals": False, "noUnusedParameters": False,
                 "types": ["vitest/globals"],
             },
@@ -4835,6 +4839,35 @@ def _autonomous_delivery_task(text: str):
                        "detail": build["answer"][-800:]})
     quality = _delivery_quality(proj, kind, build, e2e)
     q_ok = all(x.get("ok") for x in quality)
+    for q_attempt in range(3):
+        if q_ok or q_attempt >= 2 or kind != "web":
+            break
+        _failed = [c for c in quality if not c.get("ok")]
+        _qerr = "；".join(
+            str(c.get("name")) + ": " + str(c.get("detail") or "")[:900]
+            for c in _failed)[:2600]
+        generated = _delivery_llm_files(
+            proj, docs, kind,
+            error="质量门失败（typecheck/test/coverage）：\n" + _qerr,
+            task="修复 TypeScript 类型错误、测试失败并提高业务覆盖率")
+        applied4 = _delivery_apply(
+            proj, generated.get("files") or [], backup)
+        applied_all.extend(applied4)
+        stages.append({"stage": "repair_quality_%d" % (q_attempt + 1),
+                       "ok": bool(applied4), "files": applied4,
+                       "source": generated.get("source")})
+        if not applied4:
+            break
+        build = _safe_engineering_task(
+            '在 ' + rel + ' 目录运行 "pnpm run build"')
+        stages.append({"stage": "rebuild_after_quality_%d" % (q_attempt + 1),
+                       "ok": bool(build and build.get("ok")),
+                       "detail": str((build or {}).get("answer") or "")[-800:]})
+        if not (build and build.get("ok")):
+            break
+        e2e = _frontend_e2e_task('对 ' + rel + '/dist 做浏览器 E2E')
+        quality = _delivery_quality(proj, kind, build, e2e)
+        q_ok = all(x.get("ok") for x in quality)
     stages.append({"stage": "quality", "ok": q_ok, "checks": quality})
     # auto acceptance + final gate
     vr = _product_verify_task("验收产品 " + rel)

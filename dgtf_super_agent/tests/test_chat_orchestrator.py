@@ -1010,3 +1010,33 @@ def test_autonomous_delivery_e2e_repair(tmp_path, monkeypatch):
     assert calls["n"] >= 2
     assert any(s.get("stage", "").startswith("repair_e2e")
                for s in d.get("stages") or [])
+
+def test_autonomous_delivery_quality_repair(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    monkeypatch.setattr(co, "_delivery_llm_files",
+                        lambda proj, docs, kind, error="", task="": {
+                            "files": [{"path": "src/App.tsx",
+                                       "content": "export default function App(){"
+                                                  "return <main><h1>" + proj.name +
+                                                  "</h1></main>}"}],
+                            "notes": [], "source": "fixture"})
+    calls = {"n": 0}
+    def fake_quality(proj, kind, build, e2e):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return [{"name": "typecheck", "ok": False,
+                     "detail": "fake type error"}]
+        return [{"name": "typecheck", "ok": True, "detail": ""}]
+    monkeypatch.setattr(co, "_delivery_quality", fake_quality)
+    shutil.rmtree(tmp_path / "projects" / "deliver-q", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：deliver-q")
+    assert a and a.get("ok")
+    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
+    d = co.try_local_task("自主交付 projects/deliver-q")
+    assert d and d.get("ok"), d
+    assert calls["n"] >= 2
+    assert any(s.get("stage", "").startswith("repair_quality")
+               for s in d.get("stages") or [])

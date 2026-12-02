@@ -1,12 +1,30 @@
 # -*- coding: utf-8 -*-
 """SA dialogue E2E eval (live App): pure chat, memory, local tools."""
-import json, secrets, ssl, time, urllib.parse, urllib.request
+import atexit, json, os, secrets, ssl, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://127.0.0.1:8765"
 CTX = ssl._create_unverified_context()
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+
+
+def _resource_guard(mode):
+    guard = ROOT / "scripts" / "local_model_resource_guard.py"
+    if not guard.is_file():
+        return
+    cmd = [sys.executable, str(guard), mode]
+    if mode == "isolate":
+        cmd += ["--eval-pid", str(os.getpid())]
+    try:
+        subprocess.run(cmd, capture_output=True, timeout=20)
+    except Exception:
+        pass
+
+
+def _isolate_eval():
+    _resource_guard("isolate")
+    atexit.register(lambda: _resource_guard("restore"))
 
 
 def _get(path):
@@ -70,6 +88,7 @@ def ask_retry(sid, text, wait_s=60, retries=1):
     return r
 
 def main() -> int:
+    _isolate_eval()
     sid = "local-eval-" + secrets.token_hex(4)
     _nonce = secrets.token_hex(3)
     rows = []
