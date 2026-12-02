@@ -320,6 +320,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _tr = _tech_research_task(t)
     if _tr is not None:
         return _tr
+    _eco = _ecosystem_task(t)
+    if _eco is not None:
+        return _eco
     _pic = _product_iteration_confirm_task(t)
     if _pic is not None:
         return _pic
@@ -4696,6 +4699,8 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
         + ("\n技术雷达候选（仅参考，不要自动引入依赖）：\n"
            + docs.get("_tech_radar_md", "")[:2500] + "\n"
            if docs.get("_tech_radar_md") else "")
+        + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
+           if docs.get("_ecosystem_brief") else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
         + "\n架构文档：\n" + docs.get("arch", "")[:3000]
         + "\n当前代码：\n" + current[:4000])
@@ -4893,6 +4898,11 @@ def _autonomous_delivery_task(text: str):
         k in _alltext for k in ("后端", "backend", "rest api",
                                 "api 服务", "fullstack", "全栈"))
     docs["_backend"] = need_backend
+    try:
+        from .ecosystem import brief as _eco_brief
+        docs["_ecosystem_brief"] = _eco_brief()
+    except Exception:
+        docs["_ecosystem_brief"] = ""
     _radar = _tech_radar_scan(proj, docs, stack)
     docs["_tech_radar"] = _radar
     try:
@@ -5377,6 +5387,20 @@ def _autonomous_delivery_task(text: str):
         lines.append("最终签署门：" + final_gate + "（待人类签署）")
         lines.append("签署命令：最终确认验收 " + final_gate)
     lines.append("交付包：" + str(pkg.relative_to(_root())))
+    try:
+        _lp = _root() / "dgtf_memory" / "learning" / "lessons.jsonl"
+        _lp.parent.mkdir(parents=True, exist_ok=True)
+        _failed = [str(s.get("stage")) for s in stages if not s.get("ok")]
+        with _lp.open("a", encoding="utf-8") as _lf:
+            _lf.write(json.dumps({
+                "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "kind": "delivery", "product": proj.name, "ok": bool(ok),
+                "failed_stages": _failed[:8],
+                "final_gate": final_gate,
+                "rounds": int(_state.get("round") or 1),
+            }, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
     return {"ok": ok, "backend": "local_delivery", "detail": "autonomous_delivery",
             "path": rel, "final_gate": final_gate,
             "package": str(pkg.relative_to(_root())), "stages": stages,
@@ -6266,3 +6290,33 @@ def _product_iteration_confirm_task(text):
     return {"ok": True, "backend": "local_product",
             "detail": "iteration_confirmed", "gate_id": gate,
             "answer": "产品迭代 " + gate + " 已由人类确认；可以自主交付。"}
+
+def _ecosystem_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"生态体检|生态图|生态闭环|ecosystem", t, re.I):
+        return None
+    from .ecosystem import build_graph
+    g = build_graph()
+    b = g.get("balance") or {}
+    nodes = g.get("nodes") or []
+    off = [n for n in nodes if n.get("status") == "off"]
+    deg = [n for n in nodes if n.get("status") == "degraded"]
+    lines = ["生态体检：" + str(b.get("status")) + " " +
+             str(b.get("score")) + "/100",
+             "节点 %s/%s ok，critical_ok=%s，pending=%s" % (
+                 b.get("nodes_ok"), b.get("nodes_total"),
+                 b.get("critical_ok"), b.get("pending")),
+             "guard_ok=%s anomalies=%s" % (
+                 b.get("guard_ok"), b.get("anomalies"))]
+    if off:
+        lines.append("离线：" + ", ".join(n["id"] for n in off))
+    if deg:
+        lines.append("降级：" + ", ".join(n["id"] for n in deg))
+    lines.append("证据：docs/ECOSYSTEM_GRAPH.json / .md")
+    return {"ok": bool(b.get("critical_ok") and b.get("pending") in (0, None)),
+            "backend": "local_ecosystem", "detail": "ecosystem_check",
+            "balance": b, "nodes": nodes,
+            "evidence": "docs/ECOSYSTEM_GRAPH.json",
+            "answer": "\n".join(lines)[:4000]}

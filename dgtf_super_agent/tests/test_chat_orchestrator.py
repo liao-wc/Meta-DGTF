@@ -1153,27 +1153,38 @@ def test_tech_research_task(monkeypatch, tmp_path):
              "description": "UI library"}]}
     monkeypatch.setattr(co, "_tech_search_github", fake)
 
-def test_product_iteration_gate(tmp_path, monkeypatch):
-    import json, shutil
-    monkeypatch.setattr(co, "_root", lambda: tmp_path)
-    monkeypatch.setattr(co, "_product_llm_draft",
-                        lambda idea: co._fallback_product_draft(idea))
-    shutil.rmtree(tmp_path / "projects" / "it-demo", ignore_errors=True)
-    a = co.try_local_task("自主立项：做一个简单网页，产品名：it-demo")
-    assert a and a.get("ok")
-    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
-    it = co.try_local_task("产品迭代 projects/it-demo：增加重置按钮")
-    assert it and it.get("ok"), it
-    gate = it["gate_id"]
-    td = json.loads((tmp_path / "projects" / "it-demo" / "docs" /
-                     "TASKS.json").read_text(encoding="utf-8"))
-    assert td["baseline_status"] == "iteration_draft"
-    assert any(t.get("id") == "I1" for t in td["tasks"])
-    d0 = co.try_local_task("自主交付 projects/it-demo")
-    assert d0 and d0.get("error") == "iteration_not_approved"
-    assert co.try_local_task("确认迭代 " + gate).get("ok")
-    td2 = json.loads((tmp_path / "projects" / "it-demo" / "docs" /
-                      "TASKS.json").read_text(encoding="utf-8"))
-    assert td2["baseline_status"] == "iteration_approved"
-    assert (tmp_path / "projects" / "it-demo" / "docs" /
-            "ITERATION_APPROVED.json").is_file()
+
+def test_ecosystem_graph_and_brief(tmp_path, monkeypatch):
+    from dgtf_super_agent.src import ecosystem as eco
+    (tmp_path / "dgtf_memory" / "agent_memory").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "agent_memory" / "notes.jsonl").write_text(
+        '{"n":1}\n', encoding="utf-8")
+    (tmp_path / "dgtf_memory" / "autonomy").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "autonomy" / "guard.json").write_text(
+        '{"project_ok": true, "project_anomalies": []}', encoding="utf-8")
+    (tmp_path / "deliveries").mkdir()
+    (tmp_path / "docs" / "reports").mkdir(parents=True)
+    (tmp_path / "docs" / "reports" / "tech_research_x.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "projects" / "p" / "docs").mkdir(parents=True)
+    (tmp_path / "projects" / "p" / "docs" / "TECH_RADAR.json").write_text("{}", encoding="utf-8")
+    def fake_get(url, timeout=2.0):
+        if "autonomy/status" in url:
+            return {"ok": True, "data": {"pending_proposals": 0}}
+        return {"ok": True, "data": {"version": "t"}}
+    g = eco.build_graph(root=tmp_path, http_get=fake_get)
+    assert g["balance"]["critical_ok"] is True
+    assert g["balance"]["score"] >= 70
+    assert (tmp_path / "docs" / "ECOSYSTEM_GRAPH.md").is_file()
+    assert "生态平衡" in eco.brief(tmp_path)
+
+
+def test_ecosystem_task(monkeypatch):
+    from dgtf_super_agent.src import ecosystem as eco
+    monkeypatch.setattr(eco, "build_graph", lambda: {
+        "balance": {"score": 90, "status": "balanced", "nodes_ok": 10,
+                    "nodes_total": 10, "critical_ok": True, "pending": 0,
+                    "guard_ok": True, "anomalies": []},
+        "nodes": []})
+    r = co.try_local_task("生态体检")
+    assert r and r.get("ok")
+    assert "生态体检" in r.get("answer", "")

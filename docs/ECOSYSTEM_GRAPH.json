@@ -1,0 +1,205 @@
+{
+ "schema": "dgtf.ecosystem_graph.v1",
+ "generated_at": "2026-12-02T21:10:57",
+ "balance": {
+  "score": 86,
+  "status": "balanced",
+  "nodes_ok": 12,
+  "nodes_total": 14,
+  "critical_ok": true,
+  "pending": 0,
+  "guard_ok": true,
+  "anomalies": [
+   "app_flapping",
+   "external_automation_action"
+  ]
+ },
+ "nodes": [
+  {
+   "id": "app",
+   "label": "Meta-DGTF App",
+   "status": "ok",
+   "detail": "",
+   "critical": true
+  },
+  {
+   "id": "autonomy",
+   "label": "Autonomy",
+   "status": "ok",
+   "detail": {
+    "pending": 0
+   },
+   "critical": true
+  },
+  {
+   "id": "guard",
+   "label": "Guard",
+   "status": "degraded",
+   "detail": {
+    "project_ok": true,
+    "anomalies": [
+     "app_flapping",
+     "external_automation_action"
+    ]
+   },
+   "critical": false
+  },
+  {
+   "id": "local_llm_05",
+   "label": "Qwen2.5-0.5B + LoRA",
+   "status": "ok",
+   "detail": "",
+   "critical": true
+  },
+  {
+   "id": "shim",
+   "label": "OpenAI shim 8773",
+   "status": "ok",
+   "detail": "",
+   "critical": false
+  },
+  {
+   "id": "llama35b",
+   "label": "Qwen3.6-35B-A3B",
+   "status": "ok",
+   "detail": "",
+   "critical": false
+  },
+  {
+   "id": "model4b",
+   "label": "Qwen3-4B proxy",
+   "status": "ok",
+   "detail": "",
+   "critical": false
+  },
+  {
+   "id": "bge",
+   "label": "BGE embedding",
+   "status": "ok",
+   "detail": "",
+   "critical": false
+  },
+  {
+   "id": "lodedb",
+   "label": "LoDeDB",
+   "status": "ok",
+   "detail": "",
+   "critical": false
+  },
+  {
+   "id": "dsh",
+   "label": "DeepSeek Harness GUI",
+   "status": "off",
+   "detail": "HTTPError: HTTP Error 401: Unauthorized",
+   "critical": false
+  },
+  {
+   "id": "memory",
+   "label": "Long-term memory",
+   "status": "ok",
+   "detail": {
+    "facts_bytes": 1094
+   },
+   "critical": true
+  },
+  {
+   "id": "delivery",
+   "label": "Delivery loop",
+   "status": "ok",
+   "detail": {
+    "packages": 16
+   },
+   "critical": false
+  },
+  {
+   "id": "tech_radar",
+   "label": "Tech radar",
+   "status": "ok",
+   "detail": {
+    "radars": 1
+   },
+   "critical": false
+  },
+  {
+   "id": "research",
+   "label": "Research memory",
+   "status": "ok",
+   "detail": {
+    "reports": 1
+   },
+   "critical": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "app",
+   "to": "autonomy",
+   "kind": "executes"
+  },
+  {
+   "from": "autonomy",
+   "to": "guard",
+   "kind": "guarded_by"
+  },
+  {
+   "from": "autonomy",
+   "to": "local_llm_05",
+   "kind": "local_inference"
+  },
+  {
+   "from": "app",
+   "to": "shim",
+   "kind": "openai_compat"
+  },
+  {
+   "from": "shim",
+   "to": "local_llm_05",
+   "kind": "upstream"
+  },
+  {
+   "from": "autonomy",
+   "to": "llama35b",
+   "kind": "hybrid"
+  },
+  {
+   "from": "autonomy",
+   "to": "model4b",
+   "kind": "hybrid"
+  },
+  {
+   "from": "shim",
+   "to": "bge",
+   "kind": "retrieval"
+  },
+  {
+   "from": "autonomy",
+   "to": "memory",
+   "kind": "context"
+  },
+  {
+   "from": "memory",
+   "to": "research",
+   "kind": "evidence"
+  },
+  {
+   "from": "delivery",
+   "to": "tech_radar",
+   "kind": "informed_by"
+  },
+  {
+   "from": "tech_radar",
+   "to": "research",
+   "kind": "backed_by"
+  },
+  {
+   "from": "guard",
+   "to": "delivery",
+   "kind": "quality_gate"
+  },
+  {
+   "from": "app",
+   "to": "dsh",
+   "kind": "operator_ui"
+  }
+ ]
+}
