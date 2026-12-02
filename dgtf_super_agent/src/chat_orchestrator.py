@@ -335,6 +335,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _sysinfo = _safe_system_info_task(t)
     if _sysinfo is not None:
         return _sysinfo
+    _eng = _safe_engineering_task(t)
+    if _eng is not None:
+        return _eng
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
@@ -598,7 +601,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|第\s*\d+\s*行?\s*(?:到|至|-|~)\s*第?\s*\d+\s*行?"
     r"|(?:最后|末尾|tail|尾部)\s*\d*\s*行"
     r"|\.(?:csv|jsonl|ndjson).*(?:行数|多少|列|表头|前\s*\d+|统计|字段|摘要)"
-    r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
+    r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)"
+    r"|(?:安装依赖|安装\s*[\w./-]*requirements|构建项目|编译项目|打包项目|pnpm\s+|npm\s+|node\s+--version|python\s+-m\s+venv|cmake\s+)",
     re.S)
 
 
@@ -1905,3 +1909,258 @@ def _safe_table_task(text: str):
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "backend": "local_table",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+
+
+_TOOLCHAIN_CACHE = {}
+
+
+def _dsh_toolchain():
+    """Locate bundled node/pnpm without relying on PATH."""
+    from pathlib import Path
+    if _TOOLCHAIN_CACHE:
+        return _TOOLCHAIN_CACHE
+    import shutil
+    home = Path.home()
+    node = ""
+    pnpm = ""
+    try:
+        for pat in (".dsh/dsh-runtimes/*/dependencies/node/bin/node.exe",
+                    "dsh-runtimes/*/dependencies/node/bin/node.exe"):
+            for p in home.glob(pat):
+                node = str(p)
+                break
+            if node:
+                break
+        for pat in (".dsh/dsh-runtimes/*/dependencies/pnpm/bin/pnpm.mjs",
+                    "dsh-runtimes/*/dependencies/pnpm/bin/pnpm.mjs"):
+            for p in home.glob(pat):
+                pnpm = str(p)
+                break
+            if pnpm:
+                break
+    except Exception:
+        pass
+    if not node:
+        node = shutil.which("node") or ""
+    if not pnpm:
+        pnpm = shutil.which("pnpm") or ""
+    _TOOLCHAIN_CACHE.update({"node": node, "pnpm": pnpm})
+    return _TOOLCHAIN_CACHE
+
+
+def _engineering_argv(text: str):
+    """Parse a safe engineering command. Returns dict or None."""
+    from pathlib import Path
+    import shlex
+    import sys
+    t = str(text or "").strip()
+    if not t:
+        return None
+    cwd = _root()
+    mc = re.search(r"(?:在|目录\s*[:：])\s*[\"']?([\w./\\-]{1,200})[\"']?\s*"
+                   r"(?:目录)?\s*(?:下|中)?\s*(?:运行|执行|安装|构建|编译|打包|初始化)",
+                   t)
+    if mc:
+        pp = _safe_path(mc.group(1))
+        if pp is None or not pp.is_dir():
+            return {"error": "path_outside_workspace"}
+        cwd = pp
+    cmd = ""
+    mq = re.search(r"[\"']([^\"']{2,300})[\"']", t)
+    if mq:
+        cmd = mq.group(1).strip()
+    else:
+        mk = re.search(r"(?:运行|执行|安装|构建|编译|打包|初始化)\s*[:：]?\s*"
+                       r"((?:pnpm|npm|node|python|py|pip|cmake|dotnet)\s+"
+                       r"[^，。；\n]{1,250})", t)
+        if mk:
+            cmd = mk.group(1).strip()
+        elif re.match(r"^(?:pnpm|npm|node|python|py|pip|cmake|dotnet)\s+", t):
+            cmd = t
+    cmd = re.sub(r"[\u4e00-\u9fff].*$", "", str(cmd or "")).strip().strip("\"'")
+    if not cmd or any(ch in cmd for ch in (";", "&", "|", ">", "<", "$", "\n", "\r")):
+        return None
+    try:
+        argv = shlex.split(cmd, posix=False)
+    except Exception:
+        return None
+    if not argv:
+        return None
+    argv = [str(x).strip('"') for x in argv]
+    exe = argv[0].lower()
+    tc = _dsh_toolchain()
+    node = str(tc.get("node") or "")
+    pnpm = str(tc.get("pnpm") or "")
+
+    if exe == "node":
+        if len(argv) == 2 and argv[1] in ("--version", "-v"):
+            return {"argv": [node or "node", "--version"], "cwd": cwd,
+                    "detail": "node_version"}
+        if len(argv) == 2 and argv[1].lower().endswith((".js", ".mjs", ".cjs")):
+            _sp0 = Path(argv[1]) if Path(argv[1]).is_absolute() else (cwd / argv[1])
+            sp = _safe_path(str(_sp0))
+            if sp is None or not sp.is_file():
+                return {"error": "script_not_found"}
+            return {"argv": [node or "node", str(sp)], "cwd": cwd,
+                    "detail": "node_script"}
+        return {"error": "node_command_not_allowed"}
+
+    if exe in ("pnpm", "npm"):
+        if exe == "npm":
+            return {"error": "npm_unavailable_use_pnpm"}
+        if len(argv) == 2 and argv[1] in ("--version", "-v"):
+            return {"argv": [node, pnpm, "--version"], "cwd": cwd,
+                    "detail": "pnpm_version"}
+        sub = argv[1] if len(argv) > 1 else ""
+        rest = argv[2:]
+        if sub in ("install", "i"):
+            allowed_flags = {"--frozen-lockfile", "--prefer-offline",
+                             "--ignore-scripts", "--prod", "--dev"}
+            if any(not x.startswith("-") or x not in allowed_flags for x in rest):
+                return {"error": "pnpm_install_flag_not_allowed"}
+            if not (cwd / "package.json").is_file():
+                return {"error": "package_json_required"}
+            return {"argv": [node, pnpm, "install"] + rest, "cwd": cwd,
+                    "detail": "pnpm_install"}
+        if sub == "add":
+            pkgs = [x for x in rest if not x.startswith("-")]
+            if not pkgs or len(pkgs) > 8 or any(
+                    not re.fullmatch(r"@?[A-Za-z0-9][\w@./-]{0,80}", x)
+                    for x in pkgs):
+                return {"error": "pnpm_add_package_invalid"}
+            bad = [x for x in rest if x.startswith("-")
+                   and x not in ("-D", "--save-dev", "-O", "--save-optional")]
+            if bad:
+                return {"error": "pnpm_add_flag_not_allowed"}
+            if not (cwd / "package.json").is_file():
+                return {"error": "package_json_required"}
+            return {"argv": [node, pnpm, "add"] + rest, "cwd": cwd,
+                    "detail": "pnpm_add"}
+        if sub in ("run", "run-script"):
+            script = rest[0] if rest else ""
+            if script not in ("build", "test", "lint", "typecheck", "format"):
+                return {"error": "pnpm_script_not_allowed"}
+            if len(rest) > 1:
+                return {"error": "pnpm_script_args_not_allowed"}
+            return {"argv": [node, pnpm, "run", script], "cwd": cwd,
+                    "detail": "pnpm_run_" + script}
+        if sub in ("build", "test", "lint"):
+            return {"argv": [node, pnpm, "run", sub], "cwd": cwd,
+                    "detail": "pnpm_run_" + sub}
+        return {"error": "pnpm_command_not_allowed"}
+
+    if exe in ("python", "python3", "py", "pip"):
+        if exe == "pip":
+            argv = ["python", "-m", "pip"] + argv[1:]
+            exe = "python"
+        if len(argv) >= 3 and argv[1] == "-m" and argv[2] == "venv":
+            if len(argv) != 4:
+                return {"error": "venv_args_not_allowed"}
+            _vd0 = Path(argv[3]) if Path(argv[3]).is_absolute() else (cwd / argv[3])
+            vd = _safe_path(str(_vd0))
+            if vd is None or vd.parent != cwd:
+                return {"error": "venv_path_outside_project"}
+            return {"argv": [sys.executable, "-m", "venv", str(vd)],
+                    "cwd": cwd, "detail": "venv_create"}
+        if len(argv) >= 3 and argv[1] == "-m" and argv[2] == "pip":
+            rest = argv[3:]
+            venv_py = cwd / ".venv" / "Scripts" / "python.exe"
+            if not venv_py.is_file():
+                return {"error": "venv_required"}
+            if len(rest) >= 2 and rest[0] == "install":
+                pkgs = rest[1:]
+                if not pkgs:
+                    return {"error": "pip_target_required"}
+                if any(x in ("--user", "--global", "-U", "--upgrade")
+                       for x in pkgs):
+                    return {"error": "pip_flag_not_allowed"}
+                if len(pkgs) == 2 and pkgs[0] == "-r":
+                    rp = _safe_path(str(cwd / pkgs[1]))
+                    if rp is None or not rp.is_file():
+                        return {"error": "requirements_not_found"}
+                    return {"argv": [str(venv_py), "-m", "pip", "install",
+                                     "-r", str(rp)], "cwd": cwd,
+                            "detail": "pip_install_requirements"}
+                if len(pkgs) > 12 or any(
+                        not re.fullmatch(r"[A-Za-z0-9][\w.@/+-]{0,80}", x)
+                        for x in pkgs):
+                    return {"error": "pip_package_invalid"}
+                return {"argv": [str(venv_py), "-m", "pip", "install"] + pkgs,
+                        "cwd": cwd, "detail": "pip_install"}
+            if rest == ["--version"]:
+                return {"argv": [str(venv_py), "-m", "pip", "--version"],
+                        "cwd": cwd, "detail": "venv_pip_version"}
+            return {"error": "venv_pip_command_not_allowed"}
+        if len(argv) >= 3 and argv[1] == "-m" and argv[2] == "build":
+            if not (cwd / "pyproject.toml").is_file():
+                return {"error": "pyproject_required"}
+            venv_py = cwd / ".venv" / "Scripts" / "python.exe"
+            if not venv_py.is_file():
+                return {"error": "venv_required"}
+            return {"argv": [str(venv_py), "-m", "build"], "cwd": cwd,
+                    "detail": "python_build"}
+        return {"error": "python_engineering_command_not_allowed"}
+
+    if exe == "cmake":
+        rest = argv[1:]
+        if len(rest) == 4 and rest[0] == "-S" and rest[1] in (".", "./") \
+                and rest[2] == "-B" and re.fullmatch(r"[\w./-]{1,80}", rest[3]):
+            if not (cwd / "CMakeLists.txt").is_file():
+                return {"error": "cmake_lists_required"}
+            bd = _safe_path(str(cwd / rest[3]))
+            if bd is None:
+                return {"error": "cmake_build_dir_outside"}
+            return {"argv": ["cmake", "-S", str(cwd), "-B", str(bd)],
+                    "cwd": cwd, "detail": "cmake_configure"}
+        if len(rest) >= 3 and rest[0] == "--build" and re.fullmatch(
+                r"[\w./-]{1,80}", rest[1]):
+            return {"argv": ["cmake", "--build", rest[1]], "cwd": cwd,
+                    "detail": "cmake_build"}
+        return {"error": "cmake_command_not_allowed"}
+
+    if exe == "dotnet":
+        if len(argv) == 2 and argv[1] in ("--version", "--info"):
+            return {"argv": ["dotnet", argv[1]], "cwd": cwd,
+                    "detail": "dotnet_version"}
+        return {"error": "dotnet_sdk_missing"}
+    return None
+
+
+def _safe_engineering_task(text: str):
+    """Execute project-local dependency install/build commands (allowlisted)."""
+    from pathlib import Path
+    import os
+    import subprocess
+    spec = _engineering_argv(text)
+    if spec is None:
+        return None
+    if spec.get("error"):
+        return {"ok": False, "backend": "local_engineering",
+                "error": str(spec.get("error"))}
+    argv = spec["argv"]
+    cwd = str(spec["cwd"])
+    env = dict(os.environ)
+    tc = _dsh_toolchain()
+    node_dir = str(Path(tc.get("node") or "").parent)
+    if node_dir and node_dir not in env.get("PATH", ""):
+        env["PATH"] = str(Path(node_dir).parent) + os.pathsep + \
+            node_dir + os.pathsep + env.get("PATH", "")
+    env.setdefault("PYTHONUTF8", "1")
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    try:
+        cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace",
+                            timeout=300, env=env)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "backend": "local_engineering",
+                "error": "timeout_300s", "command": " ".join(argv)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_engineering",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120]),
+                "command": " ".join(argv)}
+    out = ((cp.stdout or "") + ("\n" + cp.stderr if cp.stderr else "")).strip()
+    return {"ok": cp.returncode == 0, "answer": out[:4000] or "(无输出)",
+            "backend": "local_engineering",
+            "detail": str(spec.get("detail") or "engineering"),
+            "exit_code": cp.returncode, "command": " ".join(argv),
+            "cwd": cwd}

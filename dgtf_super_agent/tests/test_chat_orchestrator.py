@@ -748,3 +748,41 @@ def test_jsonl_summary():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_engineering_node_version_parse_and_run():
+    import pytest
+    spec = co._engineering_argv('运行 "node --version"')
+    assert spec and spec.get("detail") == "node_version"
+    assert spec["argv"][0].endswith("node.exe") or spec["argv"][0] == "node"
+    r = co._safe_engineering_task('运行 "node --version"')
+    if not r or not r.get("ok"):
+        pytest.skip("node unavailable")
+    assert "v" in r["answer"] and r["backend"] == "local_engineering"
+
+
+def test_engineering_rejects_unsafe():
+    assert co._engineering_argv('运行 "pnpm publish"').get("error") == \
+        "pnpm_command_not_allowed"
+    assert co._engineering_argv('运行 "pnpm install -g evil"').get("error") == \
+        "pnpm_install_flag_not_allowed"
+    assert co._engineering_argv('运行 "rm -rf /"') is None
+    assert co._engineering_argv('运行 "node evil; rm -rf /"') is None
+    assert co._engineering_argv('运行 "pip install requests"').get("error") in \
+        ("venv_required", "python_engineering_command_not_allowed")
+
+
+def test_engineering_venv_and_pnpm_install_rules(tmp_path):
+    old = co._root()
+    try:
+        co._root = lambda: tmp_path
+        assert co._engineering_argv('运行 "python -m venv .venv"').get("detail") == \
+            "venv_create"
+        r = co._engineering_argv('在 sub 目录运行 "pnpm install"')
+        assert r.get("error") in ("path_outside_workspace",)
+        (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+        r2 = co._engineering_argv('运行 "pnpm install"')
+        assert r2.get("detail") == "pnpm_install"
+        r3 = co._engineering_argv('运行 "pnpm run dev"')
+        assert r3.get("error") == "pnpm_script_not_allowed"
+    finally:
+        co._root = old

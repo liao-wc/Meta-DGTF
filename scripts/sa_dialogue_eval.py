@@ -344,6 +344,19 @@ def main() -> int:
     try: _tb_file.unlink()
     except Exception: pass
 
+    _rnv = ask(sid, '运行 "node --version"。')
+    _nv_ok = bool(_rnv.get("ok") and "v" in (_rnv.get("final") or ""))
+    rows.append({"case": "node_version", "pass": _nv_ok, "expect": "node version",
+                 **(_rnv or {})})
+    print(("PASS " if _nv_ok else "FAIL ") + "node_version %.2fs %s/%s" % (
+        _rnv.get("elapsed", 0), _rnv.get("executor"), _rnv.get("backend")), flush=True)
+    _rpv = ask(sid, '运行 "pnpm --version"。')
+    _pv_ok = bool(_rpv.get("ok") and any(c.isdigit() for c in (_rpv.get("final") or "")))
+    rows.append({"case": "pnpm_version", "pass": _pv_ok, "expect": "pnpm version",
+                 **(_rpv or {})})
+    print(("PASS " if _pv_ok else "FAIL ") + "pnpm_version %.2fs %s/%s" % (
+        _rpv.get("elapsed", 0), _rpv.get("executor"), _rpv.get("backend")), flush=True)
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,
