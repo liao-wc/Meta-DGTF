@@ -3213,11 +3213,24 @@ def _deploy_project(text: str):
     return None
 
 
+def _deploy_target(proj):
+    import json
+    fp = proj / "docs" / "DEPLOY_TARGET.json"
+    if fp.is_file():
+        try:
+            d = json.loads(fp.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    return {"provider": "local", "approval_required": True}
+
+
 def _deploy_source_files(proj):
     from pathlib import Path
     dist = proj / "dist"
     if (dist / "index.html").is_file():
-        return dist, [p for p in dist.iterdir() if p.is_file()]
+        return dist, [p for p in dist.rglob("*") if p.is_file()]
     names = ["index.html", "styles.css", "app.js", "favicon.svg", "README.md"]
     files = [proj / n for n in names if (proj / n).is_file()]
     return proj, files
@@ -3248,10 +3261,20 @@ def _deploy_plan_task(text: str):
     art.mkdir(parents=True)
     files = []
     src_dir, src_files = _deploy_source_files(proj)
-    for p in src_files:
-        dst = art / p.name
-        shutil.copyfile(p, dst)
-        files.append(dst)
+    if src_dir.name == "dist":
+        shutil.copytree(src_dir, art, dirs_exist_ok=True)
+        files = [p for p in art.rglob("*") if p.is_file()]
+    else:
+        for p in src_files:
+            dst = art / p.name
+            shutil.copyfile(p, dst)
+            files.append(dst)
+    for _bf in ("server.py", "requirements.txt"):
+        _src = proj / _bf
+        if _src.is_file():
+            _dst = art / _bf
+            shutil.copyfile(_src, _dst)
+            files.append(_dst)
     if (proj / "go.mod").is_file():
         tc = _dsh_toolchain()
         if tc.get("go"):
@@ -3263,11 +3286,16 @@ def _deploy_plan_task(text: str):
                     files.append(art / "app.exe")
             except Exception:
                 pass
+    _target = _deploy_target(proj)
     manifest = {"schema": "dgtf.deploy.manifest.v1",
                 "product": proj.name, "source": str(proj.relative_to(_root())),
                 "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "kind": "static" if (art / "index.html").is_file() else "binary",
-                "files": [{"name": p.name,
+                "kind": ("fullstack" if (art / "server.py").is_file() else
+                         ("static" if (art / "index.html").is_file() else "binary")),
+                "target": {"provider": str(_target.get("provider") or "local"),
+                           "url": str(_target.get("url") or ""),
+                           "token_env": str(_target.get("token_env") or "")},
+                "files": [{"name": str(p.relative_to(art)).replace("\\", "/"),
                            "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                            "size": p.stat().st_size} for p in files]}
     gate = secrets.token_hex(8)
@@ -3285,6 +3313,9 @@ def _deploy_plan_task(text: str):
         "expires_at": time.strftime(
             "%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 3600)),
         "artifact": str(art.relative_to(_root())),
+        "target": {"provider": str(_target.get("provider") or "local"),
+                   "url": str(_target.get("url") or ""),
+                   "token_env": str(_target.get("token_env") or "")},
         "irreversible": True,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     ev = _root() / "docs" / "reports"
@@ -3359,6 +3390,14 @@ def _deploy_dry_run_task(text: str):
     gate = str(man.get("gate_id") or "")
     gp = _root() / "dgtf_memory" / "deploy_gates" / (gate + ".json")
     checks.append({"name": "gate_pending", "ok": gp.is_file()})
+    _tg = man.get("target") or {}
+    _prov = str(_tg.get("provider") or "local").lower()
+    _url = str(_tg.get("url") or "")
+    _target_ok = _prov in ("local", "webhook", "generic_webhook")
+    if _prov != "local":
+        _target_ok = _target_ok and _url.startswith(("http://", "https://"))
+    checks.append({"name": "target_config", "ok": _target_ok,
+                   "detail": {"provider": _prov, "url": _url}})
     ok = all(x.get("ok") for x in checks)
     ev = _root() / "docs" / "reports"
     (ev / ("deploy_dry_run_" + proj.name + ".json")).write_text(
@@ -3407,17 +3446,75 @@ def _deploy_gate_task(text: str):
         if str(g.get("expires_at") or "") < time.strftime("%Y-%m-%dT%H:%M:%S"):
             return {"ok": False, "backend": "local_deploy", "error": "gate_expired"}
         import shutil
+        _tg = g.get("target") or {}
+        _prov = str(_tg.get("provider") or "local").lower()
+        _url = str(_tg.get("url") or "")
         prod = str(g.get("product") or "")
         src = _safe_path(str(g.get("artifact") or ""))
         if src is None or not src.is_dir():
             return {"ok": False, "backend": "local_deploy",
                     "error": "artifact_missing"}
+        if _prov in ("webhook", "generic_webhook"):
+            if not _url.startswith(("http://", "https://")):
+                return {"ok": False, "backend": "local_deploy",
+                        "error": "target_not_configured"}
+            import os
+            import urllib.request
+            _tok = ""
+            _tenv = str(_tg.get("token_env") or "")
+            if _tenv:
+                _tok = os.environ.get(_tenv, "")
+                if not _tok:
+                    return {"ok": False, "backend": "local_deploy",
+                            "error": "target_token_missing:" + _tenv}
+            _zip_base = _root() / "dgtf_memory" / ("deploy_upload_" + gate)
+            _zpath = shutil.make_archive(str(_zip_base), "zip", str(src))
+            _data = open(_zpath, "rb").read()
+            _hdr = {"Content-Type": "application/zip",
+                    "X-DGTF-Product": prod, "X-DGTF-Gate": gate}
+            if _tok:
+                _hdr["Authorization"] = "Bearer " + _tok
+            _req = urllib.request.Request(_url, data=_data, headers=_hdr,
+                                           method="POST")
+            _op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            try:
+                with _op.open(_req, timeout=30) as _r:
+                    _body = _r.read(2000).decode("utf-8", "replace")
+                    _status = _r.status
+            except Exception as _exc:
+                return {"ok": False, "backend": "local_deploy",
+                        "error": "external_deploy_failed:" + type(_exc).__name__
+                                 + ":" + str(_exc)[:160]}
+            dst = _root() / "deployments" / (prod + "_" + time.strftime("%Y%m%d_%H%M%S"))
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.mkdir(parents=True, exist_ok=True)
+            receipt = {"schema": "dgtf.deploy.receipt.v1", "product": prod,
+                       "gate_id": gate, "deployed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                       "path": str(dst.relative_to(_root())),
+                       "target": {"provider": _prov, "url": _url},
+                       "http_status": _status, "response": _body[:1000],
+                       "rollback": "目标端回滚上一版本", "status": "deployed"}
+            (dst / "deployment.json").write_text(
+                json.dumps(receipt, ensure_ascii=False, indent=1) + "\n",
+                encoding="utf-8")
+            g["status"] = "executed"
+            g["executed_at"] = receipt["deployed_at"]
+            gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+            return {"ok": True, "backend": "local_deploy",
+                    "detail": "external_deploy_executed", "gate_id": gate,
+                    "path": str(dst.relative_to(_root())),
+                    "answer": "外部部署完成：" + _url + "\nHTTP " + str(_status)}
+        if _prov != "local":
+            return {"ok": False, "backend": "local_deploy",
+                    "error": "target_unsupported:" + _prov}
         dst = _root() / "deployments" / (prod + "_" + time.strftime("%Y%m%d_%H%M%S"))
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, dst)
         receipt = {"schema": "dgtf.deploy.receipt.v1", "product": prod,
                    "gate_id": gate, "deployed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                    "path": str(dst.relative_to(_root())),
+                   "target": {"provider": "local"},
                    "rollback": "deployments 下删除该目录或恢复上一版本",
                    "status": "deployed"}
         (dst / "deployment.json").write_text(
@@ -4868,7 +4965,7 @@ def _autonomous_delivery_task(text: str):
         import subprocess as _sp
         import sys as _sys
         _bcp = _sp.run([_sys.executable, "-m", "pytest", "-q",
-                        "tests/test_api.py"], cwd=str(proj),
+                        "tests"], cwd=str(proj),
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=120)
         backend_test = {"ok": _bcp.returncode == 0,
@@ -5031,6 +5128,7 @@ def _autonomous_delivery_task(text: str):
 def _delivery_backend_scaffold(proj):
     import json
     if (proj / "server.py").is_file():
+        _delivery_backend_harden(proj)
         return
     (proj / "tests").mkdir(parents=True, exist_ok=True)
     (proj / "server.py").write_text(
@@ -5120,8 +5218,10 @@ def _delivery_backend_scaffold(proj):
         "        st, d = req('/api/items'); assert d['items'] == []\n"
         "    finally:\n        srv.shutdown(); srv.server_close()\n", encoding="utf-8")
     (proj / "requirements.txt").write_text("# stdlib only\n", encoding="utf-8")
+    _delivery_backend_harden(proj)
 
 def _fullstack_e2e_task(proj):
+    import json
     import subprocess
     import sys
     import time
@@ -5152,6 +5252,20 @@ def _fullstack_e2e_task(proj):
             except Exception:
                 time.sleep(0.25)
         checks.append({"name": "backend_up", "ok": ok, "detail": base})
+        if ok:
+            try:
+                with op.open(base + "/health", timeout=3) as _hr:
+                    _hd = json.loads(_hr.read().decode("utf-8"))
+                    checks.append({"name": "backend_health",
+                                   "ok": _hr.status == 200 and _hd.get("status") == "ok",
+                                   "detail": _hd})
+                    checks.append({"name": "security_headers",
+                                   "ok": bool(_hr.headers.get("X-Content-Type-Options"))
+                                   and bool(_hr.headers.get("Content-Security-Policy")),
+                                   "detail": dict(_hr.headers)})
+            except Exception as _hex:
+                checks.append({"name": "backend_health", "ok": False,
+                               "detail": str(_hex)[:160]})
         if not ok:
             return {"ok": False, "backend": "local_delivery",
                     "error": "backend_not_ready", "log": str(log)}
@@ -5227,3 +5341,85 @@ def _fullstack_e2e_task(proj):
             "checks": checks, "screenshot": shot,
             "load_ms": load_ms if "load_ms" in locals() else None,
             "answer": "\n".join(lines)[:3000]}
+
+def _delivery_backend_harden(proj):
+    p = proj / "server.py"
+    if not p.is_file():
+        return
+    s = p.read_text(encoding="utf-8")
+    if "/health" in s:
+        return
+    s = s.replace("import sqlite3\n", "import sqlite3\nimport time\n", 1)
+    s = s.replace(
+        "DB_PATH = 'app.db'\nSTATIC_DIR = 'dist'\n",
+        "DB_PATH = 'app.db'\nSTATIC_DIR = 'dist'\n"
+        "VERSION = '1.0.0'\nSTART_TS = time.time()\n"
+        "METRICS = {'requests': 0, 'errors': 0}\n", 1)
+    old_json = (
+        "    def _json(self, code, obj):\n"
+        "        raw = json.dumps(obj, ensure_ascii=False).encode('utf-8')\n"
+        "        self.send_response(code)\n"
+        "        self.send_header('Content-Type', 'application/json; charset=utf-8')\n"
+        "        self.send_header('Content-Length', str(len(raw)))\n"
+        "        self.end_headers()\n"
+        "        self.wfile.write(raw)\n")
+    new_json = (
+        "    def _json(self, code, obj):\n"
+        "        METRICS['requests'] += 1\n"
+        "        if code >= 400:\n"
+        "            METRICS['errors'] += 1\n"
+        "        raw = json.dumps(obj, ensure_ascii=False).encode('utf-8')\n"
+        "        self.send_response(code)\n"
+        "        self.send_header('Content-Type', 'application/json; charset=utf-8')\n"
+        "        self.send_header('Content-Length', str(len(raw)))\n"
+        "        self.send_header('X-Content-Type-Options', 'nosniff')\n"
+        "        self.send_header('X-Frame-Options', 'DENY')\n"
+        "        self.send_header('Referrer-Policy', 'no-referrer')\n"
+        "        self.send_header('Content-Security-Policy', "
+        "\"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'\")\n"
+        "        self.end_headers()\n"
+        "        self.wfile.write(raw)\n")
+    s = s.replace(old_json, new_json, 1)
+    old_get = "    def do_GET(self):\n        if self.path.split('?')[0] == '/api/items':\n"
+    new_get = (
+        "    def do_GET(self):\n"
+        "        _p = self.path.split('?')[0]\n"
+        "        if _p == '/health':\n"
+        "            return self._json(200, {'ok': True, 'status': 'ok',\n"
+        "                                 'version': VERSION,\n"
+        "                                 'uptime_s': round(time.time() - START_TS, 1)})\n"
+        "        if _p == '/metrics':\n"
+        "            return self._json(200, dict(METRICS,\n"
+        "                                 uptime_s=round(time.time() - START_TS, 1)))\n"
+        "        if self.path.split('?')[0] == '/api/items':\n")
+    s = s.replace(old_get, new_get, 1)
+    s = s.replace(
+        "    def log_message(self, *a):\n        pass\n",
+        "    def log_message(self, fmt, *args):\n"
+        "        print(json.dumps({'ts': time.strftime('%Y-%m-%dT%H:%M:%S'),\n"
+        "                          'msg': fmt % args if args else fmt},\n"
+        "                         ensure_ascii=False), flush=True)\n", 1)
+    p.write_text(s, encoding="utf-8")
+    obs = proj / "tests" / "test_observability.py"
+    if not obs.is_file():
+        obs.write_text(
+            "import json\nimport threading\nimport urllib.request\n"
+            "import server\n\n"
+            "def test_health_metrics_and_security_headers(tmp_path, monkeypatch):\n"
+            "    monkeypatch.chdir(tmp_path)\n"
+            "    srv = server.make_server(port=0, db_path=str(tmp_path/'o.db'),\n"
+            "                             static_dir=str(tmp_path))\n"
+            "    threading.Thread(target=srv.serve_forever, daemon=True).start()\n"
+            "    base = 'http://127.0.0.1:%d' % srv.server_address[1]\n"
+            "    try:\n"
+            "        with urllib.request.urlopen(base+'/health', timeout=5) as r:\n"
+            "            d = json.loads(r.read().decode())\n"
+            "            assert d['status'] == 'ok' and r.status == 200\n"
+            "            assert r.headers.get('X-Content-Type-Options') == 'nosniff'\n"
+            "            assert r.headers.get('X-Frame-Options') == 'DENY'\n"
+            "            assert r.headers.get('Content-Security-Policy')\n"
+            "        with urllib.request.urlopen(base+'/metrics', timeout=5) as r:\n"
+            "            m = json.loads(r.read().decode())\n"
+            "            assert 'requests' in m and m['requests'] >= 1\n"
+            "    finally:\n        srv.shutdown(); srv.server_close()\n",
+            encoding="utf-8")
