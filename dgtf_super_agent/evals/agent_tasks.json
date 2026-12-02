@@ -353,6 +353,30 @@
    "expect": {
     "contains": "class URLResolver"
    }
+  },
+  {
+   "id": "browser-50",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+   "expect": {
+    "contains": "Array"
+   }
+  },
+  {
+   "id": "browser-51",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://example.com",
+   "expect": {
+    "contains": "example"
+   }
+  },
+  {
+   "id": "browser-52",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/json.html",
+   "expect": {
+    "contains": "json"
+   }
   }
  ]
 }
