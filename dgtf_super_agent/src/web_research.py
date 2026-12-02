@@ -411,6 +411,47 @@ def research(question, max_pages=2):
 
 
 
+
+
+def browser_type(url, selector, text, max_chars=3000):
+    u = str(url or "").strip()
+    sel = str(selector or "").strip()
+    val = str(text or "")
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme", "url": u}
+    if not sel:
+        return {"ok": False, "error": "selector_required"}
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            el = drv.find_element(By.CSS_SELECTOR, sel)
+            el.clear()
+            el.send_keys(val)
+            time.sleep(0.5)
+            got = str(el.get_attribute("value") or "")
+            body = str(drv.execute_script(
+                "return document.body ? document.body.innerText : ''"))
+            return {"ok": bool(got), "url": drv.current_url,
+                    "title": str(drv.title or ""), "selector": sel,
+                    "value": got, "text": body[:max_chars],
+                    "engine": "selenium_type"}
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def browser_click(url, text, max_chars=6000):
     u = str(url or "").strip()
     label = str(text or "").strip()

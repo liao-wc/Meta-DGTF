@@ -385,6 +385,14 @@
    "expect": {
     "contains": "standard library"
    }
+  },
+  {
+   "id": "browser-54",
+   "category": "browser",
+   "prompt": "浏览器填写 https://www.selenium.dev/selenium/web/web-form.html input[name='my-text'] 内容: hello",
+   "expect": {
+    "contains": "hello"
+   }
   }
  ]
 }

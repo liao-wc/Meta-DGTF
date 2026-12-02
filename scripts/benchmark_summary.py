@@ -54,13 +54,15 @@ def main():
                          int(d.get("pass") or 0), int(d.get("total") or 0))})
     add(rows, "simpleqa_old_prompt_n400",
         latest("agent_simpleqa_400_raw_*.json"))
-    add(rows, "simpleqa_official_prompt_n20",
+    add(rows, "simpleqa_official_n20_offset400",
         REP / "agent_simpleqa_20261203_032036.json")
-    add(rows, "simpleqa_official_prompt_n50",
+    add(rows, "simpleqa_official_n50_offset450",
         REP / "agent_simpleqa_20261203_034132.json")
-    add(rows, "simpleqa_official_prompt_n100",
-        latest("agent_simpleqa_20261203_*.json"))
-    off = [r for r in rows if r["name"].startswith("simpleqa_official_prompt")]
+    add(rows, "simpleqa_official_n100_offset500",
+        REP / "agent_simpleqa_20261203_034928.json")
+    add(rows, "simpleqa_official_n100_offset600",
+        REP / "agent_simpleqa_20261203_035650.json")
+    off = [r for r in rows if r["name"].startswith("simpleqa_official")]
     if off:
         n = sum(r["n"] for r in off)
         k = sum(r["k"] for r in off)
