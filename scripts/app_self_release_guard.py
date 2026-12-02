@@ -347,8 +347,8 @@ def _execute_rollback(req):
     old = _current_version()
     target = _version_from_server(snap / "dgtf_app" / "server.py")
     _audit("rollback_start", {"snapshot": tag, "from": old, "to": target})
-    _restore(snap)
     _stop_app()
+    _restore(snap)
     _start_app()
     hh = _wait_health(target=target, timeout=120)
     if _health_info(hh).get("version") and not hh.get("warnings") and \
@@ -398,15 +398,20 @@ def _execute(req):
     _audit("snapshot", {"snapshot": str(snap.relative_to(ROOT)),
                         "files": copied, "from": current, "to": target})
     _ensure_release_note(target)
+    _stop_app()
     rel = _run_release(target)
     _audit("release", {"target": target, "ok": rel.get("ok"),
                        "code": rel.get("code"),
                        "tail": str(rel.get("tail") or "")[-1200:]})
     if not rel.get("ok"):
+        try:
+            _restore(snap)
+        except Exception:
+            pass
+        _start_app()
         return {"ok": False, "error": "release_failed",
                 "detail": rel.get("tail") or rel.get("error"),
                 "snapshot": str(snap.relative_to(ROOT))}
-    _stop_app()
     _start_app()
     hh = _wait_health(target=target, timeout=120)
     if _health_info(hh).get("version") and not hh.get("warnings") and \
@@ -418,8 +423,8 @@ def _execute(req):
     # rollback
     _audit("health_failed_rollback", {"target": target,
                                       "health": hh})
-    _restore(snap)
     _stop_app()
+    _restore(snap)
     _start_app()
     hb = _wait_health(timeout=120)
     return {"ok": False, "error": "health_failed_rolled_back",
