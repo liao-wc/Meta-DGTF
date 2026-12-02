@@ -289,10 +289,80 @@ def _browser_text(url, max_chars=20000):
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
+def _deepseek_fetch(url, max_chars):
+    key = _load_env_key("DGTF_API_KEY") or _load_env_key("DEEPSEEK_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"url": url}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.deepseek.com/v1/tools/fetch", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=40) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    txt = str(d.get("content") or "").strip()
+    if not txt:
+        return {"ok": False, "url": url, "error": "deepseek_fetch_empty"}
+    title = ""
+    for ln in txt.splitlines()[:8]:
+        if ln.strip().startswith("#"):
+            title = ln.strip().lstrip("#").strip()[:300]
+            break
+    return {"ok": True, "url": url, "title": title,
+            "text": txt[:max_chars], "chars": len(txt),
+            "engine": "deepseek_fetch"}
+
+
+def _tavily_extract(url, max_chars):
+    key = _load_env_key("TAVILY_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"api_key": key, "urls": [url],
+                       "extract_depth": "advanced",
+                       "include_images": False}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.tavily.com/extract", data=body,
+        headers={"Content-Type": "application/json",
+                 "User-Agent": "dgtf-sa"})
+    with _op().open(req, timeout=40) as r:
+        d = json.loads(r.read().decode("utf-8", "replace"))
+    for x in (d.get("results") or []):
+        txt = str(x.get("raw_content") or "").strip()
+        if txt:
+            return {"ok": True, "url": url,
+                    "title": str(x.get("title") or "")[:300],
+                    "text": txt[:max_chars], "chars": len(txt),
+                    "engine": "tavily_extract"}
+    return {"ok": False, "url": url,
+            "error": "tavily_extract_empty_or_failed"}
+
+
+def _jina_reader(url, max_chars):
+    try:
+        u = "https://r.jina.ai/" + url
+        req = urllib.request.Request(u, headers={"User-Agent": UA})
+        with _op().open(req, timeout=30) as r:
+            txt = r.read(max_chars * 2).decode("utf-8", "replace")
+        txt = re.sub(r"\s+", " ", txt).strip()[:max_chars]
+        return {"ok": bool(txt), "url": url, "title": "Jina Reader",
+                "text": txt, "chars": len(txt), "engine": "jina_reader"}
+    except Exception as exc:
+        return {"ok": False, "url": url,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def fetch_page(url, max_chars=20000, timeout=20):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):
         return {"ok": False, "error": "bad_scheme"}
+    for _fn in (_deepseek_fetch, _tavily_extract, _jina_reader):
+        try:
+            _r = _fn(u, max_chars)
+            if _r and _r.get("ok"):
+                return _r
+        except Exception:
+            pass
     try:
         req = urllib.request.Request(u, headers={"User-Agent": UA,
                                                  "Accept-Language": "en-US,en;q=0.8"})

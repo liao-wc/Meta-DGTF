@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _wft = _web_fetch_task(t)
+    if _wft is not None:
+        return _wft
     _wrt = _web_research_task(t)
     if _wrt is not None:
         return _wrt
@@ -722,6 +725,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|确认产品基线|批准产品基线|自主验收|自动验收|最终确认验收|签署最终验收"
     r"|研究回答|先检索再回答|检索后回答|深度调研回答"
     r"|全网检索|网页检索|web\s*research"
+    r"|网页抓取|抓取网页|web\s*fetch"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
@@ -7134,5 +7138,37 @@ def _web_research_task(text):
     return {"ok": bool(r.get("ok")), "backend": "local_web",
             "detail": "web_research", "results": r.get("results") or [],
             "pages": r.get("pages") or [],
+            "evidence": str(fp.relative_to(_root())),
+            "answer": "\n".join(lines)[:5000]}
+
+def _web_fetch_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    m = re.search(r"^(?:网页抓取|抓取网页|web\s*fetch|抓取)[：:\s]+(https?://\S+)", t, re.S | re.I)
+    if not m:
+        return None
+    url = m.group(1).strip().rstrip("。，,;；")
+    from . import web_research as _wr
+    r = _wr.fetch_page(url, max_chars=8000)
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    fp = ev / ("web_fetch_" + re.sub(r"[^A-Za-z0-9_-]+", "_", url)[:40] +
+               "_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
+    fp.write_text(json.dumps(r, ensure_ascii=False, indent=1)[:200000] + "\n",
+                  encoding="utf-8")
+    lines = ["网页抓取：" + url,
+             "引擎：" + str(r.get("engine")) +
+             "，标题：" + str(r.get("title"))[:160] +
+             "，字符：" + str(r.get("chars"))]
+    if r.get("ok"):
+        lines.append("预览：" + str(r.get("text") or "")[:1200])
+    else:
+        lines.append("失败：" + str(r.get("error") or "")[:300])
+    lines.append("证据：" + str(fp.relative_to(_root())))
+    return {"ok": bool(r.get("ok")), "backend": "local_web",
+            "detail": "web_fetch", "url": url,
+            "engine": r.get("engine"), "chars": r.get("chars"),
             "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines)[:5000]}
