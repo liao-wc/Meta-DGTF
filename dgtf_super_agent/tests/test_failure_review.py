@@ -327,3 +327,17 @@ def test_cooling_scan_finalizes_expired(tmp_path, monkeypatch):
     assert gate in (r.get("finalized") or [])
     g = json.loads((gdir / (gate + ".json")).read_text(encoding="utf-8"))
     assert g["status"] == "signed"
+
+def test_self_release_request_and_status(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_app").mkdir(parents=True)
+    (tmp_path / "dgtf_app" / "server.py").write_text(
+        'APP_VERSION = "2.16.403"\n', encoding="utf-8")
+    r = co.try_local_task("自发布请求 2.16.404 修复面板")
+    assert r and r.get("ok")
+    req = json.loads((tmp_path / "dgtf_memory" / "autonomy" /
+                     "self_release_request.json").read_text(encoding="utf-8"))
+    assert req["version"] == "2.16.404"
+    s = co.try_local_task("自发布状态")
+    assert s and s.get("ok") and s["request"]["version"] == "2.16.404"

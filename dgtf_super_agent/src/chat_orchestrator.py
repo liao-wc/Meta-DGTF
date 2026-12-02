@@ -317,6 +317,12 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _srr = _self_release_request_task(t)
+    if _srr is not None:
+        return _srr
+    _srs = _self_release_status_task(t)
+    if _srs is not None:
+        return _srs
     _hrs = _high_risk_sandbox_task(t)
     if _hrs is not None:
         return _hrs
@@ -756,6 +762,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|冷静期固化|固化自动签署|finalize\s*cooling"
     r"|冷静期扫描|自动固化到期|finalize\s*due\s*cooling"
     r"|高风险沙箱|高风险复核|双重复核|high\s*risk\s*(sandbox|review)"
+    r"|自发布请求|自动发布|self\s*release"
+    r"|自发布状态|发布守护状态|self\s*release\s*status"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
@@ -8152,3 +8160,71 @@ def _autonomy_finalize_due_task(text):
             "waiting": waiting,
             "answer": ("冷静期扫描：已固化 %d，等待 %d"
                        % (len(finalized), len(waiting)))}
+
+def _self_release_request_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"自发布请求|自动发布|self\s*release", t, re.I):
+        return None
+    m = re.search(r"\b([0-9]+\.[0-9]+\.[0-9]+)\b", t)
+    try:
+        s = (_root() / "dgtf_app" / "server.py").read_text(encoding="utf-8")
+        cur = re.search(r'APP_VERSION\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', s)
+        cur = cur.group(1) if cur else ""
+    except Exception:
+        cur = ""
+    target = m.group(1) if m else ""
+    if not target and cur:
+        try:
+            a = [int(x) for x in cur.split(".")]
+            a[2] += 1
+            target = ".".join(str(x) for x in a[:3])
+        except Exception:
+            target = ""
+    if not target:
+        return {"ok": False, "backend": "local_release",
+                "error": "version_missing"}
+    reason = re.sub(r"^(?:自发布请求|自动发布|self\s*release)[：:\s]*", "",
+                    t, flags=re.I).strip()
+    reason = re.sub(r"\b[0-9]+\.[0-9]+\.[0-9]+\b", "", reason).strip()
+    req = {"schema": "dgtf.self_release.request.v1",
+           "version": target, "reason": reason[:500],
+           "requested_by": "sa_autonomy_policy",
+           "requested_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "force": False}
+    p = _root() / "dgtf_memory" / "autonomy" / "self_release_request.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(req, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+    _autonomy_audit(None, "self_release_request", req)
+    return {"ok": True, "backend": "local_release",
+            "detail": "self_release_queued", "version": target,
+            "request": str(p.relative_to(_root())),
+            "answer": ("已提交自发布请求：" + target +
+                       "\n守护将执行 release→重启→健康验证；失败自动回滚。")}
+
+
+def _self_release_status_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"自发布状态|发布守护状态|self\s*release\s*status",
+                     t, re.I):
+        return None
+    d = _root() / "dgtf_memory" / "autonomy"
+    def _r(name):
+        try:
+            return json.loads((d / name).read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    req = _r("self_release_request.json")
+    st = _r("self_release_state.json")
+    hb = _r("release_guard_heartbeat.json")
+    return {"ok": True, "backend": "local_release",
+            "detail": "self_release_status", "request": req,
+            "state": st, "heartbeat": hb,
+            "answer": ("自发布状态\n请求：" + json.dumps(req, ensure_ascii=False)[:400] +
+                       "\n状态：" + json.dumps(st, ensure_ascii=False)[:500] +
+                       "\n心跳：" + json.dumps(hb, ensure_ascii=False)[:300])}

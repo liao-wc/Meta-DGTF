@@ -381,11 +381,92 @@ def _long_task_active():
     return False
 
 
+
+
+# ── App 自发布守护（release/restart/health/rollback） ──────────────
+RELEASE_HB = ROOT / "dgtf_memory" / "autonomy" / "release_guard_heartbeat.json"
+RELEASE_LEASE_S = 150.0
+
+
+def _release_guard_alive():
+    try:
+        rec = json.loads(RELEASE_HB.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return False
+    try:
+        ts = float(rec.get("ts") or 0)
+    except Exception:
+        return False
+    if not ts or (time.time() - ts) > RELEASE_LEASE_S:
+        return False
+    pid = int(rec.get("pid") or 0)
+    return pid > 0 and _pid_alive(pid)
+
+
+def _ensure_release_guard(st):
+    if os.environ.get("DGTF_SELF_RELEASE", "1").strip().lower() in (
+            "0", "false", "off", "no"):
+        return False
+    if (ROOT / "dgtf_memory" / "autonomy" / "STOP").exists():
+        return False
+    if _release_guard_alive():
+        return False
+    now = time.time()
+    if now - float(st.get("release_guard_spawn_at") or 0) < 60:
+        return False
+    daemon = ROOT / "scripts" / "app_self_release_guard.py"
+    if not daemon.is_file():
+        return False
+    exe = Path(sys.executable)
+    pyw = exe.with_name("pythonw.exe")
+    runner = str(pyw) if pyw.is_file() else str(exe)
+    logf = ROOT / "dgtf_memory" / "self_release.log"
+    try:
+        logf.parent.mkdir(parents=True, exist_ok=True)
+        fh = logf.open("ab")
+    except Exception:
+        fh = subprocess.DEVNULL
+    flags = 0
+    if os.name == "nt":
+        flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                 | getattr(subprocess, "DETACHED_PROCESS", 0x8)
+                 | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)
+                 | 0x01000000)
+    cmd = [runner, str(daemon), "--interval", "60", "--root", str(ROOT)]
+    try:
+        try:
+            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                                    stdin=subprocess.DEVNULL,
+                                    creationflags=flags)
+        except OSError:
+            proc = subprocess.Popen(
+                cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        st["release_guard_spawn_at"] = now
+        st["release_guard_pid"] = int(getattr(proc, "pid", 0) or 0)
+        _state_save(st)
+        _log("self-release guard started pid=%s" % st["release_guard_pid"])
+        return True
+    except Exception as exc:  # noqa: BLE001
+        _log("self-release guard spawn failed: %s: %s"
+             % (type(exc).__name__, str(exc)[:200]))
+        return False
+    finally:
+        try:
+            if fh is not subprocess.DEVNULL:
+                fh.close()
+        except Exception:
+            pass
+
+
+
 def tick():
     st = _state_load()
     now = time.time()
     next_try = float(st.get("next_try_at") or 0)
     _ensure_chief(st)
+    _ensure_release_guard(st)
     if _healthy():
         if (st.get("fails") or next_try or st.get("busy_ticks")
                 or st.get("chief_defer_since")):
