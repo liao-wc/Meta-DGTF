@@ -1,0 +1,74 @@
+{
+ "schema": "dgtf.engineering.acceptance.v1",
+ "ts": "2026-12-03T03:14:41",
+ "pass": 8,
+ "total": 8,
+ "score": 100.0,
+ "checks": [
+  {
+   "name": "health",
+   "ok": true,
+   "detail": {
+    "version": "2.16.439",
+    "warnings": [],
+    "balance": 2.68
+   }
+  },
+  {
+   "name": "agent_codebase",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "adapter": "tool_loop_fastpath",
+    "step_count": 1
+   }
+  },
+  {
+   "name": "tool_catalog",
+   "ok": true,
+   "detail": {
+    "count": 21,
+    "read_only": 19
+   }
+  },
+  {
+   "name": "audit",
+   "ok": true,
+   "detail": {
+    "recent": 20
+   }
+  },
+  {
+   "name": "long_task_checkpoint",
+   "ok": true,
+   "detail": {
+    "task_id": "acc_031439",
+    "run_ok": true,
+    "status": "done"
+   }
+  },
+  {
+   "name": "release_history",
+   "ok": true,
+   "detail": {
+    "ok": true
+   }
+  },
+  {
+   "name": "release_snapshot",
+   "ok": true,
+   "detail": {
+    "count": 37,
+    "latest": "20261203_031259"
+   }
+  },
+  {
+   "name": "eval_artifact",
+   "ok": true,
+   "detail": {
+    "count": 13,
+    "latest": "agent_eval_loop_20261203_031241.json"
+   }
+  }
+ ]
+}
