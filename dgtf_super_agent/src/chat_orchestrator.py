@@ -3440,6 +3440,14 @@ def _deploy_gate_task(text: str):
                 "gate_id": gate,
                 "answer": "部署门 " + gate + " 已批准（不可逆动作仍需执行步骤）。"}
     if re.search(r"执行部署|开始部署", t):
+        if g.get("status") == "planned" \
+                and str((g.get("target") or {}).get("provider") or "local").lower() == "local" \
+                and _standing_approvals().get("local_deploy"):
+            g["status"] = "approved"
+            g["approved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            g["approved_by"] = "standing_approval:local_deploy"
+            gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
         if g.get("status") != "approved":
             return {"ok": False, "backend": "local_deploy",
                     "error": "gate_not_approved:" + str(g.get("status"))}
@@ -4857,16 +4865,48 @@ def _autonomous_delivery_task(text: str):
         tasks = []
     if not tasks:
         tasks = [{"id": "T0", "title": "实现产品全部核心需求"}]
+    _state = {"schema": "dgtf.task_state.v1", "product": proj.name,
+              "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+              "round": 1, "tasks": {}}
+    for _tk in tasks:
+        _state["tasks"][str(_tk.get("id") or "?")] = {
+            "title": str(_tk.get("title") or ""), "status": "pending",
+            "attempts": 0, "rounds": [], "files": [], "evidence": ""}
+    _spath = proj / "docs" / "TASK_STATE.json"
+    def _save_state(note=""):
+        _state["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        if note:
+            _state["note"] = note
+        _spath.write_text(json.dumps(_state, ensure_ascii=False, indent=1) + "\n",
+                          encoding="utf-8")
+    _save_state("planned")
+    _exec = ["# 执行计划", "", "## 第 1 轮", ""]
+    for _i, _tk in enumerate(tasks, 1):
+        _exec.append("%d. %s — %s" % (
+            _i, str(_tk.get("id") or "?"), str(_tk.get("title") or "")))
+        _exec.append("   - 验收：" + str(", ".join(_tk.get("acceptance") or []) or "自动质量门"))
+    (proj / "docs" / "EXECUTION_PLAN.md").write_text(
+        "\n".join(_exec) + "\n", encoding="utf-8")
     applied_total = []
     sources = []
     for _tk in tasks[:4]:
+        _tid = str(_tk.get("id") or "?")
+        _st = _state["tasks"].get(_tid) or {}
+        _st["attempts"] = int(_st.get("attempts") or 0) + 1
+        _st["status"] = "in_progress"
+        _st.setdefault("rounds", []).append({"round": 1,
+                                             "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        _save_state("executing:" + _tid)
         _task_title = str(_tk.get("title") or _tk.get("id") or "实现任务")
         generated = _delivery_llm_files(proj, docs, kind, task=_task_title)
         applied = _delivery_apply(proj, generated.get("files") or [], backup)
         applied_all.extend(applied)
         applied_total.extend(applied)
         sources.append(generated.get("source"))
-        stages.append({"stage": "task_" + str(_tk.get("id") or "?"),
+        _st["files"] = applied
+        _st["status"] = "generated"
+        _save_state("generated:" + _tid)
+        stages.append({"stage": "task_" + _tid,
                        "ok": bool(applied), "title": _task_title,
                        "source": generated.get("source"), "files": applied})
     if kind == "web" and not (proj / "src" / "App.test.tsx").is_file():
@@ -5095,6 +5135,12 @@ def _autonomous_delivery_task(text: str):
         _td["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         _tp.write_text(json.dumps(_td, ensure_ascii=False, indent=1) + "\n",
                        encoding="utf-8")
+        for _tid, _st in (_state.get("tasks") or {}).items():
+            _st["status"] = "done" if ok else "failed"
+            _st["evidence"] = "autonomous_delivery:" + ("PASS" if ok else "FAIL")
+        _state["rounds"] = [{"round": 1, "result": "PASS" if ok else "FAIL",
+                             "at": time.strftime("%Y-%m-%dT%H:%M:%S")}]
+        _save_state("finished")
     except Exception:
         pass
     if not ok:
@@ -5423,3 +5469,24 @@ def _delivery_backend_harden(proj):
             "            assert 'requests' in m and m['requests'] >= 1\n"
             "    finally:\n        srv.shutdown(); srv.server_close()\n",
             encoding="utf-8")
+
+def _standing_approvals(proj=None):
+    import json
+    from pathlib import Path
+    defaults = {"schema": "dgtf.standing_approvals.v1",
+                "local_deploy": False, "delivery_package": True,
+                "external_publish": False}
+    paths = []
+    if proj is not None:
+        paths.append(Path(proj) / "docs" / "STANDING_APPROVALS.json")
+    paths.append(_root() / "dgtf_memory" / "standing_approvals.json")
+    for p in paths:
+        try:
+            if p.is_file():
+                d = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(d, dict):
+                    defaults.update(d)
+                    break
+        except Exception:
+            pass
+    return defaults
