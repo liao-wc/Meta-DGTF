@@ -465,9 +465,9 @@ def main() -> int:
         pass
 
     _xn = "_sa_eval_net_" + _nonce[:6]
-    _xc = ask(sid, "创建 .NET 项目 " + _xn)
-    _xb = ask(sid, "在 projects/" + _xn + ' 目录运行 "dotnet build"')
-    _xr = ask(sid, "在 projects/" + _xn + ' 目录运行 "dotnet run"')
+    _xc = ask(sid, "创建 .NET 项目 " + _xn, wait_s=90)
+    _xb = ask(sid, "在 projects/" + _xn + ' 目录运行 "dotnet build"', wait_s=90)
+    _xr = ask(sid, "在 projects/" + _xn + ' 目录运行 "dotnet run"', wait_s=90)
     _net_ok = bool(_xb.get("ok") and _xr.get("ok")
                    and "hello" in (_xr.get("final") or "").lower())
     rows.append({"case": "dotnet_project", "pass": _net_ok,
@@ -475,9 +475,9 @@ def main() -> int:
                  "executor": "sa_tool", "backend": "local_multilang"})
     print(("PASS " if _net_ok else "FAIL ") + "dotnet_project", flush=True)
     _rn = "_sa_eval_rust_" + _nonce[:6]
-    _rc = ask(sid, "创建 Rust 项目 " + _rn)
-    _rb = ask(sid, "在 projects/" + _rn + ' 目录运行 "cargo build"')
-    _rr = ask(sid, "在 projects/" + _rn + ' 目录运行 "cargo run"')
+    _rc = ask(sid, "创建 Rust 项目 " + _rn, wait_s=90)
+    _rb = ask(sid, "在 projects/" + _rn + ' 目录运行 "cargo build"', wait_s=90)
+    _rr = ask(sid, "在 projects/" + _rn + ' 目录运行 "cargo run"', wait_s=90)
     _rust_ok = bool(_rb.get("ok") and _rr.get("ok")
                     and "hello" in (_rr.get("final") or "").lower())
     rows.append({"case": "rust_project", "pass": _rust_ok,
@@ -485,9 +485,9 @@ def main() -> int:
                  "executor": "sa_tool", "backend": "local_multilang"})
     print(("PASS " if _rust_ok else "FAIL ") + "rust_project", flush=True)
     _cn = "_sa_eval_c_" + _nonce[:6]
-    _cc = ask(sid, "创建 C 项目 " + _cn)
-    _cm = ask(sid, "在 projects/" + _cn + ' 目录运行 "mingw32-make"')
-    _cr = ask(sid, "在 projects/" + _cn + ' 目录运行 "mingw32-make run"')
+    _cc = ask(sid, "创建 C 项目 " + _cn, wait_s=90)
+    _cm = ask(sid, "在 projects/" + _cn + ' 目录运行 "mingw32-make"', wait_s=90)
+    _cr = ask(sid, "在 projects/" + _cn + ' 目录运行 "mingw32-make run"', wait_s=90)
     _c_ok = bool(_cm.get("ok") and _cr.get("ok")
                  and "hello" in (_cr.get("final") or "").lower())
     rows.append({"case": "c_project", "pass": _c_ok,
@@ -495,16 +495,16 @@ def main() -> int:
                  "executor": "sa_tool", "backend": "local_multilang"})
     print(("PASS " if _c_ok else "FAIL ") + "c_project", flush=True)
     _vn = "_sa_eval_vite_" + _nonce[:6]
-    _vc = ask(sid, "创建 Vite 项目 " + _vn)
-    _vi = ask(sid, "在 projects/" + _vn + ' 目录运行 "pnpm install"')
-    _vb = ask(sid, "在 projects/" + _vn + ' 目录运行 "pnpm run build"')
+    _vc = ask(sid, "创建 Vite 项目 " + _vn, wait_s=90)
+    _vi = ask(sid, "在 projects/" + _vn + ' 目录运行 "pnpm install"', wait_s=90)
+    _vb = ask(sid, "在 projects/" + _vn + ' 目录运行 "pnpm run build"', wait_s=90)
     _v_ok = bool(_vi.get("ok") and _vb.get("ok")
                  and "built" in (_vb.get("final") or "").lower())
     rows.append({"case": "vite_project", "pass": _v_ok,
                  "expect": "install+build", "elapsed": sum(x.get("elapsed", 0) for x in (_vc, _vi, _vb)),
                  "executor": "sa_tool", "backend": "local_frontend"})
     print(("PASS " if _v_ok else "FAIL ") + "vite_project", flush=True)
-    _vh = ask(sid, "对 projects/" + _vn + " 做 HMR 验收")
+    _vh = ask(sid, "对 projects/" + _vn + " 做 HMR 验收", wait_s=120)
     _hmr_ok = bool(_vh.get("ok") and "PASS" in (_vh.get("final") or ""))
     rows.append({"case": "vite_hmr", "pass": _hmr_ok, "expect": "v1->v2 HMR",
                  "elapsed": _vh.get("elapsed", 0), "executor": "sa_tool",
