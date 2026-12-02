@@ -118,7 +118,7 @@ def claim_goal(gid):
     return get_goal(gid)
 
 
-def run_goal_loop(gid="", max_steps=5):
+def run_goal_loop(gid="", max_steps=5, retry=1):
     """Claim a goal and execute unfinished steps with the agent loop."""
     from dgtf_super_agent.src import agent_loop as al
     if not gid:
@@ -136,28 +136,52 @@ def run_goal_loop(gid="", max_steps=5):
     runs = []
     steps = [s for s in g["goal"]["steps"] if not s["done"]]
     for st in steps[:max(1, int(max_steps))]:
-        try:
-            r = al.run(st["text"], max_steps=5, deadline_s=180)
-        except Exception as exc:
-            r = {"ok": False, "error": "%s: %s" % (
-                type(exc).__name__, str(exc)[:200])}
+        attempts = 0
+        r = {"ok": False, "error": "not_run"}
+        q = st["text"]
+        while attempts <= max(0, int(retry)):
+            attempts += 1
+            try:
+                r = al.run(q, max_steps=5, deadline_s=180)
+            except Exception as exc:
+                r = {"ok": False, "error": "%s: %s" % (
+                    type(exc).__name__, str(exc)[:200])}
+            if r.get("ok"):
+                break
+            q = ("重试（上次失败：%s）：%s" % (
+                str(r.get("error") or r.get("answer") or "")[:300], st["text"]))
         ok = bool(r.get("ok"))
         runs.append({"idx": st["idx"], "step": st["text"], "ok": ok,
+                     "attempts": attempts,
                      "answer": str(r.get("answer") or r.get("error") or "")[:1000]})
         if ok:
             update_goal(gid, step=st["idx"])
         else:
             update_goal(gid, status="blocked",
-                        note="step %s failed: %s" % (
-                            st["idx"], str(r.get("error") or "")[:300]))
+                        note="step %s failed after %s attempts: %s" % (
+                            st["idx"], attempts,
+                            str(r.get("error") or "")[:300]))
             return {"ok": False, "goal": get_goal(gid)["goal"], "runs": runs,
-                    "error": "step_failed"}
+                    "error": "step_failed", "blocked": True}
     cur = get_goal(gid)["goal"]
     if cur["steps"] and all(x["done"] for x in cur["steps"]):
         update_goal(gid, status="done")
     cur = get_goal(gid)["goal"]
     return {"ok": True, "goal": cur, "runs": runs,
             "detail": "goal_loop_completed"}
+
+
+
+
+def resume_goal(gid):
+    g = get_goal(gid)
+    if not g.get("ok"):
+        return g
+    if g["goal"]["status"] != "blocked":
+        return {"ok": False, "error": "goal_not_blocked",
+                "status": g["goal"]["status"]}
+    update_goal(gid, status="active", note="resumed by operator")
+    return get_goal(gid)
 
 
 def next_goal():
