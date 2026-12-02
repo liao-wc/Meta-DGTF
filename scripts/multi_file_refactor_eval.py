@@ -20,7 +20,7 @@ def token():
         encoding="utf-8").strip()
 
 
-def call(prompt, test_path, steps=32):
+def call(prompt, test_path, steps=40):
     u = (BASE + "/api/agent/loop/engineer?q=" + urllib.parse.quote(prompt) +
          "&test=" + urllib.parse.quote(test_path) +
          "&steps=" + str(steps) + "&t=" + token())
@@ -294,6 +294,54 @@ def test_ten():
         "10) src/requests/_internal_utils.py 增加 norm_internal10(text)；"
         "后 9 个函数都直接调用 normalize_space。然后运行目标测试 "
         "dgtf_memory/evals/work/test_multifile_ten.py，不要搜索。", test))
+
+    repo = prep("repo_multifile_fifteen")
+    test = write_test("fifteen", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_fifteen' / 'src'))
+from requests.textnorm15 import normalize_space
+from requests.compat import norm_compat15
+from requests.utils import norm_utils15
+from requests.api import norm_api15
+from requests.models import norm_models15
+from requests.structures import norm_struct15
+from requests.sessions import norm_sessions15
+from requests.hooks import norm_hooks15
+from requests.exceptions import norm_exceptions15
+from requests._internal_utils import norm_internal15
+from requests.cookies import norm_cookies15
+from requests.auth import norm_auth15
+from requests.adapters import norm_adapters15
+from requests.status_codes import norm_status15
+from requests.certs import norm_certs15
+
+def test_fifteen():
+    assert normalize_space(' A  B ') == 'a b'
+    assert norm_compat15(' A  B ') == 'a b'
+    assert norm_utils15(' A  B ') == 'a b'
+    assert norm_api15(' A  B ') == 'a b'
+    assert norm_models15(' A  B ') == 'a b'
+    assert norm_struct15(' A  B ') == 'a b'
+    assert norm_sessions15(' A  B ') == 'a b'
+    assert norm_hooks15(' A  B ') == 'a b'
+    assert norm_exceptions15(' A  B ') == 'a b'
+    assert norm_internal15(' A  B ') == 'a b'
+    assert norm_cookies15(' A  B ') == 'a b'
+    assert norm_auth15(' A  B ') == 'a b'
+    assert norm_adapters15(' A  B ') == 'a b'
+    assert norm_status15(' A  B ') == 'a b'
+    assert norm_certs15(' A  B ') == 'a b'
+""")
+    cases.append(("feature_15files",
+        "在 dgtf_memory/evals/work/repo_multifile_fifteen 中完成十五文件特性："
+        "1) 新建 src/requests/textnorm15.py，提供 normalize_space(text)（转小写、连续空白压成一个空格、去首尾空格）；"
+        "2) 在以下 14 个文件各增加一个函数，函数体都直接调用 normalize_space："
+        "compat.py→norm_compat15，utils.py→norm_utils15，api.py→norm_api15，"
+        "models.py→norm_models15，structures.py→norm_struct15，sessions.py→norm_sessions15，"
+        "hooks.py→norm_hooks15，exceptions.py→norm_exceptions15，_internal_utils.py→norm_internal15，"
+        "cookies.py→norm_cookies15，auth.py→norm_auth15，adapters.py→norm_adapters15，"
+        "status_codes.py→norm_status15，certs.py→norm_certs15。"
+        "然后运行目标测试 dgtf_memory/evals/work/test_multifile_fifteen.py，不要搜索。", test))
 
     rows = []
     for name, prompt, test in cases:
