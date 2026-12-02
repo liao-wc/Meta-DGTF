@@ -253,6 +253,48 @@ def test_eight():
         "后 8 个函数都直接调用 normalize_space。然后运行目标测试 "
         "dgtf_memory/evals/work/test_multifile_eight.py，不要搜索。", test))
 
+    repo = prep("repo_multifile_ten")
+    test = write_test("ten", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_ten' / 'src'))
+from requests.textnorm10 import normalize_space
+from requests.compat import norm_compat10
+from requests.utils import norm_utils10
+from requests.api import norm_api10
+from requests.models import norm_models10
+from requests.structures import norm_struct10
+from requests.sessions import norm_sessions10
+from requests.hooks import norm_hooks10
+from requests.exceptions import norm_exceptions10
+from requests._internal_utils import norm_internal10
+
+def test_ten():
+    assert normalize_space(' A  B ') == 'a b'
+    assert norm_compat10(' A  B ') == 'a b'
+    assert norm_utils10(' A  B ') == 'a b'
+    assert norm_api10(' A  B ') == 'a b'
+    assert norm_models10(' A  B ') == 'a b'
+    assert norm_struct10(' A  B ') == 'a b'
+    assert norm_sessions10(' A  B ') == 'a b'
+    assert norm_hooks10(' A  B ') == 'a b'
+    assert norm_exceptions10(' A  B ') == 'a b'
+    assert norm_internal10(' A  B ') == 'a b'
+""")
+    cases.append(("feature_10files",
+        "在 dgtf_memory/evals/work/repo_multifile_ten 中完成十文件特性："
+        "1) 新建 src/requests/textnorm10.py，提供 normalize_space(text)（转小写、连续空白压成一个空格、去首尾空格）；"
+        "2) 在 src/requests/compat.py 增加 norm_compat10(text)；"
+        "3) src/requests/utils.py 增加 norm_utils10(text)；"
+        "4) src/requests/api.py 增加 norm_api10(text)；"
+        "5) src/requests/models.py 增加 norm_models10(text)；"
+        "6) src/requests/structures.py 增加 norm_struct10(text)；"
+        "7) src/requests/sessions.py 增加 norm_sessions10(text)；"
+        "8) src/requests/hooks.py 增加 norm_hooks10(text)；"
+        "9) src/requests/exceptions.py 增加 norm_exceptions10(text)；"
+        "10) src/requests/_internal_utils.py 增加 norm_internal10(text)；"
+        "后 9 个函数都直接调用 normalize_space。然后运行目标测试 "
+        "dgtf_memory/evals/work/test_multifile_ten.py，不要搜索。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))
