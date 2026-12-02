@@ -317,6 +317,12 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _spl = _self_release_policy_task(t)
+    if _spl is not None:
+        return _spl
+    _sdr = _self_release_drill_task(t)
+    if _sdr is not None:
+        return _sdr
     _sdf = _self_release_diff_task(t)
     if _sdf is not None:
         return _sdf
@@ -778,6 +784,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|回滚自发布|回滚上一版本|rollback\s*release"
     r"|发布快照|快照列表|release\s*snapshots"
     r"|快照差异|版本差异|release\s*diff"
+    r"|自发布策略|发布策略|release\s*policy"
+    r"|回滚演练|回滚沙箱|rollback\s*drill"
     r"|发布历史|自发布历史|release\s*history"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
@@ -8399,8 +8407,25 @@ def _self_release_diff_task(text):
             changes.append({"path": rel, "change": "modified",
                             "from_bytes": a[rel]["bytes"],
                             "to_bytes": b[rel]["bytes"]})
+    import difflib
+    patches = {}
+    for ch in changes:
+        if ch.get("change") != "modified":
+            continue
+        rel = ch["path"]
+        pa = d / frm / rel
+        pb = (d / to / rel) if to else (_root() / rel)
+        try:
+            ta = pa.read_text(encoding="utf-8", errors="replace").splitlines()
+            tb = pb.read_text(encoding="utf-8", errors="replace").splitlines()
+            diff = list(difflib.unified_diff(
+                ta, tb, fromfile=frm + "/" + rel, tofile=(to or "current") + "/" + rel,
+                lineterm="", n=2))
+            patches[rel] = "\n".join(diff[:240])
+        except Exception:
+            pass
     out = {"schema": "dgtf.self_release.diff.v1", "from": frm,
-           "to": to or "current", "changes": changes}
+           "to": to or "current", "changes": changes, "patches": patches}
     ev = _root() / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
     fp = ev / ("release_diff_" + frm + "_" + (to or "current") + ".json")
@@ -8454,3 +8479,81 @@ def _self_release_history_task(text):
                     "- %s %s v%s %s" % (x["ts"], x["action"], x["target"],
                                         "OK" if x["ok"] else "FAIL")
                     for x in rows[:10]))}
+
+def _self_release_policy_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"自发布策略|发布策略|release\s*policy", t, re.I):
+        return None
+    mode = ""
+    for m in ("auto", "approval", "disabled"):
+        if re.search(r"\b" + m + r"\b", t, re.I):
+            mode = m
+            break
+    p = _root() / "dgtf_memory" / "autonomy_policy.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    if mode:
+        d["self_release_mode"] = mode
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                     encoding="utf-8")
+        _autonomy_audit(None, "self_release_policy", {"mode": mode})
+    return {"ok": True, "backend": "local_release",
+            "detail": "self_release_policy",
+            "mode": d.get("self_release_mode") or "auto",
+            "answer": "自发布策略：" + str(d.get("self_release_mode") or "auto")}
+
+
+def _self_release_drill_task(text):
+    import json
+    import re
+    import shutil
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"回滚演练|回滚沙箱|rollback\s*drill", t, re.I):
+        return None
+    d = _root() / "dgtf_memory" / "autonomy" / "release_snapshots"
+    tags = re.findall(r"\b(\d{8}_\d{6})\b", t)
+    try:
+        alltags = [x.name for x in sorted(d.glob("*")) if x.is_dir()]
+    except Exception:
+        alltags = []
+    tag = tags[0] if tags else (alltags[-1] if alltags else "")
+    if not tag:
+        return {"ok": False, "backend": "local_release",
+                "error": "snapshot_not_found"}
+    src = d / tag
+    if not (src / "MANIFEST.json").is_file():
+        return {"ok": False, "backend": "local_release",
+                "error": "snapshot_invalid", "snapshot": tag}
+    dst = _root() / "dgtf_memory" / "autonomy" / "rollback_drills" / time.strftime("%Y%m%d_%H%M%S")
+    dst.mkdir(parents=True, exist_ok=True)
+    copied = []
+    for rel in ("dgtf_app/server.py", "README.md", "CHANGELOG.md",
+                "docs/app_version_latest.json"):
+        s = src / rel
+        if not s.is_file():
+            continue
+        x = dst / rel
+        x.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(s, x)
+        copied.append(rel)
+    compile_ok = None
+    sp = dst / "dgtf_app" / "server.py"
+    if sp.is_file():
+        import subprocess
+        cp = subprocess.run([__import__("sys").executable, "-m", "py_compile",
+                             str(sp)], capture_output=True, text=True, timeout=60)
+        compile_ok = cp.returncode == 0
+    out = {"schema": "dgtf.self_release.rollback_drill.v1",
+           "snapshot": tag, "copied": copied, "compile_ok": compile_ok,
+           "production_touched": False}
+    _autonomy_audit(None, "rollback_drill", out)
+    return {"ok": bool(compile_ok), "backend": "local_release",
+            "detail": "rollback_drill", "drill": out,
+            "answer": ("回滚演练（未触碰生产）：快照 " + tag +
+                       "，复制 %d 文件，py_compile=%s" % (len(copied), compile_ok))}

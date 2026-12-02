@@ -394,3 +394,20 @@ def test_release_diff_and_history(tmp_path, monkeypatch):
         "result": {"ok": True, "target": "2.16.405"}}), encoding="utf-8")
     h = co.try_local_task("发布历史")
     assert h and h.get("ok") and h["history"][0]["target"] == "2.16.405"
+
+def test_release_policy_and_drill(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_memory").mkdir(parents=True)
+    r = co.try_local_task("自发布策略 disabled")
+    assert r and r.get("mode") == "disabled"
+    r = co.try_local_task("自发布策略 auto")
+    assert r and r.get("mode") == "auto"
+    snap = tmp_path / "dgtf_memory" / "autonomy" / "release_snapshots" / "20261202_231200"
+    (snap / "dgtf_app").mkdir(parents=True)
+    (snap / "MANIFEST.json").write_text('{"files": ["dgtf_app/server.py"]}', encoding="utf-8")
+    (snap / "dgtf_app" / "server.py").write_text('APP_VERSION = "2.16.407"\n', encoding="utf-8")
+    d = co.try_local_task("回滚演练 20261202_231200")
+    assert d and d.get("ok")
+    assert d["drill"]["production_touched"] is False
+    assert d["drill"]["compile_ok"] is True
