@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE_DIR = ROOT / "dgtf_memory" / "evals" / "web_task"
+PAGE_DIR = ROOT / "scripts" / "fixtures" / "web_task"
 PORT = 8899
 
 

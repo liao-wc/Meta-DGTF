@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Browser Task</title></head>
+<body>
+<h1>SA Browser Task</h1>
+<form id="f">
+  <label>Name <input id="name" name="name"></label><br>
+  <label>Email <input id="email" name="email"></label><br>
+  <select id="role" name="role">
+    <option value="engineer">engineer</option>
+    <option value="reviewer">reviewer</option>
+  </select><br>
+  <button id="submit" type="submit">Submit</button>
+</form>
+<div id="result"></div>
+<script>
+document.getElementById('f').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var n = document.getElementById('name').value;
+  var e = document.getElementById('email').value;
+  var r = document.getElementById('role').value;
+  document.getElementById('result').textContent = 'SUBMITTED:' + n + ':' + e + ':' + r;
+});
+</script>
+</body></html>
