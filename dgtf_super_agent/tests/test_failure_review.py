@@ -411,3 +411,20 @@ def test_release_policy_and_drill(tmp_path, monkeypatch):
     assert d and d.get("ok")
     assert d["drill"]["production_touched"] is False
     assert d["drill"]["compile_ok"] is True
+
+def test_project_memory_and_proactive(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "mem-demo"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "docs" / "PRODUCT_SPEC.md").write_text(
+        "技术栈：React\n", encoding="utf-8")
+    (proj / "docs" / "TASKS.json").write_text(json.dumps({
+        "tasks": [{"id": "T1", "title": "x", "status": "pending"}]}),
+        encoding="utf-8")
+    r = co.try_local_task("项目记忆 mem-demo")
+    assert r and r.get("ok") and r["projects"][0]["name"] == "mem-demo"
+    p = co.try_local_task("主动巡检")
+    assert p and p.get("ok")
+    kinds = {x["kind"] for x in (p.get("proposals") or [])}
+    assert "baseline_missing" in kinds

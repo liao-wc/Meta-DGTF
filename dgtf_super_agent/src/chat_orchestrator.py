@@ -317,6 +317,12 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _pmt = _project_memory_task(t)
+    if _pmt is not None:
+        return _pmt
+    _pst = _proactive_scan_task(t)
+    if _pst is not None:
+        return _pst
     _sph = _self_release_policy_history_task(t)
     if _sph is not None:
         return _sph
@@ -789,6 +795,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|快照差异|版本差异|release\s*diff"
     r"|自发布策略|发布策略|release\s*policy"
     r"|发布策略历史|策略审计|release\s*policy\s*history"
+    r"|项目记忆|项目记忆检索|project\s*memory"
+    r"|主动巡检|主动提案|proactive\s*(scan|proposal)"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
     r"|发布历史|自发布历史|release\s*history"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
@@ -7870,9 +7878,23 @@ def _autonomy_dashboard_task(text):
                      if x.is_dir()][:10]
     except Exception:
         pass
+    try:
+        _pmj = json.loads((root / "dgtf_memory" / "project_memory.json").read_text(
+            encoding="utf-8"))
+    except Exception:
+        _pmj = {}
+    try:
+        _ppj = json.loads((root / "dgtf_memory" / "autonomy" /
+                           "proactive_proposals.json").read_text(encoding="utf-8"))
+    except Exception:
+        _ppj = {}
     out = {"schema": "dgtf.autonomy.dashboard.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "policy": pol,
+           "project_memory": {"count": len(_pmj.get("projects") or []),
+                              "projects": (_pmj.get("projects") or [])[:8]},
+           "proactive": {"count": _ppj.get("count", 0),
+                         "proposals": (_ppj.get("proposals") or [])[:8]},
            "decision_events": events,
            "auto_baselines": auto_base[-20:],
            "auto_signed": auto_signed[-20:],
@@ -8621,3 +8643,48 @@ def _self_release_policy_history_task(text):
                        "\n" + "\n".join(
                            "- %s %s" % (x["ts"], x["mode"])
                            for x in rows[-10:]))}
+
+def _project_memory_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"项目记忆|项目记忆检索|project\s*memory", t, re.I):
+        return None
+    q = re.sub(r"^(?:项目记忆检索|项目记忆|project\s*memory)[：:\s]*", "",
+               t, flags=re.I).strip()
+    try:
+        from . import project_memory as _pm
+        r = _pm.query_projects(_root(), q, limit=10)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_memory",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    lines = ["项目记忆：" + (q or "全部") + "（%d）" % r["count"]]
+    for x in r.get("projects") or []:
+        lines.append("- %s [%s] tasks=%s signed=%s stale=%s" % (
+            x.get("name"), x.get("status"), x.get("tasks"),
+            x.get("final_signed"), x.get("stale_days")))
+    return {"ok": True, "backend": "local_memory",
+            "detail": "project_memory", "query": q,
+            "projects": r.get("projects") or [],
+            "answer": "\n".join(lines)[:5000]}
+
+
+def _proactive_scan_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"主动巡检|主动提案|proactive\s*(scan|proposal)", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        r = _pm.proactive_scan(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_proactive",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    lines = ["主动提案 %d 条" % r.get("count", 0)]
+    for x in (r.get("proposals") or [])[:12]:
+        lines.append("- [%s] %s：%s → %s" % (
+            x.get("priority"), x.get("project"), x.get("reason"),
+            x.get("action")))
+    return {"ok": True, "backend": "local_proactive",
+            "detail": "proactive_scan", "count": r.get("count"),
+            "proposals": r.get("proposals") or [],
+            "answer": "\n".join(lines)[:5000]}

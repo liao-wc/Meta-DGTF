@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.410"
+APP_VERSION = "2.16.412"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23968,6 +23968,24 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _phe:
                 return self._json({"ok": False, "error": str(_phe)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/project_memory":
+            from urllib.parse import parse_qs as _pq_pm
+            _q = (_pq_pm(urlparse(self.path).query).get("q") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_pm
+                return self._json(_co_pm._project_memory_task(
+                    "项目记忆 " + _q) or {"ok": False})
+            except Exception as _pme:
+                return self._json({"ok": False, "error": str(_pme)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/proactive":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_pp
+                return self._json(_co_pp._proactive_scan_task(
+                    "主动巡检") or {"ok": False})
+            except Exception as _ppe:
+                return self._json({"ok": False, "error": str(_ppe)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -24002,9 +24020,12 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"relPolicy('approval')\">approval</button> "
                          "<button onclick=\"relPolicy('disabled')\">disabled</button> "
                          "<button onclick=\"relPolicyHist()\">策略审计</button> "
-                         "<button onclick=\"relDrill()\">回滚演练</button>"
+                         "<button onclick=\"relDrill()\">回滚演练</button> "
+                         "<button onclick=\"pmem()\">项目记忆</button> "
+                         "<button onclick=\"pprop()\">主动巡检</button>"
                          "<pre id=\"relout\"></pre>"
-                         "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre></div>"
+                         "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
+                         "<pre id=\"projout\"></pre></div>"
                          "<script>function relReq(){const v=document.getElementById('relver').value.trim();const r=document.getElementById('relreason').value.trim();fetch('/api/sa/autonomy/self_release_request?version='+encodeURIComponent(v)+'&reason='+encodeURIComponent(r)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relStatus(){fetch('/api/sa/autonomy/self_release_status'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relRollback(){if(!confirm('确认回滚到上一快照？'))return;fetch('/api/sa/autonomy/self_release_rollback?confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
@@ -24015,7 +24036,9 @@ class Handler(BaseHTTPRequestHandler):
                          "function relPolicy(m){fetch('/api/sa/autonomy/self_release_policy?mode='+encodeURIComponent(m)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relDrill(){fetch('/api/sa/autonomy/self_release_drill'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relPolicyHist(){fetch('/api/sa/autonomy/self_release_policy_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
-                         "function relTimeline(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const g of (d.groups||[])){h+='<details class=card><summary>v'+g.version+' ('+g.count+')</summary>';for(const x of (g.items||[])){h+=x.ts+' · '+x.action+' · '+(x.ok?'OK':'FAIL')+'<br>'}h+='</details>'}document.getElementById('timeline').innerHTML=h})}</script>"
+                         "function relTimeline(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const g of (d.groups||[])){h+='<details class=card><summary>v'+g.version+' ('+g.count+')</summary>';for(const x of (g.items||[])){h+=x.ts+' · '+x.action+' · '+(x.ok?'OK':'FAIL')+'<br>'}h+='</details>'}document.getElementById('timeline').innerHTML=h})}"
+                         "function pmem(){fetch('/api/sa/autonomy/project_memory'+location.search).then(x=>x.json()).then(d=>{let h='';for(const p of (d.projects||[])){h+=p.name+' ['+p.status+']<br>'}document.getElementById('projout').innerHTML=h})}"
+                         "function pprop(){fetch('/api/sa/autonomy/proactive'+location.search).then(x=>x.json()).then(d=>{let h='';for(const p of (d.proposals||[])){h+='['+p.priority+'] '+p.project+' '+p.reason+'<br>'}document.getElementById('projout').innerHTML=h})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"
@@ -24064,7 +24087,8 @@ class Handler(BaseHTTPRequestHandler):
                 _mods = []
                 for _mn in ("dgtf_super_agent.src.chat_orchestrator",
                             "dgtf_super_agent.src.ecosystem",
-                            "dgtf_super_agent.src.web_research"):
+                            "dgtf_super_agent.src.web_research",
+                            "dgtf_super_agent.src.project_memory"):
                     try:
                         _m = importlib.import_module(_mn)
                         importlib.reload(_m)
