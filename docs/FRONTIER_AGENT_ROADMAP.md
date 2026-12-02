@@ -4,7 +4,7 @@
 
 ```text
 内部 33 任务：router 84.8%，loop 100%
-外部 SimpleQA n=20：judge 85%，contains 80%，exact 10%
+外部 SimpleQA n=50：judge 86%，contains 78%，exact 6%
 真实中断恢复：kill → resume → done
 ```
 
@@ -16,12 +16,12 @@
 | P1 | 通用工具循环 | ✅ |
 | P2 | App /api/agent/loop | ✅ |
 | P3 | 多轮记忆/长任务 | ✅ 真实中断恢复 |
-| P4 | 外部 benchmark | ✅ n=20 |
+| P4 | 外部 benchmark | ✅ n=50 |
 | P5 | 可靠性/安全/格式 | 进行中 |
 
 ## 下一步
 
-- SimpleQA n=50；
-- 工具错误恢复更多回归；
 - 短答抽取；
-- App 自动路由成功率统计。
+- n=100；
+- App 自动路由统计；
+- 工具错误恢复回归。

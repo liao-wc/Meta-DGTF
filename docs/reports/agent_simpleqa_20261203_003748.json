@@ -1,0 +1,430 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 20,
+ "limit": 30,
+ "n": 30,
+ "exact": 1,
+ "contains": 23,
+ "exact_pct": 3.3,
+ "contains_pct": 76.7,
+ "judge": 26,
+ "judge_pct": 86.7,
+ "elapsed_s": 119.1,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who won the Gerard P. Kuiper Prize in 2001?",
+   "gold": "Bruce W. Hapke",
+   "answer": "Bruce Hapke received the 2001 Gerard P. Kuiper Prize, awarded by the AAS Division for Planetary Sciences.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 2,
+   "question": "Which streamer won the \"Best VTuber Streamer\" award at The Streamer Awards in 2022?",
+   "gold": "CodeMiko",
+   "answer": "ironmouse won the \"Best VTuber\" award at the 2022 Streamer Awards (the second edition, held March 11, 2023, honoring 2022).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 3,
+   "question": "What did Daemon Targaryen say to Rhaenyra about living life in fear in Episode 4, Season 1 of House of the Dragon?",
+   "gold": "You cannot live your life in fear, or you will forsake the best parts of it.",
+   "answer": "I don't have a reliable record of the exact line from House of the Dragon Season 1, Episode 4, so I can't quote Daemon Targaryen's remark to Rhaenyra about living life in fear without risking fabrication. If you'd like, I can search for the scene's dialogue to confirm the precise wording.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 4,
+   "question": "On which U.S. TV station did the Canadian reality series *To Serve and Protect* debut?",
+   "gold": "KVOS-TV",
+   "answer": "It debuted on KVOS-TV, an American station based in Bellingham, Washington (serving the Vancouver market), in 1993.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 5,
+   "question": "What instrument did Alec Aitken play well enough for a professional musician to remark, \"Aitken is the most accomplished amateur musician I have ever known\"?",
+   "gold": "Violin",
+   "answer": "Alec Aitken played the violin. Sources on his life state he played the violin (and composed music) to a very high standard, and that Eric Fenby described him as “the most accomplished amateur musician I have ever known.”",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 6,
+   "question": "On what day, month, and year did Tara Chand (a politician and a Dalit leader from Jammu and Kashmir) resign from the Indian National Congress in support of Ghulam Nabi Azad?",
+   "gold": "August 30, 2022",
+   "answer": "Tara Chand resigned from the Indian National Congress in support of Ghulam Nabi Azad on Tuesday, 30 August 2022.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 7,
+   "question": "What was the strike rate of Harbhajan Singh in the final match of IPL 2015?",
+   "gold": "200.00",
+   "answer": "Harbhajan Singh's batting strike rate in the IPL 2015 final (Mumbai Indians vs Chennai Super Kings, 24 May 2015) was 200.00 — he scored 6 runs off 3 balls (including one six) before being run out.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 8,
+   "question": "In the lore of Dungeons and Dragons, what is the name of the fortress in the Astral Plane used as a lair by the red great wyrm Ashardalon?",
+   "gold": "Bastion of Unborn Souls",
+   "answer": "In D&D lore, Ashardalon's astral fortress/lair is called the **Bastion of Unborn Souls** (also referred to as the Bastion of Souls).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 9,
+   "question": "In which episode and season of South Park does Bill Cosby (BSM-471) first appear? Give me the number and title.",
+   "gold": "Season 4 Episode 12: \"Trapper Keeper\"",
+   "answer": "Bill Cosby (as the character \"BSM-471\") first appears in South Park Season 10, Episode 1, titled \"The Return of Chef.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 10,
+   "question": "The WWI Q-Ship \"Salvia\" was partially reconstructed with a false counter-stern to resemble what kind of ship?",
+   "gold": "tramp",
+   "answer": "A 1,000-ton tramp (tramp steamer) — the Q-ship Salvia was partially reconstructed with a false counter-stern to resemble a 1,000-ton tramp.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 11,
+   "question": "Which district in Kashmir was originally known as Panwangam?",
+   "gold": "Pulwama",
+   "answer": "Pulwama district was originally known as Panwangam. According to the district's official history, revenue records state that the original name of Pulwama was Panwangam, later called Pulgam.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 12,
+   "question": "In 1810, François Aimé Louis Dumoulin published a collection of how many engravings themed on the journey of \"Robinson Crusoe\"?",
+   "gold": "150",
+   "answer": "150 engravings. Dumoulin's 1810 work was titled *Collection de cent cinquante gravures représentant et formant une suite non interrompue des Voyages et aventures surprenantes de Robinson Crusoë* — i.e., a collection of 150 etchings/engravings.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 13,
+   "question": "What day, month, and year was Carrie Underwood's album \"Cry Pretty\" certified Gold by the RIAA?",
+   "gold": "October 23, 2018",
+   "answer": "The RIAA Gold certification date for Carrie Underwood's album \"Cry Pretty\" is not clearly shown in the fetched page (it's a dynamic search page). However, the RIAA search snippet listed the album's certification date as February 12, 2020, and Carrie Underwood's official site announced the Gold certification plaque in November 2018 (posted 11/20/2018). The precise RIAA Gold certification date appears to be November 2018, but I could not confirm the exact day from the available data.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 15.8
+  },
+  {
+   "i": 14,
+   "question": "In the series \"El guardián invisible,\" who portrays the character Alfonso Álvarez de Toledo?",
+   "gold": "Ramón Barea",
+   "answer": "En «El guardián invisible», el personaje Alfonso Álvarez de Toledo es interpretado por Ramón Barea.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 15,
+   "question": "On what day, month, and year was David Sweet, Canadian politician, born?",
+   "gold": "June 24, 1957",
+   "answer": "David Sweet, the Canadian politician, was born on June 24, 1957.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 16,
+   "question": "From which high school did the first female governor of Hawaii, United States, graduate?",
+   "gold": "Birmingham High School",
+   "answer": "Birmingham High School（伯明翰高中，位于加州 Van Nuys）。夏威夷首位女州长是 Linda Lingle，她毕业于 Birmingham High School。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 17,
+   "question": "In which month and year did Khusro Bakhtiar (former Federal Minister for Planning, Development, and Reforms, Pakistan) announce that the government was considering establishing a Pak-China business council to promote the private sector's role in the China-Pakistan Economic Corridor (CPEC)?",
+   "gold": "June 2019",
+   "answer": "June 2019 — specifically, Khusro Bakhtiar said on 21 June 2019 (APP report dated June 21, 2019) that the constitution of a Pak-China business council was under consideration to promote the private sector's role in CPEC.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 18,
+   "question": "What is the first and last name of the woman whom the British linguist Bernard Comrie married in 1985?",
+   "gold": "Akiko Kumahira",
+   "answer": "Akiko Kumahira",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 19,
+   "question": "What are the first names and surnames of the figure skaters who came 21st in the ice dance category at the 2022 Winter Olympics in Beijing?",
+   "gold": "Katharina Müller and Tim Dieck",
+   "answer": "The ice dance pair that finished 21st at the 2022 Beijing Winter Olympics was Katharina Müller and Tim Dieck of Germany. First names: Katharina (surname Müller) and Tim (surname Dieck).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 20,
+   "question": "What is the name of the kibbutz that Simon Le Bon lived on in 1978?",
+   "gold": "Gvulot.",
+   "answer": "Kibbutz Gvulot（位于以色列内盖夫沙漠）。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 21,
+   "question": "Who won the 1991 Ig Nobel Prize for Peace?",
+   "gold": "Edward Teller",
+   "answer": "1991 年首届搞笑诺贝尔和平奖（Ig Nobel Peace Prize）颁给了 Edward Teller（爱德华·泰勒），即“氢弹之父”，理由是“为改变‘和平’一词的既有含义作出了巨大努力”。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 22,
+   "question": "Why did David Chow come to Genoa City on \"The Young and the Restless\"?",
+   "gold": "To avenge the murder of his former fiancée, Carmen Mesta.",
+   "answer": "David Chow came to Genoa City to avenge the murder of his former fiancée, Carmen Mesta. He was a savvy political operative (later revealed to be a mobster/hit man born Angelo Serafini) who arrived investigating Carmen's death and quickly targeted Drucilla Winters and Devon Hamilton as the chief suspects, even releasing a tape of an angry confrontation between Dru and Carmen to the press to cast suspicion on Dru.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 23,
+   "question": "In which season and episode of Archer does Sterling go into a rampage? Give me the season, number, and title of the episode.",
+   "gold": "Season 2, Episode 9 \"Placebo Effect\"",
+   "answer": "Season 2, Episode 9 — “Placebo Effect.” In that episode Sterling Archer discovers his cancer medication is a placebo (part of an Irish mob scheme) and goes on an episode-long vengeance rampage.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 24,
+   "question": "On what day, month, and year was Algerian artist Mohammed Racim born?",
+   "gold": "June 24th, 1896.",
+   "answer": "Mohammed Racim was born on 24 June 1896.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 25,
+   "question": "How many original artworks were shown in the Society of Illustrators' first \"Annual Exhibition\"?",
+   "gold": "350",
+   "answer": "The Society of Illustrators' inaugural Exhibition of American Illustration opened in 1959 with 350 original works.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 26,
+   "question": "In what year was Eugenius Aristides Nisbet elected to the Georgia House of Representatives?",
+   "gold": "1827",
+   "answer": "Eugenius Aristides Nisbet was elected to the Georgia House of Representatives in 1827.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 27,
+   "question": "What day/month/year was it announced that the politician Ibrahim Rugova had been diagnosed with lung cancer?",
+   "gold": "5 September 2005",
+   "answer": "It was announced on Monday, 5 September 2005. Ibrahim Rugova publicly stated on regional television that he had been diagnosed with localized lung cancer.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 28,
+   "question": "In 2022, which university did Honda Battle of the Bands (HBOB) select to be the first-ever HBCU campus to host the in-person event?",
+   "gold": "Alabama State University",
+   "answer": "Alabama State University (in Montgomery, Alabama).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 29,
+   "question": "Who wrote the lyrics to \"Dream Serenade,\" the opening theme song for the radio program \"The American Album of Familiar Music\"?",
+   "gold": "Alfred Bryan",
+   "answer": "Alfred Bryan wrote the lyrics to \"Dream Serenade,\" the opening theme song for the radio program \"The American Album of Familiar Music.\" The music was composed by Walter Gustave \"Gus\" Haenschen.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 30,
+   "question": "In what year did Etta Cone last visit Europe?",
+   "gold": "1938",
+   "answer": "Etta Cone last visited Europe in 1938.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.6
+  }
+ ]
+}
