@@ -1,8 +1,8 @@
 # 生态链路图
 
-生成：2026-12-02T21:29:47
+生成：2026-12-02T21:32:01
 
-- 平衡分：88/100（balanced）
+- 平衡分：65/100（degraded）
 - 节点：14/16 ok
 - pending：0
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | app | ok |  |
 | autonomy | ok | {'pending': 0} |
-| guard | degraded | {'project_ok': True, 'anomalies': ['app_flapping']} |
+| guard | degraded | {'project_ok': False, 'anomalies': ['app_restart_hot', 'external_automation_action']} |
 | local_llm_05 | ok |  |
 | shim | ok |  |
 | llama35b | ok |  |
@@ -22,7 +22,7 @@
 | delivery | ok | {'packages': 16} |
 | tech_radar | ok | {'radars': 1} |
 | research | ok | {'reports': 1} |
-| traces | ok | {'events': 11} |
+| traces | ok | {'events': 13} |
 | research_notes | ok | {'notes': 4} |
 
 ## 链路
@@ -40,4 +40,4 @@
 - delivery → tech_radar（informed_by）
 - tech_radar → research（backed_by）
 - guard → delivery（quality_gate）
-- app → dsh（operator_ui）
+- app → dsh（mcp_dsh_runtime）

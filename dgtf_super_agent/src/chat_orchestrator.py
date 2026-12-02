@@ -4713,6 +4713,8 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
         + ("\n技术雷达候选（仅参考，不要自动引入依赖）：\n"
            + docs.get("_tech_radar_md", "")[:2500] + "\n"
            if docs.get("_tech_radar_md") else "")
+        + ("\nTech Brief：\n" + docs.get("_tech_brief_md", "")[:1800] + "\n"
+           if docs.get("_tech_brief_md") else "")
         + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
            if docs.get("_ecosystem_brief") else "")
         + ("\n最近研究笔记：\n" + _research_notes_brief()[:1200] + "\n"
@@ -4926,6 +4928,12 @@ def _autonomous_delivery_task(text: str):
             encoding="utf-8", errors="replace")[:4000]
     except Exception:
         docs["_tech_radar_md"] = ""
+    _tb = _delivery_tech_brief(proj, docs, _radar)
+    try:
+        docs["_tech_brief_md"] = (proj / "docs" / "TECH_BRIEF.md").read_text(
+            encoding="utf-8", errors="replace")[:4000]
+    except Exception:
+        docs["_tech_brief_md"] = ""
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
@@ -4936,6 +4944,8 @@ def _autonomous_delivery_task(text: str):
                    "detail": {"queries": _radar.get("queries"),
                               "items": len(_radar.get("items") or []),
                               "skipped": bool(_radar.get("skipped"))}})
+    stages.append({"stage": "tech_brief", "ok": bool(_tb.get("ok")),
+                   "detail": _tb})
     _delivery_scaffold(proj, kind, backend=need_backend)
     stages.append({"stage": "scaffold", "ok": True,
                    "kind": kind + ("+backend" if need_backend else "")})
@@ -6316,6 +6326,14 @@ def _ecosystem_task(text):
     from .ecosystem import build_graph
     g = build_graph()
     b = g.get("balance") or {}
+    auto = None
+    if str(b.get("status")) != "balanced" or not b.get("critical_ok"):
+        auto = _ecosystem_repair_task("生态修复（自动安全动作）")
+        try:
+            g = build_graph()
+            b = g.get("balance") or {}
+        except Exception:
+            pass
     nodes = g.get("nodes") or []
     off = [n for n in nodes if n.get("status") == "off"]
     deg = [n for n in nodes if n.get("status") == "degraded"]
@@ -6330,10 +6348,13 @@ def _ecosystem_task(text):
         lines.append("离线：" + ", ".join(n["id"] for n in off))
     if deg:
         lines.append("降级：" + ", ".join(n["id"] for n in deg))
+    if auto:
+        lines.append("自动安全修复：" + str(len(auto.get("executed") or [])) +
+                     " 项，详见 " + str(auto.get("evidence") or ""))
     lines.append("证据：docs/ECOSYSTEM_GRAPH.json / .md")
     return {"ok": bool(b.get("critical_ok") and b.get("pending") in (0, None)),
             "backend": "local_ecosystem", "detail": "ecosystem_check",
-            "balance": b, "nodes": nodes,
+            "balance": b, "nodes": nodes, "auto_repair": auto,
             "evidence": "docs/ECOSYSTEM_GRAPH.json",
             "answer": "\n".join(lines)[:4000]}
 
@@ -6559,7 +6580,15 @@ def _ecosystem_repair_task(text):
         with tp.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                 "kind": "ecosystem_repair",
-                                "actions": len(actions)}, ensure_ascii=False) + "\n")
+                                "actions": len(actions),
+                                "executed": executed}, ensure_ascii=False) + "\n")
+            _dsh_hit = next((x for x in executed
+                             if x.get("action") == "dsh_health_probe"), None)
+            if _dsh_hit is not None:
+                f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                    "kind": "dsh_probe",
+                                    "state": _dsh_hit.get("state")},
+                                   ensure_ascii=False) + "\n")
     except Exception:
         pass
     return {"ok": bool(b.get("critical_ok")),
@@ -6667,3 +6696,36 @@ def _failure_review_task(text):
             "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines + ["", "证据：" +
                                           str(fp.relative_to(_root()))])[:4000]}
+
+def _delivery_tech_brief(proj, docs, radar):
+    official = _official_docs_for((docs or {}).get("spec", ""))
+    notes = _research_notes_brief()
+    items = (radar or {}).get("items") or []
+    lines = ["# Tech Brief（" + str(proj.name) + "）", "",
+             "> 执行前研究摘要；采用需人类基线确认。", "",
+             "## 官方经验", ""]
+    if official:
+        for x in official:
+            lines.append("- [%s](%s)" % (x["name"], x["url"]))
+    else:
+        lines.append("- 未匹配到官方文档；以现有需求/架构为准。")
+    lines += ["", "## GitHub 候选", ""]
+    if items:
+        for x in items[:6]:
+            lines.append("- %s ★%s %s %s" % (
+                x.get("repo"), x.get("stars"), x.get("license"), x.get("url")))
+    else:
+        lines.append("- 本次未获取到候选（网络/限流不影响交付）。")
+    lines += ["", "## 最近研究记忆", ""]
+    lines.append(notes if notes else "- 暂无研究笔记。")
+    lines += ["", "## 约束", "",
+              "- 不自动安装未知依赖；", "- 许可证需复核；",
+              "- 外部云发布默认关闭。"]
+    fp = proj / "docs" / "TECH_BRIEF.md"
+    try:
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+    return {"ok": True, "path": "docs/TECH_BRIEF.md",
+            "official": len(official), "repos": len(items)}

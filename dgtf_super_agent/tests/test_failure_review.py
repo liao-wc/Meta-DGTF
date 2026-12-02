@@ -16,3 +16,17 @@ def test_failure_review_task(tmp_path, monkeypatch):
     assert r and r.get("ok")
     assert r.get("failed") == 1
     assert (tmp_path / r["evidence"]).is_file()
+
+def test_delivery_tech_brief(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "tb-demo"
+    (proj / "docs").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "learning").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "learning" / "research_notes.jsonl").write_text(
+        '{"question":"react vite","repos":["vitejs/vite"]}\n', encoding="utf-8")
+    r = co._delivery_tech_brief(proj, {"spec": "react vite python"}, {"items": [
+        {"repo": "vitejs/vite", "stars": 1, "license": "MIT",
+         "url": "https://github.com/vitejs/vite"}]})
+    assert r["ok"]
+    txt = (proj / "docs" / "TECH_BRIEF.md").read_text(encoding="utf-8")
+    assert "Vite 官方文档" in txt and "react vite" in txt

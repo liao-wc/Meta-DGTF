@@ -71,7 +71,7 @@ def build_graph(root: Path | None = None, http_get=None):
         ("model4b", "Qwen3-4B proxy", "http://127.0.0.1:8081/v1/models", False),
         ("bge", "BGE embedding", "http://127.0.0.1:8771/health", False),
         ("lodedb", "LoDeDB", "http://127.0.0.1:8774/health", False),
-        ("dsh", "DeepSeek Harness GUI", "http://127.0.0.1:65388/", False),
+        ("dsh", "DSH / MCP runtime", "http://127.0.0.1:65388/", False),
     ):
         r = get(url)
         add(key, label, "ok" if r.get("ok") else "off", r.get("error", ""), critical)
@@ -126,7 +126,7 @@ def build_graph(root: Path | None = None, http_get=None):
         {"from": "delivery", "to": "tech_radar", "kind": "informed_by"},
         {"from": "tech_radar", "to": "research", "kind": "backed_by"},
         {"from": "guard", "to": "delivery", "kind": "quality_gate"},
-        {"from": "app", "to": "dsh", "kind": "operator_ui"},
+        {"from": "app", "to": "dsh", "kind": "mcp_dsh_runtime"},
     ]
     ok = sum(1 for n in nodes if n["status"] == "ok")
     critical = [n for n in nodes if n["critical"]]
