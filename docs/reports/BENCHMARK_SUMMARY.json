@@ -47,12 +47,12 @@
   },
   {
    "name": "multi_file_refactor",
-   "file": "multi_file_refactor_20261203_072536.json",
-   "n": 9,
-   "k": 9,
+   "file": "multi_file_refactor_20261203_073308.json",
+   "n": 10,
+   "k": 10,
    "pct": 100.0,
    "ci95": [
-    70.1,
+    72.2,
     100.0
    ]
   },

@@ -6,7 +6,7 @@
 | internal_refactor_batch | 10 | 10 | 100.0% | 72.2-100.0% | refactor_batch10_20261203_044231.json |
 | real_repo_refactor_batch | 4 | 4 | 100.0% | 51.0-100.0% | real_repo_refactor_20261203_044445.json |
 | second_repo_refactor | 1 | 1 | 100.0% | 20.7-100.0% | second_repo_refactor_20261203_071224.json |
-| multi_file_refactor | 9 | 9 | 100.0% | 70.1-100.0% | multi_file_refactor_20261203_072536.json |
+| multi_file_refactor | 10 | 10 | 100.0% | 72.2-100.0% | multi_file_refactor_20261203_073308.json |
 | vision_tasks_local | 7 | 7 | 100.0% | 64.6-100.0% | vision_tasks_20261203_061916.json |
 | simpleqa_full_adaptive | 262 | 108 | 41.2% | 35.4-47.3% | simpleqa_full_20261203_063335.json |
 | simpleqa_old_prompt_n400 | 400 | 233 | 58.2% | 53.4-63.0% | agent_simpleqa_400_raw_20261203_011739.json |

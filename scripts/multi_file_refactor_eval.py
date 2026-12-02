@@ -343,6 +343,55 @@ def test_fifteen():
         "status_codes.py→norm_status15，certs.py→norm_certs15。"
         "然后运行目标测试 dgtf_memory/evals/work/test_multifile_fifteen.py，不要搜索。", test))
 
+    repo = prep("repo_multifile_eighteen")
+    test = write_test("eighteen", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_eighteen' / 'src'))
+from requests.textnorm18 import normalize_space
+from requests import norm_init18
+from requests.__version__ import norm_version18
+from requests._internal_utils import norm_internal18
+from requests.adapters import norm_adapters18
+from requests.api import norm_api18
+from requests.auth import norm_auth18
+from requests.certs import norm_certs18
+from requests.compat import norm_compat18
+from requests.cookies import norm_cookies18
+from requests.exceptions import norm_exceptions18
+from requests.help import norm_help18
+from requests.hooks import norm_hooks18
+from requests.models import norm_models18
+from requests.packages import norm_packages18
+from requests.sessions import norm_sessions18
+from requests.status_codes import norm_status18
+from requests.structures import norm_struct18
+from requests.utils import norm_utils18
+
+def test_eighteen():
+    vals = [normalize_space(' A  B '), norm_init18(' A  B '),
+            norm_version18(' A  B '), norm_internal18(' A  B '),
+            norm_adapters18(' A  B '), norm_api18(' A  B '),
+            norm_auth18(' A  B '), norm_certs18(' A  B '),
+            norm_compat18(' A  B '), norm_cookies18(' A  B '),
+            norm_exceptions18(' A  B '), norm_help18(' A  B '),
+            norm_hooks18(' A  B '), norm_models18(' A  B '),
+            norm_packages18(' A  B '), norm_sessions18(' A  B '),
+            norm_status18(' A  B '), norm_struct18(' A  B '),
+            norm_utils18(' A  B ')]
+    assert all(v == 'a b' for v in vals)
+""")
+    cases.append(("feature_18files",
+        "在 dgtf_memory/evals/work/repo_multifile_eighteen 中完成十八文件特性："
+        "1) 新建 src/requests/textnorm18.py，提供 normalize_space(text)（转小写、连续空白压成一个空格、去首尾空格）；"
+        "2) 在 requests 的 18 个文件中各追加一个函数，函数体都直接调用 normalize_space："
+        "__init__.py→norm_init18，__version__.py→norm_version18，_internal_utils.py→norm_internal18，"
+        "adapters.py→norm_adapters18，api.py→norm_api18，auth.py→norm_auth18，certs.py→norm_certs18，"
+        "compat.py→norm_compat18，cookies.py→norm_cookies18，exceptions.py→norm_exceptions18，"
+        "help.py→norm_help18，hooks.py→norm_hooks18，models.py→norm_models18，packages.py→norm_packages18，"
+        "sessions.py→norm_sessions18，status_codes.py→norm_status18，structures.py→norm_struct18，"
+        "utils.py→norm_utils18。"
+        "然后运行目标测试 dgtf_memory/evals/work/test_multifile_eighteen.py，不要搜索。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))
