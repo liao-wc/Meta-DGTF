@@ -371,3 +371,26 @@ def test_release_snapshots_task(tmp_path, monkeypatch):
     assert r["current"] == "2.16.406"
     assert r["snapshots"][0]["snapshot"] == "20261202_230900"
     assert r["snapshots"][0]["version"] == "2.16.405"
+
+def test_release_diff_and_history(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    auto = tmp_path / "dgtf_memory" / "autonomy"
+    s1 = auto / "release_snapshots" / "20261202_230900"
+    s2 = auto / "release_snapshots" / "20261202_231200"
+    for d, txt in ((s1, "old"), (s2, "new")):
+        (d / "dgtf_app").mkdir(parents=True)
+        (d / "MANIFEST.json").write_text('{"files": []}', encoding="utf-8")
+        (d / "dgtf_app" / "server.py").write_text("x = '" + txt + "'\n", encoding="utf-8")
+    (tmp_path / "dgtf_app").mkdir()
+    (tmp_path / "dgtf_app" / "server.py").write_text("x = 'new'\n", encoding="utf-8")
+    r = co.try_local_task("快照差异 20261202_230900 20261202_231200")
+    assert r and r.get("ok")
+    assert r["diff"]["changes"][0]["change"] == "modified"
+    rec = auto / "self_release_receipts"
+    rec.mkdir(parents=True)
+    (rec / "a.json").write_text(json.dumps({
+        "request": {"action": "release", "version": "2.16.405"},
+        "result": {"ok": True, "target": "2.16.405"}}), encoding="utf-8")
+    h = co.try_local_task("发布历史")
+    assert h and h.get("ok") and h["history"][0]["target"] == "2.16.405"

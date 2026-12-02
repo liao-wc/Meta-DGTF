@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.407"
+APP_VERSION = "2.16.408"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23920,6 +23920,26 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _sne:
                 return self._json({"ok": False, "error": str(_sne)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/self_release_diff":
+            from urllib.parse import parse_qs as _pq_df
+            _q = _pq_df(urlparse(self.path).query)
+            _frm = (_q.get("from") or [""])[0]
+            _to = (_q.get("to") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_df
+                return self._json(_co_df._self_release_diff_task(
+                    "快照差异 " + _frm + " " + _to) or {"ok": False})
+            except Exception as _dfe:
+                return self._json({"ok": False, "error": str(_dfe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/self_release_history":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_hs
+                return self._json(_co_hs._self_release_history_task(
+                    "发布历史") or {"ok": False})
+            except Exception as _hse:
+                return self._json({"ok": False, "error": str(_hse)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -23947,13 +23967,20 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"relReq()\">排队发布</button> "
                          "<button onclick=\"relStatus()\">刷新状态</button> "
                          "<button onclick=\"relSnaps()\">快照列表</button> "
+                         "<button onclick=\"relDiff()\">快照差异</button> "
+                         "<button onclick=\"relHistory()\">发布历史</button> "
                          "<button onclick=\"relRollback()\">回滚上一版本</button>"
                          "<pre id=\"relout\"></pre></div>"
                          "<script>function relReq(){const v=document.getElementById('relver').value.trim();const r=document.getElementById('relreason').value.trim();fetch('/api/sa/autonomy/self_release_request?version='+encodeURIComponent(v)+'&reason='+encodeURIComponent(r)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relStatus(){fetch('/api/sa/autonomy/self_release_status'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
                          "function relRollback(){if(!confirm('确认回滚到上一快照？'))return;fetch('/api/sa/autonomy/self_release_rollback?confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
-                         "function relSnaps(){fetch('/api/sa/autonomy/self_release_snapshots'+location.search).then(x=>x.json()).then(d=>{let h='';for(const s of (d.snapshots||[])){h+=s.snapshot+' v'+s.version+'<br>'}document.getElementById('snaps').innerHTML=h})}</script>"
+                         "function relSnaps(){fetch('/api/sa/autonomy/self_release_snapshots'+location.search).then(x=>x.json()).then(d=>{let h='';for(const s of (d.snapshots||[])){h+=s.snapshot+' v'+s.version+'<br>'}document.getElementById('snaps').innerHTML=h})}"
+                         "function relDiff(){fetch('/api/sa/autonomy/self_release_diff'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relHistory(){fetch('/api/sa/autonomy/self_release_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relRollbackSnap(s){if(!confirm('确认回滚到 '+s+' ?'))return;fetch('/api/sa/autonomy/self_release_rollback?snapshot='+encodeURIComponent(s)+'&confirm=yes'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
+                         "<h2>发布通知</h2><div id=\"notifs\"></div>"
+                         "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"
                          "<div id=\"cards\" class=\"grid\"></div><h2>最近决策</h2><pre id=\"recent\"></pre>"
                          "<p><a style=\"color:#60a5fa\" href=\"/\">返回 App</a></p></div>"
                          "<script>const q=location.search;fetch(\"/api/sa/autonomy/dashboard\"+q)"

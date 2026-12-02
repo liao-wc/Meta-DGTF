@@ -51,6 +51,15 @@ def _write_json(p, obj):
                        encoding="utf-8")
 
 
+def _release_policy():
+    try:
+        p = AUTO.parent / "autonomy_policy.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
 def _notify(kind, data=None):
     try:
         AUTO.mkdir(parents=True, exist_ok=True)
@@ -354,6 +363,12 @@ def _execute_rollback(req):
 
 
 def _execute(req):
+    pol = _release_policy()
+    mode = str(pol.get("self_release_mode") or "auto").lower()
+    if mode == "disabled":
+        return {"ok": False, "error": "self_release_disabled_by_policy"}
+    if mode == "approval" and not req.get("approved"):
+        return {"ok": False, "error": "self_release_approval_required"}
     if str(req.get("action") or "") == "rollback":
         return _execute_rollback(req)
     target = str(req.get("version") or "")
