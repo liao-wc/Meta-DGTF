@@ -3519,21 +3519,29 @@ def _deploy_gate_task(text: str):
         dst = _root() / "deployments" / (prod + "_" + time.strftime("%Y%m%d_%H%M%S"))
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, dst)
+        _lv = _local_deploy_verify(dst)
         receipt = {"schema": "dgtf.deploy.receipt.v1", "product": prod,
+                   "runtime": _lv,
+                   "status": "deployed" if _lv.get("ok") else "runtime_failed",
                    "gate_id": gate, "deployed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                    "path": str(dst.relative_to(_root())),
                    "target": {"provider": "local"},
-                   "rollback": "deployments 下删除该目录或恢复上一版本",
-                   "status": "deployed"}
+                   "rollback": "deployments 下删除该目录或恢复上一版本"}
         (dst / "deployment.json").write_text(
             json.dumps(receipt, ensure_ascii=False, indent=1) + "\n",
             encoding="utf-8")
-        g["status"] = "executed"
+        g["status"] = "executed" if _lv.get("ok") else "runtime_failed"
         g["executed_at"] = receipt["deployed_at"]
         gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
                       encoding="utf-8")
+        if not _lv.get("ok"):
+            return {"ok": False, "backend": "local_deploy",
+                    "error": "local_runtime_failed",
+                    "path": str(dst.relative_to(_root())),
+                    "runtime": _lv}
         return {"ok": True, "backend": "local_deploy", "detail": "deploy_executed",
                 "gate_id": gate, "path": str(dst.relative_to(_root())),
+                "runtime": _lv,
                 "answer": ("本地受控部署完成：" + str(dst.relative_to(_root())) +
                            "\n回执：deployment.json\n回滚：" + receipt["rollback"])}
     return None
@@ -4812,6 +4820,13 @@ def _delivery_quality(proj, kind, build, e2e, backend_test=None):
         checks.append({"name": "pytest", "ok": bool(build and build.get("ok"))})
         checks.append({"name": "coverage", "ok": True,
                        "detail": "pytest gate; coverage provider optional"})
+    if (proj / "Dockerfile").is_file():
+        _dk = (proj / "Dockerfile").read_text(encoding="utf-8", errors="replace")
+        _cloud_ok = ("FROM " in _dk and "CMD " in _dk)
+        checks.append({"name": "cloud_readiness", "ok": _cloud_ok,
+                       "detail": {"dockerfile": True,
+                                  "render": (proj / "render.yaml").is_file(),
+                                  "fly": (proj / "fly.toml").is_file()}})
     if (proj / "server.py").is_file():
         checks.append(_backend_perf_check(proj))
         checks.append(_backend_security_check(proj))
@@ -4999,6 +5014,9 @@ def _autonomous_delivery_task(text: str):
                     break
             stages.append({"stage": "e2e", "ok": bool(e2e and e2e.get("ok")),
                            "detail": str((e2e or {}).get("screenshot") or "")})
+            _cloud = _delivery_cloud_files(proj, need_backend)
+            stages.append({"stage": "cloud_ready", "ok": bool(_cloud),
+                           "detail": _cloud})
     else:
         build = {"ok": True, "answer": "python app scaffold"}
         import subprocess
@@ -5132,6 +5150,10 @@ def _autonomous_delivery_task(text: str):
                     shutil.copyfile(s, pkg / f)
                 elif s.is_dir():
                     shutil.copytree(s, pkg / f, dirs_exist_ok=True)
+        for _cf in ("Dockerfile", ".dockerignore", "render.yaml", "fly.toml"):
+            _cp = proj / _cf
+            if _cp.is_file():
+                shutil.copyfile(_cp, pkg / _cf)
         for f in ("README.md", "docs"):
             s = proj / f
             if s.is_file():
@@ -5640,3 +5662,123 @@ def _backend_security_check(proj):
         if pat in s:
             bad.append(pat)
     return {"name": "backend_security", "ok": not bad, "detail": bad}
+
+def _delivery_cloud_files(proj, backend=False):
+    name = str(proj.name)
+    if backend:
+        docker = (
+            "FROM python:3.12-slim\n"
+            "WORKDIR /app\n"
+            "COPY server.py requirements.txt ./\n"
+            "COPY dist ./dist\n"
+            "ENV PORT=8000\nEXPOSE 8000\n"
+            "CMD python server.py --port 8000 --db /data/app.db --static dist\n")
+        port = 8000
+    else:
+        docker = (
+            "FROM nginx:alpine\n"
+            "COPY dist /usr/share/nginx/html\n"
+            "EXPOSE 80\n")
+        port = 80
+    (proj / "Dockerfile").write_text(docker, encoding="utf-8")
+    (proj / ".dockerignore").write_text(
+        "node_modules\ntests\ndocs\nprojects\ndeliveries\ntmp\n"
+        "*.db\ne2e.db\n.git\n", encoding="utf-8")
+    (proj / "render.yaml").write_text(
+        "services:\n  - type: web\n    name: " + name + "\n"
+        "    env: docker\n    dockerfilePath: ./Dockerfile\n"
+        + ("    disk:\n      name: data\n      mountPath: /data\n"
+           "      sizeGB: 1\n" if backend else "")
+        + ("    healthCheckPath: /health\n" if backend else ""),
+        encoding="utf-8")
+    fly = ("app = " + name[:20] + "\n"
+           "[build]\n  dockerfile = Dockerfile\n"
+           "[http_service]\n  internal_port = %d\n  force_https = true\n"
+           "  auto_stop_machines = true\n  auto_start_machines = true\n" % port)
+    if backend:
+        fly += ("[[mounts]]\n  source = data\n  destination = /data\n"
+                "[[http_service.checks]]\n  interval = 30s\n"
+                "  timeout = 5s\n  grace_period = 10s\n"
+                "  method = GET\n  path = /health\n")
+    (proj / "fly.toml").write_text(fly, encoding="utf-8")
+    (proj / "docs" / "DEPLOY_CLOUD.md").write_text(
+        "# 云部署手册（" + name + "）\n\n"
+        "## 本地容器\n\n"
+        "docker build -t " + name + " .\n"
+        "docker run --rm -p " + str(port) + ":" + str(port) +
+        (" -v " + name + "_data:/data" if backend else "") + " " + name +
+        "\n\n"
+        "## Render\n\n- 连接仓库或上传目录；\n- 使用 render.yaml；\n"
+        + ("- 持久磁盘挂载 /data；\n" if backend else "")
+        + "- 配置环境变量后部署。\n\n"
+        "## Fly.io\n\nfly launch --copy-config --no-deploy\nfly deploy\n\n"
+        "## 显式门\n\n- 云部署属于不可逆外部动作；\n"
+        "- 必须提供 provider/url/token 并通过部署批准门；\n"
+        "- 回滚：切换到上一镜像/上一版本。\n", encoding="utf-8")
+    return {"dockerfile": True, "render": True, "fly": True,
+            "port": port, "backend": bool(backend)}
+
+def _local_deploy_verify(dst):
+    import http.server
+    import subprocess
+    import sys
+    import threading
+    import time
+    import urllib.request
+    checks = []
+    proc = None
+    try:
+        if (dst / "server.py").is_file():
+            port = _port_free()
+            fh = open(dst / "runtime.log", "a", encoding="utf-8", errors="replace")
+            proc = subprocess.Popen(
+                [sys.executable, "server.py", "--port", str(port),
+                 "--db", str(dst / "runtime.db"), "--static", "dist"],
+                cwd=str(dst), stdout=fh, stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL)
+            op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            base = "http://127.0.0.1:%d" % port
+            up = False
+            for _ in range(40):
+                try:
+                    with op.open(base + "/health", timeout=1) as r:
+                        up = r.status == 200
+                        break
+                except Exception:
+                    time.sleep(0.2)
+            checks.append({"name": "local_health", "ok": up, "detail": base})
+            if up:
+                with op.open(base + "/api/items", timeout=3) as r:
+                    d = r.read().decode("utf-8", "replace")
+                checks.append({"name": "local_api", "ok": r.status == 200,
+                               "detail": d[:200]})
+        elif (dst / "index.html").is_file():
+            class H(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *a, **kw):
+                    super().__init__(*a, directory=str(dst), **kw)
+                def log_message(self, *a):
+                    pass
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                port = httpd.server_address[1]
+                op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                with op.open("http://127.0.0.1:%d/index.html" % port, timeout=5) as r:
+                    body = r.read(2048)
+                checks.append({"name": "local_index", "ok": r.status == 200
+                               and b"<html" in body.lower()})
+            finally:
+                httpd.shutdown()
+        else:
+            checks.append({"name": "local_artifact", "ok": False,
+                           "detail": "no index.html/server.py"})
+    except Exception as exc:
+        checks.append({"name": "local_runtime", "ok": False,
+                       "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])})
+    finally:
+        try:
+            if proc is not None:
+                proc.terminate(); proc.wait(timeout=5)
+        except Exception:
+            pass
+    return {"ok": all(c.get("ok") for c in checks), "checks": checks}
