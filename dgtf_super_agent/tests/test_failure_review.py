@@ -30,3 +30,21 @@ def test_delivery_tech_brief(tmp_path, monkeypatch):
     assert r["ok"]
     txt = (proj / "docs" / "TECH_BRIEF.md").read_text(encoding="utf-8")
     assert "Vite 官方文档" in txt and "react vite" in txt
+
+def test_failure_repair_task(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "fr-demo"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "docs" / "BASELINE_APPROVED.json").write_text("{}", encoding="utf-8")
+    (proj / "docs" / "TASKS.json").write_text(
+        json.dumps({"tasks": []}), encoding="utf-8")
+    (tmp_path / "dgtf_memory" / "learning").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "learning" / "lessons.jsonl").write_text(
+        json.dumps({"product": "fr-demo", "ok": False,
+                    "failed_stages": ["quality"]}) + "\n", encoding="utf-8")
+    r = co.try_local_task("失败修复 projects/fr-demo")
+    assert r and r.get("ok"), r
+    assert r.get("gate_id")
+    td = json.loads((proj / "docs" / "TASKS.json").read_text(encoding="utf-8"))
+    assert td.get("baseline_status") == "iteration_draft"

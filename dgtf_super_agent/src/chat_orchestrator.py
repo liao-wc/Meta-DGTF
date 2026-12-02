@@ -326,6 +326,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _fr = _failure_review_task(t)
     if _fr is not None:
         return _fr
+    _frp = _failure_repair_task(t)
+    if _frp is not None:
+        return _frp
     _erp = _ecosystem_repair_task(t)
     if _erp is not None:
         return _erp
@@ -711,7 +714,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|研究回答|先检索再回答|检索后回答|深度调研回答"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
-    r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|ecosystem"
+    r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
     r"|产品迭代|确认迭代|批准迭代"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
@@ -4985,6 +4988,10 @@ def _autonomous_delivery_task(text: str):
             _exec.append("%d. %s — %s" % (
                 _i, str(_tk.get("id") or "?"), str(_tk.get("title") or "")))
             _exec.append("   - 验收：" + str(", ".join(_tk.get("acceptance") or []) or "自动质量门"))
+    if docs.get("_tech_brief_md"):
+        _exec += ["", "## 研究依据", ""]
+        _exec += [x for x in str(docs.get("_tech_brief_md")).splitlines()
+                  if x.strip()][:10]
     (proj / "docs" / "EXECUTION_PLAN.md").write_text(
         "\n".join(_exec) + "\n", encoding="utf-8")
     applied_total = []
@@ -6729,3 +6736,36 @@ def _delivery_tech_brief(proj, docs, radar):
         pass
     return {"ok": True, "path": "docs/TECH_BRIEF.md",
             "official": len(official), "repos": len(items)}
+
+def _failure_repair_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"失败修复|修复失败产品|failure\s*repair", t, re.I):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_not_found"}
+    lp = _root() / "dgtf_memory" / "learning" / "lessons.jsonl"
+    rows = []
+    try:
+        rows = [json.loads(x) for x in lp.read_text(encoding="utf-8").splitlines() if x.strip()]
+    except Exception:
+        pass
+    mine = [x for x in rows if x.get("product") == proj.name and not x.get("ok")]
+    if not mine:
+        return {"ok": False, "backend": "local_product",
+                "error": "no_failed_lesson", "product": proj.name}
+    last = mine[-1]
+    stages = ", ".join(str(x) for x in (last.get("failed_stages") or [])) or "unknown"
+    feedback = ("修复上次交付失败：阶段 " + stages +
+                "；保持现有需求，补充测试与质量修复")
+    it = _product_iterate_task(
+        "产品迭代 " + str(proj.relative_to(_root())) + "：" + feedback)
+    if not it:
+        return {"ok": False, "backend": "local_product",
+                "error": "iteration_create_failed"}
+    it["answer"] = ("已根据失败教训生成修复提案。\n" +
+                    str(it.get("answer") or ""))
+    return it
