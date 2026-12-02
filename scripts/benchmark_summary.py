@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""Summarize benchmark artifacts with Wilson 95% confidence intervals."""
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REP = ROOT / "docs" / "reports"
+
+
+def wilson(k, n, z=1.96):
+    if n <= 0:
+        return [0.0, 0.0]
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round(100 * (c - h) / d, 1), round(100 * (c + h) / d, 1)]
+
+
+def latest(pattern):
+    xs = sorted(REP.glob(pattern))
+    return xs[-1] if xs else None
+
+
+def add(rows, name, path, key="judge"):
+    if not path:
+        return
+    d = json.loads(path.read_text(encoding="utf-8"))
+    n = int(d.get("n") or len(d.get("rows") or []))
+    k = int(d.get(key) or 0)
+    lo, hi = wilson(k, n)
+    rows.append({"name": name, "file": path.name, "n": n, "k": k,
+                 "pct": round(100 * k / n, 1) if n else 0.0,
+                 "ci95": [lo, hi]})
+
+
+def main():
+    rows = []
+    ev = None
+    for cand in reversed(sorted(REP.glob("agent_eval_loop_*.json"))):
+        try:
+            d0 = json.loads(cand.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if int(d0.get("total") or 0) >= 38:
+            ev = cand
+            d = d0
+            break
+    if ev:
+        rows.append({"name": "internal_loop", "file": ev.name,
+                     "n": d.get("total"), "k": d.get("pass"),
+                     "pct": d.get("score"), "ci95": wilson(
+                         int(d.get("pass") or 0), int(d.get("total") or 0))})
+    add(rows, "simpleqa_old_prompt_n400",
+        latest("agent_simpleqa_400_raw_*.json"))
+    add(rows, "simpleqa_official_prompt_n20",
+        REP / "agent_simpleqa_20261203_032036.json")
+    add(rows, "simpleqa_official_prompt_n50",
+        REP / "agent_simpleqa_20261203_034132.json")
+    add(rows, "simpleqa_official_prompt_n100",
+        latest("agent_simpleqa_20261203_*.json"))
+    off = [r for r in rows if r["name"].startswith("simpleqa_official_prompt")]
+    if off:
+        n = sum(r["n"] for r in off)
+        k = sum(r["k"] for r in off)
+        rows.append({"name": "simpleqa_official_prompt_combined",
+                     "file": "n=%d" % len(off), "n": n, "k": k,
+                     "pct": round(100 * k / n, 1) if n else 0.0,
+                     "ci95": wilson(k, n)})
+    out = {"schema": "dgtf.benchmark.summary.v1", "rows": rows}
+    (REP / "BENCHMARK_SUMMARY.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    md = ["# Benchmark 汇总（Wilson 95% CI）", "",
+          "| benchmark | n | pass | pct | 95% CI | file |",
+          "|---|---|---|---|---|---|"]
+    for r in rows:
+        md.append("| %s | %s | %s | %s%% | %s-%s%% | %s |" % (
+            r["name"], r["n"], r["k"], r["pct"], r["ci95"][0],
+            r["ci95"][1], r["file"]))
+    md += ["", "说明：CI 基于二项 Wilson 区间；不同子集不可直接合并。"]
+    (REP / "BENCHMARK_SUMMARY.md").write_text("\n".join(md) + "\n",
+                                              encoding="utf-8")
+    print(json.dumps({"ok": True, "rows": len(rows),
+                      "out": str(REP / "BENCHMARK_SUMMARY.md")},
+                     ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

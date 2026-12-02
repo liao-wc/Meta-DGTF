@@ -4,17 +4,15 @@
 
 ```text
 内部 53 任务
+codebase 5/5、requests 5/5、django 5/5
 browser 5/5
-codebase 5/5
-requests 5/5
-django 5/5
 工具注册表 24
 专用工程验收 11/11
 真实发布→回滚→再发布：通过
-App 多文件工程：8 步，2 passed
-外部 SimpleQA n=400：旧 judge 58.2%
-官方 prompt n=70：约 26%（偏难子集）
-App 2.16.443，health=[]，pending=0，余额 ¥11.63
+多文件工程：8 步 2 passed
+官方 prompt n=170：judge 47.1%（CI 39.7–54.5）
+旧 judge n=400：58.2%
+App 2.16.443，health=[]，pending=0，余额 ¥10.91
 ```
 
 ## AB 阶段
@@ -24,14 +22,14 @@ App 2.16.443，health=[]，pending=0，余额 ¥11.63
 | A1 | 官方 grader 模板 | ✅ |
 | A2 | 浏览器抓取+点击 | ✅ 5/5 |
 | A3 | 陌生大型代码库 | ✅ |
-| A4 | 官方口径复测 | ✅ n=70 |
+| A4 | 官方口径复测 | ✅ n=170 |
 | A5 | 官方 benchmark 全量 | 未开始 |
 | B1 | 工程闭环 | ✅ |
 | B2 | 长任务/恢复 | ✅ |
 | B3 | 专用工程验收 | ✅ 11/11 |
 | B4 | 写→测→feature | ✅ |
-| B5 | 真实发布→回滚 | ✅ 443→442→443 |
-| B6 | 多文件工程 | ✅ 8 步 2 passed |
+| B5 | 真实发布→回滚 | ✅ |
+| B6 | 多文件工程 | ✅ |
 
 ## 下一步
 

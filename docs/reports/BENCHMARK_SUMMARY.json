@@ -1,0 +1,71 @@
+{
+ "schema": "dgtf.benchmark.summary.v1",
+ "rows": [
+  {
+   "name": "internal_loop",
+   "file": "agent_eval_loop_20261203_012515.json",
+   "n": 38,
+   "k": 37,
+   "pct": 97.4,
+   "ci95": [
+    86.5,
+    99.5
+   ]
+  },
+  {
+   "name": "simpleqa_old_prompt_n400",
+   "file": "agent_simpleqa_400_raw_20261203_011739.json",
+   "n": 400,
+   "k": 233,
+   "pct": 58.2,
+   "ci95": [
+    53.4,
+    63.0
+   ]
+  },
+  {
+   "name": "simpleqa_official_prompt_n20",
+   "file": "agent_simpleqa_20261203_032036.json",
+   "n": 20,
+   "k": 3,
+   "pct": 15.0,
+   "ci95": [
+    5.2,
+    36.0
+   ]
+  },
+  {
+   "name": "simpleqa_official_prompt_n50",
+   "file": "agent_simpleqa_20261203_034132.json",
+   "n": 50,
+   "k": 15,
+   "pct": 30.0,
+   "ci95": [
+    19.1,
+    43.8
+   ]
+  },
+  {
+   "name": "simpleqa_official_prompt_n100",
+   "file": "agent_simpleqa_20261203_034928.json",
+   "n": 100,
+   "k": 62,
+   "pct": 62.0,
+   "ci95": [
+    52.2,
+    70.9
+   ]
+  },
+  {
+   "name": "simpleqa_official_prompt_combined",
+   "file": "n=3",
+   "n": 170,
+   "k": 80,
+   "pct": 47.1,
+   "ci95": [
+    39.7,
+    54.5
+   ]
+  }
+ ]
+}
