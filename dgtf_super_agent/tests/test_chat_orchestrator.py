@@ -960,7 +960,7 @@ def test_autonomous_delivery_v1(tmp_path, monkeypatch):
                         lambda idea: co._fallback_product_draft(idea))
     monkeypatch.setattr(co, "_delivery_llm_files",
                         lambda proj, docs, kind, error="", task="": {
-                            "files": [{"path": "src/App.jsx",
+                            "files": [{"path": "src/App.tsx",
                                        "content": "export default function App(){"
                                                   "return <main className='container'>"
                                                   "<h1>" + proj.name + "</h1></main>}"}],
@@ -988,7 +988,7 @@ def test_autonomous_delivery_e2e_repair(tmp_path, monkeypatch):
                         lambda idea: co._fallback_product_draft(idea))
     monkeypatch.setattr(co, "_delivery_llm_files",
                         lambda proj, docs, kind, error="", task="": {
-                            "files": [{"path": "src/App.jsx",
+                            "files": [{"path": "src/App.tsx",
                                        "content": "export default function App(){"
                                                   "return <main><h1>" + proj.name +
                                                   "</h1></main>}"}],

@@ -4450,51 +4450,74 @@ def _delivery_scaffold(proj, kind: str):
         (proj / "package.json").write_text(json.dumps({
             "name": proj.name, "private": True, "version": "0.1.0",
             "type": "module",
-            "scripts": {"dev": "vite", "build": "vite build",
-                        "test": "node --test tests/artifact.test.cjs",
-                        "coverage": "node --test --experimental-test-coverage tests/artifact.test.cjs",
-                        "lint": "node --check tests/artifact.test.cjs"},
+            "scripts": {
+                "dev": "vite", "build": "vite build",
+                "test": "vitest run",
+                "coverage": "vitest run --coverage",
+                "typecheck": "tsc --noEmit",
+                "lint": "tsc --noEmit --pretty false",
+            },
             "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1"},
-            "devDependencies": {"vite": "^5.4.0",
-                                "@vitejs/plugin-react": "^4.3.1"},
+            "devDependencies": {
+                "vite": "^5.4.0", "@vitejs/plugin-react": "^4.3.1",
+                "typescript": "^5.5.4", "@types/react": "^18.3.5",
+                "@types/react-dom": "^18.3.0", "vitest": "^2.1.9",
+                "jsdom": "^25.0.1",
+                "@testing-library/react": "^16.1.0",
+                "@testing-library/jest-dom": "^6.6.3",
+                "@vitest/coverage-v8": "^2.1.9",
+            },
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (proj / "pnpm-workspace.yaml").write_text(
             "onlyBuiltDependencies:\n  - esbuild\ndangerouslyAllowAllBuilds: true\n",
             encoding="utf-8")
-        (proj / "vite.config.js").write_text(
-            "import { defineConfig } from 'vite'\n"
-            "import react from '@vitejs/plugin-react'\n"
-            "export default defineConfig({ plugins: [react()] })\n",
-            encoding="utf-8")
+        (proj / "vite.config.ts").write_text(
+            "import { defineConfig } from 'vitest/config'\n"
+            "import react from '@vitejs/plugin-react'\n\n"
+            "export default defineConfig({\n"
+            "  plugins: [react()],\n"
+            "  test: {\n"
+            "    globals: true,\n"
+            "    environment: 'jsdom',\n"
+            "    setupFiles: ['./src/setupTests.ts'],\n"
+            "    coverage: { provider: 'v8', reporter: ['text'],\n"
+            "                include: ['src/**/*.{ts,tsx}'] },\n"
+            "  },\n"
+            "})\n", encoding="utf-8")
+        (proj / "tsconfig.json").write_text(json.dumps({
+            "compilerOptions": {
+                "target": "ES2020", "useDefineForClassFields": True,
+                "lib": ["ES2020", "DOM", "DOM.Iterable"],
+                "module": "ESNext", "skipLibCheck": True,
+                "moduleResolution": "Bundler",
+                "allowImportingTsExtensions": True,
+                "resolveJsonModule": True, "isolatedModules": True,
+                "noEmit": True, "jsx": "react-jsx", "strict": False,
+                "noUnusedLocals": False, "noUnusedParameters": False,
+                "types": ["vitest/globals"],
+            },
+            "include": ["src"],
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (proj / "index.html").write_text(
             "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"UTF-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>" + proj.name + "</title></head><body><div id=\"root\"></div>"
-            "<script type=\"module\" src=\"/src/main.jsx\"></script></body></html>\n",
+            "<script type=\"module\" src=\"/src/main.tsx\"></script></body></html>\n",
             encoding="utf-8")
-        (proj / "tests").mkdir(parents=True, exist_ok=True)
-        (proj / "tests" / "artifact.test.cjs").write_text(
-            "const { test } = require('node:test')\n"
-            "const assert = require('node:assert')\n"
-            "const fs = require('fs')\nconst path = require('path')\n\n"
-            "test('dist artifact exists and has root', () => {\n"
-            "  const p = path.join(__dirname, '..', 'dist', 'index.html')\n"
-            "  assert.ok(fs.existsSync(p), 'dist/index.html missing')\n"
-            "  const html = fs.readFileSync(p, 'utf8')\n"
-            "  assert.ok(html.includes('id=\"root\"'), 'root mount missing')\n"
-            "})\n", encoding="utf-8")
-        (proj / "src" / "main.jsx").write_text(
+        (proj / "src" / "main.tsx").write_text(
             "import React from 'react'\nimport ReactDOM from 'react-dom/client'\n"
-            "import App from './App.jsx'\nimport './index.css'\n\n"
-            "ReactDOM.createRoot(document.getElementById('root')).render(\n"
+            "import App from './App'\nimport './index.css'\n\n"
+            "ReactDOM.createRoot(document.getElementById('root')!).render(\n"
             "  <React.StrictMode><App /></React.StrictMode>)\n", encoding="utf-8")
+        (proj / "src" / "setupTests.ts").write_text(
+            "import '@testing-library/jest-dom'\n", encoding="utf-8")
         (proj / "src" / "index.css").write_text(
             ":root{font-family:system-ui,Segoe UI,sans-serif}"
             "body{margin:0;min-height:100vh;background:#f8fafc;color:#0f172a}"
             ".container{max-width:960px;margin:0 auto;padding:40px 24px}\n",
             encoding="utf-8")
-        if not (proj / "src" / "App.jsx").is_file():
-            (proj / "src" / "App.jsx").write_text(
+        if not (proj / "src" / "App.tsx").is_file():
+            (proj / "src" / "App.tsx").write_text(
                 "export default function App() {\n"
                 "  return <main className=\"container\"><h1>Loading...</h1></main>\n}\n",
                 encoding="utf-8")
@@ -4509,13 +4532,12 @@ def _delivery_scaffold(proj, kind: str):
             "import app\n\ndef test_main():\n    assert callable(app.main)\n",
             encoding="utf-8")
 
-
 def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
     import json
     current = ""
     try:
         if kind == "web":
-            current = (proj / "src" / "App.jsx").read_text(
+            current = (proj / "src" / "App.tsx").read_text(
                 encoding="utf-8", errors="replace")[:4000]
         else:
             current = (proj / "app.py").read_text(
@@ -4524,10 +4546,12 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
         pass
     prompt = (
         "你是资深全栈工程师。根据产品需求/架构，输出严格 JSON（不要 markdown）：\n"
-        '{"files":[{"path":"src/App.jsx","content":"完整文件内容"}],"notes":["说明"]}\n'
+        '{"files":[{"path":"src/App.tsx","content":"完整实现"},\n'        '{"path":"src/App.test.tsx","content":"Vitest + Testing Library 业务测试"}],"notes":["说明"]}\n'
         "约束：只返回要写入的文件；路径必须以 src/ 开头（web）或 app.py/tests/（python）；"
-        "不要改 package.json/vite.config/index.html；不要引入额外 npm 依赖；"
-        "必须实现全部核心需求，界面可运行、有错误/空状态处理。\n"
+        "不要改 package.json/vite.config/index.html/tsconfig.json；不要引入额外依赖；"
+        "必须实现全部核心需求，界面可运行、有错误/空状态处理；"
+        "必须同时返回 src/App.test.tsx：用 vitest + @testing-library/react，"
+        "覆盖核心业务行为（至少一个真实交互/数据逻辑测试）。\n"
         + ("上次构建/测试错误：\n" + str(error)[:2500] + "\n" if error else "")
         + ("\n当前任务：" + str(task)[:500] + "\n" if task else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
@@ -4579,7 +4603,17 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
                 "".join("<li>" + str(x)[:100] + "</li>" for x in
                         docs.get("spec", "").splitlines()[:8]) +
                 "</ul>\n    </main>\n  )\n}\n")
-        return {"files": [{"path": "src/App.jsx", "content": body}],
+        test_body = (
+            "import { render, screen } from '@testing-library/react'\n"
+            "import { describe, it, expect } from 'vitest'\n"
+            "import App from './App'\n\n"
+            "describe('App', () => {\n"
+            "  it('renders main content', () => {\n"
+            "    render(<App />)\n"
+            "    expect(screen.getByRole('heading')).toBeInTheDocument()\n"
+            "  })\n})\n")
+        return {"files": [{"path": "src/App.tsx", "content": body},
+                          {"path": "src/App.test.tsx", "content": test_body}],
                 "notes": ["fallback"], "source": "fallback"}
     body = ("def main():\n    print('" + proj.name + " delivered')\n\n"
             "if __name__ == '__main__':\n    main()\n")
@@ -4715,6 +4749,20 @@ def _autonomous_delivery_task(text: str):
         stages.append({"stage": "task_" + str(_tk.get("id") or "?"),
                        "ok": bool(applied), "title": _task_title,
                        "source": generated.get("source"), "files": applied})
+    if kind == "web" and not (proj / "src" / "App.test.tsx").is_file():
+        _fb_test = (
+            "import { render, screen } from '@testing-library/react'\n"
+            "import { describe, it, expect } from 'vitest'\n"
+            "import App from './App'\n\n"
+            "describe('App', () => {\n"
+            "  it('renders main content', () => {\n"
+            "    render(<App />)\n"
+            "    expect(screen.getByRole('heading')).toBeInTheDocument()\n"
+            "  })\n})\n")
+        _tpath = proj / "src" / "App.test.tsx"
+        _tpath.write_text(_fb_test, encoding="utf-8")
+        applied_total.append("src/App.test.tsx")
+        applied_all.append("src/App.test.tsx")
     stages.append({"stage": "generate", "ok": bool(applied_total),
                    "source": "task_loop", "files": applied_total,
                    "sources": sources})
