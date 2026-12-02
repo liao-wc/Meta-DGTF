@@ -265,9 +265,22 @@ def portfolio(root):
                 f.write(json.dumps(hist[-1], ensure_ascii=False) + "\n")
         except Exception:
             pass
+    alerts = []
+    try:
+        if len(hist) >= 2:
+            diff = float(hist[-1].get("overall") or 0) - float(hist[-2].get("overall") or 0)
+            if diff <= -10:
+                alerts.append({"kind": "score_drop", "delta": round(diff, 1),
+                               "from": hist[-2].get("date"),
+                               "to": hist[-1].get("date")})
+        if overall < 70:
+            alerts.append({"kind": "score_low", "overall": overall})
+    except Exception:
+        pass
     out = {"schema": "dgtf.project_portfolio.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "overall": overall, "count": len(rows),
+           "alerts": alerts,
            "history": hist[-120:],
            "completed": sum(1 for x in rows if x["status"] == "completed"),
            "failed": sum(1 for x in rows if x["status"] == "failed"),
@@ -378,6 +391,25 @@ def scaffold_from_template(root, name, kind="vite", components=None):
             "from http.server import BaseHTTPRequestHandler, HTTPServer\n",
             encoding="utf-8")
         extras.append("server.py")
+    if kind in ("combo", "fullstack", "react_api"):
+        (dst / "api").mkdir(parents=True, exist_ok=True)
+        (dst / "api" / "server.py").write_text(
+            "from http.server import BaseHTTPRequestHandler, HTTPServer\n\n"
+            "class H(BaseHTTPRequestHandler):\n"
+            "    def do_GET(self):\n"
+            "        self.send_response(200); self.end_headers()\n"
+            "        self.wfile.write(b\"ok\")\n",
+            encoding="utf-8")
+        (dst / "src" / "lib").mkdir(parents=True, exist_ok=True)
+        (dst / "src" / "lib" / "api.ts").write_text(
+            "export const API_BASE = \"http://127.0.0.1:8765\";\n",
+            encoding="utf-8")
+        (dst / "src" / "lib" / "api.test.ts").write_text(
+            "import { describe, it, expect } from 'vitest';\n"
+            "import { API_BASE } from './api';\n"
+            "describe('api', () => { it('base', () => { expect(API_BASE).toContain('http'); }); });\n",
+            encoding="utf-8")
+        extras.extend(["api/server.py", "src/lib/api.ts", "src/lib/api.test.ts"])
     (dst / "docs").mkdir(parents=True, exist_ok=True)
     (dst / "docs" / "TEMPLATE.md").write_text(
         "# 模板来源\n\n- name: " + name + "\n- kind: " + kind +

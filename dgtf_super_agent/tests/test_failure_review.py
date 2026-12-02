@@ -514,3 +514,30 @@ def test_daily_time_and_proactive_score(tmp_path, monkeypatch):
     if pp.get("proposals"):
         scores = [x.get("score") for x in pp["proposals"]]
         assert scores == sorted(scores, reverse=True)
+
+def test_today_three_and_combo_template(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    auto = tmp_path / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True)
+    (auto / "proactive_proposals.json").write_text(json.dumps({
+        "proposals": [
+            {"priority": "P2", "score": 60, "project": "a", "reason": "a",
+             "action": "x"},
+            {"priority": "P1", "score": 120, "project": "b", "reason": "b",
+             "action": "y"},
+            {"priority": "P2", "score": 65, "project": "c", "reason": "c",
+             "action": "z"},
+            {"priority": "P1", "score": 100, "project": "d", "reason": "d",
+             "action": "w"}]}), encoding="utf-8")
+    r = co._today_three_task("今日三件事")
+    assert r and r.get("ok") and len(r["items"]) == 3
+    assert [x["project"] for x in r["items"]] == ["b", "d", "c"]
+    src = tmp_path / "projects" / "combo-src"
+    (src / "src").mkdir(parents=True)
+    (src / "package.json").write_text('{"name":"combo-src"}', encoding="utf-8")
+    (src / "src" / "App.tsx").write_text("export default 1\n", encoding="utf-8")
+    s = co._template_scaffold_task("模板新建 combo-demo fullstack")
+    assert s and s.get("ok"), s
+    assert (tmp_path / "projects" / "combo-demo" / "api" / "server.py").is_file()
+    assert (tmp_path / "projects" / "combo-demo" / "src" / "lib" / "api.test.ts").is_file()

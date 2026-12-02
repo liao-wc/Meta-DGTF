@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _t3 = _today_three_task(t)
+    if _t3 is not None:
+        return _t3
     _dbt = _daily_brief_time_task(t)
     if _dbt is not None:
         return _dbt
@@ -831,6 +834,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|组合趋势|组合历史|portfolio\s*(history|trend)"
     r"|项目体检|project\s*check"
     r"|日报时间|daily\s*brief\s*time"
+    r"|今日三件事|今天做什么|today\s*(top\s*)?3"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -8812,10 +8816,17 @@ def _sa_daily_brief_task(text):
     for x in (pm.get("attention") or [])[:8]:
         lines.append("- %s %.1f %s" % (x["project"], x["score"],
                                         x.get("reasons")))
-    lines += ["", "## 主动提案"]
-    for x in (pp.get("proposals") or [])[:10]:
-        lines.append("- [%s] %s：%s" % (x.get("priority"), x.get("project"),
-                                        x.get("reason")))
+    lines += ["", "## 主动提案（按评分）"]
+    _props = sorted(pp.get("proposals") or [],
+                    key=lambda x: -int(x.get("score") or 0))
+    for x in _props[:10]:
+        lines.append("- [%s/%s] %s：%s" % (x.get("priority"),
+                                          x.get("score"), x.get("project"),
+                                          x.get("reason")))
+    lines += ["", "## 今日三件事"]
+    for i, x in enumerate(_props[:3], 1):
+        lines.append("%d. %s：%s → %s" % (i, x.get("project"),
+                                         x.get("reason"), x.get("action")))
     lines += ["", "## 自发布", "- 最近：%s %s" % (
         rel.get("last_result"), rel.get("last_target")),
               "", "## 生态", "- 状态：%s 分数：%s" % (
@@ -8904,7 +8915,9 @@ def _template_scaffold_task(text):
         return {"ok": False, "backend": "local_templates",
                 "error": "project_name_missing"}
     name = m.group(1)
-    kind = "python" if "python" in t.lower() else "vite"
+    _tl = t.lower()
+    kind = ("combo" if ("fullstack" in _tl or "combo" in _tl or "全栈" in t)
+            else ("python" if "python" in _tl else "vite"))
     mc = re.search(r"--with\s+([A-Za-z0-9_,-]+)", t)
     comps = [x for x in (mc.group(1).split(",") if mc else []) if x]
     try:
@@ -9018,3 +9031,26 @@ def _daily_brief_time_task(text):
             "detail": "daily_brief_time",
             "at": d.get("daily_brief_at") or "00:00",
             "answer": "SA 日报时间：" + str(d.get("daily_brief_at") or "00:00")}
+
+def _today_three_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"今日三件事|今天做什么|today\s*(top\s*)?3", t, re.I):
+        return None
+    fp = _root() / "dgtf_memory" / "autonomy" / "proactive_proposals.json"
+    try:
+        d = json.loads(fp.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "backend": "local_partner",
+                "error": "proposals_missing"}
+    props = sorted(d.get("proposals") or [],
+                   key=lambda x: -int(x.get("score") or 0))[:3]
+    lines = ["今日三件事"]
+    for i, x in enumerate(props, 1):
+        lines.append("%d. [%s] %s：%s → %s" % (
+            i, x.get("priority"), x.get("project"), x.get("reason"),
+            x.get("action")))
+    return {"ok": True, "backend": "local_partner",
+            "detail": "today_three", "items": props,
+            "answer": "\n".join(lines)[:3000]}
