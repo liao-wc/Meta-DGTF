@@ -1,0 +1,104 @@
+{
+ "schema": "dgtf.engineering.acceptance.v1",
+ "ts": "2026-12-03T04:17:40",
+ "pass": 11,
+ "total": 11,
+ "score": 100.0,
+ "checks": [
+  {
+   "name": "health",
+   "ok": true,
+   "detail": {
+    "version": "2.16.445",
+    "warnings": [],
+    "balance": 9.14
+   }
+  },
+  {
+   "name": "agent_codebase",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "adapter": "tool_loop_fastpath",
+    "step_count": 1
+   }
+  },
+  {
+   "name": "tool_catalog",
+   "ok": true,
+   "detail": {
+    "count": 26,
+    "read_only": 21
+   }
+  },
+  {
+   "name": "audit",
+   "ok": true,
+   "detail": {
+    "recent": 20
+   }
+  },
+  {
+   "name": "long_task_checkpoint",
+   "ok": true,
+   "detail": {
+    "task_id": "acc_041735",
+    "run_ok": true,
+    "status": "done"
+   }
+  },
+  {
+   "name": "release_history",
+   "ok": true,
+   "detail": {
+    "ok": true
+   }
+  },
+  {
+   "name": "release_dry_run",
+   "ok": true,
+   "detail": {
+    "returncode": 0,
+    "tail": "Y-RUN pending-block: <!-- AUTO:RELEASE_STATUS:BEGIN --> | 最后发布：App 2.16.441（2026-12-03） | <!-- AUTO:RELEASE_STATUS:END -->\nDRY-RUN pending-outside-lines: 332（标记区外待发布清单/人工批注保留）\nDRY-RUN changelog: would-add（幂等，已存在同版本条目不重复插入）\nDRY-RUN 写盘后将同步 README 数字并跑 app_version_check；任一失败即阻断发布\nDRY-RUN 未写入任何文件、未创建备份\n"
+   }
+  },
+  {
+   "name": "rollback_restore_sandbox",
+   "ok": true,
+   "detail": {
+    "targets": 10,
+    "restored": true,
+    "identical": true
+   }
+  },
+  {
+   "name": "write_test_chain",
+   "ok": true,
+   "detail": {
+    "write": [
+     true,
+     true
+    ],
+    "tests": true,
+    "returncode": 0
+   }
+  },
+  {
+   "name": "release_snapshot",
+   "ok": true,
+   "detail": {
+    "count": 46,
+    "latest": "20261203_040103",
+    "manifest_files": 10
+   }
+  },
+  {
+   "name": "eval_artifact",
+   "ok": true,
+   "detail": {
+    "count": 18,
+    "latest": "agent_eval_loop_20261203_041643.json"
+   }
+  }
+ ]
+}
