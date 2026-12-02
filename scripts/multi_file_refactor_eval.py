@@ -392,6 +392,59 @@ def test_eighteen():
         "utils.py→norm_utils18。"
         "然后运行目标测试 dgtf_memory/evals/work/test_multifile_eighteen.py，不要搜索。", test))
 
+    repo = prep("repo_multifile_migrate")
+    compat = repo / "src" / "requests" / "compat.py"
+    compat.write_text(compat.read_text(encoding="utf-8") +
+        "\n\ndef legacy_join(a, b):\n"
+        "    return str(a) + '-' + str(b)\n", encoding="utf-8")
+    for fname, fname_fn in (("utils.py", "util_join"),
+                            ("api.py", "api_join"),
+                            ("models.py", "model_join"),
+                            ("sessions.py", "session_join"),
+                            ("adapters.py", "adapter_join"),
+                            ("auth.py", "auth_join"),
+                            ("cookies.py", "cookie_join"),
+                            ("structures.py", "struct_join")):
+        fp = repo / "src" / "requests" / fname
+        fp.write_text(fp.read_text(encoding="utf-8") +
+            "\nfrom .compat import legacy_join\n\n"
+            "def " + fname_fn + "(a, b):\n"
+            "    return legacy_join(a, b)\n", encoding="utf-8")
+    test = write_test("migrate", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_migrate' / 'src'))
+from requests.joinutil import new_join
+from requests.utils import util_join
+from requests.api import api_join
+from requests.models import model_join
+from requests.sessions import session_join
+from requests.adapters import adapter_join
+from requests.auth import auth_join
+from requests.cookies import cookie_join
+from requests.structures import struct_join
+
+def test_migration():
+    assert new_join('a', 'b') == 'a/b'
+    assert util_join('a', 'b') == 'a/b'
+    assert api_join('a', 'b') == 'a/b'
+    assert model_join('a', 'b') == 'a/b'
+    assert session_join('a', 'b') == 'a/b'
+    assert adapter_join('a', 'b') == 'a/b'
+    assert auth_join('a', 'b') == 'a/b'
+    assert cookie_join('a', 'b') == 'a/b'
+    assert struct_join('a', 'b') == 'a/b'
+    src = Path(__file__).parent / 'repo_multifile_migrate' / 'src'
+    bad = [str(x) for x in src.rglob('*.py') if 'legacy_join' in x.read_text(encoding='utf-8')]
+    assert not bad, bad
+""")
+    cases.append(("migrate_10files",
+        "在 dgtf_memory/evals/work/repo_multifile_migrate 中完成迁移："
+        "把旧的 legacy_join 迁移到新模块 src/requests/joinutil.py 的 new_join(a, b)（返回 a + '/' + b）。"
+        "要求：1) 新建 joinutil.py；2) 更新 utils.py/api.py/models.py/sessions.py/"
+        "adapters.py/auth.py/cookies.py/structures.py 的 import 和调用，改用 new_join；"
+        "3) 删除 compat.py 里的 legacy_join 定义，并在整个仓库中不再出现 legacy_join；"
+        "然后运行目标测试 dgtf_memory/evals/work/test_multifile_migrate.py。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))
