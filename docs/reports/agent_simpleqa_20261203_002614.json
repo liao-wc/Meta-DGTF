@@ -1,0 +1,143 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 0,
+ "limit": 10,
+ "n": 10,
+ "exact": 1,
+ "contains": 9,
+ "exact_pct": 10.0,
+ "contains_pct": 90.0,
+ "elapsed_s": 228.2,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who received the IEEE Frank Rosenblatt Award in 2010?",
+   "gold": "Michio Sugeno",
+   "answer": "Michio Sugeno received the IEEE Frank Rosenblatt Award in 2010, cited \"for contributions to development and applications of the theory of fuzzy sets.\"",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.1
+  },
+  {
+   "i": 2,
+   "question": "Who was awarded the Oceanography Society's Jerlov Award in 2018?",
+   "gold": "Annick Bricaud",
+   "answer": "Dr. Annick Bricaud was the 2018 recipient of The Oceanography Society's Nils Gunnar Jerlov Award, recognized for her contributions to ocean optics.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 3,
+   "question": "What's the name of the women's liberal arts college in Cambridge, Massachusetts?",
+   "gold": "Radcliffe College",
+   "answer": "The women's liberal arts college in Cambridge, Massachusetts, is Radcliffe College (now the Radcliffe Institute for Advanced Study at Harvard University).",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.1
+  },
+  {
+   "i": 4,
+   "question": "In whose honor was the Leipzig 1877 tournament organized?",
+   "gold": "Adolf Anderssen",
+   "answer": "The Leipzig 1877 tournament was organized in honor of Adolf Anderssen.",
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.4
+  },
+  {
+   "i": 5,
+   "question": "According to Karl Küchler, what did Empress Elizabeth of Austria's favorite sculpture depict, which was made for her villa Achilleion at Corfu?",
+   "gold": "Poet Henrich Heine.",
+   "answer": "",
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search",
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "max_steps",
+   "elapsed_s": 210.1
+  },
+  {
+   "i": 6,
+   "question": "How much money, in euros, was the surgeon held responsible for Stella Obasanjo's death ordered to pay her son?",
+   "gold": "120,000",
+   "answer": "€120,000",
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 1.7
+  },
+  {
+   "i": 7,
+   "question": "What were the month and year when Obama told Christianity Today, \"I am a Christian, and I am a devout Christian. I believe in the redemptive death and resurrection of Jesus Christ\"?",
+   "gold": "January 2008",
+   "answer": "January 2008 (the Christianity Today Q&A was published January 23, 2008).",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 8,
+   "question": "Who appointed the Chief Justice of India, Mirza Hameedullah Beg, in 1977?",
+   "gold": "Fakhruddin Ali Ahmed",
+   "answer": "Mirza Hameedullah Beg was appointed Chief Justice of India by the Government of India under Prime Minister Indira Gandhi; he was sworn in on 29 January 1977. In India, the President formally makes the appointment on the advice of the executive (the Prime Minister/Cabinet), so the appointing authority was President Fakhruddin Ali Ahmed acting on Indira Gandhi's government's recommendation.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 9,
+   "question": "What is the name of the former Prime Minister of Iceland who worked as a cabin crew member until 1971?",
+   "gold": "Jóhanna Sigurðardóttir",
+   "answer": "Jóhanna Sigurðardóttir. She was a stewardess for Loftleiðir Icelandic airlines from 1962 until 1971, and later served as Prime Minister of Iceland from 2009 to 2013.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 10,
+   "question": "To whom did Mehbooba Mufti Sayed contest the 2019 Lok Sabha elections and lose?",
+   "gold": "Hasnain Masoodi",
+   "answer": "Mehbooba Mufti contested the 2019 Lok Sabha election from the Anantnag constituency and lost to the National Conference (NC) candidate, Justice (retd) Hasnain Masoodi.",
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.6
+  }
+ ]
+}
