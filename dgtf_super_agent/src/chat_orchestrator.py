@@ -4812,6 +4812,9 @@ def _delivery_quality(proj, kind, build, e2e, backend_test=None):
         checks.append({"name": "pytest", "ok": bool(build and build.get("ok"))})
         checks.append({"name": "coverage", "ok": True,
                        "detail": "pytest gate; coverage provider optional"})
+    if (proj / "server.py").is_file():
+        checks.append(_backend_perf_check(proj))
+        checks.append(_backend_security_check(proj))
     if backend_test is not None:
         checks.append({"name": "backend_test",
                        "ok": bool(backend_test.get("ok")),
@@ -5569,3 +5572,71 @@ def _task_waves(tasks):
         done.update(wave)
         remaining = [tid for tid in remaining if tid not in done]
     return waves
+
+def _backend_perf_check(proj):
+    import json
+    import subprocess
+    import sys
+    import time
+    import urllib.request
+    port = _port_free()
+    db = proj / "perf.db"
+    log = _root() / "dgtf_memory" / ("backend_perf_%s.log" % proj.name)
+    proc = None
+    try:
+        fh = open(log, "a", encoding="utf-8", errors="replace")
+        proc = subprocess.Popen(
+            [sys.executable, "server.py", "--port", str(port), "--db", str(db)],
+            cwd=str(proj), stdout=fh, stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL)
+        base = "http://127.0.0.1:%d" % port
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        up = False
+        for _ in range(40):
+            try:
+                with op.open(base + "/health", timeout=1) as r:
+                    up = r.status == 200
+                    break
+            except Exception:
+                time.sleep(0.2)
+        if not up:
+            return {"name": "backend_perf", "ok": False, "detail": "not_ready"}
+        vals = []
+        for _ in range(10):
+            t0 = time.time()
+            with op.open(base + "/api/items", timeout=3) as r:
+                r.read()
+            vals.append((time.time() - t0) * 1000)
+        avg = sum(vals) / len(vals)
+        mx = max(vals)
+        return {"name": "backend_perf", "ok": avg < 200 and mx < 800,
+                "detail": {"avg_ms": round(avg, 1), "max_ms": round(mx, 1),
+                           "n": len(vals)}}
+    except Exception as exc:
+        return {"name": "backend_perf", "ok": False,
+                "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    finally:
+        try:
+            if proc is not None:
+                proc.terminate(); proc.wait(timeout=5)
+        except Exception:
+            pass
+        try:
+            if db.is_file():
+                db.unlink()
+        except Exception:
+            pass
+
+
+def _backend_security_check(proj):
+    p = proj / "server.py"
+    try:
+        s = p.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return {"name": "backend_security", "ok": False, "detail": "server_missing"}
+    bad = []
+    for pat in ("eval(", "exec(", "os.system(", "subprocess.", "shell=True",
+                "pickle.loads", "yaml.load(", "DEBUG = True"):
+        if pat in s:
+            bad.append(pat)
+    return {"name": "backend_security", "ok": not bad, "detail": bad}
