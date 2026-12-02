@@ -9274,7 +9274,7 @@ def _template_delivery_task(text):
             "answer": ("模板交付 " + name + "：" +
                        ("PASS" if dr and dr.get("ok") else "FAIL"))}
 
-def _agent_loop_task(text, session_id=""):
+def _agent_loop_task(text, session_id="", verify=False):
     import re
     t = str(text or "").strip()
     if not re.search(r"通用代理|工具循环|agent\s*loop", t, re.I):
@@ -9286,7 +9286,7 @@ def _agent_loop_task(text, session_id=""):
                 "error": "question_missing"}
     try:
         from . import agent_loop
-        r = agent_loop.run(q, max_steps=5, session_id=session_id)
+        r = agent_loop.run(q, max_steps=5, session_id=session_id, verify=verify)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}

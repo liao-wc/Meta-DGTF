@@ -651,3 +651,20 @@ def test_agent_loop_deadline(monkeypatch):
     r = al.run("测试超时", max_steps=3, deadline_s=0.05)
     assert r and not r.get("ok")
     assert r.get("error") == "deadline_exceeded"
+
+def test_agent_verify_answer_correction(monkeypatch, tmp_path):
+    import json
+    from dgtf_super_agent.src import agent_loop as al
+    monkeypatch.setattr(al, "AUDIT_DIR", tmp_path / "agent_loop")
+    monkeypatch.setattr(al, "AUDIT", tmp_path / "agent_loop" / "audit.jsonl")
+    calls = {"n": 0}
+    def fake_llm(messages):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"action": "final", "answer": "bad"})
+        return json.dumps({"ok": False, "answer": "good"})
+    monkeypatch.setattr(al, "_llm", fake_llm)
+    r = al.run("测试反思", max_steps=2, verify=True)
+    assert r and r.get("ok")
+    assert r.get("answer") == "good"
+    assert calls["n"] == 2

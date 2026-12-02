@@ -368,6 +368,25 @@ def _short_answer(question, answer):
     return first[:240]
 
 
+
+
+def _verify_answer(question, answer, obs):
+    prompt = ("Check whether the candidate answer is fully supported by the "
+              "observations and answers the question. If wrong, correct it. "
+              "Output only JSON: {\"ok\": true} or "
+              "{\"ok\": false, \"answer\": \"corrected answer\"}.\n"
+              "Question: " + str(question)[:500] + "\nCandidate: " +
+              str(answer)[:1500] + "\nObservations: " +
+              json.dumps(obs, ensure_ascii=False)[:3000])
+    content = _llm([{"role": "user", "content": prompt}])
+    if not isinstance(content, str):
+        return None
+    try:
+        return json.loads(content)
+    except Exception:
+        return None
+
+
 def list_sessions(limit=10):
     rows = []
     try:
@@ -388,7 +407,7 @@ def list_sessions(limit=10):
 
 
 def run(question, max_steps=5, session_id="", task_id="",
-        deadline_s=150):
+        deadline_s=150, verify=False):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
@@ -466,6 +485,12 @@ def run(question, max_steps=5, session_id="", task_id="",
                 action = {}
         if action.get("action") == "final":
             _ans = str(action.get("answer") or "")
+            if verify:
+                _vr = _verify_answer(question, _ans, obs)
+                if _vr and _vr.get("ok") is False and _vr.get("answer"):
+                    _audit("verify_corrected", _rid, question, step=step + 1,
+                           result={"ok": True})
+                    _ans = str(_vr.get("answer"))[:4000]
             _hist_save(session_id, question, _ans,
                        [x.get("tool") for x in obs])
             _audit("final", _rid, question, step=step + 1,

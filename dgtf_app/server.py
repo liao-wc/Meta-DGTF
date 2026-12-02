@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.434"
+APP_VERSION = "2.16.436"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6649,7 +6649,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 _prompt2 = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
                                   flags=re.I).strip() or text
                 from dgtf_super_agent.src import agent_loop as _al2
-                _ar2 = _al2.run(_prompt2, max_steps=5, session_id=local_sid)
+                _ar2 = _al2.run(_prompt2, max_steps=5, session_id=local_sid, verify=True)
                 if _ar2.get("ok"):
                     _full2 = str(_ar2.get("answer") or "")
                     _short2 = str(_ar2.get("answer_short") or "").strip()
@@ -6958,7 +6958,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 _prompt = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
                                  flags=re.I).strip() or text
                 from dgtf_super_agent.src import agent_loop as _al
-                _ar = _al.run(_prompt, max_steps=5, session_id=local_sid)
+                _ar = _al.run(_prompt, max_steps=5, session_id=local_sid, verify=True)
                 if _ar.get("ok"):
                     _full = str(_ar.get("answer") or "")
                     _short = str(_ar.get("answer_short") or "").strip()
@@ -24192,10 +24192,12 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_al
             _q = (_pq_al(urlparse(self.path).query).get("q") or [""])[0]
             _sess = (_pq_al(urlparse(self.path).query).get("session") or [""])[0]
+            _verify = (_pq_al(urlparse(self.path).query).get("verify") or [""])[0]
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_al
                 return self._json(_co_al._agent_loop_task(
-                    "通用代理 " + _q, session_id=_sess) or {"ok": False})
+                    "通用代理 " + _q, session_id=_sess,
+                    verify=(_verify == "1")) or {"ok": False})
             except Exception as _ale:
                 return self._json({"ok": False, "error": str(_ale)[:300]}, 500)
 

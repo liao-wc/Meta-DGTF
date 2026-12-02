@@ -4,9 +4,9 @@
 
 ```text
 内部 33 任务：router 84.8%，loop 100%
-外部 SimpleQA n=350：judge 60.3%，extracted exact 42.9%
+外部 SimpleQA n=400：judge 58.2%，extracted exact 42.0%
 真实中断恢复：kill → resume → done
-Agent 审计/路由/超时：已接入
+反思校验：verify=True 已接入
 ```
 
 ## 阶段
@@ -17,12 +17,11 @@ Agent 审计/路由/超时：已接入
 | P1 | 通用工具循环 | ✅ |
 | P2 | App /api/agent/loop | ✅ |
 | P3 | 多轮记忆/长任务 | ✅ |
-| P4 | 外部 benchmark | ✅ n=350 |
-| P5 | 可靠性/安全/审计 | ✅ 运行时限 |
+| P4 | 外部 benchmark | ✅ n=400 |
+| P5 | 可靠性/安全/反思 | ✅ |
 
 ## 下一步
 
-- n=400（余额允许时）；
-- 短答抽取质量；
-- 自动路由质量；
-- 错误恢复。
+- 路由质量；
+- 错误恢复；
+- 最终 gap report。
