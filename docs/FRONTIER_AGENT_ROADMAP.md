@@ -5,13 +5,14 @@
 ```text
 内部 54 任务
 codebase 5/5、requests 5/5、django 5/5
-browser 6/6（抓取/点击/输入）
-工具注册表 25
+browser 6/6
+工具注册表 26（append_file）
 专用工程验收 11/11
 真实发布→回滚→再发布：通过
-真实仓库改造：requests compat.py 8 步 1 passed
+真实仓库多文件：requests compat+utils 8 步 2 passed
+失败自动回滚：已验证
 官方 prompt n=270：judge 48.1%（CI 42.3–54.1）
-App 2.16.444，health=[]，pending=0，余额 ¥10.14
+App 2.16.445，health=[]，pending=0，余额 ¥9.89
 ```
 
 ## AB 阶段
@@ -28,10 +29,11 @@ App 2.16.444，health=[]，pending=0，余额 ¥10.14
 | B3 | 专用工程验收 | ✅ 11/11 |
 | B4 | 写→测→feature | ✅ |
 | B5 | 真实发布→回滚 | ✅ |
-| B6 | 真实仓库改造 | ✅ requests 8 步 |
+| B6 | 真实仓库多文件 | ✅ 8 步 2 passed |
+| B7 | 失败自动回滚 | ✅ 已验证 |
 
 ## 下一步
 
 - 官方 benchmark 更多样本；
-- 多文件真实仓库任务；
+- 更大仓库多文件任务；
 - 控制成本。

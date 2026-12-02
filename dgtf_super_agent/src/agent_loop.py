@@ -194,6 +194,7 @@ TOOLS = {
     "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
+    "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
 }
 
@@ -397,6 +398,8 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "append_file":
+            return _exec_append_file(args)
         if name == "write_file":
             return _exec_write_file(args)
         if name == "run_tests":
@@ -505,7 +508,7 @@ PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
     "cooling_finalize", "local_safe_task",
 }
-WRITE_TOOLS = {"write_file", "run_tests"}
+WRITE_TOOLS = {"write_file", "append_file", "run_tests"}
 
 
 def tool_catalog():
@@ -547,6 +550,24 @@ def _safe_work_path(path, must_exist=False):
         return p
     except Exception:
         return None
+
+
+
+
+def _exec_append_file(args):
+    p = _safe_work_path(args.get("path"))
+    if p is None or not p.is_file():
+        return {"ok": False, "error": "path_denied"}
+    content = str(args.get("content") or "")
+    if not content or len(content) > 50000:
+        return {"ok": False, "error": "content_invalid"}
+    try:
+        with p.open("a", encoding="utf-8") as f:
+            f.write(content)
+        return {"ok": True, "path": str(p.relative_to(WORK_ROOT)),
+                "bytes": len(content.encode("utf-8"))}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _exec_write_file(args):

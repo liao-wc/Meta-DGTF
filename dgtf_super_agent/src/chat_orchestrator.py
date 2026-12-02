@@ -9476,15 +9476,41 @@ def _engineering_task(text, session_id=""):
     if not prompt:
         return {"ok": False, "backend": "local_agent",
                 "error": "empty_engineering_prompt"}
+    from pathlib import Path as _P
+    import shutil as _sh
+    import time as _tm
+    _root = _P(__file__).resolve().parent.parent.parent
+    _work = _root / "dgtf_memory" / "evals" / "work"
+    _backup = (_root / "dgtf_memory" / "evals" / "work_backup" /
+               _tm.strftime("%Y%m%d_%H%M%S"))
+    _rolled = False
+    try:
+        if _work.is_dir():
+            _sh.copytree(_work, _backup)
+    except Exception:
+        _backup = None
     try:
         from . import agent_loop
-        r = agent_loop.run(prompt, max_steps=10, session_id=session_id,
+        r = agent_loop.run(prompt, max_steps=12, session_id=session_id,
                            deadline_s=180)
     except Exception as exc:
+        if _backup and _backup.is_dir():
+            _sh.rmtree(_work, ignore_errors=True)
+            _sh.copytree(_backup, _work)
+            _rolled = True
         return {"ok": False, "backend": "local_agent",
-                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300]),
+                "rolled_back": _rolled}
+    if not r.get("ok") and _backup and _backup.is_dir():
+        try:
+            _sh.rmtree(_work, ignore_errors=True)
+            _sh.copytree(_backup, _work)
+            _rolled = True
+        except Exception:
+            pass
     return {"ok": bool(r.get("ok")), "backend": "local_agent",
-            "detail": "engineering_task",
+            "detail": "engineering_task", "rolled_back": _rolled,
+            "backup": str(_backup) if _backup else "",
             "answer_short": r.get("answer_short") or "",
             "steps": [{"tool": x.get("tool"), "args": x.get("args")}
                       for x in (r.get("steps") or [])],
