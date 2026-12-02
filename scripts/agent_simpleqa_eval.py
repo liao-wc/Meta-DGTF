@@ -87,15 +87,18 @@ def _judge(gold, answer):
     key = _key()
     if not key:
         return None
-    prompt = (
-        "You are a strict grader. Decide if the predicted answer contains the "
-        "same factual answer as the gold answer. Ignore extra explanation. "
-        "Reply only JSON: {\"correct\": true} or {\"correct\": false}.\n"
-        "Gold: " + str(gold)[:300] + "\nPredicted: " + str(answer)[:1200])
+    tpl_path = ROOT / "dgtf_super_agent" / "evals" / "simpleqa_grader_template.txt"
+    try:
+        tpl = tpl_path.read_text(encoding="utf-8")
+        prompt = tpl.format(question="", target=str(gold)[:500],
+                            predicted_answer=str(answer)[:2000])
+    except Exception:
+        prompt = ("Grade whether the predicted answer contains the gold answer. "
+                  "Output only A (CORRECT), B (INCORRECT) or C (NOT_ATTEMPTED).\n"
+                  "Gold: " + str(gold)[:500] + "\nPredicted: " + str(answer)[:2000])
     body = json.dumps({"model": "deepseek-chat",
                        "messages": [{"role": "user", "content": prompt}],
-                       "temperature": 0, "max_tokens": 60,
-                       "response_format": {"type": "json_object"}}).encode()
+                       "temperature": 0, "max_tokens": 20}).encode()
     req = urllib.request.Request(
         "https://api.deepseek.com/chat/completions", data=body,
         headers={"Content-Type": "application/json",
@@ -105,9 +108,8 @@ def _judge(gold, answer):
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         d = json.loads(op.open(req, timeout=60).read().decode("utf-8", "replace"))
         txt = str(((d.get("choices") or [{}])[0].get("message") or {})
-                  .get("content") or "{}")
-        j = json.loads(txt)
-        return bool(j.get("correct"))
+                  .get("content") or "").strip().upper()
+        return txt.startswith("A")
     except Exception:
         return None
 

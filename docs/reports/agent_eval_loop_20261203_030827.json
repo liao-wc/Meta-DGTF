@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.agent.eval.result.v1",
+ "adapter": "loop",
+ "total": 1,
+ "pass": 1,
+ "score": 100.0,
+ "elapsed_s": 8.5,
+ "categories": {
+  "browser": {
+   "total": 1,
+   "pass": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "browser-39",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/asyncio.html",
+   "ok": true,
+   "elapsed_s": 8.51,
+   "error": ""
+  }
+ ]
+}

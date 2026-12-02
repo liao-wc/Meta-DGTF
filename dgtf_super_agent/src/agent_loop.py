@@ -190,6 +190,7 @@ TOOLS = {
     "search_code": "搜索仓库代码，参数 {pattern,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
     "repo_status": "仓库分支/最后提交，参数 {}",
+    "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
 }
 
 
@@ -382,6 +383,11 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "browser_fetch":
+            from dgtf_super_agent.src import web_research as _wr
+            return _wr.browser_deep_fetch(str(args.get("url") or ""),
+                                          scroll_steps=int(args.get("scroll") or 2),
+                                          max_chars=6000)
         if name == "read_file":
             return _exec_read_file(args)
         if name == "search_code":
@@ -470,6 +476,17 @@ def _extract_short_llm(question, answer):
 def _code_fastpath(question):
     q = str(question or "").strip()
     try:
+        m = re.match(r"(?:浏览器抓取|browser\s*fetch)[：:\s]+(https?://\S+)", q, re.I)
+        if m:
+            from dgtf_super_agent.src import web_research as _wr
+            r = _wr.browser_deep_fetch(m.group(1), scroll_steps=2,
+                                       max_chars=6000)
+            return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
+                    "answer": ("浏览器抓取：" + m.group(1) + "\n" +
+                               str(r.get("text") or r.get("error") or "")[:3000]),
+                    "steps": [{"tool": "browser_fetch",
+                               "args": {"url": m.group(1)}, "result": r}],
+                    "step_count": 1}
         m = re.match(r"读取\s+(\S+?)\s+中的\s+(.+)$", q)
         if m:
             path, token = m.group(1), m.group(2).strip()
