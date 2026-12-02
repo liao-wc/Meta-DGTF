@@ -1072,3 +1072,12 @@ def test_autonomous_delivery_task_replan(tmp_path, monkeypatch):
     state = json.loads((tmp_path / "projects" / "deliver-rp" / "docs" /
                         "TASK_STATE.json").read_text(encoding="utf-8"))
     assert int(state.get("round") or 1) >= 2
+
+def test_task_waves_topological():
+    tasks = [
+        {"id": "T1", "title": "base"},
+        {"id": "T2", "title": "api", "depends_on": ["T1"]},
+        {"id": "T3", "title": "ui", "blocked_by": "T2"},
+    ]
+    waves = co._task_waves(tasks)
+    assert [[t["id"] for t in w] for w in waves] == [["T1"], ["T2"], ["T3"]]

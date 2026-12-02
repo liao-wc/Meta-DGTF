@@ -4865,13 +4865,16 @@ def _autonomous_delivery_task(text: str):
         tasks = []
     if not tasks:
         tasks = [{"id": "T0", "title": "实现产品全部核心需求"}]
+    _waves = _task_waves(tasks)
     _state = {"schema": "dgtf.task_state.v1", "product": proj.name,
               "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-              "round": 1, "tasks": {}}
-    for _tk in tasks:
-        _state["tasks"][str(_tk.get("id") or "?")] = {
-            "title": str(_tk.get("title") or ""), "status": "pending",
-            "attempts": 0, "rounds": [], "files": [], "evidence": ""}
+              "round": 1, "waves": len(_waves), "tasks": {}}
+    for _wi, _wtasks in enumerate(_waves, 1):
+        for _tk in _wtasks:
+            _state["tasks"][str(_tk.get("id") or "?")] = {
+                "title": str(_tk.get("title") or ""), "status": "pending",
+                "wave": _wi, "attempts": 0, "rounds": [], "files": [],
+                "evidence": ""}
     _spath = proj / "docs" / "TASK_STATE.json"
     def _save_state(note=""):
         _state["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
@@ -4880,16 +4883,20 @@ def _autonomous_delivery_task(text: str):
         _spath.write_text(json.dumps(_state, ensure_ascii=False, indent=1) + "\n",
                           encoding="utf-8")
     _save_state("planned")
-    _exec = ["# 执行计划", "", "## 第 1 轮", ""]
-    for _i, _tk in enumerate(tasks, 1):
-        _exec.append("%d. %s — %s" % (
-            _i, str(_tk.get("id") or "?"), str(_tk.get("title") or "")))
-        _exec.append("   - 验收：" + str(", ".join(_tk.get("acceptance") or []) or "自动质量门"))
+    _exec = ["# 执行计划", "", "## 依赖波次", ""]
+    _i = 0
+    for _wi, _wtasks in enumerate(_waves, 1):
+        _exec.append("### 波次 %d" % _wi)
+        for _tk in _wtasks:
+            _i += 1
+            _exec.append("%d. %s — %s" % (
+                _i, str(_tk.get("id") or "?"), str(_tk.get("title") or "")))
+            _exec.append("   - 验收：" + str(", ".join(_tk.get("acceptance") or []) or "自动质量门"))
     (proj / "docs" / "EXECUTION_PLAN.md").write_text(
         "\n".join(_exec) + "\n", encoding="utf-8")
     applied_total = []
     sources = []
-    for _tk in tasks[:4]:
+    for _tk in [t for w in _waves for t in w][:4]:
         _tid = str(_tk.get("id") or "?")
         _st = _state["tasks"].get(_tid) or {}
         _st["attempts"] = int(_st.get("attempts") or 0) + 1
@@ -5532,3 +5539,33 @@ def _standing_approvals(proj=None):
         except Exception:
             pass
     return defaults
+
+def _task_waves(tasks):
+    """Topological waves for task dicts; supports depends_on/deps/blocked_by/after."""
+    import re
+    items = []
+    for t in tasks or []:
+        if not isinstance(t, dict):
+            continue
+        tid = str(t.get("id") or "").strip()
+        if not tid:
+            continue
+        items.append((tid, t))
+    ids = {tid for tid, _ in items}
+    deps = {}
+    for tid, t in items:
+        raw = t.get("depends_on") or t.get("deps") or t.get("blocked_by") or t.get("after") or []
+        if isinstance(raw, str):
+            raw = re.split(r"[,;\s]+", raw)
+        deps[tid] = [str(x) for x in (raw or []) if str(x) in ids and str(x) != tid]
+    done = set()
+    waves = []
+    remaining = [tid for tid, _ in items]
+    while remaining:
+        wave = [tid for tid in remaining if all(d in done for d in deps.get(tid, []))]
+        if not wave:
+            wave = list(remaining)
+        waves.append([dict(next(t for k, t in items if k == tid)) for tid in wave])
+        done.update(wave)
+        remaining = [tid for tid in remaining if tid not in done]
+    return waves
