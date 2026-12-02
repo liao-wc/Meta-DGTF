@@ -1,0 +1,160 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 10,
+ "limit": 10,
+ "n": 10,
+ "exact": 1,
+ "contains": 7,
+ "exact_pct": 10.0,
+ "contains_pct": 70.0,
+ "judge": 8,
+ "judge_pct": 80.0,
+ "elapsed_s": 52.8,
+ "rows": [
+  {
+   "i": 1,
+   "question": "How many fouls did Inter commit in the Champions League final match between Bayern and Inter on May 23, 2010?",
+   "gold": "13",
+   "answer": "Inter committed 13 fouls in the 2010 UEFA Champions League final against Bayern Munich on May 23, 2010 (Bayern committed 16).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.0
+  },
+  {
+   "i": 2,
+   "question": "What year did the Lego part with ID gal56 first release?",
+   "gold": "2002",
+   "answer": "The Lego part with ID gal56 first released in 2002. It is a Galidor accessory (Euripides' staff), introduced in 2002 and appearing in set 8324 Euripides.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 3,
+   "question": "In which year did the Japanese scientist Koichi Mizushima receive the Kato Memorial Prize?",
+   "gold": "1999",
+   "answer": "Koichi Mizushima received the Kato Memorial Prize in 1999.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 4,
+   "question": "In which year did Melbourne's Monash Gallery of Art (MGA) rebrand and become the Museum of Australian Photography (MAPh)?",
+   "gold": "2023",
+   "answer": "Melbourne's Monash Gallery of Art (MGA) rebranded as the Museum of Australian Photography (MAPh) in March 2023.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 5,
+   "question": "Who requested the Federal Aviation Administration (FAA) implement a 900 sq mi (2,300 km2) temporary flight restriction zone over the operations areas of the Deepwater Horizon?",
+   "gold": "The Coast Guard",
+   "answer": "The U.S. Coast Guard requested it. According to the Wikipedia account of the Deepwater Horizon oil spill response, at the request of the Coast Guard, the FAA implemented a 900-square-mile (2,300 km²) temporary flight restriction zone over the operations area.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.9
+  },
+  {
+   "i": 6,
+   "question": "What signature piece of the MOBA did Scott Wilson discover on the curb between two trash cans?",
+   "gold": "Lucy in the Field with Flowers",
+   "answer": "A painting (specifically, a framed painting he found protruding between two trash cans on the curb).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 7,
+   "question": "What player scored all the conversions for Spain in the rugby match between Spain and Romania that was part of the 2022 Rugby Europe Championship on February 27, 2022?",
+   "gold": "Manuel Ordas",
+   "answer": "Manuel Ordas scored all of Spain's conversions in that match (he converted five of Spain's tries in the 38–21 win over Romania on 27 February 2022).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 20.1
+  },
+  {
+   "i": 8,
+   "question": "What is the surname of the psychiatrist who prescribes medication for Marie Hanson for her periodic blackouts in Season 1, Episode 20 of Ally McBeal?",
+   "gold": "Peters",
+   "answer": "Peters",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 9,
+   "question": "What is the British-American kickboxer Andrew Tate's kickboxing name?",
+   "gold": "King cobra",
+   "answer": "Andrew Tate's kickboxing nickname was \"Cobra.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 10,
+   "question": "What position was John Gilbert Layton appointed to in Quebec from 1969 until 1970?",
+   "gold": " Quebec Youth Parliament prime minister",
+   "answer": "John Gilbert Layton (Jack Layton) was appointed Prime Minister of the Quebec Youth Parliament from 1969 until 1970.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  }
+ ]
+}

@@ -36,6 +36,49 @@ def _norm(s):
     return s
 
 
+
+
+def _key():
+    try:
+        for ln in (ROOT / ".env").read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.startswith("DGTF_API_KEY="):
+                return ln.split("=", 1)[1].strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return ""
+
+
+def _judge(gold, answer):
+    if not str(answer or "").strip():
+        return False
+    key = _key()
+    if not key:
+        return None
+    prompt = (
+        "You are a strict grader. Decide if the predicted answer contains the "
+        "same factual answer as the gold answer. Ignore extra explanation. "
+        "Reply only JSON: {\"correct\": true} or {\"correct\": false}.\n"
+        "Gold: " + str(gold)[:300] + "\nPredicted: " + str(answer)[:1200])
+    body = json.dumps({"model": "deepseek-chat",
+                       "messages": [{"role": "user", "content": prompt}],
+                       "temperature": 0, "max_tokens": 60,
+                       "response_format": {"type": "json_object"}}).encode()
+    req = urllib.request.Request(
+        "https://api.deepseek.com/chat/completions", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-simpleqa-grader"})
+    try:
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        d = json.loads(op.open(req, timeout=60).read().decode("utf-8", "replace"))
+        txt = str(((d.get("choices") or [{}])[0].get("message") or {})
+                  .get("content") or "{}")
+        j = json.loads(txt)
+        return bool(j.get("correct"))
+    except Exception:
+        return None
+
+
 def _score(gold, answer):
     g = _norm(gold)
     a = _norm(answer)
@@ -52,6 +95,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--judge", action="store_true")
     a = ap.parse_args(argv)
     rows = _load_rows()[a.offset:a.offset + a.limit]
     from dgtf_super_agent.src import agent_loop
@@ -68,7 +112,9 @@ def main(argv=None):
         except Exception as exc:
             ans, steps, err = "", [], "%s: %s" % (type(exc).__name__, str(exc)[:200])
         exact, contains = _score(gold, ans)
+        judged = _judge(gold, ans) if a.judge else None
         out.append({"i": i, "question": q, "gold": gold, "answer": ans[:1200],
+                    "judge": judged,
                     "exact": exact, "contains": contains,
                     "tools": steps, "error": err,
                     "elapsed_s": round(time.time() - st, 1)})
@@ -78,12 +124,17 @@ def main(argv=None):
     n = len(out)
     exact_n = sum(1 for x in out if x["exact"])
     contains_n = sum(1 for x in out if x["contains"])
+    judge_n = (sum(1 for x in out if x["judge"])
+               if a.judge else None)
     result = {"schema": "dgtf.agent.simpleqa.v1",
               "benchmark": "SimpleQA public CSV",
               "source": URL, "offset": a.offset, "limit": a.limit,
               "n": n, "exact": exact_n, "contains": contains_n,
               "exact_pct": round(100.0 * exact_n / max(1, n), 1),
               "contains_pct": round(100.0 * contains_n / max(1, n), 1),
+              "judge": judge_n,
+              "judge_pct": (round(100.0 * judge_n / max(1, n), 1)
+                            if a.judge else None),
               "elapsed_s": round(time.time() - t0, 1), "rows": out}
     d = ROOT / "docs" / "reports"
     d.mkdir(parents=True, exist_ok=True)
@@ -94,6 +145,7 @@ def main(argv=None):
     md = ["# SimpleQA 外部子集", "",
           "- n: %d" % n, "- exact: %d (%.1f%%)" % (exact_n, result["exact_pct"]),
           "- contains: %d (%.1f%%)" % (contains_n, result["contains_pct"]),
+          "- judge: %s" % (result.get("judge_pct")),
           "- elapsed: %ss" % result["elapsed_s"], "",
           "| # | exact | gold | answer |", "|---|---|---|---|"]
     for x in out:
