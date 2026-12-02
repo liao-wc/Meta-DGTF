@@ -289,7 +289,7 @@ def _split_multi_task(text: str):
     return parts if len(parts) >= 2 else []
 
 
-def try_local_task(text: str, _depth: int = 0) -> dict:
+def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     """Fast, safe local tool fallback for simple read-only tasks."""
     import re
     t = str(text or "").strip()
@@ -323,6 +323,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _tr = _tech_research_task(t)
     if _tr is not None:
         return _tr
+    _fr = _failure_review_task(t)
+    if _fr is not None:
+        return _fr
     _erp = _ecosystem_repair_task(t)
     if _erp is not None:
         return _erp
@@ -708,7 +711,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|研究回答|先检索再回答|检索后回答|深度调研回答"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
-    r"|生态体检|生态图|生态闭环|生态修复|闭环修复|ecosystem"
+    r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|ecosystem"
     r"|产品迭代|确认迭代|批准迭代"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
@@ -4712,6 +4715,8 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
            if docs.get("_tech_radar_md") else "")
         + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
            if docs.get("_ecosystem_brief") else "")
+        + ("\n最近研究笔记：\n" + _research_notes_brief()[:1200] + "\n"
+           if _research_notes_brief() else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
         + "\n架构文档：\n" + docs.get("arch", "")[:3000]
         + "\n当前代码：\n" + current[:4000])
@@ -6588,3 +6593,77 @@ def _official_docs_for(text):
         if key in low:
             out.append({"name": val[0], "url": val[1]})
     return out[:5]
+
+
+def try_local_task(text: str, _depth: int = 0) -> dict:
+    """Trace-aware wrapper around the local task implementation."""
+    import json
+    import time
+    t0 = time.time()
+    r = _try_local_task_impl(text, _depth)
+    try:
+        if _depth == 0:
+            import os
+            if not os.environ.get("PYTEST_CURRENT_TEST"):
+                td = _root() / "dgtf_memory" / "agent_traces"
+                td.mkdir(parents=True, exist_ok=True)
+                with (td / "events.jsonl").open("a", encoding="utf-8") as f:
+                    f.write(json.dumps({
+                        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                        "kind": "local_task",
+                        "text": str(text or "")[:200],
+                        "backend": (r or {}).get("backend") if isinstance(r, dict) else "",
+                        "detail": (r or {}).get("detail") if isinstance(r, dict) else "",
+                        "ok": bool(r and r.get("ok")) if isinstance(r, dict) else False,
+                        "ms": round((time.time() - t0) * 1000, 1),
+                    }, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return r
+
+def _research_notes_brief(limit=3):
+    import json
+    try:
+        p = _root() / "dgtf_memory" / "learning" / "research_notes.jsonl"
+        rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[-limit:] if x.strip()]
+    except Exception:
+        return ""
+    if not rows:
+        return ""
+    return "\n".join("- " + str(x.get("question") or "")[:120] +
+                     " | repos=" + ",".join(x.get("repos") or [])[:200]
+                     for x in rows)
+
+
+def _failure_review_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"失败复盘|故障复盘|incident\s*review|复盘交付", t, re.I):
+        return None
+    lp = _root() / "dgtf_memory" / "learning" / "lessons.jsonl"
+    rows = []
+    try:
+        rows = [json.loads(x) for x in lp.read_text(encoding="utf-8").splitlines()[-20:] if x.strip()]
+    except Exception:
+        pass
+    failed = [x for x in rows if not x.get("ok")]
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    fp = ev / ("failure_review_" + time.strftime("%Y%m%d_%H%M%S") + ".md")
+    lines = ["# 失败复盘", "", "- 样本：%d 次交付，失败 %d" % (len(rows), len(failed)), ""]
+    for x in failed[-10:]:
+        lines.append("- %s：failed_stages=%s rounds=%s gate=%s" % (
+            x.get("product"), x.get("failed_stages"), x.get("rounds"),
+            x.get("final_gate")))
+    lines += ["", "## 建议", "",
+              "- 对 failed_stages 执行 生态修复；",
+              "- 对产品执行 产品迭代 projects/<name>：<修复反馈>；",
+              "- 不自动回滚外部发布，不可逆动作保持人工门。"]
+    fp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_ecosystem",
+            "detail": "failure_review", "failed": len(failed),
+            "evidence": str(fp.relative_to(_root())),
+            "answer": "\n".join(lines + ["", "证据：" +
+                                          str(fp.relative_to(_root()))])[:4000]}

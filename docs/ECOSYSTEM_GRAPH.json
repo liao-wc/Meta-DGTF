@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.ecosystem_graph.v1",
- "generated_at": "2026-12-02T21:27:19",
+ "generated_at": "2026-12-02T21:29:47",
  "balance": {
   "score": 88,
   "status": "balanced",
@@ -132,7 +132,7 @@
    "label": "Agent traces",
    "status": "ok",
    "detail": {
-    "events": 5
+    "events": 11
    },
    "critical": false
   },
@@ -141,7 +141,7 @@
    "label": "Research memory notes",
    "status": "ok",
    "detail": {
-    "notes": 2
+    "notes": 4
    },
    "critical": false
   }
