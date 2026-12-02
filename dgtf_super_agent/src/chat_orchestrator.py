@@ -9312,7 +9312,7 @@ def _long_task_task(text):
     import time
     t = str(text or "").strip()
     if re.search(r"长任务状态|恢复长任务|long\s*task\s*status", t, re.I):
-        m = re.search(r"([0-9a-f]{8,16})", t)
+        m = re.search(r"([A-Za-z0-9_-]{4,32})", t)
         if not m:
             return {"ok": False, "backend": "local_agent",
                     "error": "task_id_missing"}
@@ -9326,12 +9326,13 @@ def _long_task_task(text):
         except Exception as exc:
             return {"ok": False, "backend": "local_agent",
                     "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+        _tk = r.get("task") or {}
+        _txt = (r.get("answer") or _tk.get("answer") or
+                r.get("status") or _tk.get("status") or r.get("error") or "")
         return {"ok": bool(r.get("ok")), "backend": "local_agent",
                 "detail": "long_task_status", "task_id": tid,
                 "task": r.get("task") or r,
-                "answer": "长任务 " + tid + "：" + str(
-                    r.get("status") or (r.get("task") or {}).get("status") or
-                    r.get("error"))[:1000]}
+                "answer": ("长任务 " + tid + "：" + str(_txt))[:1500]}
     if not re.search(r"长任务|long\s*task", t, re.I):
         return None
     q = re.sub(r"^(?:长任务|long\s*task)[：:\s]*", "", t, flags=re.I).strip()

@@ -605,3 +605,22 @@ def test_agent_long_task_checkpoint_and_resume(tmp_path, monkeypatch):
     r2 = al.resume_task("t2")
     assert r2 and r2.get("ok")
     assert al.task_status("t2")["task"]["status"] == "done"
+
+def test_agent_tool_error_recovery(monkeypatch):
+    import json
+    from dgtf_super_agent.src import agent_loop as al
+    calls = {"n": 0}
+    def fake_llm(messages):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"action": "tool", "tool": "system_status",
+                               "args": {}})
+        return json.dumps({"action": "final",
+                           "answer": "工具失败后已恢复"})
+    monkeypatch.setattr(al, "_llm", fake_llm)
+    monkeypatch.setattr(al, "_exec_tool",
+                        lambda n, a: {"ok": False, "error": "boom"})
+    r = al.run("测试错误恢复", max_steps=3)
+    assert r and r.get("ok")
+    assert r["steps"][0]["result"]["ok"] is False
+    assert r["answer"] == "工具失败后已恢复"

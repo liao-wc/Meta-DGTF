@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.424"
+APP_VERSION = "2.16.425"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24176,6 +24176,16 @@ class Handler(BaseHTTPRequestHandler):
                     "长任务状态 " + _tid) or {"ok": False})
             except Exception as _tse:
                 return self._json({"ok": False, "error": str(_tse)[:300]}, 500)
+
+        if p == "/api/agent/loop/task_resume":
+            from urllib.parse import parse_qs as _pq_tr
+            _tid = (_pq_tr(urlparse(self.path).query).get("id") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_tr
+                return self._json(_co_tr._long_task_task(
+                    "恢复长任务 " + _tid) or {"ok": False})
+            except Exception as _tre:
+                return self._json({"ok": False, "error": str(_tre)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:
