@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.415"
+APP_VERSION = "2.16.416"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24069,10 +24069,16 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_ts
             _name = (_pq_ts(urlparse(self.path).query).get("name") or [""])[0]
             _with = (_pq_ts(urlparse(self.path).query).get("with") or [""])[0]
+            _kind = (_pq_ts(urlparse(self.path).query).get("kind") or [""])[0]
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ts
+                _arg = "模板新建 " + _name
+                if _kind == "python":
+                    _arg += " python"
+                if _with:
+                    _arg += " --with " + _with
                 return self._json(_co_ts._template_scaffold_task(
-                    "模板新建 " + _name + (" --with " + _with if _with else "")) or {"ok": False})
+                    _arg) or {"ok": False})
             except Exception as _tse:
                 return self._json({"ok": False, "error": str(_tse)[:300]}, 500)
 
@@ -24121,6 +24127,8 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"sauto(1)\">自动执行on</button> "
                          "<button onclick=\"sauto(0)\">自动执行off</button> "
                          "<input id=\"tplname\" placeholder=\"新项目名\" style=\"padding:6px;border-radius:6px\"> "
+                         "<select id=\"tplkind\"><option>vite</option><option>python</option></select> "
+                         "<input id=\"tplwith\" placeholder=\"header,router,api\" style=\"padding:6px;border-radius:6px\"> "
                          "<button onclick=\"tplnew()\">模板新建</button> "
                          "<button onclick=\"ptick()\">partner tick</button>"
                          "<pre id=\"relout\"></pre>"
@@ -24145,7 +24153,7 @@ class Handler(BaseHTTPRequestHandler):
                          "function sexec(){if(!confirm('执行低风险提案？'))return;fetch('/api/sa/autonomy/proposal_execute'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
                          "function strace(){fetch('/api/sa/autonomy/portfolio_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const x of (d.history||[])){const v=Number(x.overall||0);h+='<div style=\"margin:4px 0\">'+x.date+' <span style=\"display:inline-block;height:10px;width:'+v+'%;background:#38bdf8\"></span> '+v+'</div>'}document.getElementById('projout').innerHTML=h||d.answer})}"
                          "function sauto(v){fetch('/api/sa/autonomy/proposal_policy?enabled='+v+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
-                         "function tplnew(){const n=document.getElementById('tplname').value.trim();if(!n)return;fetch('/api/sa/autonomy/template_scaffold?name='+encodeURIComponent(n)+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
+                         "function tplnew(){const n=document.getElementById('tplname').value.trim();if(!n)return;const k=document.getElementById('tplkind').value;const w=document.getElementById('tplwith').value.trim();fetch('/api/sa/autonomy/template_scaffold?name='+encodeURIComponent(n)+'&kind='+encodeURIComponent(k)+'&with='+encodeURIComponent(w)+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
                          "function ptick(){fetch('/api/sa/autonomy/partner_tick'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"

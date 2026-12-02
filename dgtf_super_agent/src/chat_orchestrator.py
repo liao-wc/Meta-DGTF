@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _dbt = _daily_brief_time_task(t)
+    if _dbt is not None:
+        return _dbt
     _pchk = _project_check_task(t)
     if _pchk is not None:
         return _pchk
@@ -827,6 +830,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|提案执行|执行低风险提案|proposal\s*execute"
     r"|组合趋势|组合历史|portfolio\s*(history|trend)"
     r"|项目体检|project\s*check"
+    r"|日报时间|daily\s*brief\s*time"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -8991,3 +8995,26 @@ def _project_check_task(text):
                        ("PASS" if ok else "FAIL") + "\n" +
                        "\n".join("- %s %s" % (x["item"], x.get("ok"))
                                  for x in checks))}
+
+def _daily_brief_time_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"日报时间|daily\s*brief\s*time", t, re.I):
+        return None
+    m = re.search(r"\b([0-2]\d:[0-5]\d)\b", t)
+    p = _root() / "dgtf_memory" / "autonomy_policy.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    if m:
+        d["daily_brief_at"] = m.group(1)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                     encoding="utf-8")
+        _autonomy_audit(None, "daily_brief_time", {"at": m.group(1)})
+    return {"ok": True, "backend": "local_partner",
+            "detail": "daily_brief_time",
+            "at": d.get("daily_brief_at") or "00:00",
+            "answer": "SA 日报时间：" + str(d.get("daily_brief_at") or "00:00")}

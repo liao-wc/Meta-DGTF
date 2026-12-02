@@ -497,3 +497,20 @@ def test_project_check_and_template_components(tmp_path, monkeypatch):
     assert s and s.get("ok"), s
     assert (tmp_path / "projects" / "comp-demo" / "src" / "components" / "Header.tsx").is_file()
     assert (tmp_path / "projects" / "comp-demo" / "src" / "lib" / "router.ts").is_file()
+
+def test_daily_time_and_proactive_score(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_memory").mkdir(parents=True)
+    r = co._daily_brief_time_task("日报时间 09:30")
+    assert r and r.get("at") == "09:30"
+    d = json.loads((tmp_path / "dgtf_memory" /
+                    "autonomy_policy.json").read_text(encoding="utf-8"))
+    assert d["daily_brief_at"] == "09:30"
+    proj = tmp_path / "projects" / "score-demo"
+    (proj / "docs").mkdir(parents=True)
+    from dgtf_super_agent.src import project_memory as pm
+    pp = pm.proactive_scan(tmp_path)
+    if pp.get("proposals"):
+        scores = [x.get("score") for x in pp["proposals"]]
+        assert scores == sorted(scores, reverse=True)

@@ -196,7 +196,16 @@ def proactive_scan(root):
                               "action": "依赖提案 " + p.parent.parent.name})
     except Exception:
         pass
-    props.sort(key=lambda x: (x.get("priority") or "P3", x.get("project") or ""))
+    _w = {"P1": 100, "P2": 60, "P3": 30}
+    for x in props:
+        x["score"] = _w.get(str(x.get("priority") or "P3"), 30)
+        if x.get("kind") in ("failed_tasks", "self_release_failed",
+                             "ecosystem_degraded"):
+            x["score"] += 20
+        elif x.get("kind") in ("stale_project", "dependency_review"):
+            x["score"] += 5
+    props.sort(key=lambda x: (-int(x.get("score") or 0),
+                              x.get("project") or ""))
     out = {"schema": "dgtf.proactive_proposals.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "count": len(props), "proposals": props[:100]}
@@ -244,7 +253,7 @@ def portfolio(root):
     hist = []
     try:
         hp = Path(root) / "dgtf_memory" / "portfolio_history.jsonl"
-        hist = [json.loads(x) for x in hp.read_text(encoding="utf-8").splitlines()[-60:] if x.strip()]
+        hist = [json.loads(x) for x in hp.read_text(encoding="utf-8").splitlines()[-365:] if x.strip()]
     except Exception:
         hist = []
     today = time.strftime("%Y-%m-%d")
@@ -259,7 +268,7 @@ def portfolio(root):
     out = {"schema": "dgtf.project_portfolio.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "overall": overall, "count": len(rows),
-           "history": hist[-30:],
+           "history": hist[-120:],
            "completed": sum(1 for x in rows if x["status"] == "completed"),
            "failed": sum(1 for x in rows if x["status"] == "failed"),
            "attention": [x for x in rows if x["score"] < 80][:10],
