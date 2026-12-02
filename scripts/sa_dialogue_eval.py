@@ -332,6 +332,18 @@ def main() -> int:
     try: _tl_file.unlink()
     except Exception: pass
 
+    _tb_file = ROOT / "docs" / "reports" / "_sa_table_eval.csv"
+    _tb_file.write_text("name,age\nAlice,30\nBob,25\nCara,41\n", encoding="utf-8")
+    _rtb = ask(sid, '统计 docs/reports/_sa_table_eval.csv 的行数和列名。')
+    _tb_ok = bool(_rtb.get("ok") and "3" in (_rtb.get("final") or "")
+                  and "name" in (_rtb.get("final") or ""))
+    rows.append({"case": "csv_summary", "pass": _tb_ok, "expect": "3 rows and name col",
+                 **(_rtb or {})})
+    print(("PASS " if _tb_ok else "FAIL ") + "csv_summary %.2fs %s/%s" % (
+        _rtb.get("elapsed", 0), _rtb.get("executor"), _rtb.get("backend")), flush=True)
+    try: _tb_file.unlink()
+    except Exception: pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

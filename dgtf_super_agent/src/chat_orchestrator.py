@@ -314,6 +314,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _table = _safe_table_task(t)
+    if _table is not None:
+        return _table
     _tail = _safe_tail_task(t)
     if _tail is not None:
         return _tail
@@ -594,6 +597,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|\.py.*(?:函数|类|方法|结构|大纲|接口|定义)"
     r"|第\s*\d+\s*行?\s*(?:到|至|-|~)\s*第?\s*\d+\s*行?"
     r"|(?:最后|末尾|tail|尾部)\s*\d*\s*行"
+    r"|\.(?:csv|jsonl|ndjson).*(?:行数|多少|列|表头|前\s*\d+|统计|字段|摘要)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1831,3 +1835,73 @@ def _safe_tail_task(text: str):
             "backend": "local_fs", "detail": "tail",
             "path": str(p.relative_to(_root())),
             "start": start, "end": len(lines), "total": len(lines)}
+
+
+def _safe_table_task(text: str):
+    """CSV/JSONL summary: row count, columns/keys, first rows."""
+    import csv
+    import json as _json
+    import re
+    t = str(text or "").strip()
+    mf = re.search(r"([\w./\\-]+\.(?:csv|jsonl|ndjson))", t)
+    if not mf:
+        return None
+    if not any(k in t for k in ("行数", "多少行", "多少条", "列名", "列",
+                                "表头", "前", "摘要", "统计", "字段", "概况")):
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_table",
+                "error": "file_not_found:" + mf.group(1)}
+    suffix = p.suffix.lower()
+    try:
+        if suffix == ".csv":
+            header, data, count = None, [], 0
+            with p.open("r", encoding="utf-8-sig", errors="replace",
+                        newline="") as fh:
+                for row in csv.reader(fh):
+                    if header is None:
+                        header = row
+                        continue
+                    count += 1
+                    if len(data) < 5:
+                        data.append(row)
+            cols = len(header or [])
+            lines = ["CSV %s：数据行 %d，列 %d" % (p.name, count, cols)]
+            if header:
+                lines.append("列名：" + ", ".join(str(x) for x in header[:30]))
+            for i, row in enumerate(data, 1):
+                lines.append("  %d) %s" % (i, " | ".join(
+                    str(x) for x in row[:30])))
+            return {"ok": True, "answer": "\n".join(lines)[:4000],
+                    "backend": "local_table", "detail": "csv_summary",
+                    "path": str(p.relative_to(_root())),
+                    "rows": count, "cols": cols}
+        # JSONL / NDJSON
+        count, keys, sample = 0, set(), []
+        with p.open("r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    d = _json.loads(line)
+                except Exception:
+                    continue
+                count += 1
+                if isinstance(d, dict):
+                    keys.update(str(k) for k in d.keys())
+                if len(sample) < 3:
+                    sample.append(d)
+        lines = ["JSONL %s：有效对象 %d" % (p.name, count)]
+        if keys:
+            lines.append("字段：" + ", ".join(sorted(keys)[:40]))
+        for i, d in enumerate(sample, 1):
+            lines.append("  %d) %s" % (i, _json.dumps(d, ensure_ascii=False)[:300]))
+        return {"ok": True, "answer": "\n".join(lines)[:4000],
+                "backend": "local_table", "detail": "jsonl_summary",
+                "path": str(p.relative_to(_root())),
+                "rows": count, "keys": sorted(keys)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_table",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}

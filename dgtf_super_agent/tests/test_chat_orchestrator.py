@@ -720,3 +720,31 @@ def test_tail_file():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_csv_summary():
+    import uuid
+    name = '_table_%s.csv' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('name,age\nAlice,30\nBob,25\nCara,41\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('统计 dgtf_memory/%s 的行数和列名' % name)
+        assert r and r['ok'] and r['detail'] == 'csv_summary'
+        assert r['rows'] == 3 and r['cols'] == 2
+        assert 'Alice' in r['answer'] and 'name' in r['answer']
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_jsonl_summary():
+    import uuid
+    name = '_table_%s.jsonl' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('{"a": 1}\n{"a": 2, "b": 3}\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('统计 dgtf_memory/%s 的字段和条数' % name)
+        assert r and r['ok'] and r['detail'] == 'jsonl_summary'
+        assert r['rows'] == 2 and 'a' in r['keys'] and 'b' in r['keys']
+    finally:
+        try: dst.unlink()
+        except Exception: pass
