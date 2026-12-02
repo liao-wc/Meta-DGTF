@@ -85,7 +85,7 @@ def _safe_args(args):
 
 
 def _audit(event, run_id, question, tool="", args=None, result=None,
-           step=0):
+           step=0, elapsed_ms=0):
     try:
         AUDIT_DIR.mkdir(parents=True, exist_ok=True)
         row = {"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
@@ -94,7 +94,8 @@ def _audit(event, run_id, question, tool="", args=None, result=None,
                "args": _safe_args(args), "step": int(step),
                "ok": (result or {}).get("ok") if isinstance(result, dict) else None,
                "error": str((result or {}).get("error") or "")[:200]
-               if isinstance(result, dict) else ""}
+               if isinstance(result, dict) else "",
+               "elapsed_ms": int(elapsed_ms or 0)}
         with AUDIT.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     except Exception:
@@ -386,10 +387,12 @@ def list_sessions(limit=10):
     return rows
 
 
-def run(question, max_steps=5, session_id="", task_id=""):
+def run(question, max_steps=5, session_id="", task_id="",
+        deadline_s=150):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
+    _t_start = __import__("time").time()
     _rid = __import__("time").strftime("%Y%m%d_%H%M%S_") + str(
         abs(hash(question)) % 100000)
     _audit("start", _rid, question, step=0)
@@ -442,6 +445,12 @@ def run(question, max_steps=5, session_id="", task_id=""):
         _task_save(task_id, question, messages, obs, _start_step,
                    "running", session_id)
     for step in range(_start_step, max(1, int(max_steps))):
+        if deadline_s and (__import__("time").time() - _t_start) > deadline_s:
+            _audit("deadline", _rid, question, step=step,
+                   result={"ok": False, "error": "deadline_exceeded"},
+                   elapsed_ms=(__import__("time").time() - _t_start) * 1000)
+            return {"ok": False, "adapter": "tool_loop",
+                    "error": "deadline_exceeded", "steps": obs}
         content = _llm(messages)
         if isinstance(content, dict) and content.get("_error"):
             return _fallback(question, content["_error"], obs)
@@ -460,7 +469,8 @@ def run(question, max_steps=5, session_id="", task_id=""):
             _hist_save(session_id, question, _ans,
                        [x.get("tool") for x in obs])
             _audit("final", _rid, question, step=step + 1,
-                   result={"ok": True})
+                   result={"ok": True},
+                   elapsed_ms=(__import__("time").time() - _t_start) * 1000)
             if task_id:
                 _task_save(task_id, question, messages, obs, step + 1,
                            "done", session_id, _ans)
@@ -475,8 +485,10 @@ def run(question, max_steps=5, session_id="", task_id=""):
             messages.append({"role": "user",
                              "content": "工具不存在，必须从列表选择或 final。"})
             continue
+        _t_tool = __import__("time").time()
         result = _exec_tool(name, args)
-        _audit("tool", _rid, question, name, args, result, step + 1)
+        _audit("tool", _rid, question, name, args, result, step + 1,
+               elapsed_ms=(__import__("time").time() - _t_tool) * 1000)
         obs.append({"tool": name, "args": args, "result": result})
         messages.append({"role": "assistant", "content": content})
         messages.append({"role": "user", "content":

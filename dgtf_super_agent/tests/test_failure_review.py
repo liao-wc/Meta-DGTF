@@ -640,3 +640,14 @@ def test_agent_unknown_tool_recovery(monkeypatch):
     assert r and r.get("ok")
     assert r.get("answer") == "已重新选择"
     assert calls["n"] == 2
+
+def test_agent_loop_deadline(monkeypatch):
+    import time as _t
+    from dgtf_super_agent.src import agent_loop as al
+    def slow_llm(messages):
+        _t.sleep(0.2)
+        return '{"action":"tool","tool":"portfolio","args":{}}'
+    monkeypatch.setattr(al, "_llm", slow_llm)
+    r = al.run("测试超时", max_steps=3, deadline_s=0.05)
+    assert r and not r.get("ok")
+    assert r.get("error") == "deadline_exceeded"
