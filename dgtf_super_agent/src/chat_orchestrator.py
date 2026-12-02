@@ -4735,6 +4735,8 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
            if docs.get("_tech_brief_md") else "")
         + ("\n研究决策：\n" + docs.get("_research_decisions_md", "")[:1200] + "\n"
            if docs.get("_research_decisions_md") else "")
+        + ("\n全网研究：\n" + docs.get("_web_research_md", "")[:1600] + "\n"
+           if docs.get("_web_research_md") else "")
         + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
            if docs.get("_ecosystem_brief") else "")
         + ("\n最近研究笔记：\n" + _research_notes_brief()[:1200] + "\n"
@@ -4967,6 +4969,12 @@ def _autonomous_delivery_task(text: str):
                 encoding="utf-8", errors="replace")[:2500]
     except Exception:
         docs["_research_decisions_md"] = ""
+    _webbr = _delivery_web_brief(proj, docs, stack)
+    try:
+        docs["_web_research_md"] = (proj / "docs" / "WEB_RESEARCH.md").read_text(
+            encoding="utf-8", errors="replace")[:3000]
+    except Exception:
+        docs["_web_research_md"] = ""
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
@@ -4981,6 +4989,8 @@ def _autonomous_delivery_task(text: str):
                    "detail": _tb})
     stages.append({"stage": "research_decisions", "ok": bool(_dec.get("ok")),
                    "detail": _dec})
+    stages.append({"stage": "web_research", "ok": bool(_webbr.get("ok")),
+                   "detail": _webbr})
     _delivery_scaffold(proj, kind, backend=need_backend)
     stages.append({"stage": "scaffold", "ok": True,
                    "kind": kind + ("+backend" if need_backend else "")})
@@ -5033,6 +5043,10 @@ def _autonomous_delivery_task(text: str):
     if docs.get("_research_decisions_md"):
         _exec += ["", "## 研究决策", ""]
         _exec += [x for x in str(docs.get("_research_decisions_md")).splitlines()
+                  if x.strip()][:8]
+    if docs.get("_web_research_md"):
+        _exec += ["", "## 全网研究", ""]
+        _exec += [x for x in str(docs.get("_web_research_md")).splitlines()
                   if x.strip()][:8]
     (proj / "docs" / "EXECUTION_PLAN.md").write_text(
         "\n".join(_exec) + "\n", encoding="utf-8")
@@ -7172,3 +7186,69 @@ def _web_fetch_task(text):
             "engine": r.get("engine"), "chars": r.get("chars"),
             "evidence": str(fp.relative_to(_root())),
             "answer": "\n".join(lines)[:5000]}
+
+def _delivery_web_brief(proj, docs, stack):
+    import json
+    import os as _os
+    if (_os.environ.get("DGTF_WEB_RESEARCH") or "1") == "0":
+        return {"ok": True, "skipped": True, "results": 0, "pages": 0}
+    spec = str((docs or {}).get("spec", ""))
+    low = (spec + "\n" + str(stack or "")).lower()
+    terms = []
+    for k in ("react", "vite", "typescript", "python", "sqlite",
+              "api", "testing", "security"):
+        if k in low:
+            terms.append(k)
+    q = (" ".join(terms[:5]) + " best practices official").strip()
+    if not q:
+        q = "software architecture best practices official"
+    try:
+        from . import web_research as _wr
+        s = _wr.web_search(q, limit=6)
+        pages = []
+        for x in (s.get("results") or [])[:3]:
+            u = x.get("url")
+            if not u:
+                continue
+            f = _wr.fetch_page(u, max_chars=5000)
+            if f.get("ok"):
+                pages.append({"url": u,
+                              "title": f.get("title") or x.get("title"),
+                              "excerpt": str(f.get("text") or "")[:2000],
+                              "engine": f.get("engine")})
+            if len(pages) >= 2:
+                break
+        out = {"ok": bool(s.get("ok")), "query": q,
+               "engine": s.get("engine"),
+               "answer": str(s.get("answer") or "")[:1200],
+               "results": s.get("results") or [],
+               "pages": pages}
+        ev = proj / "docs"
+        ev.mkdir(parents=True, exist_ok=True)
+        (ev / "WEB_RESEARCH.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1)[:200000] + "\n",
+            encoding="utf-8")
+        lines = ["# Web Research（" + proj.name + "）", "",
+                 "- query：" + q,
+                 "- engine：" + str(s.get("engine")),
+                 "- results：" + str(len(out["results"])),
+                 "- pages：" + str(len(pages)), ""]
+        if out["answer"]:
+            lines += ["## 搜索摘要", out["answer"], ""]
+        lines.append("## 结果")
+        for x in out["results"][:6]:
+            lines.append("- [%s](%s)" % (x.get("title"), x.get("url")))
+        if pages:
+            lines.append("")
+            lines.append("## 抓取正文")
+            for p in pages:
+                lines.append("### " + str(p.get("title") or p.get("url")))
+                lines.append(str(p.get("excerpt") or "")[:1200])
+        (ev / "WEB_RESEARCH.md").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8")
+        return {"ok": True, "query": q, "engine": s.get("engine"),
+                "results": len(out["results"]), "pages": len(pages),
+                "path": "docs/WEB_RESEARCH.md"}
+    except Exception as exc:
+        return {"ok": False, "skipped": False, "error":
+                "%s: %s" % (type(exc).__name__, str(exc)[:160])}

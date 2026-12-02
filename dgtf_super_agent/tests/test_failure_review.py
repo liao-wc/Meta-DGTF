@@ -120,3 +120,22 @@ def test_iteration_gate_sa_takeover(tmp_path, monkeypatch):
     g = json.loads((tmp_path / "dgtf_memory" / "product_gates" /
                     (r["gate_id"] + ".json")).read_text(encoding="utf-8"))
     assert g.get("approved_by") == "sa_autonomous_iteration"
+
+def test_delivery_web_brief(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setenv("DGTF_WEB_RESEARCH", "1")
+    from dgtf_super_agent.src import web_research as wr
+    monkeypatch.setattr(wr, "web_search",
+                        lambda q, limit=6: {"ok": True, "engine": "deepseek_search",
+                                            "results": [{"title": "Docs",
+                                                         "url": "https://docs.python.org/3/library/asyncio.html"}]})
+    monkeypatch.setattr(wr, "fetch_page",
+                        lambda u, max_chars=5000: {"ok": True, "url": u,
+                                                   "title": "Docs",
+                                                   "text": "official best practices",
+                                                   "engine": "deepseek_fetch"})
+    proj = tmp_path / "projects" / "webr-demo"
+    (proj / "docs").mkdir(parents=True)
+    r = co._delivery_web_brief(proj, {"spec": "python api"}, "")
+    assert r["ok"] and r["pages"] == 1
+    assert (proj / "docs" / "WEB_RESEARCH.md").is_file()
