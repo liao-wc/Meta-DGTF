@@ -273,6 +273,46 @@
    "expect": {
     "contains": "asyncio"
    }
+  },
+  {
+   "id": "ext-40",
+   "category": "codebase_external",
+   "prompt": "读取 dgtf_memory/evals/repos/requests-2.32.3/src/requests/api.py 中的 def get",
+   "expect": {
+    "contains": "def get"
+   }
+  },
+  {
+   "id": "ext-41",
+   "category": "codebase_external",
+   "prompt": "读取 dgtf_memory/evals/repos/requests-2.32.3/src/requests/models.py 中的 class Response",
+   "expect": {
+    "contains": "class Response"
+   }
+  },
+  {
+   "id": "ext-42",
+   "category": "codebase_external",
+   "prompt": "读取 dgtf_memory/evals/repos/requests-2.32.3/src/requests/sessions.py 中的 class Session",
+   "expect": {
+    "contains": "class Session"
+   }
+  },
+  {
+   "id": "ext-43",
+   "category": "codebase_external",
+   "prompt": "列出 dgtf_memory/evals/repos/requests-2.32.3/src/requests 下的文件",
+   "expect": {
+    "contains": "adapters.py"
+   }
+  },
+  {
+   "id": "ext-44",
+   "category": "codebase_external",
+   "prompt": "读取 dgtf_memory/evals/repos/requests-2.32.3/src/requests/exceptions.py 中的 class RequestException",
+   "expect": {
+    "contains": "class RequestException"
+   }
   }
  ]
 }

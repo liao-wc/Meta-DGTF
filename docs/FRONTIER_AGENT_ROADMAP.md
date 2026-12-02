@@ -11,11 +11,13 @@ B：研究→交付→发布→回滚→审计→长任务闭环
 ## 当前进度
 
 ```text
-内部 39 任务：33 + 5 codebase + 1 browser
-codebase: 5/5
-browser: 1/1
-外部 SimpleQA n=400：judge 58.2%（旧 prompt；官方模板已接入）
-App 2.16.438，health=[]，pending=0，余额 ¥3.86
+内部 44 任务
+codebase 5/5
+codebase_external 5/5（psf/requests）
+browser 1/1
+官方 SimpleQA grader 模板；20/20 与旧 judge 一致
+外部 n=400 judge 58.2%（旧 judge）
+App 2.16.438，health=[]，pending=0，余额 ¥3.78
 ```
 
 ## AB 阶段
@@ -24,14 +26,15 @@ App 2.16.438，health=[]，pending=0，余额 ¥3.86
 |---|---|---|
 | A1 | 官方 grader 模板 | ✅ |
 | A2 | 浏览器工具 | ✅ |
-| A3 | 陌生大型代码库 | 未开始 |
-| A4 | 官方 benchmark 复测 | 未开始 |
-| B1 | 工程闭环 | ✅ 已有 |
+| A3 | 陌生大型代码库 | ✅ 5/5 requests |
+| A4 | 官方口径复测 | ✅ 20/20 一致 |
+| A5 | 官方 benchmark 全量 | 未开始 |
+| B1 | 工程闭环 | ✅ |
 | B2 | 长任务/恢复 | ✅ |
 | B3 | 专用前沿验收 | 未开始 |
 
 ## 下一步
 
-- A3：下载公开大型仓库做代码库任务；
-- A4：用官方模板重判外部子集；
-- B3：定义专用工程前沿验收指标。
+- A5：官方 benchmark（非公开子集）；
+- B3：定义专用工程前沿验收；
+- 余额较低，优先低成本评测。

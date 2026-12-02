@@ -1,0 +1,149 @@
+{
+ "schema": "dgtf.agent.simpleqa.grader_compare.v1",
+ "n": 20,
+ "old_yes": 17,
+ "official_prompt_yes": 17,
+ "agreement": 20,
+ "rows": [
+  {
+   "i": 1,
+   "gold": "Michio Sugeno",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Michio Sugeno received the IEEE Frank Rosenblatt Award in 2010, cited \"for contributions to development and applications of the theory of fuzzy sets.\""
+  },
+  {
+   "i": 2,
+   "gold": "Annick Bricaud",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Dr. Annick Bricaud was the 2018 recipient of The Oceanography Society's Nils Gunnar Jerlov Award, recognized for her contributions to ocean optics."
+  },
+  {
+   "i": 3,
+   "gold": "Radcliffe College",
+   "old": true,
+   "official_prompt": true,
+   "answer": "The women's liberal arts college in Cambridge, Massachusetts, is Radcliffe College (now the Radcliffe Institute for Advanced Study at Harvard University)."
+  },
+  {
+   "i": 4,
+   "gold": "Adolf Anderssen",
+   "old": true,
+   "official_prompt": true,
+   "answer": "The Leipzig 1877 tournament was organized in honor of Adolf Anderssen."
+  },
+  {
+   "i": 5,
+   "gold": "Poet Henrich Heine.",
+   "old": false,
+   "official_prompt": false,
+   "answer": ""
+  },
+  {
+   "i": 6,
+   "gold": "120,000",
+   "old": true,
+   "official_prompt": true,
+   "answer": "€120,000"
+  },
+  {
+   "i": 7,
+   "gold": "January 2008",
+   "old": true,
+   "official_prompt": true,
+   "answer": "January 2008 (the Christianity Today Q&A was published January 23, 2008)."
+  },
+  {
+   "i": 8,
+   "gold": "Fakhruddin Ali Ahmed",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Mirza Hameedullah Beg was appointed Chief Justice of India by the Government of India under Prime Minister Indira Gandhi; he was sworn in on 29 January 1977. In India, the President formally makes the appointment on the advice of the executive (the Prime Minister/Cabinet), so the appointing authorit"
+  },
+  {
+   "i": 9,
+   "gold": "Jóhanna Sigurðardóttir",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Jóhanna Sigurðardóttir. She was a stewardess for Loftleiðir Icelandic airlines from 1962 until 1971, and later served as Prime Minister of Iceland from 2009 to 2013."
+  },
+  {
+   "i": 10,
+   "gold": "Hasnain Masoodi",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Mehbooba Mufti contested the 2019 Lok Sabha election from the Anantnag constituency and lost to the National Conference (NC) candidate, Justice (retd) Hasnain Masoodi."
+  },
+  {
+   "i": 1,
+   "gold": "13",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Inter committed 13 fouls in the 2010 UEFA Champions League final against Bayern Munich on May 23, 2010 (Bayern committed 16)."
+  },
+  {
+   "i": 2,
+   "gold": "2002",
+   "old": true,
+   "official_prompt": true,
+   "answer": "The Lego part with ID gal56 first released in 2002. It is a Galidor accessory (Euripides' staff), introduced in 2002 and appearing in set 8324 Euripides."
+  },
+  {
+   "i": 3,
+   "gold": "1999",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Koichi Mizushima received the Kato Memorial Prize in 1999."
+  },
+  {
+   "i": 4,
+   "gold": "2023",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Melbourne's Monash Gallery of Art (MGA) rebranded as the Museum of Australian Photography (MAPh) in March 2023."
+  },
+  {
+   "i": 5,
+   "gold": "The Coast Guard",
+   "old": true,
+   "official_prompt": true,
+   "answer": "The U.S. Coast Guard requested it. According to the Wikipedia account of the Deepwater Horizon oil spill response, at the request of the Coast Guard, the FAA implemented a 900-square-mile (2,300 km²) temporary flight restriction zone over the operations area."
+  },
+  {
+   "i": 6,
+   "gold": "Lucy in the Field with Flowers",
+   "old": false,
+   "official_prompt": false,
+   "answer": "A painting (specifically, a framed painting he found protruding between two trash cans on the curb)."
+  },
+  {
+   "i": 7,
+   "gold": "Manuel Ordas",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Manuel Ordas scored all of Spain's conversions in that match (he converted five of Spain's tries in the 38–21 win over Romania on 27 February 2022)."
+  },
+  {
+   "i": 8,
+   "gold": "Peters",
+   "old": true,
+   "official_prompt": true,
+   "answer": "Peters"
+  },
+  {
+   "i": 9,
+   "gold": "King cobra",
+   "old": false,
+   "official_prompt": false,
+   "answer": "Andrew Tate's kickboxing nickname was \"Cobra.\""
+  },
+  {
+   "i": 10,
+   "gold": " Quebec Youth Parliament prime minister",
+   "old": true,
+   "official_prompt": true,
+   "answer": "John Gilbert Layton (Jack Layton) was appointed Prime Minister of the Quebec Youth Parliament from 1969 until 1970."
+  }
+ ]
+}
