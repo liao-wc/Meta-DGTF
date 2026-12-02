@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.421"
+APP_VERSION = "2.16.422"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24148,6 +24148,14 @@ class Handler(BaseHTTPRequestHandler):
                     "通用代理 " + _q, session_id=_sess) or {"ok": False})
             except Exception as _ale:
                 return self._json({"ok": False, "error": str(_ale)[:300]}, 500)
+
+        if p == "/api/agent/loop/sessions":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ls
+                return self._json(_co_ls._agent_sessions_task(
+                    "Agent 会话") or {"ok": False})
+            except Exception as _lse:
+                return self._json({"ok": False, "error": str(_lse)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:

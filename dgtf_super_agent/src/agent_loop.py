@@ -79,6 +79,9 @@ TOOLS = {
     "release_snapshots": "发布快照列表，参数 {}",
     "cooling_finalize": "冷静期固化（仅到期/合法门），参数 {gate}",
     "local_safe_task": "执行 Meta-DGTF 安全本地任务，参数 {command}（项目记忆/巡检/日报/发布历史/快照/模板/项目体检等）",
+    "system_status": "App 健康/版本/余额/pending，参数 {}",
+    "eval_status": "最近一次 agent 评测分数，参数 {}",
+    "agent_sessions": "最近 Agent 会话记忆，参数 {}",
 }
 
 
@@ -126,6 +129,45 @@ def _exec_tool(name, args):
             from dgtf_super_agent.src import chat_orchestrator as co
             return co._autonomy_finalize_cooling_task(
                 "冷静期固化 " + str(args.get("gate") or ""))
+        if name == "system_status":
+            import urllib.request as _ur, ssl as _ssl
+            t = ""
+            try:
+                t = (ROOT / "dgtf_memory" / ".access_token").read_text(
+                    encoding="utf-8").strip()
+            except Exception:
+                pass
+            ctx = _ssl._create_unverified_context()
+            h = json.loads(_ur.urlopen(
+                "https://127.0.0.1:8765/api/health?full=1&t=" + t,
+                context=ctx, timeout=15).read())
+            a = json.loads(_ur.urlopen(
+                "https://127.0.0.1:8765/api/sa/autonomy/status?t=" + t,
+                context=ctx, timeout=20).read())
+            return {"ok": True, "app": h.get("app"),
+                    "warnings": h.get("warnings"),
+                    "balance": h.get("balance_guard"),
+                    "pending": a.get("pending_proposals")}
+        if name == "eval_status":
+            fs = sorted((ROOT / "docs" / "reports").glob(
+                "agent_eval_loop_*.json"))
+            if not fs:
+                return {"ok": False, "error": "no_eval"}
+            d = json.loads(fs[-1].read_text(encoding="utf-8"))
+            return {"ok": True, "file": fs[-1].name,
+                    "score": d.get("score"), "pass": d.get("pass"),
+                    "total": d.get("total"), "categories": d.get("categories")}
+        if name == "agent_sessions":
+            rows = []
+            for f in sorted(SESSION_DIR.glob("*.json"), reverse=True)[:10] if SESSION_DIR.is_dir() else []:
+                try:
+                    d = json.loads(f.read_text(encoding="utf-8"))
+                    rows.append({"session": d.get("session"),
+                                 "turns": len(d.get("turns") or []),
+                                 "last": (d.get("turns") or [{}])[-1].get("q")})
+                except Exception:
+                    pass
+            return {"ok": True, "sessions": rows}
         if name == "local_safe_task":
             import re as _re
             from dgtf_super_agent.src import chat_orchestrator as co
@@ -171,6 +213,25 @@ def _llm(messages):
             if _attempt == 0:
                 __import__("time").sleep(1.0)
     return {"_error": "%s: %s" % (type(last).__name__, str(last)[:200])}
+
+
+def list_sessions(limit=10):
+    rows = []
+    try:
+        files = sorted(SESSION_DIR.glob("*.json"), reverse=True)[:limit] if SESSION_DIR.is_dir() else []
+    except Exception:
+        files = []
+    for f in files:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            turns = d.get("turns") or []
+            rows.append({"session": d.get("session"),
+                         "turns": len(turns),
+                         "last_q": (turns[-1] or {}).get("q") if turns else "",
+                         "last_a": (turns[-1] or {}).get("a") if turns else ""})
+        except Exception:
+            pass
+    return rows
 
 
 def run(question, max_steps=5, session_id=""):

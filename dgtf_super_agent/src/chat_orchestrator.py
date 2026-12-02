@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ags = _agent_sessions_task(t)
+    if _ags is not None:
+        return _ags
     _agt = _agent_loop_task(t)
     if _agt is not None:
         return _agt
@@ -855,6 +858,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|趋势修复|异常修复|trend\s*repair"
     r"|模板交付|template\s*delivery"
     r"|通用代理|工具循环|agent\s*loop"
+    r"|Agent\s*会话|会话记忆|agent\s*sessions"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9278,3 +9282,22 @@ def _agent_loop_task(text, session_id=""):
             "detail": "tool_loop", "steps": r.get("steps") or [],
             "step_count": r.get("step_count"),
             "answer": str(r.get("answer") or r.get("error") or "")[:8000]}
+
+def _agent_sessions_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"Agent\s*会话|会话记忆|agent\s*sessions", t, re.I):
+        return None
+    try:
+        from . import agent_loop
+        rows = agent_loop.list_sessions(10)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    lines = ["Agent 会话记忆 %d 条" % len(rows)]
+    for x in rows:
+        lines.append("- %s turns=%s q=%s" % (x.get("session"), x.get("turns"),
+                                            str(x.get("last_q"))[:60]))
+    return {"ok": True, "backend": "local_agent",
+            "detail": "agent_sessions", "sessions": rows,
+            "answer": "\n".join(lines)[:3000]}
