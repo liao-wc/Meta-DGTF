@@ -76,6 +76,37 @@ def main():
                     "tail": dr_out[-300:]})
         except Exception as exc:
             add("release_dry_run", False, str(exc)[:200])
+
+        try:
+            import importlib.util
+            import tempfile
+            spec = importlib.util.spec_from_file_location(
+                "dgtf_release_guard",
+                str(ROOT / "scripts" / "app_self_release_guard.py"))
+            guard = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(guard)
+            _snaps = sorted((ROOT / "dgtf_memory" / "autonomy" /
+                             "release_snapshots").glob("*"))
+            snap = _snaps[-1] if _snaps else None
+            if snap:
+                with tempfile.TemporaryDirectory() as td:
+                    guard.ROOT = Path(td)
+                    guard._restore(snap)
+                    restored = all((Path(td) / rel).is_file()
+                                   for rel in guard.TARGET_PATHS)
+                    same = all(
+                        (Path(td) / rel).read_bytes() ==
+                        (snap / rel).read_bytes()
+                        for rel in guard.TARGET_PATHS
+                        if (snap / rel).is_file())
+                add("rollback_restore_sandbox", restored and same, {
+                    "targets": len(guard.TARGET_PATHS),
+                    "restored": restored, "identical": same})
+            else:
+                add("rollback_restore_sandbox", False, {"error": "no_snapshot"})
+        except Exception as exc:
+            add("rollback_restore_sandbox", False,
+                "%s: %s" % (type(exc).__name__, str(exc)[:200]))
         wd = "accept_chain_" + time.strftime("%H%M%S")
         w1 = al._exec_tool("write_file", {
             "path": wd + "/calc.py",
