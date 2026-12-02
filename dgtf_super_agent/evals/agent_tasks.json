@@ -313,6 +313,46 @@
    "expect": {
     "contains": "class RequestException"
    }
+  },
+  {
+   "id": "dj-45",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/http/response.py 中的 class HttpResponse",
+   "expect": {
+    "contains": "class HttpResponse"
+   }
+  },
+  {
+   "id": "dj-46",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/db/models/base.py 中的 class Model",
+   "expect": {
+    "contains": "class Model"
+   }
+  },
+  {
+   "id": "dj-47",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/core/management/base.py 中的 class BaseCommand",
+   "expect": {
+    "contains": "class BaseCommand"
+   }
+  },
+  {
+   "id": "dj-48",
+   "category": "codebase_external_django",
+   "prompt": "列出 dgtf_memory/evals/repos/django-5.0.14/django/contrib/admin 下的文件",
+   "expect": {
+    "contains": "options.py"
+   }
+  },
+  {
+   "id": "dj-49",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/urls/resolvers.py 中的 class URLResolver",
+   "expect": {
+    "contains": "class URLResolver"
+   }
   }
  ]
 }

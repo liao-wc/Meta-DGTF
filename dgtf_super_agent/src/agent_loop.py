@@ -473,6 +473,34 @@ def _extract_short_llm(question, answer):
 
 
 
+
+
+READ_ONLY_TOOLS = {
+    "web_search", "web_fetch", "browser_fetch", "project_memory",
+    "proactive_scan", "portfolio", "release_status", "self_release_history",
+    "daily_brief", "template_index", "release_policy_history",
+    "release_snapshots", "system_status", "eval_status", "agent_sessions",
+    "read_file", "search_code", "list_files", "repo_status",
+}
+PRIVILEGED_TOOLS = {
+    "self_release_request", "self_release_execute", "self_release_rollback",
+    "cooling_finalize", "local_safe_task",
+}
+
+
+def tool_catalog():
+    out = []
+    for name, desc in TOOLS.items():
+        if name in PRIVILEGED_TOOLS:
+            safety = "privileged"
+        elif name in READ_ONLY_TOOLS:
+            safety = "read_only"
+        else:
+            safety = "write_limited"
+        out.append({"name": name, "description": desc, "safety": safety})
+    return out
+
+
 def _code_fastpath(question):
     q = str(question or "").strip()
     try:
@@ -503,9 +531,10 @@ def _code_fastpath(question):
                 else:
                     body = "\n".join(lines[:30])
             else:
+                exact = [ln for ln in lines if token.lower() in ln.lower()]
                 hits = [ln for ln in lines if any(w.lower() in ln.lower()
                                                   for w in words)]
-                body = "\n".join(hits[:20] or lines[:30])
+                body = "\n".join(exact[:20] or hits[:20] or lines[:30])
             return {"ok": True, "adapter": "tool_loop_fastpath",
                     "answer": "文件 " + path + "：\n" + body[:2500],
                     "steps": [{"tool": "read_file",

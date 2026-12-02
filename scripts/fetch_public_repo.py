@@ -2,6 +2,7 @@
 """Fetch a public GitHub repo tarball into dgtf_memory/evals/repos."""
 import argparse
 import io
+import json
 import sys
 import tarfile
 import urllib.request

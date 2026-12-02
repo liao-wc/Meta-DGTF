@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _tct = _tool_catalog_task(t)
+    if _tct is not None:
+        return _tct
     _aat = _agent_audit_task(t)
     if _aat is not None:
         return _aat
@@ -871,6 +874,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|长任务|long\s*task"
     r"|路由统计|routing\s*stats|自动路由成功率"
     r"|Agent审计|工具审计|agent\s*audit"
+    r"|工具清单|工具注册表|tool\s*catalog"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9436,3 +9440,24 @@ def _agent_audit_task(text):
                 "\n".join("- %s %s ok=%s" % (x.get("tool"), x.get("error"),
                                              x.get("ok"))
                           for x in tools[-10:]))}
+
+def _tool_catalog_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"工具清单|tool\s*catalog|工具注册表", t, re.I):
+        return None
+    try:
+        from . import agent_loop
+        rows = agent_loop.tool_catalog()
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    by = {}
+    for x in rows:
+        by.setdefault(x.get("safety"), []).append(x.get("name"))
+    return {"ok": True, "backend": "local_agent",
+            "detail": "tool_catalog", "count": len(rows), "tools": rows,
+            "by_safety": by,
+            "answer": ("工具 %d 个\n" % len(rows) +
+                       "\n".join("- %s: %s" % (k, ", ".join(v))
+                                 for k, v in sorted(by.items())))}
