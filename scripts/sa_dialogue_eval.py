@@ -516,6 +516,53 @@ def main() -> int:
         except Exception:
             pass
 
+    _an = "_sa_eval_auto_" + _nonce[:6]
+    _ab = ask(sid, "自主立项：做一个个人记账网页，产品名：" + _an + "。需求：记录收支、按月份统计；验收标准：产品文档与任务清单存在。")
+    _agate = ""
+    _apname = ""
+    try:
+        import re as _re_auto
+        _m = _re_auto.search(r"([0-9a-f]{16})", _ab.get("final") or "")
+        _agate = _m.group(1) if _m else ""
+        _m2 = _re_auto.search(r"projects[\\/]([\w-]+)", _ab.get("final") or "")
+        _apname = _m2.group(1) if _m2 else ""
+    except Exception:
+        pass
+    _ab_ok = bool(_ab.get("ok") and _agate and _apname)
+    rows.append({"case": "autonomous_baseline", "pass": _ab_ok,
+                 "expect": "docs + baseline gate", "elapsed": _ab.get("elapsed", 0),
+                 "executor": "sa_tool", "backend": "local_product"})
+    print(("PASS " if _ab_ok else "FAIL ") + "autonomous_baseline", flush=True)
+    _ac = ask(sid, "确认产品基线 " + _agate) if _agate else {}
+    _ac_ok = bool(_ac.get("ok"))
+    rows.append({"case": "baseline_confirm", "pass": _ac_ok,
+                 "expect": "human gate confirm", "elapsed": _ac.get("elapsed", 0),
+                 "executor": "sa_tool", "backend": "local_product"})
+    print(("PASS " if _ac_ok else "FAIL ") + "baseline_confirm", flush=True)
+    _aa = ask(sid, "自主验收 projects/" + _apname) if _apname else {}
+    _aa_ok = bool(_aa.get("ok") and "PASS" in (_aa.get("final") or ""))
+    _fgate = ""
+    try:
+        import re as _re_auto2
+        _m3 = _re_auto2.search(r"([0-9a-f]{16})", _aa.get("final") or "")
+        _fgate = _m3.group(1) if _m3 else ""
+    except Exception:
+        pass
+    rows.append({"case": "autonomous_accept", "pass": _aa_ok,
+                 "expect": "auto acceptance pass", "elapsed": _aa.get("elapsed", 0),
+                 "executor": "sa_tool", "backend": "local_product"})
+    print(("PASS " if _aa_ok else "FAIL ") + "autonomous_accept", flush=True)
+    _af = ask(sid, "最终确认验收 " + _fgate) if _fgate else {}
+    _af_ok = bool(_af.get("ok"))
+    rows.append({"case": "final_signoff", "pass": _af_ok,
+                 "expect": "human final signature", "elapsed": _af.get("elapsed", 0),
+                 "executor": "sa_tool", "backend": "local_product"})
+    print(("PASS " if _af_ok else "FAIL ") + "final_signoff", flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _apname, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

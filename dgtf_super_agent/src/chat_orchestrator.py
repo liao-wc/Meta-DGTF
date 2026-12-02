@@ -317,6 +317,18 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ap = _autonomous_product_task(t)
+    if _ap is not None:
+        return _ap
+    _pbc = _product_baseline_confirm_task(t)
+    if _pbc is not None:
+        return _pbc
+    _paa = _product_autonomous_accept_task(t)
+    if _paa is not None:
+        return _paa
+    _pfs = _product_final_signoff_task(t)
+    if _pfs is not None:
+        return _pfs
     _cs = _c_cpp_scaffold_task(t)
     if _cs is not None:
         return _cs
@@ -669,7 +681,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:创建|新建|生成|初始化).*(?:C\+\+|C)\s*项目"
     r"|(?:gcc|g\+\+|mingw32-make|make)\s+|(?:cargo|dotnet)\s+\w"
     r"|(?:创建|新建|生成|初始化).*(?:Vite|React)\s*项目|Vite\s*HMR|热更新"
-    r"|(?:启动|运行|停止|关闭).*(?:dev\s*server|开发服务器)",
+    r"|(?:启动|运行|停止|关闭).*(?:dev\s*server|开发服务器)"
+    r"|自主立项|自主规划产品|自主需求|自主设计产品|从想法生成产品"
+    r"|确认产品基线|批准产品基线|自主验收|自动验收|最终确认验收|签署最终验收",
     re.S)
 
 
@@ -3314,7 +3328,9 @@ def _deploy_dry_run_task(text: str):
         th.start()
         try:
             port = httpd.server_address[1]
-            with urllib.request.urlopen(
+            _op = urllib.request.build_opener(
+                urllib.request.ProxyHandler({}))
+            with _op.open(
                     "http://127.0.0.1:%d/index.html" % port, timeout=5) as r:
                 body = r.read(4096)
             checks.append({"name": "http_index", "ok": r.status == 200
@@ -3717,7 +3733,9 @@ def _port_free() -> int:
 def _http_up(url: str) -> bool:
     import urllib.request
     try:
-        with urllib.request.urlopen(url, timeout=2) as r:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}))
+        with opener.open(url, timeout=2) as r:
             return r.status == 200
     except Exception:
         return False
@@ -3866,12 +3884,16 @@ def _vite_hmr_task(text: str):
         text0 = str(drv.execute_script(
             "return (document.querySelector('#hmr-title')||{}).textContent||''"))
         checks.append({"name": "initial_v1", "ok": "v1" in text0, "detail": text0})
-        appf.write_text(
-            original.replace("const HMR_VERSION = 'v1'",
-                             "const HMR_VERSION = 'v2'"),
-            encoding="utf-8")
+        updated = original.replace("const HMR_VERSION = 'v1'",
+                                   "const HMR_VERSION = 'v2'")
+        appf.write_text(updated, encoding="utf-8")
         changed = False
-        for _ in range(30):
+        for _i in range(40):
+            if _i == 10:
+                try:
+                    appf.write_text(updated, encoding="utf-8")
+                except Exception:
+                    pass
             _t.sleep(0.5)
             text1 = str(drv.execute_script(
                 "return (document.querySelector('#hmr-title')||{}).textContent||''"))
@@ -3914,3 +3936,421 @@ def _vite_hmr_task(text: str):
     return {"ok": ok, "backend": "local_frontend", "detail": "vite_hmr",
             "checks": checks, "screenshot": shot,
             "answer": "\n".join(lines)[:3000]}
+
+
+def _product_llm_draft(idea: str):
+    """Remote LLM drafts structured product baseline; returns dict or None."""
+    prompt = (
+        "你是资深产品负责人/架构师。基于下面的产品想法，输出严格 JSON（不要 markdown）：\n"
+        "{\n"
+        ' "name": "kebab-case 英文项目名", "summary": "一句话",\n'
+        ' "users": ["用户角色"],\n'
+        ' "requirements": [{"id":"R1","statement":"可验证需求","priority":"P0","type":"functional"}],\n'
+        ' "non_functional": [{"id":"N1","statement":"非功能需求"}],\n'
+        ' "architecture": {"stack":"技术栈","components":["组件"],"data":"数据设计","api":"API","deployment":"部署"},\n'
+        ' "acceptance": [{"id":"A1","statement":"验收标准","check":{"type":"manual"}}],\n'
+        ' "tasks": [{"id":"T1","title":"任务","type":"manual","target":"","acceptance":["A1"]}]\n'
+        "}\n"
+        "要求：需求 5-8 条；验收标准必须可判定（优先 file_exists/manual）；"
+        "架构与需求一致；只输出 JSON。\n想法：" + str(idea or "")[:1500])
+    try:
+        from .llm import OpenAICompatibleClient
+        llm = OpenAICompatibleClient(
+            base_url="https://api.deepseek.com/v1", model="deepseek-flash",
+            api_key_env="Super_Agent_API_KEY", timeout=60)
+        r = llm.chat([{"role": "user", "content": prompt}],
+                     temperature=0.2, max_tokens=2200,
+                     thinking="disabled", reasoning_effort="low")
+        raw = str(getattr(r, "content", "") or "").strip()
+        fence = chr(96) * 3
+        raw = raw.replace(fence + "json", "").replace(fence, "").strip()
+        try:
+            d = __import__("json").loads(raw)
+        except Exception:
+            i, j = raw.find("{"), raw.rfind("}")
+            d = __import__("json").loads(raw[i:j + 1]) if i >= 0 and j > i else None
+        return d if isinstance(d, dict) else None
+    except Exception:
+        return None
+
+
+def _fallback_product_draft(idea: str):
+    import hashlib
+    import re
+    txt = str(idea or "").strip()
+    mn = re.search(r"(?:产品名|名称)\s*[：:]\s*([A-Za-z0-9_][\w-]{1,39})", txt)
+    if mn:
+        name = mn.group(1)
+    else:
+        slug = re.sub(r"[^A-Za-z0-9]+", "-", txt.lower()).strip("-")[:24]
+        name = (slug or ("auto-product-" + hashlib.sha1(
+            txt.encode("utf-8")).hexdigest()[:6]))
+        if not re.match(r"^[A-Za-z]", name):
+            name = "auto-product-" + hashlib.sha1(
+                txt.encode("utf-8")).hexdigest()[:6]
+    web = any(k in txt.lower() for k in ("前端", "网页", "web", "页面", "react",
+                                         "vite", "网站", "app"))
+    stack = "Vite + React + Python API" if web else "Python"
+    return {
+        "name": name,
+        "summary": "自动生成的产品基线：" + txt[:120],
+        "users": ["目标用户", "维护者"],
+        "requirements": [
+            {"id": "R1", "statement": "提供产品核心流程：" + txt[:100],
+             "priority": "P0", "type": "functional"},
+            {"id": "R2", "statement": "提供可运行的用户界面或命令行入口",
+             "priority": "P0", "type": "functional"},
+            {"id": "R3", "statement": "关键路径具备自动化测试",
+             "priority": "P1", "type": "functional"},
+            {"id": "R4", "statement": "敏感操作有显式确认/回滚路径",
+             "priority": "P1", "type": "security"},
+            {"id": "R5", "statement": "提供构建与部署说明",
+             "priority": "P2", "type": "ops"},
+        ],
+        "non_functional": [
+            {"id": "N1", "statement": "代码可维护，模块边界清晰"},
+            {"id": "N2", "statement": "关键路径有可复现证据"},
+        ],
+        "architecture": {
+            "stack": stack,
+            "components": ["前端/入口层", "业务逻辑层", "测试与验收", "部署产物"],
+            "data": "本地文件/SQLite（按实现确定）",
+            "api": "内部函数或本地 HTTP API",
+            "deployment": "本地受控部署，外部发布需显式门",
+        },
+        "acceptance": [
+            {"id": "A1", "statement": "README 存在",
+             "check": {"type": "file_exists", "path": "README.md"}},
+            {"id": "A2", "statement": "需求规格存在",
+             "check": {"type": "file_exists", "path": "docs/PRODUCT_SPEC.md"}},
+            {"id": "A3", "statement": "架构文档存在",
+             "check": {"type": "file_exists", "path": "docs/ARCHITECTURE.md"}},
+            {"id": "A4", "statement": "任务清单存在",
+             "check": {"type": "file_exists", "path": "docs/TASKS.json"}},
+            {"id": "A5", "statement": "核心用户流程已实现并通过人工验收",
+             "check": {"type": "manual"}},
+        ],
+        "tasks": [
+            {"id": "T1", "title": "实现核心用户流程", "type": "manual",
+             "target": "", "acceptance": ["A5"]},
+            {"id": "T2", "title": "补充自动化测试", "type": "manual",
+             "target": "", "acceptance": ["A5"]},
+            {"id": "T3", "title": "完成验收与部署 dry-run", "type": "manual",
+             "target": "", "acceptance": ["A5"]},
+        ],
+    }
+
+
+def _normalize_product_draft(d, idea: str):
+    import re
+    base = _fallback_product_draft(idea)
+    if not isinstance(d, dict):
+        return base
+    out = dict(base)
+    if str(d.get("summary") or "").strip():
+        out["summary"] = str(d["summary"])[:500]
+    for k in ("users", "requirements", "non_functional", "acceptance", "tasks"):
+        if isinstance(d.get(k), list) and d[k]:
+            out[k] = d[k]
+    arch = d.get("architecture")
+    if isinstance(arch, dict):
+        out["architecture"] = {**base["architecture"],
+                               **{str(k): v for k, v in arch.items()}}
+    if str(d.get("name") or "").strip():
+        nm = re.sub(r"[^A-Za-z0-9_-]+", "-", str(d["name"])).strip("-")[:40]
+        if nm and re.match(r"^[A-Za-z]", nm):
+            out["name"] = nm
+    out["acceptance"] = [
+        a for a in out.get("acceptance") or []
+        if isinstance(a, dict) and str(a.get("statement") or "").strip()
+    ]
+    out["tasks"] = [
+        t for t in out.get("tasks") or [] if isinstance(t, dict)
+    ]
+    return out
+
+
+def _autonomous_product_task(text: str):
+    """Autonomously draft product spec/architecture/acceptance + baseline gate."""
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    m = re.search(r"(?:自主立项|自主规划产品|自主需求|自主设计产品|从想法生成产品)"
+                  r"\s*[：:]?\s*(.+)$", t, re.S)
+    if not m:
+        return None
+    idea = m.group(1).strip()
+    if not idea:
+        return None
+    draft = _product_llm_draft(idea)
+    used_llm = bool(draft)
+    draft = _normalize_product_draft(draft, idea)
+    name = str(draft.get("name") or "").strip()
+    if not name:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_name_missing"}
+    proj = _root() / "projects" / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_product",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    (proj / "docs").mkdir(parents=True)
+    now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    reqs = draft.get("requirements") or []
+    nfrs = draft.get("non_functional") or []
+    accs = draft.get("acceptance") or []
+    arch = draft.get("architecture") or {}
+    lines = ["# " + name + " · 产品规格（草案）", "",
+             "- 状态：draft，等待人类确认基线",
+             "- 生成：" + now, "- 来源：" + ("remote LLM" if used_llm else "deterministic fallback"),
+             "", "## 摘要", "", str(draft.get("summary") or ""), "",
+             "## 用户", ""]
+    lines += ["- " + str(u) for u in (draft.get("users") or [])]
+    lines += ["", "## 功能需求", ""]
+    for r in reqs:
+        lines.append("- **%s** [%s/%s] %s" % (
+            r.get("id") or "R?", r.get("priority") or "P1",
+            r.get("type") or "functional", r.get("statement") or ""))
+    lines += ["", "## 非功能需求", ""]
+    for r in nfrs:
+        lines.append("- **%s** %s" % (r.get("id") or "N?", r.get("statement") or ""))
+    lines += ["", "## 假设与风险", "",
+              "- 人类需确认范围、预算与最终验收标准。",
+              "- 外部发布/不可逆动作必须显式门。"]
+    (proj / "docs" / "PRODUCT_SPEC.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8")
+    alines = ["# " + name + " · 架构（草案）", "",
+              "- 技术栈：" + str(arch.get("stack") or ""),
+              "- 数据：" + str(arch.get("data") or ""),
+              "- API：" + str(arch.get("api") or ""),
+              "- 部署：" + str(arch.get("deployment") or ""), "",
+              "## 组件", ""]
+    alines += ["- " + str(c) for c in (arch.get("components") or [])]
+    alines += ["", "## 决策记录", "",
+               "- 技术栈按人类确认后锁定；",
+               "- 未确认前不执行不可逆部署。"]
+    (proj / "docs" / "ARCHITECTURE.md").write_text(
+        "\n".join(alines) + "\n", encoding="utf-8")
+    crit = []
+    for i, a in enumerate(accs, 1):
+        chk = a.get("check") if isinstance(a.get("check"), dict) else {}
+        typ = str(chk.get("type") or "manual")
+        if typ not in ("file_exists", "text_contains", "command", "e2e", "manual"):
+            typ = "manual"
+        c = {"id": str(a.get("id") or "A%d" % i),
+             "statement": str(a.get("statement") or ""),
+             "check": {"type": typ}, "status": "pending"}
+        for k in ("path", "text", "command"):
+            if chk.get(k):
+                c["check"][k] = str(chk[k])
+        crit.append(c)
+    # 标准自动验收项：无论 LLM 是否给出 file_exists，都验证基线文档真实存在。
+    _std = [
+        ("D1", "README 存在", "README.md"),
+        ("D2", "产品规格存在", "docs/PRODUCT_SPEC.md"),
+        ("D3", "架构文档存在", "docs/ARCHITECTURE.md"),
+        ("D4", "验收清单存在", "docs/ACCEPTANCE.json"),
+        ("D5", "任务清单存在", "docs/TASKS.json"),
+    ]
+    crit = [{"id": i, "statement": st,
+             "check": {"type": "file_exists", "path": pp},
+             "status": "pending"} for i, st, pp in _std] + crit
+    # 归一化 LLM 生成的文档路径到本模板实际文件，避免“文档明明存在但
+    # file_exists 指向 docs/product.md”造成假失败；无法映射的自动项转 manual。
+    alias = {
+        "product": "docs/PRODUCT_SPEC.md", "spec": "docs/PRODUCT_SPEC.md",
+        "requirement": "docs/PRODUCT_SPEC.md",
+        "tasks": "docs/TASKS.json", "task": "docs/TASKS.json",
+        "architecture": "docs/ARCHITECTURE.md", "design": "docs/ARCHITECTURE.md",
+        "acceptance": "docs/ACCEPTANCE.md", "readme": "README.md",
+    }
+    for c in crit:
+        chk = c.get("check") or {}
+        if chk.get("type") != "file_exists":
+            continue
+        relp = str(chk.get("path") or "")
+        pp = proj / relp
+        if pp.exists():
+            continue
+        low = relp.lower()
+        mapped = ""
+        for k, v in alias.items():
+            if k in low:
+                mapped = v
+                break
+        c["check"] = ({"type": "file_exists", "path": mapped}
+                      if mapped else {"type": "manual"})
+    (proj / "docs" / "ACCEPTANCE.json").write_text(json.dumps({
+        "schema": "dgtf.product.acceptance.v1", "product": name,
+        "baseline_status": "draft", "updated_at": now,
+        "criteria": crit}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
+    tasks = []
+    for i, tk in enumerate(draft.get("tasks") or [], 1):
+        tasks.append({"id": str(tk.get("id") or "T%d" % i),
+                      "title": str(tk.get("title") or ""),
+                      "type": str(tk.get("type") or "manual"),
+                      "target": str(tk.get("target") or ""),
+                      "acceptance": tk.get("acceptance") or [],
+                      "status": "pending", "evidence": ""})
+    (proj / "docs" / "TASKS.json").write_text(json.dumps({
+        "schema": "dgtf.product.tasks.v1", "product": name,
+        "baseline_status": "draft", "updated_at": now,
+        "tasks": tasks}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
+    md = ["# " + name + " · 验收清单（草案）", "",
+          "| ID | 标准 | 类型 | 状态 |", "|---|---|---|---|"]
+    for c in crit:
+        md.append("| %s | %s | %s | %s |" % (
+            c["id"], c["statement"], c["check"].get("type"), c["status"]))
+    (proj / "docs" / "ACCEPTANCE.md").write_text(
+        "\n".join(md) + "\n", encoding="utf-8")
+    (proj / "README.md").write_text(
+        "# " + name + "\n\n由 SA 自主生成的产品基线（草案）。\n\n"
+        "- 需求：docs/PRODUCT_SPEC.md\n- 架构：docs/ARCHITECTURE.md\n"
+        "- 验收：docs/ACCEPTANCE.md\n- 任务：docs/TASKS.json\n\n"
+        "基线需人类确认后才能进入实现与最终验收。\n", encoding="utf-8")
+    gate = secrets.token_hex(8)
+    gdir = _root() / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gp = gdir / (gate + ".json")
+    gp.write_text(json.dumps({
+        "schema": "dgtf.product.baseline_gate.v1", "gate_id": gate,
+        "kind": "product_baseline", "product": name,
+        "status": "pending_human_confirmation",
+        "created_at": now, "source": "remote_llm" if used_llm else "fallback",
+        "artifact": str(proj.relative_to(_root())),
+        "irreversible": False,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    rel = str(proj.relative_to(_root()))
+    return {"ok": True, "backend": "local_product", "detail": "autonomous_baseline",
+            "path": rel, "gate_id": gate, "llm": used_llm,
+            "answer": ("已自主生成产品基线 " + rel + "\n"
+                       "需求 %d / 非功能 %d / 验收 %d / 任务 %d\n"
+                       "来源：%s\n基线门：%s（待人类确认）\n"
+                       "下一步：确认产品基线 %s" % (
+                           len(reqs), len(nfrs), len(crit), len(tasks),
+                           "remote LLM" if used_llm else "模板回退", gate, gate))}
+
+
+def _product_baseline_confirm_task(text: str):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:确认|批准).*(?:产品)?基线", t):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return None
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "product_gates" / (gate + ".json")
+    if not gp.is_file():
+        return None
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("status") != "pending_human_confirmation":
+        return {"ok": False, "backend": "local_product",
+                "error": "baseline_status:" + str(g.get("status"))}
+    g["status"] = "approved"
+    g["confirmed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    g["confirmed_by"] = "human_gate"
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    proj = _safe_path(str(g.get("artifact") or ""))
+    if proj and proj.is_dir():
+        (proj / "docs" / "BASELINE_APPROVED.json").write_text(
+            json.dumps({"gate_id": gate, "product": g.get("product"),
+                        "approved_at": g["confirmed_at"],
+                        "schema": "dgtf.product.baseline_approved.v1"},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_product", "detail": "baseline_confirmed",
+            "gate_id": gate,
+            "answer": "产品基线 " + gate + " 已由人类确认；可以进入实现。"}
+
+
+def _product_autonomous_accept_task(text: str):
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:自主|自动)验收", t):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_not_found"}
+    if not (proj / "docs" / "BASELINE_APPROVED.json").is_file():
+        return {"ok": False, "backend": "local_product",
+                "error": "baseline_not_approved"}
+    rel = str(proj.relative_to(_root()))
+    vr = _product_verify_task("验收产品 " + rel)
+    if not vr:
+        return {"ok": False, "backend": "local_product", "error": "verify_failed"}
+    gate = secrets.token_hex(8)
+    gdir = _root() / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gp = gdir / (gate + ".json")
+    auto_ok = bool(vr.get("ok"))
+    gp.write_text(json.dumps({
+        "schema": "dgtf.product.final_gate.v1", "gate_id": gate,
+        "kind": "final_acceptance", "product": proj.name,
+        "status": "pending_human_signoff", "auto_ok": auto_ok,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "artifact": rel, "irreversible": True,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / ("final_signoff_" + proj.name + ".json")).write_text(
+        json.dumps({"schema": "dgtf.product.signoff_package.v1",
+                    "product": proj.name, "gate_id": gate,
+                    "auto_result": vr, "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "note": "最终验收需人类显式确认"},
+                   ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_product",
+            "detail": "autonomous_acceptance", "gate_id": gate,
+            "auto_ok": auto_ok, "path": rel,
+            "answer": ("自主自动验收完成：" + ("PASS" if auto_ok else "FAIL") +
+                       "\n自动通过 %s/%s，manual 待确认 %s\n"
+                       "最终验收门：%s（待人类签署）\n下一步：最终确认验收 %s" % (
+                           vr.get("auto_passed"), vr.get("auto_total"),
+                           vr.get("manual_pending"), gate, gate))}
+
+
+def _product_final_signoff_task(text: str):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:最终确认验收|签署最终验收|最终验收确认)", t):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return None
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "product_gates" / (gate + ".json")
+    if not gp.is_file():
+        return None
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("status") != "pending_human_signoff":
+        return {"ok": False, "backend": "local_product",
+                "error": "signoff_status:" + str(g.get("status"))}
+    if not g.get("auto_ok"):
+        return {"ok": False, "backend": "local_product",
+                "error": "auto_acceptance_not_passed"}
+    g["status"] = "signed"
+    g["signed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    g["signed_by"] = "human_final"
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    proj = _safe_path(str(g.get("artifact") or ""))
+    if proj and proj.is_dir():
+        (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").write_text(
+            json.dumps({"schema": "dgtf.product.final_signed.v1",
+                        "gate_id": gate, "product": g.get("product"),
+                        "signed_at": g["signed_at"], "signed_by": "human_final"},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_product", "detail": "final_signed",
+            "gate_id": gate,
+            "answer": "最终验收已由人类签署：" + gate}

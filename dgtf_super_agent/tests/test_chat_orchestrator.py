@@ -925,3 +925,30 @@ def test_vite_scaffold_files(tmp_path, monkeypatch):
                "src/main.jsx", "src/App.jsx", "pnpm-workspace.yaml"):
         assert (p / fn).is_file(), fn
     assert "HMR_VERSION" in (p / "src" / "App.jsx").read_text(encoding="utf-8")
+
+def test_autonomous_product_baseline_and_signoff(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    shutil.rmtree(tmp_path / "projects" / "ledger-x", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个记账网页，产品名：ledger-x")
+    assert a and a.get("ok") and a.get("detail") == "autonomous_baseline"
+    gate = a.get("gate_id")
+    assert gate and len(gate) == 16
+    proj = tmp_path / "projects" / "ledger-x"
+    for fn in ("docs/PRODUCT_SPEC.md", "docs/ARCHITECTURE.md",
+               "docs/ACCEPTANCE.json", "docs/TASKS.json"):
+        assert (proj / fn).is_file(), fn
+    before = co.try_local_task("自主验收 projects/ledger-x")
+    assert before and not before.get("ok")
+    assert before.get("error") == "baseline_not_approved"
+    c = co.try_local_task("确认产品基线 " + gate)
+    assert c and c.get("ok") and c.get("detail") == "baseline_confirmed"
+    v = co.try_local_task("自主验收 projects/ledger-x")
+    assert v and v.get("ok") and v.get("detail") == "autonomous_acceptance"
+    assert v.get("auto_ok") is True
+    fg = v.get("gate_id")
+    s = co.try_local_task("最终确认验收 " + fg)
+    assert s and s.get("ok") and s.get("detail") == "final_signed"
+    assert (proj / "docs/FINAL_ACCEPTANCE_SIGNED.json").is_file()
