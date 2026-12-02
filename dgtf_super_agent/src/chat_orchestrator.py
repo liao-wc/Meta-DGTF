@@ -9289,6 +9289,7 @@ def _agent_loop_task(text, session_id=""):
     return {"ok": bool(r.get("ok")), "backend": "local_agent",
             "detail": "tool_loop", "steps": r.get("steps") or [],
             "step_count": r.get("step_count"),
+            "answer_short": r.get("answer_short") or "",
             "answer": str(r.get("answer") or r.get("error") or "")[:8000]}
 
 def _agent_sessions_task(text):
@@ -9367,6 +9368,7 @@ def _routing_stats_task(text):
         return None
     db = _root() / "dgtf_memory" / "agent_console" / "sessions_unified.sqlite3"
     counts = {}
+    status_counts = {}
     total = 0
     try:
         con = sqlite3.connect(str(db))
@@ -9378,7 +9380,9 @@ def _routing_stats_task(text):
             try:
                 for e in json.loads(h or "[]"):
                     ex = str(e.get("executor") or "unknown")
+                    stt = str(e.get("status") or "unknown")
                     counts[ex] = counts.get(ex, 0) + 1
+                    status_counts[stt] = status_counts.get(stt, 0) + 1
                     total += 1
             except Exception:
                 pass
@@ -9390,6 +9394,7 @@ def _routing_stats_task(text):
     return {"ok": True, "backend": "local_stats",
             "detail": "routing_stats", "window_days": 7,
             "total": total, "counts": counts, "pct": pct,
+            "status_counts": status_counts,
             "answer": ("近 7 天路由统计：总计 %d\n" % total +
                        "\n".join("- %s: %d (%.1f%%)" % (k, v, pct[k])
                                  for k, v in sorted(counts.items(),

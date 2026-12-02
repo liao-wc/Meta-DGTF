@@ -271,6 +271,25 @@ def _llm(messages):
     return {"_error": "%s: %s" % (type(last).__name__, str(last)[:200])}
 
 
+
+
+def _short_answer(question, answer):
+    text = str(answer or "").strip()
+    if not text:
+        return ""
+    factual = bool(re.search(
+        r"(?i)(who|when|what|which|where|how many|how much|capital|born|died|"
+        r"date|year|name|谁|哪|何时|多少|几|什么|哪里|何时|哪年|哪国)", question))
+    if not factual:
+        return ""
+    first = text.splitlines()[0].strip()
+    first = re.sub(r"(?i)^(the answer is|answer[:：]|答案是)[:：\s]*", "", first)
+    if len(first) > 180:
+        parts = re.split(r"(?<=[.!?。])\s+", text)
+        first = (parts[0] if parts else text[:180]).strip()
+    return first[:240]
+
+
 def list_sessions(limit=10):
     rows = []
     try:
@@ -365,6 +384,7 @@ def run(question, max_steps=5, session_id="", task_id=""):
                            "done", session_id, _ans)
             return {"ok": True, "adapter": "tool_loop",
                     "answer": _ans,
+                    "answer_short": _short_answer(question, _ans),
                     "steps": obs, "step_count": step + 1}
         name = str(action.get("tool") or "")
         args = action.get("args") or {}
