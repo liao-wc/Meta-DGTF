@@ -1,0 +1,64 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:52:47",
+ "repo": "psf/requests v2.32.3",
+ "n": 5,
+ "pass": 5,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 7,
+   "elapsed_s": 30.6,
+   "answer": "三文件特性已实现，目标测试 test_multifile_new.py 的 3 条断言全部通过（在 10 passed 中）。\n\n改动：\n1. 新建 `src/requests/slug.py`：`slugify(text)` — 转小写、空白转连字符、去首尾连字符。\n2. `src/requests/utils.py` 末尾追加 `build_url_slug(base, text)`，内部调用 `slugify` 拼接。\n3. `src/requests/api.py` 末尾追加 `slug_url(url)`，用 `rpartition('/')` 取最后一段并 slug 化。\n\n说明：run_tests 工具不支持指定单个测试文件，跑的是整个 repo_multifile_new 目录，因此额外收集到了仓库自带的 doctest。其中 `requests.utils.from_ke"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 25.9,
+   "answer": "重命名已完成，目标测试 `test_multifile_rename.py` 通过（其 3 条断言全部通过）。\n\n改动：\n1. `src/requests/urlutil.py`：`def normalize_name(text)` → `def slug_name(text)`。\n2. `src/requests/utils.py`：`from .urlutil import normalize_name` → `slug_name`，调用 `normalize_name(value)` → `slug_name(value)`。\n3. `src/requests/api.py`：同样更新 import 与调用。\n\n测试结果：在 `repo_multifile_rename` 下运行 pytest，共 10 passed、1 failed。唯一失败项是 `utils.py` 中既有的 d"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 22.4,
+   "answer": "四文件特性已完成并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/tokenize.py`：`split_tokens(text)` 按逗号/空白分割、转小写、去空项。\n2. `src/requests/utils.py`：新增 `normalize_tokens(text)`，用 `split_tokens` 以逗号拼接。\n3. `src/requests/api.py`：新增 `token_count(text)`，返回 token 数。\n4. `src/requests/compat.py`：新增 `is_tokenized(text)`，含逗号返回 True。\n\n运行 `dgtf_memory/evals/work/test_multifile_four.py` 结果：1 passed。"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 12,
+   "elapsed_s": 26.5,
+   "answer": "已修复并验证通过。\n\n改动：`repo_multifile_bugfix/src/requests/urlutil.py` 中的 `join_parts` 由 `str(a).strip() + str(b).strip()` 改为 `str(a).strip() + \"/\" + str(b).strip()`，确保两部分之间带 '/' 分隔符。\n\n调用检查：`src/requests/utils.py` 的 `path_join` 与 `src/requests/api.py` 的 `url_join` 均直接 `return join_parts(a, b)`，复用同一实现，无需额外改动，调用仍正确。\n\n测试：运行 `dgtf_memory/evals/work/test_multifile_bugfix.py`，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 46.1,
+   "answer": "max_steps"
+  }
+ ]
+}

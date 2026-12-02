@@ -720,8 +720,10 @@ def _safe_work_path(path, must_exist=False):
         root = WORK_ROOT.resolve()
         if not str(p).startswith(str(root) + "\\") and p != root:
             return None
-        if any(x in str(p).lower() for x in (".env", "token", "secret",
-                                              "key")):
+        _name = p.name.lower()
+        if (_name.startswith(".env") or "secret" in _name or
+                _name.endswith((".key", ".pem", ".pfx")) or
+                _name in (".access_token", "token", "credentials")):
             return None
         if must_exist and not p.exists():
             return None
