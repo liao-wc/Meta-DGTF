@@ -52,7 +52,8 @@ def main():
                      "n": d.get("total"), "k": d.get("pass"),
                      "pct": d.get("score"), "ci95": wilson(
                          int(d.get("pass") or 0), int(d.get("total") or 0))})
-    rb = latest("refactor_batch_*.json")
+    _cands = list(REP.glob("refactor_batch*.json"))
+    rb = max(_cands, key=lambda x: x.stat().st_mtime) if _cands else None
     if rb:
         d1 = json.loads(rb.read_text(encoding="utf-8"))
         rows.append({"name": "internal_refactor_batch", "file": rb.name,

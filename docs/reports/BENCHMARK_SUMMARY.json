@@ -14,12 +14,12 @@
   },
   {
    "name": "internal_refactor_batch",
-   "file": "refactor_batch_20261203_043752.json",
-   "n": 3,
-   "k": 3,
+   "file": "refactor_batch10_20261203_044231.json",
+   "n": 10,
+   "k": 10,
    "pct": 100.0,
    "ci95": [
-    43.8,
+    72.2,
     100.0
    ]
   },

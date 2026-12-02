@@ -1,0 +1,108 @@
+{
+ "schema": "dgtf.refactor_batch10.v1",
+ "ts": "2026-12-03T04:42:31",
+ "n": 10,
+ "pass": 10,
+ "rows": [
+  {
+   "case": "m1",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 10.1,
+   "answer": "已完成：move_function 将 mul 从 dgtf_memory/evals/work/batch10_m1/a.py 移动到 b.py（并 re-export），随后运行目标测试 dgtf_memory/evals/work/test_batch10_m1.py，结果 1 passed（returncode 0，仅一条无关的 pytest 弃用警告）。"
+  },
+  {
+   "case": "m2",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 8.6,
+   "answer": "已完成：将 add 函数从 dgtf_memory/evals/work/batch10_m2/a.py 移动到 b.py 并 re-export，随后运行目标测试 dgtf_memory/evals/work/test_batch10_m2.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "m3",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.6,
+   "answer": "已完成：将 square 从 dgtf_memory/evals/work/batch10_m3/a.py 移动到 b.py（并 re-export），随后运行目标测试 dgtf_memory/evals/work/test_batch10_m3.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "r1",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 6.8,
+   "answer": "已完成：在 dgtf_memory/evals/work/batch10_r1/calc.py 中精确替换 1 处（a - b → a + b），随后运行目标测试 dgtf_memory/evals/work/test_batch10_r1.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "r2",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.6,
+   "answer": "已完成：在 dgtf_memory/evals/work/batch10_r2/calc.py 中将 `a / b` 精确替换为 `a * b`（1 处替换成功）。随后运行目标测试 dgtf_memory/evals/work/test_batch10_r2.py，结果 1 passed（returncode 0），测试通过。"
+  },
+  {
+   "case": "r3",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.8,
+   "answer": "已完成：在 dgtf_memory/evals/work/batch10_r3/calc.py 中将 `a + 1` 精确替换为 `a + 2`（命中并替换 1 处）。随后运行目标测试 dgtf_memory/evals/work/test_batch10_r3.py，结果 1 passed（returncode 0），仅有一条与本次改动无关的 pytest 弃用警告。"
+  },
+  {
+   "case": "a1",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.0,
+   "answer": "已在 dgtf_memory/evals/work/batch10_a1/calc.py 末尾追加 mul(a, b) 返回 a * b，并运行目标测试 dgtf_memory/evals/work/test_batch10_a1.py：1 passed（仅有一条无关的 pytest 弃用警告）。"
+  },
+  {
+   "case": "a2",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 6.6,
+   "answer": "已在 dgtf_memory/evals/work/batch10_a2/calc.py 末尾追加 div(a, b)（返回 a // b），并运行目标测试 dgtf_memory/evals/work/test_batch10_a2.py：1 passed（returncode 0），测试通过。"
+  },
+  {
+   "case": "a3",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.4,
+   "answer": "已在 dgtf_memory/evals/work/batch10_a3/calc.py 末尾追加 maxx(a, b)（返回 max(a, b)），并运行目标测试 dgtf_memory/evals/work/test_batch10_a3.py：1 passed（returncode 0）。"
+  },
+  {
+   "case": "a4",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.1,
+   "answer": "已在 dgtf_memory/evals/work/batch10_a4/calc.py 末尾追加 double(a, b) 函数（返回 a * 2），并运行目标测试 dgtf_memory/evals/work/test_batch10_a4.py，结果 1 passed（returncode 0）。"
+  }
+ ]
+}
