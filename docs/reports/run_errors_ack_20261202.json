@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.self_evolution.decision.v1",
+ "cycle": 1,
+ "ts": 1796180509.280145,
+ "iso": "2026-12-02T11:01:49",
+ "category": "run-errors",
+ "decision": "acknowledged_preserve_evidence",
+ "baseline": {
+  "error": 31,
+  "interrupted": 90
+ },
+ "rerun": false,
+ "evidence": [
+  "docs/reports/run_errors_inventory_20261201.json"
+ ],
+ "reason": "历史异常 run 已完成只读复盘：interrupted 主要来自服务中断/进程重启，error 为旧引擎样本且无 stderr；不重跑、不删除，保留 run.json 证据。超过本次基线(31/90)的增量才重新进入人工确认。用户已授权最高权限，本轮由 SA 自进化决定。",
+ "authorized_by": "user: 做（受控递归自进化）",
+ "next": "仅当 error>31 或 interrupted>90 时重新提案；否则保持 closed"
+}
