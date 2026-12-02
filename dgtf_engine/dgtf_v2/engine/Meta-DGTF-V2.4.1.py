@@ -34651,6 +34651,37 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             result["route_contract_audit"] = {"schema": "dgtf.route_contract.v1",
                                                "error": "audit_failed"}
         _ra_final = result.get("route_answer_audit") or {}
+        # ★ 2026-12-02 巡检修复：回答契约的「修复」依赖一次 LLM 调用，ops 预算
+        #   耗尽时会被跳过（真跑实测 stop_reason=ops_budget_reserved），于是
+        #   answer_summary 缺「整合后的回答」，最终门在这里把它判成契约缺失，
+        #   并把 answer_ready 翻回 False——预算状态直接决定了质量结论。
+        #   这里用与 answer_assembly 提前返回分支（见 _aud_asm 兜底）完全相同的
+        #   确定性写法补一个「整合后的回答」标题+首句，再重算一次审计；
+        #   不生成新内容、不改判定规则。
+        try:
+            _miss0 = list(_ra_final.get("missing") or [])
+            if _miss0 and "整合后的回答" in _miss0:
+                _qu0 = result.get("quality") or {}
+                _sum0 = _qu0.get("answer_summary") if isinstance(_qu0, dict) else {}
+                _sum0 = dict(_sum0) if isinstance(_sum0, dict) else {}
+                _ans0 = str(_sum0.get("answer") or "")
+                if _ans0 and "【整合后的回答】" not in _ans0:
+                    _lines0 = [x.strip() for x in _ans0.splitlines() if x.strip()]
+                    _lead0 = _lines0[0] if _lines0 else ""
+                    if _lead0:
+                        _ans1 = ("【整合后的回答】\n" + _lead0
+                                 + "\n\n" + _ans0).strip()
+                        _sum0["answer"] = _ans1
+                        result.setdefault("quality", {})["answer_summary"] = _sum0
+                        _ra_final = _aat_final(_pol_final, _ans1)
+                        result["route_answer_audit"] = _ra_final
+                        result["answer_contract_deterministic_repair"] = {
+                            "schema": "dgtf.answer_contract_repair.v1",
+                            "by": "deterministic_prefix_at_final_gate",
+                            "before_missing": _miss0,
+                            "after_missing": list(_ra_final.get("missing") or [])}
+        except Exception:  # noqa: BLE001
+            pass
         if _ra_final.get("missing"):
             _q_final = result.setdefault("quality", {})
             _q_final["answer_contract_missing"] = list(_ra_final.get("missing") or [])

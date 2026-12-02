@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """App 8765 外部守护：只在服务不可达且端口空闲时拉起，不占用端口。"""
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -12,6 +13,43 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# ★ 2026-12-02：「守护加载的是旧代码」是真实事故（12-01 加进守护的语法预检，
+#   运行中的旧进程从未加载，两天里仍照常拉起出错的 server.py）。
+#   这里在启动时把「本进程加载到的脚本指纹」落盘，配合
+#   scripts/check_supervisor_fresh.py 进 fast_gate，能直接判出「跑了旧代码」。
+SUPERVISOR_FILE = Path(__file__).resolve()
+BUILD_FILE = ROOT / "dgtf_memory" / "app_supervisor_build.json"
+SYNTAX_MARK = ROOT / "dgtf_memory" / "server_syntax_error.json"
+_STARTED_AT = time.time()
+
+
+def _build_id(path=None) -> str:
+    try:
+        return hashlib.sha256(Path(path or SUPERVISOR_FILE).read_bytes()).hexdigest()[:12]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+_RUNNING_BUILD = _build_id()
+
+
+def _publish_build():
+    """把「运行中的守护指纹」写盘，供门禁判断是否加载了最新实现。"""
+    rec = {"pid": os.getpid(),
+           "started_at": _STARTED_AT,
+           "started_at_iso": time.strftime("%Y-%m-%dT%H:%M:%S",
+                                          time.localtime(_STARTED_AT)),
+           "build": _RUNNING_BUILD,
+           "file": SUPERVISOR_FILE.relative_to(ROOT).as_posix(),
+           "ts": time.time()}
+    try:
+        BUILD_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = BUILD_FILE.with_name(BUILD_FILE.name + ".tmp")
+        tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(BUILD_FILE)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _token() -> str:
@@ -398,10 +436,26 @@ def tick():
     _ok, _err = _syntax_ok()
     if not _ok:
         _log("skip start: server.py 语法检查未通过（可能正在被编辑）：" + _err)
+        # 落一个可见标记：运维/巡检能立刻看到「App 起不来是因为源码正在被改」，
+        # 而不是把它当成服务故障反复排查。
+        try:
+            SYNTAX_MARK.write_text(json.dumps(
+                {"ts": time.time(),
+                 "ts_iso": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                 "error": _err,
+                 "file": "dgtf_app/server.py"}, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
         st["next_try_at"] = now + 60
         _state_save(st)
         return {"ok": False, "action": "none", "reason": "syntax_error",
                 "error": _err}
+    try:
+        if SYNTAX_MARK.exists():
+            SYNTAX_MARK.unlink()
+    except Exception:  # noqa: BLE001
+        pass
     pid = _start_app()
     _log("app down; started pid=" + str(pid))
     for _ in range(12):
@@ -435,8 +489,10 @@ def main():
             PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
         except Exception:
             pass
+    _publish_build()
     while True:
         try:
+            _publish_build()
             out = tick()
         except Exception as exc:  # noqa: BLE001
             out = {"ok": False, "error": str(exc)[:200]}

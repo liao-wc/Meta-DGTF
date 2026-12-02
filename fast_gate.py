@@ -376,6 +376,11 @@ def build_checks(engine=None) -> list:
         #   红了的修法就一句：python scripts/file_integrity_check.py
         ("file_integrity_fresh", [child_py(),
          str(ROOT / "scripts" / "file_integrity_check.py"), "--check-fresh"]),
+        # ★ 2026-12-02：「守护加载旧代码」是真实事故——12-01 加进 supervisor 的
+        #   语法预检因进程未重启而从未生效。该检查比对「运行中守护指纹」与磁盘
+        #   脚本 sha；无守护在跑时跳过（不判红），旧代码则在跑就判红并给出重启命令。
+        ("supervisor_fresh", [child_py(),
+         str(ROOT / "scripts" / "check_supervisor_fresh.py")]),
         # DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线 / 时间线
         ("sa_architecture_contract", [child_py(),
          str(ROOT / "scripts" / "test_sa_architecture_contract.py")]),
