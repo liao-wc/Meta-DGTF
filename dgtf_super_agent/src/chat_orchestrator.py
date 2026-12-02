@@ -317,6 +317,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ra = _research_answer_task(t)
+    if _ra is not None:
+        return _ra
     _tr = _tech_research_task(t)
     if _tr is not None:
         return _tr
@@ -699,6 +702,11 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:启动|运行|停止|关闭).*(?:dev\s*server|开发服务器)"
     r"|自主立项|自主规划产品|自主需求|自主设计产品|从想法生成产品"
     r"|确认产品基线|批准产品基线|自主验收|自动验收|最终确认验收|签署最终验收"
+    r"|研究回答|先检索再回答|检索后回答|深度调研回答"
+    r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
+    r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
+    r"|生态体检|生态图|生态闭环|ecosystem"
+    r"|产品迭代|确认迭代|批准迭代"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
 
@@ -6320,3 +6328,99 @@ def _ecosystem_task(text):
             "balance": b, "nodes": nodes,
             "evidence": "docs/ECOSYSTEM_GRAPH.json",
             "answer": "\n".join(lines)[:4000]}
+
+def _research_llm(question, items):
+    import json
+    from .llm import OpenAICompatibleClient
+    ev = "\n".join(
+        "- %s ★%s %s 许可证 %s 更新 %s：%s" % (
+            x.get("repo"), x.get("stars"), x.get("url"), x.get("license"),
+            x.get("pushed_at"), x.get("description"))
+        for x in items[:8])
+    prompt = (
+        "你是研究型技术顾问。先基于给出的 GitHub 候选和你的知识回答。\n"
+        "要求：\n"
+        "1) 区分事实与推断；2) 引用候选 URL；3) 给出选型/风险/下一步；\n"
+        "4) 不自动安装依赖；5) 中文简洁回答。\n\n"
+        "问题：" + str(question)[:1200] + "\n\n候选：\n" + ev)
+    llm = OpenAICompatibleClient(
+        base_url="https://api.deepseek.com/v1", model="deepseek-flash",
+        api_key_env="Super_Agent_API_KEY", timeout=90)
+    r = llm.chat([{"role": "user", "content": prompt}],
+                 temperature=0.2, max_tokens=1400,
+                 thinking="disabled", reasoning_effort="low")
+    return str(getattr(r, "content", "") or "").strip()
+
+
+def _research_query(question):
+    import re
+    q = str(question or "")
+    toks = re.findall(r"[A-Za-z][A-Za-z0-9.+#_-]{1,30}", q)
+    stop = {"what", "the", "best", "practices", "practice", "how", "why",
+            "is", "are", "in", "for", "and", "or", "with", "to",
+            "2025", "2026", "2027", "github", "open", "source"}
+    toks = [x for x in toks if x.lower() not in stop]
+    if toks:
+        return " ".join(toks[:5])
+    q = re.sub(r"(研究回答|先检索再回答|检索后回答|深度调研回答|最佳实践|如何|怎么|什么|为什么|趋势|前沿)", " ", q)
+    q = re.sub(r"[^\w\s.+#-]+", " ", q).strip()
+    return q[:80] or "developer tools"
+
+
+def _research_answer_task(text):
+    import re
+    t = str(text or "").strip()
+    m = re.search(r"^(?:研究回答|先检索再回答|检索后回答|深度调研回答)[：:\s]+(.+)$", t, re.S)
+    if m:
+        question = m.group(1).strip()[:1200]
+    elif re.search(r"前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势|tech\s*trend", t, re.I):
+        question = t[:1200]
+    else:
+        return None
+    r = {"ok": False, "query": "", "items": [], "error": "empty"}
+    items = []
+    for _q in (_research_query(question), question):
+        if not _q:
+            continue
+        r = _tech_search_github(_q, per_page=6)
+        if r.get("items"):
+            items = r.get("items") or []
+            break
+    lines = ["研究回答：" + question]
+    answer = ""
+    if items:
+        try:
+            answer = _research_llm(question, items)
+        except Exception as exc:
+            answer = ""
+            lines.append("（LLM 综合不可用：%s，以下为检索证据）" %
+                         type(exc).__name__)
+        if answer:
+            lines.append(answer)
+            lines.append("")
+            lines.append("参考：")
+            for x in items[:6]:
+                lines.append("- [%s](%s) ★%s %s" % (
+                    x.get("repo"), x.get("url"), x.get("stars"), x.get("license")))
+        else:
+            for x in items:
+                lines.append("- %s ★%s %s %s" % (
+                    x.get("repo"), x.get("stars"), x.get("url"), x.get("license")))
+    else:
+        lines.append("未检索到可靠候选：" + str(r.get("error") or "empty"))
+    try:
+        _td = _root() / "dgtf_memory" / "agent_traces"
+        _td.mkdir(parents=True, exist_ok=True)
+        import json as _tj
+        with (_td / "events.jsonl").open("a", encoding="utf-8") as _tf:
+            _tf.write(_tj.dumps({
+                "ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
+                "kind": "research_answer", "question": question[:300],
+                "items": len(items), "ok": bool(answer or items),
+            }, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return {"ok": bool(answer or items), "backend": "local_research",
+            "detail": "research_answer", "items": items,
+            "evidence": r.get("query"),
+            "answer": "\n".join(lines)[:5000]}
