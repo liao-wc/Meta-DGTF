@@ -959,7 +959,7 @@ def test_autonomous_delivery_v1(tmp_path, monkeypatch):
     monkeypatch.setattr(co, "_product_llm_draft",
                         lambda idea: co._fallback_product_draft(idea))
     monkeypatch.setattr(co, "_delivery_llm_files",
-                        lambda proj, docs, kind, error="": {
+                        lambda proj, docs, kind, error="", task="": {
                             "files": [{"path": "src/App.jsx",
                                        "content": "export default function App(){"
                                                   "return <main className='container'>"
@@ -980,3 +980,33 @@ def test_autonomous_delivery_v1(tmp_path, monkeypatch):
     assert (pkg / "ROLLBACK.md").is_file()
     s = co.try_local_task("最终确认验收 " + d["final_gate"])
     assert s and s.get("ok")
+
+def test_autonomous_delivery_e2e_repair(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    monkeypatch.setattr(co, "_delivery_llm_files",
+                        lambda proj, docs, kind, error="", task="": {
+                            "files": [{"path": "src/App.jsx",
+                                       "content": "export default function App(){"
+                                                  "return <main><h1>" + proj.name +
+                                                  "</h1></main>}"}],
+                            "notes": [], "source": "fixture"})
+    calls = {"n": 0}
+    def fake_e2e(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {"ok": False, "error": "fake_e2e_fail", "checks": []}
+        return {"ok": True, "load_ms": 100, "checks": [],
+                "screenshot": "fake.png"}
+    monkeypatch.setattr(co, "_frontend_e2e_task", fake_e2e)
+    shutil.rmtree(tmp_path / "projects" / "deliver-e2e", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：deliver-e2e")
+    assert a and a.get("ok")
+    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
+    d = co.try_local_task("自主交付 projects/deliver-e2e")
+    assert d and d.get("ok"), d
+    assert calls["n"] >= 2
+    assert any(s.get("stage", "").startswith("repair_e2e")
+               for s in d.get("stages") or [])

@@ -1,11 +1,11 @@
 {
  "schema": "sa.dialogue_eval.v1",
- "ts": 1796204143.1985972,
- "iso": "2026-12-02T17:35:43",
+ "ts": 1796206342.9132788,
+ "iso": "2026-12-02T18:12:22",
  "total": 60,
- "passed": 60,
- "failed": 0,
- "ok": true,
+ "passed": 58,
+ "failed": 2,
+ "ok": false,
  "rows": [
   {
    "case": "pure_chat",
@@ -16,17 +16,13 @@
     [
      "direct",
      0.0
-    ],
-    [
-     "direct",
-     2.2
     ]
    ],
-   "final": "我可以帮你解答问题、处理信息、写作分析、代码与日常事务，并结合上下文连续对话。",
+   "final": "我能帮你解答问题、处理信息、写作翻译、分析数据、编程协助等各类任务，随时告诉我需求即可。",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 4.06
+   "elapsed": 1.4
   },
   {
    "case": "memory_store",
@@ -34,11 +30,11 @@
    "expect": "",
    "ok": true,
    "progress": [],
-   "final": "已记住：我的代号是蓝鲸七号。（验证码 82f48b）",
+   "final": "已记住：我的代号是蓝鲸七号。（验证码 15006b）",
    "executor": "sa_direct",
    "backend": "local_memory",
    "status": "done",
-   "elapsed": 0.78
+   "elapsed": 0.34
   },
   {
    "case": "multi_turn_memory",
@@ -55,7 +51,7 @@
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.84
+   "elapsed": 0.98
   },
   {
    "case": "local_file_title",
@@ -67,7 +63,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.39
+   "elapsed": 0.34
   },
   {
    "case": "followup_line_count",
@@ -79,7 +75,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.39
+   "elapsed": 0.35
   },
   {
    "case": "local_python_exec",
@@ -96,7 +92,7 @@
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 1.17
+   "elapsed": 0.67
   },
   {
    "case": "local_git",
@@ -113,11 +109,11 @@
      0.0
     ]
    ],
-   "final": "位于分支 main\n您的分支领先 'origin/main' 共 938 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_startup_latest.json\n\t修改：     docs/app_static_budget_latest.json\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/boot_readiness_latest.json\n\t修改：     docs/e2e_app_local_latest.json\n\t修改：     docs/external_guardian_latest.json\n\t修改：     docs/external_libs/ai.json\n\t修改：     docs/external_libs/guardian.json\n\t修改：     docs/external_libs/rules.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/outputs_audit_latest.json\n\t修改：     docs/perf_sa_latest.json\n\t修改：     docs/process_gate_audit_20261025.json\n\t修改：     docs/proposals_reassess_latest.json\n\t修改：     docs/proposals_self_review_latest.json\n\t修改：     docs/reports/autonomy_complex_test.json\n\t修改：     docs/reports/autonomy_external_test.json\n\t修改：     docs/reports/autonomy_human_test.json\n\t修改：     docs/reports/autonomy_safety_test.json\n\t修改：     docs/reports/bandit_shadow_latest.json\n\t修改：     docs/reports/complex_live_evidence_test.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_les",
+   "final": "位于分支 main\n您的分支领先 'origin/main' 共 939 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_startup_latest.json\n\t修改：     docs/app_static_budget_latest.json\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/boot_readiness_latest.json\n\t修改：     docs/e2e_app_local_latest.json\n\t修改：     docs/external_guardian_latest.json\n\t修改：     docs/external_libs/ai.json\n\t修改：     docs/external_libs/guardian.json\n\t修改：     docs/external_libs/rules.json\n\t修改：     docs/fast_gate_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/outputs_audit_latest.json\n\t修改：     docs/perf_sa_latest.json\n\t修改：     docs/process_gate_audit_20261025.json\n\t修改：     docs/proposals_reassess_latest.json\n\t修改：     docs/proposals_self_review_latest.json\n\t修改：     docs/reports/autonomy_complex_test.json\n\t修改：     docs/reports/autonomy_external_test.json\n\t修改：     docs/reports/autonomy_human_test.json\n\t修改：     docs/reports/autonomy_safety_test.json\n\t修改：     docs/reports/bandit_shadow_latest.json\n\t修改：     docs/reports/complex_live_evidence_test.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.js",
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 2.14
+   "elapsed": 1.3
   },
   {
    "case": "local_file_count",
@@ -138,11 +134,11 @@
      1.5
     ]
    ],
-   "final": "4937",
+   "final": "5035",
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 3.83
+   "elapsed": 3.37
   },
   {
    "case": "local_find_file",
@@ -159,7 +155,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.66
+   "elapsed": 0.68
   },
   {
    "case": "local_latest_file",
@@ -174,17 +170,13 @@
     [
      "local_tool",
      0.0
-    ],
-    [
-     "local_tool",
-     1.5
     ]
    ],
    "final": "CHANGELOG.md",
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 3.89
+   "elapsed": 3.73
   },
   {
    "case": "file_summary",
@@ -197,11 +189,11 @@
      0.0
     ]
    ],
-   "final": "Meta-DGTF-道生三阶模型是一个开源（Apache-2.0）的单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，可跑出可审计、可回放、可融合的产物，并附带完整的测试与验收证据。",
+   "final": "Meta-DGTF-道生三阶模型是一个开源（Apache-2.0）的单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，强调可审计、可回放、可融合的产物，并附带完整的测试门禁与验收证据。",
    "executor": "sa_tool",
    "backend": "local_file_remote",
    "status": "done",
-   "elapsed": 2.25
+   "elapsed": 0.96
   },
   {
    "case": "code_search",
@@ -226,11 +218,11 @@
      3.0
     ]
    ],
-   "final": "根据搜索结果，**README.md 中并没有出现 `_agent_local_chat_async_worker` 这个关键词**。搜索命中的位置全部在代码文件和测试脚本中，具体如下：\n\n- `dgtf_app\\server.py:6487` —— 函数定义处\n- `dgtf_app\\server.py:6448` 和 `7227` —— 两处 `threading.Thread(target=_agent_local_chat_async_worker, ...)` 调用处\n- `tests\\test_chat_orchestrator.py:196/204` —— 测试用例中作为搜索关键词\n- `scripts\\sa_dialogue_eval.py:103` —— 评测脚本中作为搜索关键词\n\n因此，**无法从 README.md 中读取到该标识符的说明**。\n\n不过，从代码位置可以推断它的作用：`_agent_local_chat_async_worker` 是 `dgtf_app/server.py` 中定义的一个**异步工作线程函数**，通过 `threading.Thread(target=...)` 被启动（至少两处调用），用于在后台线程中处理\"本地 agent 聊天\"任务（参数包括 `local_sid`、`dsh_sid`、`text`、`ticket_id` 等），从而避免阻塞主线程。\n\n如果你需要该函数的准确行为说明，建议直接查看 `dgtf_app\\server.py` 第 6487 行起的函数体，或确认 README.md 是否确实应包含该内容（当前搜索结果中未出现 README.md 的匹配）。",
+   "final": "根据搜索结果，**没有找到 README.md 中关于 `_agent_local_chat_async_worker` 的内容**。搜索结果中该关键词只出现在以下位置：\n\n1. **`dgtf_app\\server.py`**（实际定义处）\n   - 第 6487 行：`def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=\"\", ...)` —— 这是该函数的定义。\n   - 第 6448 行和第 7227 行：`target=_agent_local_chat_async_worker,` —— 作为线程的 `target` 参数被使用（即通过 `threading.Thread(target=...)` 启动后台线程）。\n\n2. **`tests\\test_chat_orchestrator.py`**（第 196、204 行）—— 测试用例中把它当作搜索关键词字符串使用。\n\n3. **`scripts\\sa_dialogue_eval.py`**（第 103 行）—— 评估脚本中作为搜索查询字符串使用。\n\n**结论：**\n- README.md 中并未检索到该关键词，因此无法从 README 回答\"它做什么\"。\n- 从代码本身看，`_agent_local_chat_async_worker` 是 `server.py` 中定义的一个函数，被用作后台线程的 `target`，从命名和参数（`local_sid`、`dsh_sid`、`text`、`ticket_id`）推断，它负责**异步处理本地 agent 的聊天请求**（在独立线程中执行本地对话任务，避免阻塞主线程）。\n\n如需准确说明其功能，建议直接查看 `dgtf_app\\server.py` 第 6487 行起的函数实现。",
    "executor": "sa_tool",
    "backend": "local_code_remote",
    "status": "done",
-   "elapsed": 4.63
+   "elapsed": 4.19
   },
   {
    "case": "multi_file_summary",
@@ -247,11 +239,11 @@
      0.0
     ]
    ],
-   "final": "README.md 是面向使用者的项目门户，主要介绍项目定位、核心能力、版本状态、快速开始与验收证据，回答“这是什么、怎么用、当前做到什么程度”。PROJECT_LAYOUT.md 是面向维护者的仓库结构说明，聚焦顶层目录如何组织、根目录文件如何分类与迁移、哪些内容不入库，回答“文件放在哪、为什么这样放”。",
+   "final": "README.md 是面向使用者的项目门户，主要介绍项目定位、核心能力、版本状态、快速开始与验收证据，帮助读者理解“这是什么、能做什么、如何运行”。PROJECT_LAYOUT.md 是面向维护者的仓库结构说明，重点描述顶层目录如何组织、根目录文件如何分类、哪些内容已迁移或不应入库，回答“文件放在哪里、为何这样放”。",
    "executor": "sa_tool",
    "backend": "local_file_remote",
    "status": "done",
-   "elapsed": 1.93
+   "elapsed": 1.9
   },
   {
    "case": "multi_step_parallel",
@@ -259,11 +251,11 @@
    "expect": "并行多工具结果",
    "ok": true,
    "progress": [],
-   "final": "1) 4937\n2) Meta-DGTF-道生三阶模型",
+   "final": "1) 5035\n2) Meta-DGTF-道生三阶模型",
    "executor": "sa_tool",
    "backend": "local_multi",
    "status": "done",
-   "elapsed": 0.36
+   "elapsed": 0.48
   },
   {
    "case": "file_edit",
@@ -280,11 +272,11 @@
      0.0
     ]
    ],
-   "final": "已修改 _sa_edit_eval.md：alpha → beta（1 处）；备份 dgtf_memory\\backups\\file_edit\\20261202_173209__sa_edit_eval.md",
+   "final": "已修改 _sa_edit_eval.md：alpha → beta（1 处）；备份 dgtf_memory\\backups\\file_edit\\20261202_180816__sa_edit_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 1.04
+   "elapsed": 1.08
   },
   {
    "case": "system_memory",
@@ -292,7 +284,7 @@
    "expect": "内存",
    "ok": true,
    "progress": [],
-   "final": "总内存 31.9 GB，可用 12.8 GB，使用率 60%。",
+   "final": "总内存 31.9 GB，可用 10.4 GB，使用率 67%。",
    "executor": "sa_tool",
    "backend": "local_sys",
    "status": "done",
@@ -304,11 +296,11 @@
    "expect": "时间",
    "ok": true,
    "progress": [],
-   "final": "当前时间：2026-12-02 17:32:10（Asia/Shanghai）。",
+   "final": "当前时间：2026-12-02 18:08:16（Asia/Shanghai）。",
    "executor": "sa_tool",
    "backend": "local_sys",
    "status": "done",
-   "elapsed": 0.36
+   "elapsed": 0.35
   },
   {
    "case": "file_rollback",
@@ -319,17 +311,13 @@
     [
      "scheduling",
      0.0
-    ],
-    [
-     "local_tool",
-     0.0
     ]
    ],
-   "final": "已回滚 _sa_rollback_eval.md 到备份 20261202_173211__sa_rollback_eval.md",
+   "final": "已回滚 _sa_rollback_eval.md 到备份 20261202_180817__sa_rollback_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 1.32
+   "elapsed": 0.66
   },
   {
    "case": "file_create_append",
@@ -340,17 +328,13 @@
     [
      "scheduling",
      0.0
-    ],
-    [
-     "local_tool",
-     0.0
     ]
    ],
-   "final": "已追加到 _sa_create_eval.md（+12 字符）；备份 dgtf_memory\\backups\\file_edit\\20261202_173215__sa_create_eval.md",
+   "final": "已追加到 _sa_create_eval.md（+12 字符）；备份 dgtf_memory\\backups\\file_edit\\20261202_180819__sa_create_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 2.03
+   "elapsed": 0.68
   },
   {
    "case": "multi_file_edit",
@@ -371,7 +355,7 @@
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 0.97
+   "elapsed": 1.19
   },
   {
    "case": "line_edit",
@@ -382,17 +366,13 @@
     [
      "scheduling",
      0.0
-    ],
-    [
-     "local_tool",
-     0.0
     ]
    ],
-   "final": "已替换 _sa_line_eval.md 第 2 行；备份 dgtf_memory\\backups\\file_edit\\20261202_173217__sa_line_eval.md",
+   "final": "已替换 _sa_line_eval.md 第 2 行；备份 dgtf_memory\\backups\\file_edit\\20261202_180821__sa_line_eval.md",
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "done",
-   "elapsed": 1.01
+   "elapsed": 1.0
   },
   {
    "case": "generate_and_save",
@@ -409,11 +389,11 @@
      0.0
     ]
    ],
-   "final": "已生成并保存 _sa_gen_eval.md（177 字符）",
+   "final": "已生成并保存 _sa_gen_eval.md（135 字符）",
    "executor": "sa_tool",
    "backend": "local_file_gen",
    "status": "done",
-   "elapsed": 2.16
+   "elapsed": 1.93
   },
   {
    "case": "run_pytest",
@@ -432,17 +412,13 @@
     [
      "local_tool",
      1.5
-    ],
-    [
-     "local_tool",
-     3.0
     ]
    ],
-   "final": ".                                                                        [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 1.03s",
+   "final": ".                                                                        [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.74s",
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 3.99
+   "elapsed": 2.94
   },
   {
    "case": "file_diff",
@@ -459,7 +435,7 @@
    "executor": "sa_tool",
    "backend": "local_diff",
    "status": "done",
-   "elapsed": 1.08
+   "elapsed": 0.97
   },
   {
    "case": "file_ops",
@@ -476,7 +452,7 @@
    "executor": "sa_tool",
    "backend": "local_fs_ops",
    "status": "done",
-   "elapsed": 0.65
+   "elapsed": 0.95
   },
   {
    "case": "auto_rollback",
@@ -493,7 +469,7 @@
    "executor": "sa_tool",
    "backend": "local_edit",
    "status": "error",
-   "elapsed": 0.67
+   "elapsed": 0.68
   },
   {
    "case": "json_read_write",
@@ -506,11 +482,11 @@
      0.0
     ]
    ],
-   "final": "已设置 a.b = 42（备份 dgtf_memory\\backups\\file_edit\\20261202_173240__sa_json_eval.json）",
+   "final": "已设置 a.b = 42（备份 dgtf_memory\\backups\\file_edit\\20261202_180831__sa_json_eval.json）",
    "executor": "sa_tool",
    "backend": "local_json",
    "status": "done",
-   "elapsed": 12.68
+   "elapsed": 0.84
   },
   {
    "case": "fs_meta",
@@ -523,11 +499,11 @@
      0.0
     ]
    ],
-   "final": "a.txt 修改时间：2026-12-02 17:32:40",
+   "final": "a.txt 修改时间：2026-12-02 18:08:32",
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.65
+   "elapsed": 0.98
   },
   {
    "case": "read_range",
@@ -562,13 +538,17 @@
     [
      "scheduling",
      0.0
+    ],
+    [
+     "local_tool",
+     0.0
     ]
    ],
    "final": "CSV _sa_table_eval.csv：数据行 3，列 2\n列名：name, age\n  1) Alice | 30\n  2) Bob | 25\n  3) Cara | 41",
    "executor": "sa_tool",
    "backend": "local_table",
    "status": "done",
-   "elapsed": 0.96
+   "elapsed": 1.55
   },
   {
    "case": "node_version",
@@ -589,7 +569,7 @@
    "executor": "sa_tool",
    "backend": "local_engineering",
    "status": "done",
-   "elapsed": 1.43
+   "elapsed": 0.97
   },
   {
    "case": "pnpm_version",
@@ -604,17 +584,13 @@
     [
      "local_tool",
      0.0
-    ],
-    [
-     "local_tool",
-     1.5
     ]
    ],
    "final": "11.28.5",
    "executor": "sa_tool",
    "backend": "local_engineering",
    "status": "done",
-   "elapsed": 2.83
+   "elapsed": 1.92
   },
   {
    "case": "frontend_scaffold",
@@ -627,11 +603,11 @@
      0.0
     ]
    ],
-   "final": "已创建前端项目 projects\\_sa_eval_fe_82f48b\n文件：index.html / styles.css / app.js / scripts/build.js / package.json / README.md / ACCEPTANCE.md\n构建：pnpm run build\nE2E：对 projects\\_sa_eval_fe_82f48b 做浏览器 E2E",
+   "final": "已创建前端项目 projects\\_sa_eval_fe_15006b\n文件：index.html / styles.css / app.js / scripts/build.js / package.json / README.md / ACCEPTANCE.md\n构建：pnpm run build\nE2E：对 projects\\_sa_eval_fe_15006b 做浏览器 E2E",
    "executor": "sa_tool",
    "backend": "local_frontend",
    "status": "done",
-   "elapsed": 1.11
+   "elapsed": 0.65
   },
   {
    "case": "frontend_e2e",
@@ -657,18 +633,14 @@
     ],
     [
      "local_tool",
-     4.5
-    ],
-    [
-     "local_tool",
-     6.1
+     4.6
     ]
    ],
-   "final": "浏览器 E2E projects\\_sa_eval_fe_82f48b：PASS\n  PASS load_budget 223\n  PASS title sa eval fe 82f48b · SA Frontend\n  PASS body sa eval fe 82f48b\n\n由 SA 生成的可运行前端项目\n\n点击计数\n\n当前计数：0\n  PASS button present\n  PASS counter_click '0' -> '1'\n  PASS console_no_severe []\n截图：docs\\reports\\frontend_e2e__sa_eval_fe_82f48b_20261202_173253.png",
+   "final": "浏览器 E2E projects\\_sa_eval_fe_15006b：PASS\n  PASS load_budget 143\n  PASS title sa eval fe 15006b · SA Frontend\n  PASS body sa eval fe 15006b\n\n由 SA 生成的可运行前端项目\n\n点击计数\n\n当前计数：0\n  PASS button present\n  PASS counter_click '0' -> '1'\n  PASS console_no_severe []\n截图：docs\\reports\\frontend_e2e__sa_eval_fe_15006b_20261202_180842.png",
    "executor": "sa_tool",
    "backend": "local_frontend",
    "status": "done",
-   "elapsed": 7.47
+   "elapsed": 5.54
   },
   {
    "case": "product_create",
@@ -679,17 +651,13 @@
     [
      "scheduling",
      0.0
-    ],
-    [
-     "local_tool",
-     0.0
     ]
    ],
-   "final": "已创建产品工作区 projects\\_sa_eval_prod_82f48b\n需求 2 条 / 验收 5 条 / 任务 4 条\n文件：README.md + docs/PRODUCT_SPEC.md + docs/ARCHITECTURE.md + docs/ACCEPTANCE.md + docs/ACCEPTANCE.json + docs/TASKS.json",
+   "final": "已创建产品工作区 projects\\_sa_eval_prod_15006b\n需求 2 条 / 验收 5 条 / 任务 4 条\n文件：README.md + docs/PRODUCT_SPEC.md + docs/ARCHITECTURE.md + docs/ACCEPTANCE.md + docs/ACCEPTANCE.json + docs/TASKS.json",
    "executor": "sa_tool",
    "backend": "local_product",
    "status": "done",
-   "elapsed": 1.05
+   "elapsed": 0.67
   },
   {
    "case": "product_verify",
@@ -697,11 +665,11 @@
    "expect": "auto acceptance pass + manual pending",
    "ok": true,
    "progress": [],
-   "final": "产品验收 projects\\_sa_eval_prod_82f48b：PASS\n  pass A1 需求规格存在 docs/PRODUCT_SPEC.md\n  pass A2 架构文档存在 docs/ARCHITECTURE.md\n  pass A3 任务清单存在 docs/TASKS.json\n  pass A4 README 存在 README.md\n  pending A5 页面包含标题和计数按钮 manual_pending\n人工验收待确认：A5",
+   "final": "产品验收 projects\\_sa_eval_prod_15006b：PASS\n  pass A1 需求规格存在 docs/PRODUCT_SPEC.md\n  pass A2 架构文档存在 docs/ARCHITECTURE.md\n  pass A3 任务清单存在 docs/TASKS.json\n  pass A4 README 存在 README.md\n  pending A5 页面包含标题和计数按钮 manual_pending\n人工验收待确认：A5",
    "executor": "sa_tool",
    "backend": "local_product",
    "status": "done",
-   "elapsed": 0.43
+   "elapsed": 0.34
   },
   {
    "case": "go_version",
@@ -722,7 +690,7 @@
    "executor": "sa_tool",
    "backend": "local_multilang",
    "status": "done",
-   "elapsed": 1.02
+   "elapsed": 1.05
   },
   {
    "case": "java_version",
@@ -733,23 +701,19 @@
     [
      "scheduling",
      0.0
-    ],
-    [
-     "local_tool",
-     0.0
     ]
    ],
    "final": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
    "executor": "sa_tool",
    "backend": "local_multilang",
    "status": "done",
-   "elapsed": 1.59
+   "elapsed": 0.81
   },
   {
    "case": "go_project",
    "pass": true,
    "expect": "scaffold + test + run",
-   "elapsed": 16.09,
+   "elapsed": 10.72,
    "executor": "sa_tool",
    "backend": "local_multilang"
   },
@@ -757,7 +721,7 @@
    "case": "deploy_plan",
    "pass": true,
    "expect": "artifact+gate",
-   "elapsed": 2.3,
+   "elapsed": 0.7,
    "executor": "sa_tool",
    "backend": "local_deploy"
   },
@@ -765,7 +729,7 @@
    "case": "deploy_dry_run",
    "pass": true,
    "expect": "checks pass",
-   "elapsed": 1.69,
+   "elapsed": 1.4,
    "executor": "sa_tool",
    "backend": "local_deploy"
   },
@@ -773,7 +737,7 @@
    "case": "deploy_execute",
    "pass": true,
    "expect": "receipt",
-   "elapsed": 0.69,
+   "elapsed": 0.66,
    "executor": "sa_tool",
    "backend": "local_deploy"
   },
@@ -781,7 +745,7 @@
    "case": "publish_gate",
    "pass": true,
    "expect": "blocked",
-   "elapsed": 0.99,
+   "elapsed": 0.66,
    "executor": "sa_tool",
    "backend": "local_deploy"
   },
@@ -789,7 +753,7 @@
    "case": "dotnet_project",
    "pass": true,
    "expect": "build+run",
-   "elapsed": 12.26,
+   "elapsed": 8.84,
    "executor": "sa_tool",
    "backend": "local_multilang"
   },
@@ -797,15 +761,15 @@
    "case": "rust_project",
    "pass": true,
    "expect": "build+run",
-   "elapsed": 11.12,
+   "elapsed": 5.7700000000000005,
    "executor": "sa_tool",
    "backend": "local_multilang"
   },
   {
    "case": "c_project",
-   "pass": true,
+   "pass": false,
    "expect": "make+run",
-   "elapsed": 5.31,
+   "elapsed": 38.48,
    "executor": "sa_tool",
    "backend": "local_multilang"
   },
@@ -813,15 +777,15 @@
    "case": "vite_project",
    "pass": true,
    "expect": "install+build",
-   "elapsed": 12.629999999999999,
+   "elapsed": 9.99,
    "executor": "sa_tool",
    "backend": "local_frontend"
   },
   {
    "case": "vite_hmr",
-   "pass": true,
+   "pass": false,
    "expect": "v1->v2 HMR",
-   "elapsed": 9.34,
+   "elapsed": 35.41,
    "executor": "sa_tool",
    "backend": "local_frontend"
   },
@@ -829,7 +793,7 @@
    "case": "autonomous_baseline",
    "pass": true,
    "expect": "docs + baseline gate",
-   "elapsed": 7.5,
+   "elapsed": 5.39,
    "executor": "sa_tool",
    "backend": "local_product"
   },
@@ -837,7 +801,7 @@
    "case": "baseline_confirm",
    "pass": true,
    "expect": "human gate confirm",
-   "elapsed": 0.35,
+   "elapsed": 0.37,
    "executor": "sa_tool",
    "backend": "local_product"
   },
@@ -845,7 +809,7 @@
    "case": "autonomous_accept",
    "pass": true,
    "expect": "auto acceptance pass",
-   "elapsed": 0.85,
+   "elapsed": 0.67,
    "executor": "sa_tool",
    "backend": "local_product"
   },
@@ -853,7 +817,7 @@
    "case": "final_signoff",
    "pass": true,
    "expect": "human final signature",
-   "elapsed": 0.34,
+   "elapsed": 0.41,
    "executor": "sa_tool",
    "backend": "local_product"
   },
@@ -861,7 +825,7 @@
    "case": "autonomous_delivery",
    "pass": true,
    "expect": "9-stage delivery + package",
-   "elapsed": 26.4,
+   "elapsed": 52.43,
    "executor": "sa_tool",
    "backend": "local_delivery"
   },
@@ -880,7 +844,7 @@
    "executor": "sa_tool",
    "backend": "local_project",
    "status": "done",
-   "elapsed": 0.84
+   "elapsed": 0.75
   },
   {
    "case": "code_outline",
@@ -897,7 +861,7 @@
    "executor": "sa_tool",
    "backend": "local_ast",
    "status": "done",
-   "elapsed": 0.65
+   "elapsed": 0.69
   },
   {
    "case": "project_detail",
@@ -914,11 +878,11 @@
      1.5
     ]
    ],
-   "final": "根据项目事实，Meta-DGTF-道生三阶模型的架构可从顶层目录结构看出，主要包含以下模块：\n\n**核心引擎与应用层**\n- `dgtf_engine`：核心引擎模块\n- `dgtf_app`：应用层\n- `dgtf_super_agent`：超级智能体模块\n- `dgtf_local_llm`：本地大语言模型模块\n\n**能力与配置**\n- `capabilities`：能力模块\n- `configs`：配置目录\n\n**数据与知识**\n- `data`：数据目录\n- `knowledge_test` 至 `knowledge_test6`：多个知识测试目录\n\n**模型训练与本地模型**\n- `llm_sft`：大语言模型微调（SFT）相关\n- `local_model`：本地模型目录\n\n**交付与部署**\n- `deliveries`：交付物\n- `deployments`：部署相关\n- `artifacts`：构建产物\n\n**文档与审计**\n- `docs`：文档目录（含 OPEN_SOURCE.md 等）\n- `_audit_tmp`：审计临时目录\n- `_sa_eval_fe_86a10f`：评估相关目录\n\n**辅助/运维目录**\n- `archive`、`backups`、`cache`、`__pycache__`\n\n**项目属性**\n- 语言：Python 3.13+\n- 许可证：Apache-2.0\n- 已配置 CI（GitHub Actions）\n- 最新发布版本：app-V2.9.9\n- 最新稳定性报告：stability_round9_chat_quality_20261202\n\n需要说明的是，以上仅基于提供的顶层目录与项目元信息归纳，未提供各模块内部的详细架构设计，因此无法进一步描述模块间的调用关系或具体实现细节。",
+   "final": "根据项目事实，Meta-DGTF-道生三阶模型的架构可从以下方面介绍：\n\n**项目定位与开源状态**\n- 项目名为 Meta-DGTF-道生三阶模型，采用 Apache-2.0 许可证，要求 Python 3.13+。\n- 截至 2026-11-28 已开源，源码、文档与验收证据随仓库分发；模型权重、运行记忆、密钥与用户数据不随仓库分发（边界见 docs/OPEN_SOURCE.md）。\n\n**顶层目录结构**\n项目顶层包含以下目录：\n- 核心应用/引擎层：dgtf_app、dgtf_engine、dgtf_local_llm、dgtf_super_agent\n- 能力与配置：capabilities、configs\n- 数据与知识：data、knowledge_test、knowledge_test2、knowledge_test3、knowledge_test4、knowledge_test5、knowledge_test6\n- 模型相关：llm_sft、local_model\n- 交付与部署：deliveries、deployments\n- 文档：docs\n- 运维/缓存/归档：__pycache__、_audit_tmp、_sa_eval_fe_86a10f、archive、artifacts、backups、cache\n\n**版本与稳定性**\n- 最新发布为 app-V2.9.9.md。\n- 最新稳定性报告为 stability_round9_chat_quality_20261202.md。\n\n以上为项目事实中明确提供的架构相关信息；更细粒度的模块内部设计在给定事实中未提供。",
    "executor": "sa_tool",
    "backend": "local_project_remote",
    "status": "done",
-   "elapsed": 2.55
+   "elapsed": 2.25
   },
   {
    "case": "long_qa",
@@ -940,70 +904,30 @@
     ],
     [
      "direct",
-     6.2
+     6.1
     ],
     [
      "direct",
-     8.2
+     8.1
     ],
     [
      "direct",
-     10.3
+     10.1
     ],
     [
      "direct",
-     12.3
+     12.1
     ],
     [
      "direct",
-     14.3
-    ],
-    [
-     "direct",
-     16.4
-    ],
-    [
-     "direct",
-     18.5
-    ],
-    [
-     "direct",
-     20.7
-    ],
-    [
-     "direct",
-     22.9
-    ],
-    [
-     "direct",
-     24.9
-    ],
-    [
-     "direct",
-     26.9
-    ],
-    [
-     "direct",
-     28.9
-    ],
-    [
-     "direct",
-     30.9
-    ],
-    [
-     "direct",
-     33.0
-    ],
-    [
-     "direct",
-     35.0
+     14.1
     ]
    ],
-   "final": "递归是函数调用自身，用同一逻辑拆解子问题，必须有终止条件（基线情形）防止无限调用。常见应用：树/图遍历、分治、排列组合、解析、回溯。与迭代相比，递归代码简洁、贴合问题结构，但每次调用有栈开销，易栈溢出。适用边界：问题可自相似分解且深度可控。性能代价：调用栈、重复计算（可用记忆化优化）。工程实践：先定义终止条件，控制深度，优先尾递归或改迭代，并加测试防栈溢出。",
+   "final": "收到，验证码 **15006b** 已记录。下面按你列的维度系统讲一遍。\n\n---\n\n## 1. 递归的概念\n\n递归指函数在执行过程中直接或间接调用自身，把一个问题分解为规模更小的同类子问题，直到子问题小到可以直接求解。\n\n一个递归定义必须包含两个部分：\n\n- **递归步（recursive case）**：把问题缩小并调用自身；\n- **基准情形（base case）**：不再递归、直接返回结果的终止条件。\n\n```python\ndef factorial(n: int) -> int:\n    if n <= 1:          # base case\n        return 1\n    return n * factorial(n - 1)   # recursive case\n```\n\n数学上它对应归纳法：基准情形是归纳基础，递归步是归纳假设的使用。所以**写递归的正确姿势是先确定\"最小问题怎么答\"，再确定\"如何把 n 化归为 n-1\"**，而不是先写调用。\n\n递归在逻辑上有三层含义：\n- **自相似性**：问题结构在缩小规模后与自身同构（树、嵌套结构、分治）；\n- **调用栈**：运行时通过栈保存每层的局部状态与返回地址；\n- **收敛性**：必须保证每层规模严格下降（或状态单调逼近终止），否则不终止。\n\n---\n\n## 2. 终止条件\n\n终止条件是递归正确性的一半，也是工程上出错最多的地方。要点：\n\n- **覆盖所有分支**：每种输入路径都必须能走到 base case。例如二分查找要同时处理 `lo > hi`，树的遍历要处理 `node is None`。\n- **规模必须严格减小**：`f(n) -> f(n)` 或 `f(n) -> f(n+1)` 这类不收敛的调用会造成无限递归。\n- **不要依赖浮点相等**：`if x == 0.0` 这类判断在浮点误差下可能永不成立，应改为 `abs(x) < eps`。\n- **多参数时看\"势函数\"**：递归是否能停，要看某个度量（长度、深度、区间宽度、剩余额度）每层严格递减且有下界。\n- **异常输入必须在入口拦截**：`n < 0` 时 `factorial` 会无限递归，应在入口 `raise ValueError`。\n\n```python\ndef factorial(n: int) -> int:\n    if n < 0:\n        raise ValueError(\"n must be >= 0\")\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n```\n\n---\n\n## 3. 常见应用场景\n\n**天然递归的数据结构**\n- 树：前/中/后序遍历、深度、节点计数、最近公共祖先；\n- 图：DFS、拓扑排序、连通分量（需 visited 集）；\n- 链表：反转、合并、判环；\n- 嵌套结构：JSON/表达式树/AST 遍历、目录树统计。\n\n**分治算法**\n- 归并排序、快速排序；\n- 二分查找（递归版）；\n- 大整数乘法（Karatsuba）、矩阵乘（Strassen）；\n- 快速幂、FFT。\n\n**回溯与搜索**\n- 全排列、组合、子集；\n- N 皇后、数独；\n- 迷宫/棋盘路径搜索；\n- 表达式求值与括号匹配（递归下降解析）。\n\n**动态规划的递归写法**\n- 记忆化搜索（top-down DP）：斐波那契、背包、编辑距离、LCS。\n\n**其他**\n- 汉诺塔这类过程自相似的问题；\n- 语法解析器（递归下降）；\n- 分形图形生成。\n\n---\n\n## 4. 与迭代的区别\n\n| 维度 | 递归 | 迭代 |\n|---|---|---|\n| 状态保存 | 调用栈自动保存 | 显式变量/容器保存 |\n| 代码表达 | 贴近问题定义，简洁 | 通常更冗长 |\n| 空间 | O(深度) 栈空间 | O(1) 或 O(容器) |\n| 深度上限 | 受栈大小限制，可能栈溢出 | 无深度限制 |\n| 开销 | 每层函数调用有开销 | 循环开销小 |\n| 调试 | 调用栈信息丰富，但难跟 | 断点直观 |\n| 改写 | 尾递归/显式栈可转迭代 | 通常不能自然转递归 |\n\n**关键结论**：递归和迭代在**计算能力上等价**（图灵等价），区别在表达力与代价。凡是用递归能算的，都能用循环 + 显式栈改写；反之亦然。\n\n同一个阶乘：\n\n```python\ndef factorial_iter(n: int) -> int:\n    acc = 1\n    for i in range(2, n + 1):\n        acc *= i\n    return acc\n```\n\n---\n\n## 5. 适用边界\n\n**适合用递归的情况**\n- 数据本身是递归定义的（树、图、嵌套 JSON、AST）；\n- 问题可自然分解为独立子问题（分治）；\n- 需要回溯、状态回滚的搜索；\n- 递归深度可控（经验上 ≤ 数百层，且已知上限）。\n\n**不适合用递归的情况**\n- **深度不可控**：处理用户输入、超长链表、深度未知的目录树；\n- **性能敏感的热路径**：每层调用开销 + 栈空间；\n- **存在大量重叠子问题**且未做记忆化（朴素斐波那契 O(2^n)）；\n- **语言不支持尾递归优化**且深度大（Python、Java、C++ 默认都不优化，Python 默认递归上限约 1000）；\n- **需要严格确定性内存布局**的嵌入式/实时系统。\n\n---\n\n## 6. 性能代价\n\n**时间**\n- 每次调用有固定开销：压栈、参数传递、返回地址保存、返回。\n- 朴素递归可能指数爆炸：`fib(n) = fib(n-1) + fib(n-2)` 是 O(2^n)，因为同一子问题被反复求解。\n- 分治递归的复杂度由主定理给出，如归并排序 O(n log n)。\n\n**空间**\n- 栈空间 O(递归深度)，每层一个栈帧。\n- Python 默认 `sys.getrecursionlimit()` 约 1000，超过抛 `RecursionError`；C/C++ 是真实栈溢出（段错误）。\n\n**优化手段**\n- **记忆化/缓存**：把指数级降为多项式级。\n\n```python\nfrom functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n: int) -> int:\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n```\n\n- **尾递归改写**：把结果作为参数累积，理论上可被编译器转为循环（Python 不优化，需手写循环）。\n- **显式栈**：把递归改写成 `while stack:` 循环，彻底摆脱深度限制。\n\n```python\ndef factorial_tail(n: int, acc: int = 1) -> int:\n    while n > 1:\n        n, acc = n - 1, acc * n\n    return acc\n```\n\n---\n\n## 7. 工程实践注意事项\n\n1. **先写 base case，再写递归步**。写下 base case 前不要写任何递归调用。\n2. **入口做参数校验**。非法输入直接报错，不要让递归去处理负数和空值。\n3. **明确深度上限**。若深度可能很大，要么改迭代/显式栈，要么显式限制并抛清晰异常，而不是等 `RecursionError` 或栈溢出。\n4. **避免在热路径上用递归**。尤其是每次调用参数较多、需要构造新对象时。\n5. **记忆化要关注 key 与内存**。`lru_cache` 用参数做 key，参数不可哈希会报错；缓存无上限会内存泄漏。\n6. **递归中修改共享状态要谨慎**。回溯时要恢复现场（`append` 后必须 `pop`），否则脏状态会污染兄弟分支。\n7. **深结构序列化/反序列化要防爆栈**。处理用户可控的 JSON/XML 深度时，优先用迭代解析或设置深度阈值，避免恶意深嵌套导致栈溢出（安全问题）。\n8. **并发场景注意栈与线程**。每个线程独立栈空间，递归深度受线程栈大小限制；协程里递归同样占用栈。\n9. **测试要覆盖**：n=0、n=1、边界最大值、非法输入、以及会触发最大深度的输入。\n10. **可读性优先于炫技**。能用循环清晰表达的，不要为了\"优雅\"强行递归；反之，树遍历用循环反而难懂。\n11. **命名体现语义**。`walk(node)` 比 `f(x)` 更能表达递归的意图；文档里注明复杂度与深度上界。\n12. **跨语言差异**。Python 无尾递归优化且有递归上限；Scheme/Haskell 有尾递归优化；C++ 编译器可能做尾调用优化但不可依赖。\n\n---\n\n**一句话总结**：递归是用栈换表达力的工具——当问题本身递归、深度可控、且不做记忆化会重复计算时，它是最自然的选择；当深度不可控或性能敏感时，应改写为迭代或显式栈。\n\n（验证码 15006b）",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 37.45
+   "elapsed": 16.26
   },
   {
    "case": "english_answer",
@@ -1014,13 +938,29 @@
     [
      "direct",
      0.0
+    ],
+    [
+     "direct",
+     2.0
+    ],
+    [
+     "direct",
+     4.0
+    ],
+    [
+     "direct",
+     6.1
+    ],
+    [
+     "direct",
+     8.1
     ]
    ],
-   "final": "A Python decorator is a function that takes another function (or class) and returns a modified or wrapped version of it, letting you add behavior without changing the original code. It's applied with the `@decorator` syntax above a function definition.",
+   "final": "装饰器（decorator）是一个\"接收函数并返回新函数\"的可调用对象，用 `@decorator` 语法糖写在函数定义上方，等价于 `func = decorator(func)`。\n\n作用：在不修改原函数代码的前提下，为其附加额外行为（日志、计时、缓存、权限校验、重试、注册路由等）。多个装饰器可叠加，执行顺序为自下而上包装、自上而下调用。带参数的装饰器通常需要三层嵌套。",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.9
+   "elapsed": 10.5
   },
   {
    "case": "cache_hit",
@@ -1028,11 +968,11 @@
    "expect": "second hit cache",
    "ok": true,
    "progress": [],
-   "final": "重复问题缓存用于把已经回答过的问题及其答案存起来，当相同或高度相似的问题再次出现时直接复用结果，从而减少重复计算、加快响应并节省资源。",
+   "final": "重复问题缓存的作用是：把已经回答过的问题及其答案存起来，当相同或高度相似的问题再次出现时直接复用结果，从而省去重复计算、降低延迟和成本。（验证码 15006b）",
    "executor": "sa_direct",
    "backend": "cache",
    "status": "done",
-   "elapsed": 0.33
+   "elapsed": 0.38
   }
  ]
 }

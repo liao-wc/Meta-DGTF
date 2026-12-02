@@ -4484,7 +4484,7 @@ def _delivery_scaffold(proj, kind: str):
             encoding="utf-8")
 
 
-def _delivery_llm_files(proj, docs, kind: str, error: str = ""):
+def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
     import json
     current = ""
     try:
@@ -4503,6 +4503,7 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = ""):
         "不要改 package.json/vite.config/index.html；不要引入额外 npm 依赖；"
         "必须实现全部核心需求，界面可运行、有错误/空状态处理。\n"
         + ("上次构建/测试错误：\n" + str(error)[:2500] + "\n" if error else "")
+        + ("\n当前任务：" + str(task)[:500] + "\n" if task else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
         + "\n架构文档：\n" + docs.get("arch", "")[:3000]
         + "\n当前代码：\n" + current[:4000])
@@ -4661,11 +4662,30 @@ def _autonomous_delivery_task(text: str):
     applied_all = []
     _delivery_scaffold(proj, kind)
     stages.append({"stage": "scaffold", "ok": True, "kind": kind})
-    generated = _delivery_llm_files(proj, docs, kind)
-    applied = _delivery_apply(proj, generated.get("files") or [], backup)
-    applied_all.extend(applied)
-    stages.append({"stage": "generate", "ok": bool(applied),
-                   "source": generated.get("source"), "files": applied})
+    tasks = []
+    try:
+        tasks = [t for t in (json.loads((proj / "docs" / "TASKS.json").read_text(
+            encoding="utf-8")).get("tasks") or [])
+                 if str(t.get("status") or "pending") == "pending"]
+    except Exception:
+        tasks = []
+    if not tasks:
+        tasks = [{"id": "T0", "title": "实现产品全部核心需求"}]
+    applied_total = []
+    sources = []
+    for _tk in tasks[:4]:
+        _task_title = str(_tk.get("title") or _tk.get("id") or "实现任务")
+        generated = _delivery_llm_files(proj, docs, kind, task=_task_title)
+        applied = _delivery_apply(proj, generated.get("files") or [], backup)
+        applied_all.extend(applied)
+        applied_total.extend(applied)
+        sources.append(generated.get("source"))
+        stages.append({"stage": "task_" + str(_tk.get("id") or "?"),
+                       "ok": bool(applied), "title": _task_title,
+                       "source": generated.get("source"), "files": applied})
+    stages.append({"stage": "generate", "ok": bool(applied_total),
+                   "source": "task_loop", "files": applied_total,
+                   "sources": sources})
     rel = str(proj.relative_to(_root()))
     build = None
     e2e = None
@@ -4693,7 +4713,33 @@ def _autonomous_delivery_task(text: str):
                                "source": generated.get("source")})
                 repair_rounds += 1
         if build and build.get("ok"):
-            e2e = _frontend_e2e_task('对 ' + rel + '/dist 做浏览器 E2E')
+            for e_attempt in range(3):
+                e2e = _frontend_e2e_task('对 ' + rel + '/dist 做浏览器 E2E')
+                if e2e and e2e.get("ok"):
+                    break
+                if e_attempt >= 2:
+                    break
+                _err = str((e2e or {}).get("answer")
+                           or (e2e or {}).get("error")
+                           or (e2e or {}).get("checks") or "")[:2500]
+                generated = _delivery_llm_files(
+                    proj, docs, kind, error="浏览器 E2E 失败：\n" + _err)
+                applied3 = _delivery_apply(
+                    proj, generated.get("files") or [], backup)
+                applied_all.extend(applied3)
+                stages.append({"stage": "repair_e2e_%d" % (e_attempt + 1),
+                               "ok": bool(applied3),
+                               "files": applied3,
+                               "source": generated.get("source")})
+                if not applied3:
+                    break
+                build = _safe_engineering_task(
+                    '在 ' + rel + ' 目录运行 "pnpm run build"')
+                stages.append({"stage": "rebuild_after_e2e_%d" % (e_attempt + 1),
+                               "ok": bool(build and build.get("ok")),
+                               "detail": str((build or {}).get("answer") or "")[-800:]})
+                if not (build and build.get("ok")):
+                    break
             stages.append({"stage": "e2e", "ok": bool(e2e and e2e.get("ok")),
                            "detail": str((e2e or {}).get("screenshot") or "")})
     else:
@@ -4774,6 +4820,19 @@ def _autonomous_delivery_task(text: str):
              if s.get("stage") in ("scaffold", "generate", "install", "e2e",
                                    "quality", "acceptance", "final_gate",
                                    "deploy_dry_run", "package"))
+    try:
+        _tp = proj / "docs" / "TASKS.json"
+        _td = json.loads(_tp.read_text(encoding="utf-8"))
+        _ids = {str(t.get("id")) for t in tasks}
+        for _t in _td.get("tasks") or []:
+            if str(_t.get("id")) in _ids:
+                _t["status"] = "done" if ok else "failed"
+                _t["evidence"] = "autonomous_delivery:" + ("PASS" if ok else "FAIL")
+        _td["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        _tp.write_text(json.dumps(_td, ensure_ascii=False, indent=1) + "\n",
+                       encoding="utf-8")
+    except Exception:
+        pass
     if not ok:
         restored = []
         for rel0 in applied_all:

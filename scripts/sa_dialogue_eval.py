@@ -578,7 +578,7 @@ def main() -> int:
         pass
     if _dgate:
         ask(sid, "确认产品基线 " + _dgate)
-    _dd = ask(sid, "自主交付 projects/" + _dname)
+    _dd = ask(sid, "自主交付 projects/" + _dname, wait_s=120)
     _dd_ok = bool(_dd.get("ok") and "PASS" in (_dd.get("final") or "")
                   and "交付包" in (_dd.get("final") or ""))
     rows.append({"case": "autonomous_delivery", "pass": _dd_ok,
