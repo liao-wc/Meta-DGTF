@@ -47,7 +47,7 @@ def test_failure_repair_task(tmp_path, monkeypatch):
     assert r and r.get("ok"), r
     assert r.get("gate_id")
     td = json.loads((proj / "docs" / "TASKS.json").read_text(encoding="utf-8"))
-    assert td.get("baseline_status") == "iteration_draft"
+    assert td.get("baseline_status") == "iteration_approved"
 
 def test_delivery_research_decisions(tmp_path, monkeypatch):
     monkeypatch.setattr(co, "_root", lambda: tmp_path)
@@ -102,3 +102,21 @@ def test_dependency_gate(tmp_path, monkeypatch):
     assert c and c.get("ok"), c
     pj = json.loads((proj / "package.json").read_text(encoding="utf-8"))
     assert pj["dependencies"]["react-router-dom"] == "^6.0.0"
+
+def test_iteration_gate_sa_takeover(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "it-auto"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "docs" / "BASELINE_APPROVED.json").write_text("{}", encoding="utf-8")
+    (proj / "docs" / "TASKS.json").write_text(
+        json.dumps({"tasks": []}), encoding="utf-8")
+    r = co.try_local_task("产品迭代 projects/it-auto：增加重置按钮")
+    assert r and r.get("ok"), r
+    assert r.get("auto_approved") is True
+    td = json.loads((proj / "docs" / "TASKS.json").read_text(encoding="utf-8"))
+    assert td.get("baseline_status") == "iteration_approved"
+    assert (proj / "docs" / "ITERATION_APPROVED.json").is_file()
+    g = json.loads((tmp_path / "dgtf_memory" / "product_gates" /
+                    (r["gate_id"] + ".json")).read_text(encoding="utf-8"))
+    assert g.get("approved_by") == "sa_autonomous_iteration"

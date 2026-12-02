@@ -1,0 +1,207 @@
+# -*- coding: utf-8 -*-
+"""General web research: Bing HTML search + safe page text extraction."""
+from __future__ import annotations
+import base64
+import hashlib
+import html as _html
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CACHE = ROOT / "dgtf_memory" / "web_cache"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+
+def _op():
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def _cache_get(key):
+    try:
+        p = CACHE / (hashlib.sha256(key.encode("utf-8")).hexdigest()[:20] + ".json")
+        if p.is_file() and time.time() - p.stat().st_mtime < 1800:
+            return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return None
+
+
+def _cache_put(key, obj):
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        p = CACHE / (hashlib.sha256(key.encode("utf-8")).hexdigest()[:20] + ".json")
+        p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _strip(s):
+    s = re.sub(r"<script.*?</script>", " ", s, flags=re.S | re.I)
+    s = re.sub(r"<style.*?</style>", " ", s, flags=re.S | re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", _html.unescape(s)).strip()
+
+
+def _resolve_bing(u):
+    try:
+        u = _html.unescape(u)
+        if "bing.com/ck/a" in u:
+            q = urllib.parse.urlparse(u).query
+            v = urllib.parse.parse_qs(q).get("u", [""])[0]
+            if v.startswith("a1"):
+                raw = v[2:]
+                raw += "=" * (-len(raw) % 4)
+                return base64.urlsafe_b64decode(raw).decode("utf-8", "replace")
+    except Exception:
+        pass
+    return u
+
+
+def web_search(query, limit=6, timeout=20, use_cache=True):
+    q = str(query or "").strip()
+    if not q:
+        return {"ok": False, "error": "empty_query", "results": []}
+    ck = "bing|%s|%s" % (q, limit)
+    if use_cache:
+        c = _cache_get(ck)
+        if isinstance(c, dict):
+            c["cached"] = True
+            return c
+    url = ("https://www.bing.com/search?q=" + urllib.parse.quote(q) +
+           "&count=" + str(max(1, min(limit * 2, 20))) + "&setlang=en&cc=US")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA,
+                                                   "Accept-Language": "en-US,en;q=0.8"})
+        html = _op().open(req, timeout=timeout).read().decode("utf-8", "replace")
+        out = []
+        for blk in re.findall(r'<li class="b_algo".*?</li>', html, re.S):
+            m = re.search(r'<h2[^>]*>.*?<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', blk, re.S)
+            if not m:
+                continue
+            u = _resolve_bing(m.group(1))
+            title = _strip(m.group(2))
+            sn = re.search(r'<p[^>]*>(.*?)</p>', blk, re.S)
+            snippet = _strip(sn.group(1)) if sn else ""
+            if not title or not u.startswith("http"):
+                continue
+            out.append({"title": title[:220], "url": u,
+                        "snippet": snippet[:500]})
+            if len(out) >= limit:
+                break
+        res = {"ok": bool(out), "engine": "bing", "query": q,
+               "results": out, "cached": False}
+        if out:
+            _cache_put(ck, res)
+        return res
+    except Exception as exc:
+        return {"ok": False, "engine": "bing", "query": q, "results": [],
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+class _TextParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip = 0
+        self.parts = []
+        self.title = ""
+        self._in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in ("script", "style", "noscript", "svg", "nav", "footer"):
+            self.skip += 1
+        if t == "title":
+            self._in_title = True
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t in ("script", "style", "noscript", "svg", "nav", "footer") and self.skip:
+            self.skip -= 1
+        if t == "title":
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_title and not self.title:
+            self.title = data.strip()[:300]
+        if not self.skip and data.strip():
+            self.parts.append(data.strip())
+
+
+def _browser_text(url, max_chars=20000):
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,900")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(url)
+            time.sleep(1.2)
+            title = str(drv.title or "")
+            txt = str(drv.execute_script(
+                "return document.body ? document.body.innerText : ''"))
+            return {"ok": bool(txt.strip()), "title": title,
+                    "text": txt[:max_chars], "chars": len(txt),
+                    "engine": "selenium_edge"}
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def fetch_page(url, max_chars=20000, timeout=20):
+    u = str(url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme"}
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": UA,
+                                                 "Accept-Language": "en-US,en;q=0.8"})
+        with _op().open(req, timeout=timeout) as r:
+            ctype = str(r.headers.get("Content-Type") or "")
+            raw = r.read(max_chars * 4).decode("utf-8", "replace")
+        if "pdf" in ctype.lower() or u.lower().endswith(".pdf"):
+            return {"ok": False, "error": "pdf_not_supported", "url": u}
+        p = _TextParser()
+        p.feed(raw)
+        txt = re.sub(r"\s+", " ", " ".join(p.parts)).strip()[:max_chars]
+        if len(txt) < 200:
+            b = _browser_text(u, max_chars=max_chars)
+            if b.get("ok"):
+                return {"ok": True, "url": u, "title": b.get("title") or p.title,
+                        "text": b.get("text"), "chars": b.get("chars"),
+                        "content_type": ctype, "engine": "selenium_edge"}
+        return {"ok": bool(txt), "url": u, "title": p.title,
+                "text": txt, "chars": len(txt), "content_type": ctype,
+                "engine": "html"}
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def research(question, max_pages=2):
+    s = web_search(question, limit=6)
+    pages = []
+    for x in s.get("results") or []:
+        if len(pages) >= max_pages:
+            break
+        u = x.get("url")
+        if not u:
+            continue
+        if any(d in u for d in ("youtube.com", "twitter.com", "x.com",
+                                "facebook.com", "instagram.com")):
+            continue
+        f = fetch_page(u, max_chars=6000)
+        if f.get("ok"):
+            pages.append({"url": u, "title": f.get("title") or x.get("title"),
+                          "excerpt": f.get("text", "")[:2500]})
+    return {"ok": bool(s.get("results")), "query": question,
+            "engine": s.get("engine"), "results": s.get("results") or [],
+            "pages": pages}

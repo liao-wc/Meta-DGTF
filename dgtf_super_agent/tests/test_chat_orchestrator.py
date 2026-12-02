@@ -8,6 +8,7 @@ from dgtf_super_agent.src import chat_orchestrator as co  # noqa: E402
 import pytest  # noqa: E402
 
 os.environ.setdefault("DGTF_TECH_RADAR", "0")
+os.environ.setdefault("DGTF_WEB_RESEARCH", "0")
 
 
 @pytest.fixture(autouse=True)
