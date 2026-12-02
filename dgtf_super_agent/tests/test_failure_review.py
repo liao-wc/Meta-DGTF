@@ -716,3 +716,17 @@ def test_goal_verify_step():
     assert verify_step("abc123", "regex:^abc")
     assert verify_step("hello", "not_contains:zzz")
     assert verify_step("exact", "equals:exact")
+
+def test_goal_verify_artifacts(monkeypatch, tmp_path):
+    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_super_agent.src import agent_loop as al
+    monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
+    (tmp_path / "calc.py").write_text("def add(a, b):\n    return a + b\n",
+                                      encoding="utf-8")
+    assert ag.verify_step("", "file_exists:calc.py")
+    assert ag.verify_step("", "file_contains:calc.py::return a + b")
+    assert not ag.verify_step("", "file_contains:calc.py::return a - b")
+    (tmp_path / "test_calc.py").write_text(
+        "from calc import add\n\ndef test_add():\n    assert add(1, 2) == 3\n",
+        encoding="utf-8")
+    assert ag.verify_step("", "test_pass:test_calc.py")

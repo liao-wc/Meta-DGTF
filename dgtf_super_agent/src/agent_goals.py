@@ -18,6 +18,22 @@ def verify_step(answer, spec):
     sp = str(spec)
     lower = a.lower()
     try:
+        from dgtf_super_agent.src import agent_loop as _al
+        if sp.startswith("file_exists:"):
+            p = _al._safe_work_path(sp[len("file_exists:"):].strip())
+            return bool(p and p.is_file())
+        if sp.startswith("file_contains:"):
+            body = sp[len("file_contains:"):]
+            path, _, text = body.partition("::")
+            p = _al._safe_work_path(path.strip())
+            if p is None or not p.is_file():
+                return False
+            return text.strip().lower() in p.read_text(
+                encoding="utf-8", errors="replace").lower()
+        if sp.startswith("test_pass:"):
+            path = sp[len("test_pass:"):].strip()
+            r = _al._exec_tool("run_tests", {"path": path})
+            return bool(r.get("ok"))
         if sp.startswith("not_contains:"):
             return sp[len("not_contains:"):].lower() not in lower
         if sp.startswith("contains:"):
