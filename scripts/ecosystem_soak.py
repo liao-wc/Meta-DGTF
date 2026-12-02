@@ -40,6 +40,12 @@ def main(argv=None):
             except Exception as exc:
                 row["repair_error"] = "%s: %s" % (
                     type(exc).__name__, str(exc)[:160])
+        try:
+            _cd = co.try_local_task("冷静期扫描")
+            row["cooling_finalized"] = len((_cd or {}).get("finalized") or [])
+            row["cooling_waiting"] = len((_cd or {}).get("waiting") or [])
+        except Exception:
+            row["cooling_error"] = True
         row["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)

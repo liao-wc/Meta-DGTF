@@ -323,6 +323,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _hrr = _high_risk_review_task(t)
     if _hrr is not None:
         return _hrr
+    _acd = _autonomy_finalize_due_task(t)
+    if _acd is not None:
+        return _acd
     _acf = _autonomy_finalize_cooling_task(t)
     if _acf is not None:
         return _acf
@@ -751,6 +754,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|自主运行面板|自主面板|自主审计|autonomy\s*dashboard"
     r"|撤销自动签署|撤销自主签署|revoke\s*auto\s*sign"
     r"|冷静期固化|固化自动签署|finalize\s*cooling"
+    r"|冷静期扫描|自动固化到期|finalize\s*due\s*cooling"
     r"|高风险沙箱|高风险复核|双重复核|high\s*risk\s*(sandbox|review)"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
@@ -4640,6 +4644,12 @@ def _product_final_signoff_task(text: str, auto: bool = False):
             return {"ok": False, "backend": "local_product",
                     "error": "auto_signoff_policy_denied",
                     "policy": _pol, "risk": _risk}
+        if _risk.get("level") == "medium":
+            _rsec2 = _risk_security_gate(proj0, _risk, {})
+            if not _rsec2.get("ok"):
+                return {"ok": False, "backend": "local_product",
+                        "error": "medium_security_gate_not_passed",
+                        "checks": _rsec2.get("checks")}
         _signer = "sa_autonomy_policy"
     _cooling_until = ""
     if auto:
@@ -5476,6 +5486,9 @@ def _autonomous_delivery_task(text: str):
         _state["round"] = _rnd
         _save_state("round:%d:%s" % (_rnd, "PASS" if q_ok else "FAIL"))
     stages.append({"stage": "quality", "ok": q_ok, "checks": quality})
+    _rsec = _risk_security_gate(proj, _risk, docs)
+    stages.append({"stage": "risk_security", "ok": bool(_rsec.get("ok")),
+                   "detail": _rsec})
     # auto acceptance + final gate
     vr = _product_verify_task("验收产品 " + rel)
     stages.append({"stage": "acceptance", "ok": bool(vr and vr.get("ok")),
@@ -5489,6 +5502,7 @@ def _autonomous_delivery_task(text: str):
                        "gate_id": final_gate})
         _pre_ok = bool(q_ok and build and build.get("ok")
                        and e2e and e2e.get("ok")
+                       and _rsec.get("ok")
                        and (backend_test is None or backend_test.get("ok")))
         if _auto_sign and final_gate and _pre_ok:
             _fs = _product_final_signoff_task(
@@ -5578,7 +5592,7 @@ def _autonomous_delivery_task(text: str):
                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])})
     ok = all(s.get("ok") for s in stages
              if s.get("stage") in ("scaffold", "generate", "install", "e2e",
-                                   "quality", "acceptance", "final_gate",
+                                   "quality", "risk_security", "acceptance", "final_gate",
                                    "deploy_dry_run", "package"))
     try:
         _tp = proj / "docs" / "TASKS.json"
@@ -7982,24 +7996,159 @@ def _high_risk_review_task(text):
     if g.get("status") in ("double_approved", "rejected"):
         return {"ok": False, "backend": "local_autonomy",
                 "error": "review_status:" + str(g.get("status"))}
+    mrev = re.search(r"--reviewer\s+([A-Za-z0-9_.-]+)", t)
+    if not mrev:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "reviewer_required",
+                "answer": "双重复核必须提供不同 reviewer：--reviewer <name>"}
+    reviewer = mrev.group(1)
     reviews = list(g.get("reviews") or [])
     if len(reviews) >= 2:
         return {"ok": False, "backend": "local_autonomy",
                 "error": "review_limit"}
-    reviews.append({"reviewer": "sa_autonomy_policy",
-                    "stage": len(reviews) + 1,
-                    "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
-    g["reviews"] = reviews
-    if len(reviews) >= int(g.get("required_reviews") or 2):
+    if not reviews:
+        nonce = __import__("secrets").token_hex(6)
+        reviews.append({"reviewer": reviewer, "stage": 1, "nonce": nonce,
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        g["status"] = "pending_second_review"
+        g["review_nonce"] = nonce
+        msg = ("第一次复核完成（reviewer=" + reviewer +
+               "）。请由不同 reviewer 执行：\n" +
+               "高风险复核 " + gate + " --reviewer <another> --nonce " + nonce)
+    else:
+        if reviewer == str(reviews[0].get("reviewer")):
+            return {"ok": False, "backend": "local_autonomy",
+                    "error": "reviewer_must_differ"}
+        mn = re.search(r"--nonce\s+([0-9a-f]+)", t)
+        if not mn or mn.group(1) != str(g.get("review_nonce") or ""):
+            return {"ok": False, "backend": "local_autonomy",
+                    "error": "nonce_mismatch",
+                    "nonce": g.get("review_nonce")}
+        reviews.append({"reviewer": reviewer, "stage": 2,
+                        "nonce": mn.group(1),
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
         g["status"] = "double_approved"
         g["approved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        msg = "双重复核完成（reviewers=" + str(reviews[0].get("reviewer")) + "," + reviewer + "）；仍不自动执行危险动作。"
+    g["reviews"] = reviews
     fp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
                   encoding="utf-8")
     _autonomy_audit(None, "high_risk_review",
                     {"gate": gate, "stage": len(reviews),
-                     "status": g.get("status")})
+                     "reviewer": reviewer, "status": g.get("status")})
     return {"ok": True, "backend": "local_autonomy",
             "detail": "high_risk_review", "gate_id": gate,
             "review_stage": len(reviews), "status": g.get("status"),
-            "answer": ("高风险复核第 %d 次完成；状态 %s（仍不自动执行危险动作）"
-                       % (len(reviews), g.get("status")))}
+            "reviewer": reviewer, "nonce": g.get("review_nonce"),
+            "answer": msg}
+
+_SECRET_PATTERNS = (
+    r"sk-[A-Za-z0-9]{12,}",
+    r"api[_-]?key\s*[:=]\s*['\"][^'\"]{8,}",
+    r"password\s*[:=]\s*['\"][^'\"]{6,}",
+    r"BEGIN (RSA|OPENSSH) PRIVATE KEY",
+)
+
+
+def _risk_security_gate(proj, risk, docs=None):
+    import json
+    import re
+    level = str((risk or {}).get("level") or "low")
+    if level != "medium":
+        return {"ok": True, "skipped": True, "level": level,
+                "checks": []}
+    checks = []
+    texts = []
+    try:
+        src = proj / "src"
+        if src.is_dir():
+            for p in src.rglob("*"):
+                if p.suffix in (".ts", ".tsx", ".js", ".jsx"):
+                    texts.append((str(p.relative_to(proj)),
+                                  p.read_text(encoding="utf-8", errors="replace")))
+        sp = proj / "server.py"
+        if sp.is_file():
+            texts.append(("server.py",
+                          sp.read_text(encoding="utf-8", errors="replace")))
+    except Exception:
+        pass
+    bad_secret = []
+    bad_danger = []
+    for name, txt in texts:
+        for pat in _SECRET_PATTERNS:
+            if re.search(pat, txt, re.M):
+                bad_secret.append(name + ":" + pat[:20])
+        for pat in ("dangerouslySetInnerHTML", "eval(", "innerHTML ="):
+            if pat in txt:
+                bad_danger.append(name + ":" + pat)
+    checks.append({"name": "no_hardcoded_secrets", "ok": not bad_secret,
+                   "detail": bad_secret[:10]})
+    checks.append({"name": "no_dangerous_dom", "ok": not bad_danger,
+                   "detail": bad_danger[:10]})
+    reasons = " ".join((risk or {}).get("reasons") or [])
+    if any(k in reasons for k in ("登录", "认证", "权限", "token")):
+        auth_text = "\n".join(txt for _, txt in texts).lower()
+        has_test = bool(proj / "src" / "App.test.tsx")
+        auth_evidence = any(k in auth_text for k in
+                            ("login", "auth", "permission", "token"))
+        checks.append({"name": "auth_test_evidence",
+                       "ok": bool(has_test and auth_evidence),
+                       "detail": {"test_file": has_test,
+                                  "auth_keywords": auth_evidence}})
+    ok = all(c.get("ok") for c in checks)
+    try:
+        fp = proj / "docs" / "RISK_SECURITY_GATE.json"
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(json.dumps({"ok": ok, "level": level,
+                                  "checks": checks}, ensure_ascii=False,
+                                 indent=1) + "\n", encoding="utf-8")
+        (proj / "docs" / "RISK_SECURITY_GATE.md").write_text(
+            "# 中风险安全门\n\n" + "\n".join(
+                "- %s: %s %s" % (c["name"], c["ok"], c.get("detail"))
+                for c in checks) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+    return {"ok": ok, "skipped": False, "level": level,
+            "checks": checks}
+
+def _autonomy_finalize_due_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"冷静期扫描|自动固化到期|finalize\s*due\s*cooling", t, re.I):
+        return None
+    gdir = _root() / "dgtf_memory" / "product_gates"
+    now = time.time()
+    finalized = []
+    waiting = []
+    try:
+        gates = sorted(gdir.glob("*.json")) if gdir.is_dir() else []
+    except Exception:
+        gates = []
+    for gp in gates:
+        try:
+            g = json.loads(gp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if g.get("status") != "signed_cooling":
+            continue
+        gate = str(g.get("gate_id") or gp.stem)
+        try:
+            until = time.mktime(time.strptime(
+                str(g.get("cooling_until") or ""), "%Y-%m-%dT%H:%M:%S"))
+        except Exception:
+            until = 0
+        if now >= until:
+            r = _autonomy_finalize_cooling_task("冷静期固化 " + gate)
+            if r and r.get("ok"):
+                finalized.append(gate)
+        else:
+            waiting.append({"gate": gate,
+                            "remaining_s": int(until - now),
+                            "cooling_until": g.get("cooling_until")})
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "cooling_scan", "finalized": finalized,
+            "waiting": waiting,
+            "answer": ("冷静期扫描：已固化 %d，等待 %d"
+                       % (len(finalized), len(waiting)))}

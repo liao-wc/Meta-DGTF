@@ -23848,6 +23848,34 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
 
+        if p == "/api/sa/autonomy/revoke":
+            from urllib.parse import parse_qs as _pq_rv
+            _gate = (_pq_rv(urlparse(self.path).query).get("gate") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ar
+                return self._json(_co_ar._autonomy_revoke_task(
+                    "撤销自动签署 " + _gate) or {"ok": False, "error": "gate"})
+            except Exception as _rve:
+                return self._json({"ok": False, "error": str(_rve)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/finalize":
+            from urllib.parse import parse_qs as _pq_fz
+            _gate = (_pq_fz(urlparse(self.path).query).get("gate") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_af
+                return self._json(_co_af._autonomy_finalize_cooling_task(
+                    "冷静期固化 " + _gate) or {"ok": False, "error": "gate"})
+            except Exception as _fze:
+                return self._json({"ok": False, "error": str(_fze)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/finalize_due":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_adf
+                return self._json(_co_adf._autonomy_finalize_due_task(
+                    "冷静期扫描") or {"ok": False})
+            except Exception as _fde:
+                return self._json({"ok": False, "error": str(_fde)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -23882,6 +23910,16 @@ class Handler(BaseHTTPRequestHandler):
                          "e.innerHTML=\"<div class=k>\"+k+\"</div><div class=v>\"+v+\"</div>\";c.appendChild(e)}"
                          "document.getElementById(\"recent\").textContent=JSON.stringify(d.recent_decisions||[],null,2)})"
                          ".catch(e=>{document.getElementById(\"recent\").textContent=String(e)})</script>"
+                         "<h2>自动签署门</h2><div id=\"gates\" class=\"grid\"></div>"
+                         "<script>function act(op,gate){fetch(\"/api/sa/autonomy/\"+op+\"?gate=\"+encodeURIComponent(gate)+location.search)"
+                         ".then(r=>r.json()).then(()=>location.reload())}"
+                         "fetch(\"/api/sa/autonomy/finalize_due\"+location.search).catch(()=>{})"
+                         "fetch(\"/api/sa/autonomy/dashboard\"+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById(\"gates\");"
+                         "for(const g of (d.auto_signed||[])){const e=document.createElement(\"div\");e.className=\"card\";"
+                         "e.innerHTML=\"<div class=k>\"+g.product+\" \"+g.gate+\"</div><div class=v>\"+g.status+\"</div>\";"
+                         "if(g.status===\"signed_cooling\"){const b=document.createElement(\"button\");b.textContent=\"撤销\";b.onclick=()=>act(\"revoke\",g.gate);e.appendChild(b);"
+                         "const f=document.createElement(\"button\");f.textContent=\"固化\";f.onclick=()=>act(\"finalize\",g.gate);e.appendChild(f);}"
+                         "box.appendChild(e)}}).catch(()=>{})</script>"
                          "</body></html>")
                 _raw = _html.encode("utf-8")
                 self.send_response(200)

@@ -284,11 +284,46 @@ def test_high_risk_sandbox_double_review(tmp_path, monkeypatch):
     s = co.try_local_task("高风险沙箱：执行云部署并删除旧数据")
     assert s and s.get("ok")
     gate = s["gate_id"]
-    r1 = co.try_local_task("高风险复核 " + gate)
+    r1 = co.try_local_task("高风险复核 " + gate + " --reviewer alice")
     assert r1 and r1.get("review_stage") == 1
-    r2 = co.try_local_task("高风险复核 " + gate)
+    nonce = r1.get("nonce")
+    r2 = co.try_local_task("高风险复核 " + gate + " --reviewer bob --nonce " + nonce)
     assert r2 and r2.get("status") == "double_approved"
     g = json.loads((tmp_path / "dgtf_memory" / "high_risk_sandbox" /
                     (gate + ".json")).read_text(encoding="utf-8"))
     assert g["status"] == "double_approved"
     assert len(g["reviews"]) == 2
+
+def test_risk_security_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "sec-demo"
+    (proj / "src").mkdir(parents=True)
+    (proj / "docs").mkdir(parents=True)
+    (proj / "src" / "App.tsx").write_text(
+        "const k = 'sk-abcdefghijklmnop'\nconst x = eval('1+1')\n",
+        encoding="utf-8")
+    r = co._risk_security_gate(proj, {"level": "medium", "reasons": []})
+    assert r["ok"] is False
+    names = {c["name"]: c["ok"] for c in r["checks"]}
+    assert names["no_hardcoded_secrets"] is False
+    assert names["no_dangerous_dom"] is False
+
+def test_cooling_scan_finalizes_expired(tmp_path, monkeypatch):
+    import json, time
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "due-demo"
+    (proj / "docs").mkdir(parents=True)
+    gate = "fedcba9876543210"
+    gdir = tmp_path / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    past = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 60))
+    (gdir / (gate + ".json")).write_text(json.dumps({
+        "schema": "dgtf.product.final_gate.v1", "gate_id": gate,
+        "product": "due-demo", "status": "signed_cooling",
+        "signed_by": "sa_autonomy_policy", "cooling_until": past,
+        "artifact": "projects/due-demo"}), encoding="utf-8")
+    r = co.try_local_task("冷静期扫描")
+    assert r and r.get("ok")
+    assert gate in (r.get("finalized") or [])
+    g = json.loads((gdir / (gate + ".json")).read_text(encoding="utf-8"))
+    assert g["status"] == "signed"
