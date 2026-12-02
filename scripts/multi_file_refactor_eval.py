@@ -445,6 +445,80 @@ def test_migration():
         "3) 删除 compat.py 里的 legacy_join 定义，并在整个仓库中不再出现 legacy_join；"
         "然后运行目标测试 dgtf_memory/evals/work/test_multifile_migrate.py。", test))
 
+    repo = prep("repo_multifile_migrate18")
+    compat = repo / "src" / "requests" / "compat.py"
+    compat.write_text(compat.read_text(encoding="utf-8") +
+        "\n\ndef legacy_join(a, b):\n"
+        "    return str(a) + '-' + str(b)\n", encoding="utf-8")
+    mig18 = (("__init__.py", "m_init18"),
+             ("__version__.py", "m_version18"),
+             ("_internal_utils.py", "m_internal18"),
+             ("adapters.py", "m_adapters18"),
+             ("api.py", "m_api18"),
+             ("auth.py", "m_auth18"),
+             ("certs.py", "m_certs18"),
+             ("cookies.py", "m_cookies18"),
+             ("exceptions.py", "m_exceptions18"),
+             ("help.py", "m_help18"),
+             ("hooks.py", "m_hooks18"),
+             ("models.py", "m_models18"),
+             ("packages.py", "m_packages18"),
+             ("sessions.py", "m_sessions18"),
+             ("status_codes.py", "m_status18"),
+             ("structures.py", "m_struct18"),
+             ("utils.py", "m_utils18"))
+    for fname, fn in mig18:
+        fp = repo / "src" / "requests" / fname
+        fp.write_text(fp.read_text(encoding="utf-8") +
+            "\nfrom .compat import legacy_join\n\n"
+            "def " + fn + "(a, b):\n"
+            "    return legacy_join(a, b)\n", encoding="utf-8")
+    test = write_test("migrate18", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_migrate18' / 'src'))
+from requests.joinutil18 import new_join
+from requests import m_init18
+from requests.__version__ import m_version18
+from requests._internal_utils import m_internal18
+from requests.adapters import m_adapters18
+from requests.api import m_api18
+from requests.auth import m_auth18
+from requests.certs import m_certs18
+from requests.cookies import m_cookies18
+from requests.exceptions import m_exceptions18
+from requests.help import m_help18
+from requests.hooks import m_hooks18
+from requests.models import m_models18
+from requests.packages import m_packages18
+from requests.sessions import m_sessions18
+from requests.status_codes import m_status18
+from requests.structures import m_struct18
+from requests.utils import m_utils18
+
+def test_migration18():
+    vals = [new_join('a', 'b'), m_init18('a', 'b'), m_version18('a', 'b'),
+            m_internal18('a', 'b'), m_adapters18('a', 'b'),
+            m_api18('a', 'b'), m_auth18('a', 'b'), m_certs18('a', 'b'),
+            m_cookies18('a', 'b'), m_exceptions18('a', 'b'),
+            m_help18('a', 'b'), m_hooks18('a', 'b'),
+            m_models18('a', 'b'), m_packages18('a', 'b'),
+            m_sessions18('a', 'b'), m_status18('a', 'b'),
+            m_struct18('a', 'b'), m_utils18('a', 'b')]
+    assert all(v == 'a/b' for v in vals)
+    src = Path(__file__).parent / 'repo_multifile_migrate18' / 'src'
+    bad = [str(x) for x in src.rglob('*.py') if 'legacy_join' in x.read_text(encoding='utf-8')]
+    assert not bad, bad
+""")
+    cases.append(("migrate_18files",
+        "在 dgtf_memory/evals/work/repo_multifile_migrate18 中完成迁移："
+        "把旧 legacy_join 迁移到新模块 src/requests/joinutil18.py 的 new_join(a, b)（返回 a + '/' + b）。"
+        "要求：1) 新建 joinutil18.py；2) 更新 __init__.py/__version__.py/_internal_utils.py/"
+        "adapters.py/api.py/auth.py/certs.py/cookies.py/exceptions.py/help.py/hooks.py/models.py/"
+        "packages.py/sessions.py/status_codes.py/structures.py/utils.py 共 17 个文件的 import 和调用；"
+        "3) 删除 compat.py 里的 legacy_join 定义，全仓库不再出现 legacy_join。"
+        "可用 replace_in_files 一次替换多个文件。"
+        "然后运行目标测试 dgtf_memory/evals/work/test_multifile_migrate18.py。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))

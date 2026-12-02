@@ -212,6 +212,7 @@ TOOLS = {
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
+    "replace_in_files": "跨多文件原子替换，参数 {paths,old,new}",
     "read_function": "读取沙箱内函数源码，参数 {path,name}",
     "move_function": "把函数从 src 移到 dst 并 re-export，参数 {src,dst,name}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
@@ -570,6 +571,8 @@ def _exec_tool(name, args):
             return _exec_move_function(args)
         if name == "replace_in_file":
             return _exec_replace_in_file(args)
+        if name == "replace_in_files":
+            return _exec_replace_in_files(args)
         if name == "append_file":
             return _exec_append_file(args)
         if name == "write_file":
@@ -684,6 +687,7 @@ PRIVILEGED_TOOLS = {
     "cooling_finalize", "local_safe_task",
 }
 WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
+               "replace_in_files",
                "move_function", "run_tests", "goal_create", "goal_update",
                "desktop_uia_type", "desktop_uia_click", "desktop_uia_close",
                "desktop_uia_open"}
@@ -797,6 +801,57 @@ def _exec_move_function(args):
                 "start_line": st + 1, "end_line": en}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
+
+
+
+
+def _exec_replace_in_files(args):
+    raw = args.get("paths")
+    if isinstance(raw, str):
+        raw = [x.strip() for x in raw.replace("\n", ",").split(",")]
+    if not isinstance(raw, list) or not raw:
+        return {"ok": False, "error": "paths_required"}
+    old = str(args.get("old") or "")
+    new = str(args.get("new") or "")
+    if not old or len(old) > 20000 or len(new) > 20000:
+        return {"ok": False, "error": "old_new_invalid"}
+    files = []
+    for item in raw[:100]:
+        p = _safe_work_path(item)
+        if p is None:
+            return {"ok": False, "error": "path_denied",
+                    "path": str(item)[:200]}
+        if p.is_file():
+            files.append(p)
+        elif p.is_dir():
+            files.extend(sorted(p.rglob("*.py"))[:200])
+        else:
+            return {"ok": False, "error": "path_missing",
+                    "path": str(item)[:200]}
+    files = sorted(set(files))
+    if not files:
+        return {"ok": False, "error": "no_files"}
+    # validate all before touching anything
+    plans = []
+    for p in files:
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:160]), "path": str(p)}
+        plans.append((p, text.count(old)))
+    total = sum(c for _, c in plans)
+    if total <= 0:
+        return {"ok": False, "error": "old_not_found"}
+    changed = []
+    for p, cnt in plans:
+        if cnt:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            p.write_text(text.replace(old, new), encoding="utf-8")
+            changed.append({"path": str(p.relative_to(WORK_ROOT)),
+                            "replaced": cnt})
+    return {"ok": True, "files": len(changed), "replaced": total,
+            "details": changed[:100]}
 
 
 def _exec_replace_in_file(args):

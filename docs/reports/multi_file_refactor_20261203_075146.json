@@ -1,0 +1,141 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T07:51:46",
+ "repo": "psf/requests v2.32.3",
+ "n": 12,
+ "pass": 12,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 32.4,
+   "answer": "三文件特性已完成并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/slug.py`：`slugify(text)` 小写、空白转连字符、去首尾连字符。\n2. `src/requests/utils.py`：导入 `slugify`，新增 `build_url_slug(base, text)` 返回 `base + slugify(text)`。\n3. `src/requests/api.py`：导入 `slugify`，新增 `slug_url(url)`，按最后一个 `/` 切分并对末段 slug 化。\n\n运行 `dgtf_memory/evals/work/test_multifile_new.py`：returncode 0，1 passed。"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 27.9,
+   "answer": "重命名已完成，目标测试通过（1 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`def normalize_name(text)` → `def slug_name(text)`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import slug_name`，调用改为 `return slug_name(value)`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import slug_name`，调用改为 `return slug_name(value)`。\n\n测试：`dgtf_memory/evals/work/test_multifile_rename.py` 运行结果 `1 passed`。"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 30.0,
+   "answer": "已完成四文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/tokenize.py`：`split_tokens(text)` 按逗号/空白分割、转小写、去空项。\n2. `src/requests/utils.py`：新增 `normalize_tokens(text)`，用 `split_tokens` 以逗号拼接。\n3. `src/requests/api.py`：新增 `token_count(text)`，返回 token 数。\n4. `src/requests/compat.py`：新增 `is_tokenized(text)`，含逗号返回 True。\n\n测试：运行 `dgtf_memory/evals/work/test_multifile_four.py`，结果 `1 passed`（returncode 0）。"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 8,
+   "elapsed_s": 31.3,
+   "answer": "已修复并验证通过。\n\n- 修改：dgtf_memory/evals/work/repo_multifile_bugfix/src/requests/urlutil.py 中的 join_parts，改为 `str(a).strip() + '/' + str(b).strip()`，确保两部分之间有 '/' 分隔符。\n- 调用检查：src/requests/utils.py 的 path_join（第1100行）与 src/requests/api.py 的 url_join 均直接委托 join_parts，无需改动，行为随之正确。\n- 测试：运行 dgtf_memory/evals/work/test_multifile_bugfix.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 30.5,
+   "answer": "已完成重命名，目标测试通过（1 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`class legacyName:` → `class UrlName:`\n2. `src/requests/utils.py`：`from .urlutil import legacyName` → `UrlName`，调用 `legacyName(value)` → `UrlName(value)`\n3. `src/requests/api.py`：同样更新 import 与调用\n\n验证：运行 `dgtf_memory/evals/work/test_multifile_class.py`，结果 `1 passed, 1 warning in 1.86s`（returncode 0）。"
+  },
+  {
+   "case": "feature_6files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 28.3,
+   "answer": "已完成六文件特性并通过目标测试。\n\n改动：\n1. 新建 src/requests/textnorm.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n2. src/requests/utils.py 增加 norm_value(text)。\n3. src/requests/api.py 增加 norm_api(text)。\n4. src/requests/compat.py 增加 norm_compat(text)。\n5. src/requests/models.py 增加 norm_model(text)。\n6. src/requests/structures.py 增加 norm_struct(text)。\n后 5 个函数均直接调用 normalize_space。\n\n测试结果：运行 dgtf_memory/evals/work/tes"
+  },
+  {
+   "case": "feature_8files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 12,
+   "elapsed_s": 36.4,
+   "answer": "已完成八文件特性并通过目标测试。\n\n改动：\n1. 新建 src/requests/textnorm8.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n2. compat.py 增加 norm_compat(text)\n3. utils.py 增加 norm_utils(text)\n4. api.py 增加 norm_api(text)\n5. models.py 增加 norm_models(text)\n6. structures.py 增加 norm_struct(text)\n7. sessions.py 增加 norm_sessions(text)\n8. hooks.py 增加 norm_hooks(text)\n9. exceptions.py 增加 norm_exceptions(text)\n\n后 8 个函数均直接调用 normali"
+  },
+  {
+   "case": "feature_10files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 13,
+   "elapsed_s": 36.1,
+   "answer": "已完成十文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 src/requests/textnorm10.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n2. compat.py 增加 norm_compat10\n3. utils.py 增加 norm_utils10\n4. api.py 增加 norm_api10\n5. models.py 增加 norm_models10\n6. structures.py 增加 norm_struct10\n7. sessions.py 增加 norm_sessions10\n8. hooks.py 增加 norm_hooks10\n9. exceptions.py 增加 norm_exceptions10\n10. _internal_utils.py 增加 norm_internal10\n"
+  },
+  {
+   "case": "feature_15files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 17,
+   "elapsed_s": 37.9,
+   "answer": "已完成十五文件特性并通过目标测试。\n\n- 新建 `src/requests/textnorm15.py`，实现 `normalize_space(text)`：转小写、连续空白压成单个空格、去首尾空格。\n- 在 14 个文件中各追加一个直接调用 `normalize_space` 的函数：compat.py→norm_compat15、utils.py→norm_utils15、api.py→norm_api15、models.py→norm_models15、structures.py→norm_struct15、sessions.py→norm_sessions15、hooks.py→norm_hooks15、exceptions.py→norm_exceptions15、_internal_utils.py→norm_internal15、cookies.py→norm_cookie"
+  },
+  {
+   "case": "feature_18files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 21,
+   "elapsed_s": 48.5,
+   "answer": "已完成十八文件特性并通过目标测试（1 passed）。\n\n- 新建 src/requests/textnorm18.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n- 在 18 个文件中各追加对应函数（norm_init18、norm_version18、norm_internal18、norm_adapters18、norm_api18、norm_auth18、norm_certs18、norm_compat18、norm_cookies18、norm_exceptions18、norm_help18、norm_hooks18、norm_models18、norm_packages18、norm_sessions18、norm_status18、norm_struct18、norm_utils18），函数体均直接调用 normalize"
+  },
+  {
+   "case": "migrate_10files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 8,
+   "elapsed_s": 32.6,
+   "answer": "迁移完成，目标测试通过（1 passed）。\n\n执行内容：\n1. 新建 `src/requests/joinutil.py`，定义 `new_join(a, b)` 返回 `str(a) + '/' + str(b)`。\n2. 批量更新 8 个文件（utils.py、api.py、models.py、sessions.py、adapters.py、auth.py、cookies.py、structures.py）的 import 为 `from .joinutil import new_join`，调用改为 `new_join(a, b)`。\n3. 删除 `compat.py` 中的 `legacy_join` 定义。\n4. 全仓库搜索 `legacy_join` 已无任何匹配（count=0）。\n5. 运行 `dgtf_memory/evals/work/test_multifile_m"
+  },
+  {
+   "case": "migrate_18files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 33.6,
+   "answer": "迁移完成，目标测试通过（1 passed）。\n\n执行内容：\n1. 新建 `src/requests/joinutil18.py`，实现 `new_join(a, b)` 返回 `str(a) + '/' + str(b)`。\n2. 用 `replace_in_files` 批量更新 17 个文件（__init__.py、__version__.py、_internal_utils.py、adapters.py、api.py、auth.py、certs.py、cookies.py、exceptions.py、help.py、hooks.py、models.py、packages.py、sessions.py、status_codes.py、structures.py、utils.py）：\n   - `from .compat import legacy_join` → `from .join"
+  }
+ ]
+}
