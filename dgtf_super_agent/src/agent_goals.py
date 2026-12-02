@@ -9,6 +9,29 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 DB = ROOT / "dgtf_memory" / "agent_goals.sqlite3"
 
 
+
+
+def verify_step(answer, spec):
+    if not spec:
+        return True
+    a = str(answer or "")
+    sp = str(spec)
+    lower = a.lower()
+    try:
+        if sp.startswith("not_contains:"):
+            return sp[len("not_contains:"):].lower() not in lower
+        if sp.startswith("contains:"):
+            return sp[len("contains:"):].lower() in lower
+        if sp.startswith("equals:"):
+            return a.strip() == sp[len("equals:"):].strip()
+        if sp.startswith("regex:"):
+            import re
+            return bool(re.search(sp[len("regex:"):], a, re.S))
+        return sp.lower() in lower
+    except Exception:
+        return False
+
+
 def _conn():
     DB.parent.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(str(DB), timeout=10)
@@ -18,7 +41,12 @@ def _conn():
               "notes TEXT,created TEXT,updated TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS steps("
               "goal_id TEXT,idx INTEGER,text TEXT,done INTEGER,"
+              "verify TEXT DEFAULT '',"
               "PRIMARY KEY(goal_id,idx))")
+    try:
+        c.execute("ALTER TABLE steps ADD COLUMN verify TEXT DEFAULT ''")
+    except Exception:
+        pass
     return c
 
 
@@ -35,8 +63,14 @@ def create_goal(title, steps=None, notes=""):
                   (gid, title[:300], "active", str(notes or "")[:1000],
                    now, now))
         for i, s in enumerate((steps or [])[:20]):
-            c.execute("INSERT INTO steps VALUES(?,?,?,?)",
-                      (gid, i, str(s)[:300], 0))
+            if isinstance(s, dict):
+                text = str(s.get("text") or "")[:300]
+                verify = str(s.get("verify") or "")[:300]
+            else:
+                text = str(s)[:300]
+                verify = ""
+            c.execute("INSERT INTO steps(goal_id,idx,text,done,verify) "
+                      "VALUES(?,?,?,?,?)", (gid, i, text, 0, verify))
         c.commit()
     finally:
         c.close()
@@ -50,9 +84,10 @@ def get_goal(gid):
                         "FROM goals WHERE id=?", (str(gid),)).fetchone()
         if not row:
             return {"ok": False, "error": "goal_not_found"}
-        steps = [{"idx": r[0], "text": r[1], "done": bool(r[2])}
+        steps = [{"idx": r[0], "text": r[1], "done": bool(r[2]),
+                  "verify": r[3] or ""}
                  for r in c.execute(
-                     "SELECT idx,text,done FROM steps WHERE goal_id=? "
+                     "SELECT idx,text,done,verify FROM steps WHERE goal_id=? "
                      "ORDER BY idx", (str(gid),)).fetchall()]
     finally:
         c.close()
@@ -146,11 +181,14 @@ def run_goal_loop(gid="", max_steps=5, retry=1):
             except Exception as exc:
                 r = {"ok": False, "error": "%s: %s" % (
                     type(exc).__name__, str(exc)[:200])}
-            if r.get("ok"):
+            _ans = str(r.get("answer") or "")
+            if r.get("ok") and verify_step(_ans, st.get("verify") or ""):
                 break
-            q = ("重试（上次失败：%s）：%s" % (
-                str(r.get("error") or r.get("answer") or "")[:300], st["text"]))
-        ok = bool(r.get("ok"))
+            q = ("重试（上次结果未通过验收：%s）：请重新完成任务，"
+                 "必须真正满足任务要求。%s" % (
+                     str(r.get("error") or _ans or "")[:200], st["text"]))
+        ok = bool(r.get("ok")) and verify_step(
+            str(r.get("answer") or ""), st.get("verify") or "")
         runs.append({"idx": st["idx"], "step": st["text"], "ok": ok,
                      "attempts": attempts,
                      "answer": str(r.get("answer") or r.get("error") or "")[:1000]})

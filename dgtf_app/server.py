@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.460"
+APP_VERSION = "2.16.462"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24305,7 +24305,10 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src import agent_goals as _ag
                 if _ga == "create":
                     _steps = [x.strip() for x in (_gq.get("steps") or [""])[0].split("|") if x.strip()]
-                    return self._json(_ag.create_goal((_gq.get("title") or [""])[0], _steps))
+                    _vers = [x.strip() for x in (_gq.get("verify") or [""])[0].split("|")]
+                    _objs = [{"text": t, "verify": (_vers[i] if i < len(_vers) else "")}
+                             for i, t in enumerate(_steps)]
+                    return self._json(_ag.create_goal((_gq.get("title") or [""])[0], _objs))
                 if _ga == "update":
                     return self._json(_ag.update_goal(
                         (_gq.get("id") or [""])[0],

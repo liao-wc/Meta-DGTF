@@ -708,3 +708,11 @@ def test_agent_replace_in_file(monkeypatch, tmp_path):
     bad = al._exec_replace_in_file({"path": "demo.py", "old": "nope",
                                     "new": "x"})
     assert bad.get("ok") is False
+
+def test_goal_verify_step():
+    from dgtf_super_agent.src.agent_goals import verify_step
+    assert verify_step("答案是7", "contains:7")
+    assert not verify_step("答案是8", "contains:7")
+    assert verify_step("abc123", "regex:^abc")
+    assert verify_step("hello", "not_contains:zzz")
+    assert verify_step("exact", "equals:exact")
