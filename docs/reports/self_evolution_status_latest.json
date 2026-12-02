@@ -1,0 +1,1573 @@
+{
+ "schema": "dgtf.self_evolution.status.v1",
+ "ts": 1796180789.4203932,
+ "iso": "2026-12-02T11:06:29",
+ "health": {
+  "ok": true,
+  "balance_guard": {
+   "amount_cny": 3.11,
+   "threshold_cny": 1.0,
+   "low": false
+  },
+  "app": {
+   "name": "Meta-DGTF",
+   "version": "2.16.372",
+   "commit": "ad734ff464f3"
+  },
+  "engine": {
+   "file": "Meta-DGTF-V2.4.5.py",
+   "version": "2.4.5",
+   "layers": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "eml": true,
+   "scheduler": true
+  },
+  "checks": {
+   "engine_file": true,
+   "engine_version": "2.4.5",
+   "dgtf_v2_modules": true,
+   "self_feedback_loop": true,
+   "eml_memory": true,
+   "fact_flow": true,
+   "scheduler": true,
+   "api_key": true,
+   "dsh_headless": true,
+   "dsh_web": true,
+   "agent_daemon": true,
+   "local_autonomy": true,
+   "outputs_dir": true,
+   "bg_errors": true,
+   "storage_consistency": true
+  },
+  "warnings": [],
+  "dsh": {
+   "ok": true,
+   "state": "ok",
+   "base": "http://127.0.0.1:65388",
+   "base_source": "cache",
+   "port_ok": true,
+   "rpc": {
+    "ok": true,
+    "ms": 0,
+    "error": "cached_session_list"
+   },
+   "session": {
+    "id": "session-d33944c7-2575-4b73-aa8c-53abae608cc8"
+   },
+   "checked_at": 1796180748.6962535,
+   "age_s": 26.6,
+   "stale": false,
+   "deep": false,
+   "consecutive_fail": 0,
+   "last_error": {
+    "code": "",
+    "msg": "",
+    "at": 0.0
+   },
+   "circuit": {
+    "open": false,
+    "open_until": 0.0,
+    "trips": 0
+   },
+   "autostart": {
+    "last_kick_at": 1796044891.9379606,
+    "last_result": "no_base",
+    "kicks": 7
+   },
+   "watchdog": {
+    "last_at": 0.0,
+    "ok": false,
+    "error": ""
+   },
+   "rpc_client": {
+    "busy_left_s": 0.0,
+    "circuit_open": false,
+    "stats": {
+     "timeouts": 0,
+     "busy_skips": 221,
+     "last_timeout_at": 0.0,
+     "last_error": ""
+    }
+   },
+   "profile": {
+    "ok": true,
+    "profile_dir": "C:\\Users\\18432\\.dsh\\profiles\\desktop",
+    "checked_at": 1796180734.8687057,
+    "node_modules": true,
+    "node_modules_off": true,
+    "managed_install": true,
+    "dangerous_packages": [],
+    "deps_count": 1,
+    "bundle_count": 13,
+    "bundles_ok": false,
+    "suspects": [],
+    "reason": ""
+   }
+  },
+  "modules": {
+   "self_feedback": true,
+   "llm_feedback": true,
+   "online_adapt": true,
+   "frontier_feedback": true,
+   "unified_memory": true,
+   "scheduler": true,
+   "orchestrator": true,
+   "facet_flow": true,
+   "fact_flow": true,
+   "evidence": true,
+   "process_ledger": true,
+   "shadow": true
+  },
+  "config": {
+   "auto_enabled": true,
+   "history_limit": 200,
+   "v2_shadow": false,
+   "parallel_mode": "serial",
+   "max_tokens": 2000000
+  },
+  "daemon": {
+   "running": true,
+   "pid": 0,
+   "last_log": "2026-12-02T11:06:22 [INFO] cycle cycle=936 triaged=0 proposals=6 knowledge=0 elapsed_s=0.094"
+  },
+  "local_chain": {
+   "endpoint_kind": "local",
+   "ok": true,
+   "service_ok": true,
+   "shim_ok": true,
+   "service_reachable": true,
+   "shim_reachable": true,
+   "service_status": "ready",
+   "service_queue_depth": 0,
+   "service_gpu_mem_mb": 2802,
+   "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
+   "service_adapters": {
+    "self_check": true,
+    "self_check_min": true,
+    "dual_judge": true,
+    "route": true
+   },
+   "shim_status": "up",
+   "shim_upstream": "http://127.0.0.1:8772",
+   "shim_stage_channel": {
+    "explicit_stage": 1092,
+    "mismatch_avoided": 1021
+   },
+   "engine_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.5.py",
+   "engine_version": "2.4.5",
+   "checked_at": 1796180783.526704,
+   "age_sec": 0.0,
+   "reasons": {},
+   "probe": {
+    "on_demand": true,
+    "timeout_sec": 1.2,
+    "max_age_sec": 8.0
+   },
+   "watchdog": {
+    "mode": "off",
+    "enabled": false,
+    "ticks": 0,
+    "last_tick": null,
+    "failures": {
+     "service": 0,
+     "shim": 0
+    },
+    "restarts": {
+     "service": 0,
+     "shim": 0
+    },
+    "next_restart_in": {
+     "service": 0.0,
+     "shim": 0.0
+    },
+    "backoff_seconds": [
+     120.0,
+     300.0,
+     600.0,
+     900.0,
+     1800.0
+    ],
+    "restart_capable": {
+     "service": true,
+     "shim": true
+    },
+    "log": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_chain_watchdog.log",
+    "spawn_errors": 0
+   },
+   "preset": {
+    "name": "本地模型-全链路.yaml",
+    "path": "D:\\Meta-DGTF-道生三阶模型\\configs\\本地模型-全链路.yaml",
+    "exists": true,
+    "endpoint": "http://127.0.0.1:8773/v1"
+   }
+  },
+  "hybrid_chain": {
+   "mode": "hybrid",
+   "forge": {
+    "ok": true,
+    "ms": 50.8,
+    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:4b-instruct-cpu\",\"object\":\"model\",\"created\":1795811175,\"owned_by\":\"library\"},{\"id\":\"qwen3:4b-instruct\",\"object\":\"model\",\"created\":1795811118,\"owned_by\":\"library\"},{\"id\":\"qwen3:4b\",\"object\":\"model\",\"created\":1795810623,\"owned_by\":\"library\"},{\"id\":\"mxbai-embed-lar",
+    "available": false,
+    "error": "ModuleNotFoundError: No module named 'forge'"
+   },
+   "orchestration": {
+    "available": true,
+    "version": "0.1.0"
+   },
+   "retrieval": {
+    "available": true,
+    "effective_device": "cuda",
+    "gpu_ok": true,
+    "via": "bridge",
+    "fallback_reason": "ModuleNotFoundError: No module named 'lodedb'",
+    "service": {
+     "ok": true,
+     "gpu_ok": true,
+     "effective_device": "cuda",
+     "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_knowledge",
+     "model": "minilm",
+     "allow_cpu": false,
+     "uptime_s": 56367.3
+    }
+   },
+   "retrieval_service": {
+    "ok": true,
+    "ms": 15.1,
+    "body": "{\"ok\": true, \"gpu_ok\": true, \"effective_device\": \"cuda\", \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\hybrid_knowledge\", \"model\": \"minilm\", \"allow_cpu\": false, \"uptime_s\": 56367.3}"
+   },
+   "shim": {
+    "ok": true,
+    "ms": 2.2,
+    "body": "{\"object\": \"list\", \"data\": [{\"id\": \"local\", \"object\": \"model\", \"owned_by\": \"dgtf\"}]}"
+   },
+   "llama": {
+    "ok": true,
+    "ms": 1.9,
+    "body": "{\"models\":[{\"name\":\"qwen3.6-35b-a3b\",\"model\":\"qwen3.6-35b-a3b\",\"modified_at\":\"\",\"size\":\"\",\"digest\":\"\",\"type\":\"model\",\"description\":\"\",\"tags\":[\"\"],\"capabilities\":[\"completion\"],\"parameters\":\"\",\"details\":{\"parent_model\":\"\",\"format\":\"gguf\",\"family\":\"\",\"families\":[\"\"],\"parameter_size\":\"\",\"quantization_l"
+   },
+   "ollama": {
+    "ok": true,
+    "ms": 76.8,
+    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:4b-instruct-cpu\",\"object\":\"model\",\"created\":1795811175,\"owned_by\":\"library\"},{\"id\":\"qwen3:4b-instruct\",\"object\":\"model\",\"created\":1795811118,\"owned_by\":\"library\"},{\"id\":\"qwen3:4b\",\"object\":\"model\",\"created\":1795810623,\"owned_by\":\"library\"},{\"id\":\"mxbai-embed-lar"
+   },
+   "upstream": "legacy",
+   "auto": true,
+   "policy": "balanced",
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "llama",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": true,
+      "ms": 1.7,
+      "models": [
+       "qwen3.6-35b-a3b"
+      ],
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 60.1,
+      "models": [
+       "qwen3:4b-instruct-cpu",
+       "qwen3:4b-instruct",
+       "qwen3:4b",
+       "mxbai-embed-large:latest",
+       "deepseek-r1:8b"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": true,
+      "ms": 2.4,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1796180482.794629
+   },
+   "paths": {
+    "forge": "http://127.0.0.1:8081/v1",
+    "shim": "http://127.0.0.1:8773/v1",
+    "llama": "http://127.0.0.1:8080/v1",
+    "ollama": "http://127.0.0.1:11434/v1",
+    "kb": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_knowledge",
+    "retrieval": "http://127.0.0.1:8774"
+   }
+  },
+  "local_autonomy": {
+   "ok": false,
+   "by_design": true,
+   "reason": "部署形态为 DSH 接管 + 远程 API（配置显式开启），本地自主不适用",
+   "schema": "meta_dgtf.local_autonomy.v1",
+   "backend": "dgtf_super_agent",
+   "model": "deepseek-flash",
+   "llm_base_url": "http://127.0.0.1:8773/v1",
+   "llm_model": "local",
+   "local_llm": true,
+   "remote_api_enabled": true,
+   "dsh_required": false,
+   "local_chain": {
+    "endpoint_kind": "unknown",
+    "ok": true,
+    "service_ok": true,
+    "shim_ok": true,
+    "service_reachable": true,
+    "shim_reachable": true,
+    "service_status": "ready",
+    "service_queue_depth": 0,
+    "service_gpu_mem_mb": 2663,
+    "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
+    "service_adapters": {
+     "self_check": true,
+     "self_check_min": true,
+     "dual_judge": true,
+     "route": true
+    },
+    "shim_status": "up",
+    "shim_upstream": "http://127.0.0.1:8772",
+    "shim_stage_channel": {
+     "explicit_stage": 1092,
+     "mismatch_avoided": 1021
+    },
+    "engine_path": "",
+    "engine_version": "",
+    "checked_at": 1796180562.7368903,
+    "age_sec": 0.0,
+    "reasons": {},
+    "probe": {
+     "on_demand": true,
+     "timeout_sec": 1.2,
+     "max_age_sec": 8.0
+    },
+    "watchdog": {
+     "mode": "off",
+     "enabled": false,
+     "ticks": 0,
+     "last_tick": null,
+     "failures": {
+      "service": 0,
+      "shim": 0
+     },
+     "restarts": {
+      "service": 0,
+      "shim": 0
+     },
+     "next_restart_in": {
+      "service": 0.0,
+      "shim": 0.0
+     },
+     "backoff_seconds": [
+      120.0,
+      300.0,
+      600.0,
+      900.0,
+      1800.0
+     ],
+     "restart_capable": {
+      "service": true,
+      "shim": true
+     },
+     "log": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_chain_watchdog.log",
+     "spawn_errors": 0
+    },
+    "preset": {
+     "name": "本地模型-全链路.yaml",
+     "path": "D:\\Meta-DGTF-道生三阶模型\\configs\\本地模型-全链路.yaml",
+     "exists": true,
+     "endpoint": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "hybrid": {
+    "mode": "hybrid",
+    "hybrid_ready": true,
+    "sa_ready": true,
+    "source": "mode_file"
+   },
+   "missions": {
+    "total": 0,
+    "counts": {},
+    "last": null,
+    "done": 0,
+    "failed": 0
+   },
+   "checks": {
+    "local_chain": true,
+    "local_llm": true,
+    "no_dsh_dependency": true,
+    "no_remote_dependency": false
+   }
+  },
+  "bg_errors": {
+   "ok": true,
+   "count": 0,
+   "last": ""
+  },
+  "storage_consistency": {
+   "ok": true,
+   "present": true,
+   "age_s": 934.4,
+   "goals": 1293,
+   "memory": 2580,
+   "audit": 24782
+  },
+  "playbook": {
+   "preflight_total": 3286,
+   "ok": 3284,
+   "rejected": 2,
+   "background": 2673,
+   "foreground": 310,
+   "path_classified": 2983,
+   "background_rate": 0.8961,
+   "foreground_rate": 0.1039,
+   "reject_rate": 0.0006,
+   "top_rules": [
+    [
+     "sa_file_read",
+     957
+    ],
+    [
+     "desktop_run",
+     759
+    ],
+    [
+     "core:window_list",
+     428
+    ],
+    [
+     "sa_file_write",
+     400
+    ],
+    [
+     "core:keyboard_hotkey",
+     293
+    ],
+    [
+     "core:window_focus",
+     200
+    ],
+    [
+     "core:window_close",
+     124
+    ],
+    [
+     "core:mouse_click",
+     100
+    ],
+    [
+     "desktop_parallel",
+     7
+    ],
+    [
+     "desktop_context",
+     5
+    ]
+   ],
+   "top_errors": [
+    [
+     "desktop_ui_get_text 缺少 title",
+     2
+    ]
+   ]
+  },
+  "mutual": {
+   "agent": {
+    "ok": false,
+    "error": "stale_agent_checkin",
+    "age_s": 122578.8,
+    "record": {
+     "agent_id": "lead",
+     "backend": {
+      "ok": true,
+      "checks": {
+       "app_health": true,
+       "warnings": [],
+       "autonomy_state": "tick",
+       "audit_ok": true,
+       "audit_rows": 19906,
+       "preflight_total": 2171,
+       "preflight_rejected": 2,
+       "daemon_ticks": 604,
+       "daemon_age_s": 7.7,
+       "daemon_ok": true
+      },
+      "backend_record_ok": true,
+      "backend_error": "",
+      "backend_age_s": 6.0
+     },
+     "verified_at": 1796058204.444492,
+     "schema": "meta_dgtf.mutual_checkin.v1",
+     "role": "agent",
+     "ts": 1796058204.444742,
+     "nonce": "47c7a5327cae3651"
+    }
+   },
+   "backend_record": {
+    "ok": true,
+    "error": ""
+   },
+   "backend_ok": true
+  },
+  "activity": {
+   "ok": true,
+   "foreground": {
+    "hwnd": 197966,
+    "title": "app后端设计 — DeepSeek Harness",
+    "pid": 21560,
+    "rect": [
+     1254,
+     144,
+     1922,
+     990
+    ],
+    "process": "DeepSeek Harness.exe",
+    "exe": "C:\\Users\\18432\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe"
+   },
+   "windows": [
+    {
+     "hwnd": 197966,
+     "title": "app后端设计 — DeepSeek Harness",
+     "foreground": true
+    },
+    {
+     "hwnd": 133048,
+     "title": "Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge",
+     "foreground": false
+    },
+    {
+     "hwnd": 198550,
+     "title": "Nahimic",
+     "foreground": false
+    },
+    {
+     "hwnd": 132546,
+     "title": "Windows 输入体验",
+     "foreground": false
+    },
+    {
+     "hwnd": 66100,
+     "title": "Program Manager",
+     "foreground": false
+    }
+   ],
+   "cursor": {
+    "x": 1533,
+    "y": 864
+   },
+   "autonomy": {
+    "state": "idle",
+    "goal": null,
+    "running": null
+   },
+   "recent_tools": [
+    {
+     "event": "closed_loop",
+     "tool": "file_write",
+     "ok": true,
+     "verified": true,
+     "ts": 1796173415.7387078
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "file_write",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173415.7191694
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "file_write",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173408.4452991
+    },
+    {
+     "event": "closed_loop",
+     "tool": "file_write",
+     "ok": true,
+     "verified": true,
+     "ts": 1796173408.4140527
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "file_write",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173408.3741217
+    },
+    {
+     "event": "closed_loop",
+     "tool": "desktop_shell",
+     "ok": false,
+     "verified": null,
+     "ts": 1796173406.3736222
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "window_close",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173405.9078531
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "window_list",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173405.8312426
+    },
+    {
+     "event": "playbook_preflight",
+     "tool": "shell",
+     "ok": true,
+     "verified": null,
+     "ts": 1796173271.4992273
+    },
+    {
+     "event": "closed_loop",
+     "tool": "file_write",
+     "ok": true,
+     "verified": true,
+     "ts": 1796160597.2189233
+    }
+   ],
+   "generated_at": 1796180783.5272484
+  },
+  "hybrid_board": {
+   "ok": true,
+   "tasks": 50,
+   "last": {
+    "id": "hb-929826270b",
+    "goal": "文件写读：本地写入与 MCP 读取一致，双复核",
+    "status": "done",
+    "verdict": {
+     "deterministic": "match",
+     "cloud": "match",
+     "reassigned": false
+    },
+    "subtasks": [
+     {
+      "arm": "local",
+      "role": "executor",
+      "status": "done"
+     },
+     {
+      "arm": "mcp",
+      "role": "executor",
+      "status": "done"
+     },
+     {
+      "arm": "deterministic",
+      "role": "reviewer",
+      "status": "done"
+     },
+     {
+      "arm": "cloud",
+      "role": "reviewer",
+      "status": "done"
+     }
+    ]
+   }
+  },
+  "eml": {
+   "ok": true,
+   "playbook": {
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\playbook.jsonl",
+    "n": 539,
+    "by_kind": {
+     "schedule": 509,
+     "probe": 21,
+     "guard": 9
+    },
+    "last": {
+     "id": "L0539",
+     "kind": "schedule",
+     "cond": {
+      "issue": "cost_no_gain"
+     },
+     "action": {
+      "key": "note_cost_no_gain",
+      "tokens": 14062,
+      "duty_med": 0.3333
+     },
+     "readings": {
+      "before": {
+       "tokens": 14062,
+       "duty_med": 0.3333
+      },
+      "after": {
+       "duty_med": "期望上升"
+      }
+     },
+     "why": "成本超过历史 p75 而职责未升（只贵不好）",
+     "evidence": [
+      "20261202_085050"
+     ],
+     "n_evidence": 1,
+     "status": "shadow",
+     "weight": 1.0,
+     "contra": 0,
+     "t_written": 1796172688.040372,
+     "t_last": 1796172688.040372,
+     "t_used": [],
+     "source": "engine",
+     "cost_delta": 0.0,
+     "quality_delta": 0.0,
+     "arg_status": "defeated",
+     "defeated_by": "L0214",
+     "arg_burden": 22.8215
+    }
+   },
+   "v2_shadow": {
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\v2_events.jsonl",
+    "n": 2000,
+    "by_kind": {
+     "schedule_outcome": 984,
+     "structure": 983,
+     "run": 33
+    },
+    "last": {
+     "id": "evt-010549",
+     "run_id": "20261109_061425",
+     "plane": "procedural",
+     "layer": "scheduler",
+     "kind": "schedule_outcome",
+     "key": "schedule:1:r1",
+     "payload": {
+      "template": "1:r1",
+      "quality": 0.3745,
+      "calls": 1,
+      "tokens": 149252,
+      "success": true,
+      "quality_overall": 0.4345,
+      "quality_source": "layer_signals_v1",
+      "layer_flags": [
+       "no_amp_candidates"
+      ],
+      "layer_quality_verdict": "对偶判断塌缩（机械全同）：属性与位置全同，& 未出生",
+      "covered_aspects": 4,
+      "uncovered_aspects": 3,
+      "untouched": 7,
+      "decidable": 1,
+      "undecidable": 1
+     },
+     "event_time": 10549.0,
+     "ingest_time": 10549.0,
+     "valid_from": 10549.0,
+     "valid_to": null,
+     "tx_time": 10549.0,
+     "provenance": [],
+     "confidence": 0.6,
+     "support": [],
+     "defeaters": [],
+     "supersedes": null
+    }
+   },
+   "agent": {
+    "tasks": 1139,
+    "results": 1164,
+    "knowledge": 171,
+    "proposals": 278
+   },
+   "proposal_total": 278,
+   "proposal_status": {
+    "closed": 79,
+    "superseded": 38,
+    "failed": 3,
+    "rejected": 24,
+    "applied": 18,
+    "expired": 116
+   },
+   "self_feedback": {
+    "engine_module": true,
+    "app_tasks": 1139,
+    "app_proposals": 278
+   }
+  },
+  "mapping": {
+   "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",
+   "EML_self_feedback": "→ /api/tasks 产物 + /api/agent/* + eML/反馈",
+   "scheduler": "→ /api/tasks opts + /api/params + /api/schedule/preview",
+   "outputs": "→ /api/outputs /api/outputs/facets /api/export/*",
+   "knowledge": "→ /api/agent/knowledge*",
+   "DSH": "→ /api/dsh/* /api/agent/auto*"
+  }
+ },
+ "autonomy": {
+  "ok": true,
+  "schema": "dgtf.sa.autonomy.v1",
+  "human_gates": [
+   {
+    "id": "day3_publish",
+    "title": "Day3 真实发布（外部平台）",
+    "reason": "irreversible_external_action"
+   }
+  ],
+  "external_gates": [
+   {
+    "id": "gap:content:day2_real",
+    "title": "补齐能力缺口 content:day2_real",
+    "reason": "external_platform_data"
+   },
+   {
+    "id": "gap:content:day3_real",
+    "title": "补齐能力缺口 content:day3_real",
+    "reason": "external_platform_data"
+   }
+  ],
+  "at": "2026-12-02T11:06:29",
+  "pending_proposals": 0,
+  "pending_titles": [],
+  "policy_holds": 4,
+  "policy_categories": [
+   "artifact-pairing",
+   "duplicate-questions",
+   "quality-needs-evidence",
+   "run-errors"
+  ],
+  "learning_rules": {
+   "total": 1,
+   "active": 1
+  },
+  "learning_loop": {
+   "lessons": 14,
+   "validated": 14,
+   "recurring": 0,
+   "skills": 31,
+   "skills_active": 23,
+   "skills_candidate": 3,
+   "retrieval_total": 138,
+   "retrieval_relevant_ratio": 0.986,
+   "repair_receipts": 27,
+   "repair_verified": 1
+  },
+  "last_apply_rules": 1796180780.1162152,
+  "autopilot": {
+   "enabled": true,
+   "thread_running": true,
+   "last_cycle": 1796180780.0294409,
+   "last_self_cycle": 1796180529.7547557,
+   "last_self_cycle_score": 95.8,
+   "last_storage": 1796179848.8962286,
+   "guard_cycles": 75,
+   "last_run": 1796180780.0294409,
+   "last_error": ""
+  },
+  "self": {
+   "identity": "小SA",
+   "learning": {
+    "ok": true,
+    "enabled": true,
+    "interval_s": 180.0,
+    "runs": 401,
+    "day_runs": 21,
+    "last_run": 1796179784.6935127,
+    "last_run_iso": "2026-12-02T10:49:44",
+    "scope": {
+     "domains": [
+      "hardware",
+      "software",
+      "dev",
+      "files",
+      "services",
+      "processes",
+      "network",
+      "dgtf",
+      "tools",
+      "code",
+      "project"
+     ],
+     "raw": "路线：项目全貌→底层代码→系统软硬件",
+     "updated_at": "2026-11-23T21:48:43"
+    },
+    "scope_labels": "本机硬件、系统软件、开发环境、用户目录、系统服务、运行进程、网络接口、DGTF 工程、工具能力、底层代码、项目全貌",
+    "last_plan": {
+     "selected": {
+      "domain": "self",
+      "title": "学习自我状态",
+      "action": "probe_self",
+      "reason": "过期 narrative、feedback、watchdog、startup",
+      "score": 20,
+      "keys": [
+       "narrative",
+       "feedback",
+       "watchdog",
+       "startup"
+      ]
+     },
+     "considered": [
+      {
+       "domain": "self",
+       "title": "学习自我状态",
+       "reason": "过期 narrative、feedback、watchdog、startup",
+       "score": 20
+      }
+     ],
+     "created_at": "2026-12-02T10:49:44"
+    },
+    "last_result": "成功：已复查自我：叙事 259 条事实 / 反馈 1018 轮 / watchdog True / 启动 4.63s",
+    "next_plan": null,
+    "facts_count": 259,
+    "mode": "knowledge-gap-planner",
+    "stage": {
+     "index": 11,
+     "id": "self",
+     "label": "自我状态",
+     "domains": [
+      "self"
+     ],
+     "complete": true,
+     "missing": [],
+     "total_stages": 12
+    },
+    "stages": [
+     {
+      "id": "project",
+      "label": "项目全貌",
+      "domains": [
+       "project"
+      ]
+     },
+     {
+      "id": "code",
+      "label": "本机底层代码",
+      "domains": [
+       "code"
+      ]
+     },
+     {
+      "id": "deep_code",
+      "label": "底层原理",
+      "domains": [
+       "code_deep"
+      ]
+     },
+     {
+      "id": "system",
+      "label": "系统软硬件",
+      "domains": [
+       "hardware",
+       "software",
+       "dev",
+       "files",
+       "services",
+       "processes",
+       "network"
+      ]
+     },
+     {
+      "id": "broad",
+      "label": "全机扩展",
+      "domains": [
+       "apps_catalog",
+       "fs_inventory",
+       "docs_inventory",
+       "tools_detail",
+       "services_detail",
+       "hardware_detail"
+      ]
+     },
+     {
+      "id": "deepening",
+      "label": "深度应用",
+      "domains": [
+       "cross_flow",
+       "verification",
+       "api_semantics"
+      ]
+     },
+     {
+      "id": "explore",
+      "label": "开放探索",
+      "domains": [
+       "process_detail",
+       "network_use",
+       "startup_tasks",
+       "disk_usage",
+       "env_profile"
+      ]
+     },
+     {
+      "id": "workflow",
+      "label": "项目与工具链",
+      "domains": [
+       "dgtf",
+       "tools"
+      ]
+     },
+     {
+      "id": "memory",
+      "label": "长期记忆",
+      "domains": [
+       "memory"
+      ]
+     },
+     {
+      "id": "mcp",
+      "label": "MCP 体系",
+      "domains": [
+       "mcp"
+      ]
+     },
+     {
+      "id": "ops",
+      "label": "运营结果",
+      "domains": [
+       "ops"
+      ]
+     },
+     {
+      "id": "self",
+      "label": "自我状态",
+      "domains": [
+       "self"
+      ]
+     }
+    ],
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\learning_agenda.json"
+   },
+   "feedback": {
+    "ok": true,
+    "runs": 1020,
+    "last_run": 1796180630.6918488,
+    "last_practice": {
+     "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\roundtrip.txt",
+     "screen": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen.png",
+     "checks": [
+      {
+       "name": "file_roundtrip",
+       "ok": true,
+       "sha256": "e421072eabba308f"
+      },
+      {
+       "name": "screen_observation",
+       "ok": true,
+       "bytes": 1001217
+      },
+      {
+       "name": "desktop_observation",
+       "ok": true,
+       "screen": [
+        1920,
+        1080
+       ],
+       "cursor": [
+        1533,
+        864
+       ]
+      },
+      {
+       "name": "command_probe",
+       "ok": true,
+       "stdout": "sa-practice-ok"
+      },
+      {
+       "name": "local_eyes",
+       "ok": true,
+       "local_ocr": true,
+       "ocr_text": "SA EYES 2026"
+      },
+      {
+       "name": "local_hands",
+       "ok": true
+      },
+      {
+       "name": "local_tool_task",
+       "ok": true,
+       "checks": []
+      }
+     ],
+     "eyes_hands": {
+      "schema": "meta_dgtf.eyes_hands.v1",
+      "at": "2026-12-02T11:03:52",
+      "available": {
+       "ok": true,
+       "modules": {
+        "pyautogui": true,
+        "PIL": true,
+        "mss": false,
+        "cv2": false,
+        "rapidocr_onnxruntime": false,
+        "pytesseract": false,
+        "winocr": true,
+        "uiautomation": true,
+        "pynput": true
+       },
+       "eyes": true,
+       "local_ocr": true,
+       "hands": true,
+       "at": "2026-12-02T11:03:52"
+      },
+      "eyes": {
+       "ok": true,
+       "screenshot": {
+        "ok": true,
+        "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+        "bytes": 990123,
+        "engine": "pyautogui"
+       },
+       "ocr_test": {
+        "ok": true,
+        "engine": "winocr",
+        "text": "SA EYES 2026",
+        "error": null
+       },
+       "ocr_reads_sa": true
+      },
+      "hands": {
+       "ok": true,
+       "screen": [
+        1920,
+        1080
+       ],
+       "before": [
+        1533,
+        864
+       ],
+       "moved": [
+        960,
+        540
+       ]
+      },
+      "window_typing": null,
+      "typing_at": 1796178825.8603525,
+      "ok": true,
+      "local_ocr_ok": true,
+      "ocr_text": "SA EYES 2026"
+     },
+     "tooling": {
+      "ok": true,
+      "checks": [
+       {
+        "name": "jq_parse",
+        "ok": true,
+        "stdout": "Meta-DGTF"
+       },
+       {
+        "name": "tabulate_render",
+        "ok": true,
+        "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+       },
+       {
+        "name": "humanize_time",
+        "ok": true,
+        "text": "2 hours ago"
+       },
+       {
+        "name": "win32_native",
+        "ok": true,
+        "cached": false,
+        "checks": [
+         [
+          "enum_windows",
+          true
+         ],
+         [
+          "find_by_win32",
+          true
+         ],
+         [
+          "set_foreground",
+          true
+         ],
+         [
+          "sendinput_unicode",
+          true
+         ],
+         [
+          "readback_clipboard",
+          true
+         ],
+         [
+          "set_cursor_pos",
+          true
+         ],
+         [
+          "verify_cursor",
+          true
+         ]
+        ]
+       },
+       {
+        "name": "rich_render",
+        "ok": true,
+        "preview": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+       }
+      ],
+      "evidence": {
+       "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.EXE",
+       "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+       "humanize": "2 hours ago",
+       "win32": {
+        "window": {
+         "hwnd": 22349154,
+         "title": "SA WIN32 TEST",
+         "class": "TkTopLevel",
+         "pid": 15912
+        },
+        "readback": "SA WIN32 2026"
+       },
+       "rich": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+      },
+      "learning": {
+       "skill": {
+        "id": "skill-d399bae8b1",
+        "status": "retired"
+       },
+       "facts_recorded": 3
+      },
+      "at": "2026-12-02T11:03:56"
+     },
+     "ok": true
+    },
+    "last_quiz": {
+     "score": 5,
+     "total": 5,
+     "ok": true,
+     "rows": [
+      {
+       "q": "本机显卡是什么",
+       "ok": true,
+       "expected": [
+        "1660",
+        "GTX"
+       ],
+       "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+       "domain": "hardware"
+      },
+      {
+       "q": "本机内存多大",
+       "ok": true,
+       "expected": [
+        "GB"
+       ],
+       "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+       "domain": "hardware"
+      },
+      {
+       "q": "本机磁盘",
+       "ok": true,
+       "expected": [
+        "D:"
+       ],
+       "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+       "domain": "hardware"
+      },
+      {
+       "q": "底层代码有哪些核心模块",
+       "ok": true,
+       "expected": [
+        "loop.py",
+        "self_kernel.py"
+       ],
+       "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+       "domain": "code_deep"
+      },
+      {
+       "q": "你学过什么",
+       "ok": true,
+       "expected": [
+        "学习事实",
+        "深度"
+       ],
+       "answer": "我已经积累了 259 条学习事实，当前阶段「自我状态」。覆盖：入口语义、应用目录、body、capability、底层代码、底层原理、compute、跨模块闭环、开发环境、DGTF 工程、磁盘占用、文档清点、douyin、环境变量、failure_repair、用户目录、目录清点、本机硬件、硬件细节、MCP 体系、长期记忆、网络接口、网络使用、运营结果、进程细节、运行进程、项目全貌、自我状态、系统服务、服务细节、系统软件、启动任务、工具能力、工具细节、tools_practice、user、原理验证。已深读 12 个核心模块。",
+       "domain": "memory"
+      }
+     ]
+    },
+    "last_remediation": [],
+    "last_memory": {
+     "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+     "facts": 259,
+     "domains": {
+      "project": 9,
+      "code": 7,
+      "hardware": 8,
+      "dev": 4,
+      "code_deep": 12,
+      "software": 4,
+      "files": 3,
+      "services": 2,
+      "processes": 1,
+      "network": 1,
+      "docs_inventory": 3,
+      "hardware_detail": 3,
+      "fs_inventory": 2,
+      "tools_detail": 2,
+      "apps_catalog": 1,
+      "services_detail": 1,
+      "verification": 6,
+      "cross_flow": 5,
+      "api_semantics": 2,
+      "process_detail": 2,
+      "network_use": 2,
+      "startup_tasks": 2,
+      "disk_usage": 2,
+      "env_profile": 1,
+      "tools_practice": 3,
+      "failure_repair": 3,
+      "body": 8,
+      "compute": 4,
+      "douyin": 46,
+      "mcp": 5,
+      "capability": 6,
+      "self": 76,
+      "dgtf": 3,
+      "tools": 1,
+      "memory": 3,
+      "ops": 4,
+      "user": 12
+     },
+     "skills": [
+      {
+       "name": "桌面表单填写与提交",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "本机电脑资产盘点",
+       "status": "active",
+       "success": 10
+      },
+      {
+       "name": "DGTF 底层代码地图",
+       "status": "active",
+       "success": 5
+      },
+      {
+       "name": "DGTF 项目全貌地图",
+       "status": "active",
+       "success": 4
+      },
+      {
+       "name": "DGTF 底层原理深读",
+       "status": "active",
+       "success": 13
+      },
+      {
+       "name": "失败驱动依赖修复：xmltodict",
+       "status": "candidate",
+       "success": 1
+      },
+      {
+       "name": "失败驱动依赖修复：defusedxml",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败驱动依赖修复：rg",
+       "status": "candidate",
+       "success": 1
+      },
+      {
+       "name": "抖音创作者中心发布视频（Edge CDP）",
+       "status": "candidate",
+       "success": 1
+      },
+      {
+       "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "规则执行：覆盖缺口保持直证门",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "受控自迭代：项目学习生态：自迭代回滚验证（仅文档）",
+       "status": "retired",
+       "success": 0
+      },
+      {
+       "name": "受控自迭代：SA 自迭代回滚验证（仅文档）",
+       "status": "retired",
+       "success": 0
+      },
+      {
+       "name": "受控自迭代：SA 自迭代闭环验证：仅新增文档证据",
+       "status": "retired",
+       "success": 0
+      },
+      {
+       "name": "受控自迭代：SA self-iteration merge probe 20261130",
+       "status": "retired",
+       "success": 0
+      },
+      {
+       "name": "受控自迭代：docs-only 受控 merge→rollback",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+       "status": "retired",
+       "success": 124
+      },
+      {
+       "name": "失败教训：rejected：App184 self-iteration probe 20261130 (harmless)",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：failed：App184 self-iteration probe 20261130",
+       "status": "active",
+       "success": 4
+      },
+      {
+       "name": "失败教训：rejected：reject path e2e",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：rejected：M3 API probe: add harmless evidence note",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：failed：M3 API probe: add harmless evidence note",
+       "status": "active",
+       "success": 4
+      },
+      {
+       "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+       "status": "active",
+       "success": 18
+      },
+      {
+       "name": "修复教训：未知后端不应触发 AttributeError",
+       "status": "active",
+       "success": 6
+      },
+      {
+       "name": "修复教训：答案门数字锚按数值比较",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "修复教训：DAG 计划必须校验资源存在与依赖语义",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "安全部署脚本（App release + health 验证）",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "修复教训：MCP stdio 必须强制 UTF-8",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？",
+       "status": "active",
+       "success": 2
+      },
+      {
+       "name": "失败教训：cancelled：1+1等于几？",
+       "status": "active",
+       "success": 2
+      }
+     ]
+    },
+    "interval_s": 600.0,
+    "memory_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+    "gap_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\feedback_gaps.jsonl"
+   }
+  }
+ },
+ "links": {
+  "backend_total": 12,
+  "backend_native_available": 12,
+  "backend_effective_available": 12,
+  "backend_active": 12,
+  "backend_unavailable": 0,
+  "backend_native_unavailable": 0,
+  "all_owned_by_sa": true,
+  "conversation_unified": true,
+  "conversation_dsh": true,
+  "guard_enabled": true,
+  "xiaosa_ok": true
+ },
+ "guard": {
+  "project_ok": true,
+  "project_anomalies": []
+ },
+ "evidence": {
+  "acceptance": {
+   "file": "docs\\acceptance_latest.json",
+   "exists": true,
+   "age_h": 2.11
+  },
+  "app_selftest": {
+   "file": "docs\\app_selftest_latest.json",
+   "exists": true,
+   "age_h": 2.39
+  },
+  "fast_gate": {
+   "file": "docs\\fast_gate_latest.json",
+   "exists": true,
+   "age_h": 0.05
+  },
+  "ui_all_views": {
+   "file": "docs\\ui_all_views_latest.json",
+   "exists": true,
+   "age_h": 0.02
+  }
+ },
+ "gaps": [
+  {
+   "severity": "info",
+   "kind": "human_gate",
+   "detail": {
+    "id": "day3_publish",
+    "title": "Day3 真实发布（外部平台）",
+    "reason": "irreversible_external_action"
+   },
+   "external": true
+  },
+  {
+   "severity": "info",
+   "kind": "external_gate",
+   "detail": {
+    "id": "gap:content:day2_real",
+    "title": "补齐能力缺口 content:day2_real",
+    "reason": "external_platform_data"
+   },
+   "external": true
+  },
+  {
+   "severity": "info",
+   "kind": "external_gate",
+   "detail": {
+    "id": "gap:content:day3_real",
+    "title": "补齐能力缺口 content:day3_real",
+    "reason": "external_platform_data"
+   },
+   "external": true
+  }
+ ],
+ "fixable_gaps": [],
+ "ok": true
+}
