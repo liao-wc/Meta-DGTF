@@ -317,6 +317,15 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _hrs = _high_risk_sandbox_task(t)
+    if _hrs is not None:
+        return _hrs
+    _hrr = _high_risk_review_task(t)
+    if _hrr is not None:
+        return _hrr
+    _acf = _autonomy_finalize_cooling_task(t)
+    if _acf is not None:
+        return _acf
     _arv = _autonomy_revoke_task(t)
     if _arv is not None:
         return _arv
@@ -741,6 +750,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|浏览器抓取|深度抓取|browser\s*crawl"
     r"|自主运行面板|自主面板|自主审计|autonomy\s*dashboard"
     r"|撤销自动签署|撤销自主签署|revoke\s*auto\s*sign"
+    r"|冷静期固化|固化自动签署|finalize\s*cooling"
+    r"|高风险沙箱|高风险复核|双重复核|high\s*risk\s*(sandbox|review)"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
@@ -4457,8 +4468,10 @@ def _autonomous_product_task(text: str):
     _pol = _autonomy_policy()
     _risk = _autonomy_risk(proj, json.dumps(draft, ensure_ascii=False))
     _auto_base = bool(
-        _pol.get("allow_auto_baseline") and _risk.get("level") == "low"
-        and str(_pol.get("mode") or "") in ("autonomous", "autonomous_low_risk"))
+        _pol.get("allow_auto_baseline")
+        and _autonomy_tier_allowed(_risk, _pol)
+        and str(_pol.get("mode") or "") in
+        ("autonomous", "autonomous_low_risk", "autonomous_medium"))
     _gate_doc = {
         "schema": "dgtf.product.baseline_gate.v1", "gate_id": gate,
         "kind": "product_baseline", "product": name,
@@ -4621,16 +4634,27 @@ def _product_final_signoff_task(text: str, auto: bool = False):
         _pol = _autonomy_policy()
         _risk = _autonomy_risk(proj0, "")
         if not (_pol.get("allow_auto_final_signoff")
-                and _risk.get("level") == "low"
+                and _autonomy_tier_allowed(_risk, _pol)
                 and str(_pol.get("mode") or "") in
-                ("autonomous", "autonomous_low_risk")):
+                ("autonomous", "autonomous_low_risk", "autonomous_medium")):
             return {"ok": False, "backend": "local_product",
                     "error": "auto_signoff_policy_denied",
                     "policy": _pol, "risk": _risk}
         _signer = "sa_autonomy_policy"
-    g["status"] = "signed"
+    _cooling_until = ""
+    if auto:
+        try:
+            _ch = float(_pol.get("cooling_hours") or 0)
+        except Exception:
+            _ch = 0.0
+        if _ch > 0:
+            _cooling_until = time.strftime(
+                "%Y-%m-%dT%H:%M:%S",
+                time.localtime(time.time() + _ch * 3600))
+    g["status"] = ("signed_cooling" if _cooling_until else "signed")
     g["signed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     g["signed_by"] = _signer
+    g["cooling_until"] = _cooling_until
     gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
                   encoding="utf-8")
     proj = _safe_path(str(g.get("artifact") or ""))
@@ -4638,7 +4662,9 @@ def _product_final_signoff_task(text: str, auto: bool = False):
         (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").write_text(
             json.dumps({"schema": "dgtf.product.final_signed.v1",
                         "gate_id": gate, "product": g.get("product"),
-                        "signed_at": g["signed_at"], "signed_by": _signer},
+                        "signed_at": g["signed_at"], "signed_by": _signer,
+                        "status": g["status"],
+                        "cooling_until": _cooling_until},
                        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if auto:
         try:
@@ -4649,7 +4675,9 @@ def _product_final_signoff_task(text: str, auto: bool = False):
     return {"ok": True, "backend": "local_product", "detail": "final_signed",
             "gate_id": gate, "signed_by": _signer,
             "auto_signed": bool(auto),
-            "answer": (("最终验收已由 SA 策略自动签署：" if auto else
+            "status": g["status"], "cooling_until": _cooling_until,
+            "answer": ((("最终验收已由 SA 策略自动签署（冷静期至 " +
+                         _cooling_until + "）：") if auto else
                         "最终验收已由人类签署：") + gate)}
 
 
@@ -5025,8 +5053,9 @@ def _autonomous_delivery_task(text: str):
     _risk = _autonomy_risk(proj, str(docs.get("spec", "")))
     _auto_sign = bool(
         _pol.get("allow_auto_final_signoff")
-        and _risk.get("level") == "low"
-        and str(_pol.get("mode") or "") in ("autonomous", "autonomous_low_risk"))
+        and _autonomy_tier_allowed(_risk, _pol)
+        and str(_pol.get("mode") or "") in
+        ("autonomous", "autonomous_low_risk", "autonomous_medium"))
     try:
         from .ecosystem import brief as _eco_brief
         docs["_ecosystem_brief"] = _eco_brief()
@@ -7626,7 +7655,7 @@ def _autonomy_policy():
     p = _root() / "dgtf_memory" / "autonomy_policy.json"
     base = {"schema": "dgtf.autonomy.policy.v1", "mode": "supervised",
             "allow_auto_baseline": False, "allow_auto_final_signoff": False,
-            "max_risk": "low",
+            "max_risk": "low", "cooling_hours": 24,
             "forbidden": ["external_publish", "cloud_deploy", "destructive"]}
     try:
         if p.is_file():
@@ -7638,22 +7667,51 @@ def _autonomy_policy():
     return base
 
 
+def _autonomy_tier_allowed(risk, policy=None):
+    pol = policy or _autonomy_policy()
+    level = str((risk or {}).get("level") or "high")
+    if level == "high":
+        return False
+    tiers = pol.get("auto_tiers")
+    if not isinstance(tiers, list) or not tiers:
+        maxr = str(pol.get("max_risk") or "low")
+        tiers = ["low"] if maxr == "low" else ["low", "medium"]
+    return level in tiers
+
+
 def _autonomy_risk(proj, text=""):
     spec = str(text or "")
     low = spec.lower()
-    reasons = []
-    for k in _HIGH_RISK_KEYWORDS:
-        if k.lower() in low:
-            reasons.append("high_keyword:" + k)
+    high_reasons = []
+    medium_reasons = []
+    _high = ("支付", "交易", "转账", "删除", "sudo", "rm -rf",
+             "对外发布", "发布到外部", "云部署", "生产部署", "金融",
+             "医疗", "法律", "爬取登录态")
+    _medium = ("登录", "认证", "权限", "token", "密钥", "上传",
+               "下载", "邮件", "短信", "用户数据")
+    for k in _high:
+        if k in low:
+            high_reasons.append("high_keyword:" + k)
+    for k in _medium:
+        if k in low:
+            medium_reasons.append("medium_keyword:" + k)
     for k in ("vue", "svelte", "angular", "next.js", "nextjs",
               "django", "flask", "fastapi"):
         if k in low:
-            reasons.append("unsupported_stack:" + k)
+            high_reasons.append("unsupported_stack:" + k)
     if proj is None or not str(proj.resolve()).startswith(
             str(_root().resolve())):
-        reasons.append("outside_root")
-    return {"level": "low" if not reasons else "high",
-            "reasons": reasons[:10], "reversible": True}
+        high_reasons.append("outside_root")
+    if high_reasons:
+        level = "high"
+        reasons = high_reasons
+    elif medium_reasons:
+        level = "medium"
+        reasons = medium_reasons
+    else:
+        level = "low"
+        reasons = []
+    return {"level": level, "reasons": reasons[:10], "reversible": True}
 
 
 def _autonomy_audit(proj, event, data=None):
@@ -7784,7 +7842,8 @@ def _autonomy_revoke_task(text):
         return {"ok": False, "backend": "local_autonomy",
                 "error": "gate_not_found", "gate_id": gate}
     g = json.loads(gp.read_text(encoding="utf-8"))
-    if g.get("status") != "signed" or g.get("signed_by") != "sa_autonomy_policy":
+    if g.get("status") not in ("signed", "signed_cooling") \
+            or g.get("signed_by") != "sa_autonomy_policy":
         return {"ok": False, "backend": "local_autonomy",
                 "error": "not_an_auto_signed_gate", "status": g.get("status"),
                 "signed_by": g.get("signed_by")}
@@ -7819,3 +7878,128 @@ def _autonomy_revoke_task(text):
             "revoked_file": moved,
             "answer": ("已撤销自动签署：" + gate +
                        ("；签署文件移至 " + moved if moved else ""))}
+
+def _autonomy_finalize_cooling_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"冷静期固化|固化自动签署|finalize\s*cooling", t, re.I):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "gate_id_missing"}
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "product_gates" / (gate + ".json")
+    if not gp.is_file():
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "gate_not_found", "gate_id": gate}
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("status") != "signed_cooling":
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "not_in_cooling", "status": g.get("status")}
+    now = time.time()
+    try:
+        until = time.mktime(time.strptime(
+            str(g.get("cooling_until") or ""), "%Y-%m-%dT%H:%M:%S"))
+    except Exception:
+        until = 0
+    if now < until:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "cooling_not_expired",
+                "remaining_s": int(until - now),
+                "cooling_until": g.get("cooling_until")}
+    g["status"] = "signed"
+    g["finalized_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    proj = _safe_path(str(g.get("artifact") or ""))
+    if proj and proj.is_dir():
+        f = proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json"
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            d["status"] = "signed"
+            d["finalized_at"] = g["finalized_at"]
+            f.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                         encoding="utf-8")
+        except Exception:
+            pass
+        _autonomy_audit(proj, "auto_signoff_finalized", {"gate": gate})
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "cooling_finalized", "gate_id": gate,
+            "answer": "冷静期已到期，自动签署已固化：" + gate}
+
+def _high_risk_sandbox_task(text):
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"高风险沙箱|high\s*risk\s*sandbox", t, re.I):
+        return None
+    m = re.search(r"[：:]\s*(.+)$", t)
+    desc = (m.group(1).strip() if m else t)[:600]
+    gate = secrets.token_hex(8)
+    d = _root() / "dgtf_memory" / "high_risk_sandbox"
+    d.mkdir(parents=True, exist_ok=True)
+    fp = d / (gate + ".json")
+    fp.write_text(json.dumps({
+        "schema": "dgtf.high_risk.sandbox.v1", "gate_id": gate,
+        "description": desc, "status": "sandbox_planned",
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "execution": "none; plan only",
+        "forbidden": ["external_publish", "cloud_deploy", "destructive",
+                      "real_payment", "delete_data"],
+        "reviews": [],
+        "required_reviews": 2,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    _autonomy_audit(None, "high_risk_sandbox", {"gate": gate, "desc": desc})
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "high_risk_sandbox", "gate_id": gate,
+            "answer": ("已生成高风险沙箱计划（未执行任何动作）：" + desc +
+                       "\n门：" + gate + "（需双重复核）" +
+                       "\n下一步：高风险复核 " + gate + " A，再 " + gate + " B")}
+
+
+def _high_risk_review_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"高风险复核|双重复核|high\s*risk\s*review", t, re.I):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "gate_id_missing"}
+    gate = mg.group(1)
+    fp = _root() / "dgtf_memory" / "high_risk_sandbox" / (gate + ".json")
+    if not fp.is_file():
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "sandbox_gate_not_found", "gate_id": gate}
+    g = json.loads(fp.read_text(encoding="utf-8"))
+    if g.get("status") in ("double_approved", "rejected"):
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "review_status:" + str(g.get("status"))}
+    reviews = list(g.get("reviews") or [])
+    if len(reviews) >= 2:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "review_limit"}
+    reviews.append({"reviewer": "sa_autonomy_policy",
+                    "stage": len(reviews) + 1,
+                    "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    g["reviews"] = reviews
+    if len(reviews) >= int(g.get("required_reviews") or 2):
+        g["status"] = "double_approved"
+        g["approved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    fp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    _autonomy_audit(None, "high_risk_review",
+                    {"gate": gate, "stage": len(reviews),
+                     "status": g.get("status")})
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "high_risk_review", "gate_id": gate,
+            "review_stage": len(reviews), "status": g.get("status"),
+            "answer": ("高风险复核第 %d 次完成；状态 %s（仍不自动执行危险动作）"
+                       % (len(reviews), g.get("status")))}

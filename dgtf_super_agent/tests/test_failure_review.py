@@ -190,7 +190,8 @@ def test_autonomy_policy_auto_baseline_and_signoff(tmp_path, monkeypatch):
     (tmp_path / "dgtf_memory").mkdir(parents=True)
     (tmp_path / "dgtf_memory" / "autonomy_policy.json").write_text(
         json.dumps({"mode": "autonomous", "allow_auto_baseline": True,
-                    "allow_auto_final_signoff": True}), encoding="utf-8")
+                    "allow_auto_final_signoff": True,
+                    "auto_tiers": ["low", "medium"]}), encoding="utf-8")
     monkeypatch.setattr(co, "_product_llm_draft",
                         lambda idea: co._fallback_product_draft(idea))
     shutil.rmtree(tmp_path / "projects" / "auto-demo", ignore_errors=True)
@@ -244,3 +245,50 @@ def test_autonomy_dashboard_and_revoke(tmp_path, monkeypatch):
     assert g["status"] == "revoked"
     assert not (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").exists()
     assert (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.revoked.json").is_file()
+
+def test_risk_tiers_and_cooling(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_memory").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "autonomy_policy.json").write_text(
+        json.dumps({"mode": "autonomous", "allow_auto_baseline": True,
+                    "allow_auto_final_signoff": True,
+                    "auto_tiers": ["low", "medium"], "cooling_hours": 24}),
+        encoding="utf-8")
+    proj = tmp_path / "projects" / "cool-demo"
+    (proj / "docs").mkdir(parents=True)
+    r = co._autonomy_risk(proj, "登录 认证 简单网页")
+    assert r["level"] == "medium"
+    assert co._autonomy_tier_allowed(r)
+    assert co._autonomy_risk(proj, "支付 转账")["level"] == "high"
+    gate = "1234567890abcdef"
+    gdir = tmp_path / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    (gdir / (gate + ".json")).write_text(json.dumps({
+        "schema": "dgtf.product.final_gate.v1", "gate_id": gate,
+        "kind": "final_acceptance", "product": "cool-demo",
+        "status": "pending_human_signoff", "auto_ok": True,
+        "artifact": "projects/cool-demo", "irreversible": True}),
+        encoding="utf-8")
+    s = co._product_final_signoff_task("最终确认验收 " + gate, auto=True)
+    assert s and s.get("ok") and s.get("status") == "signed_cooling"
+    f = co._autonomy_finalize_cooling_task("冷静期固化 " + gate)
+    assert f and not f.get("ok") and f.get("error") == "cooling_not_expired"
+    rev = co._autonomy_revoke_task("撤销自动签署 " + gate)
+    assert rev and rev.get("ok")
+
+
+def test_high_risk_sandbox_double_review(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    s = co.try_local_task("高风险沙箱：执行云部署并删除旧数据")
+    assert s and s.get("ok")
+    gate = s["gate_id"]
+    r1 = co.try_local_task("高风险复核 " + gate)
+    assert r1 and r1.get("review_stage") == 1
+    r2 = co.try_local_task("高风险复核 " + gate)
+    assert r2 and r2.get("status") == "double_approved"
+    g = json.loads((tmp_path / "dgtf_memory" / "high_risk_sandbox" /
+                    (gate + ".json")).read_text(encoding="utf-8"))
+    assert g["status"] == "double_approved"
+    assert len(g["reviews"]) == 2

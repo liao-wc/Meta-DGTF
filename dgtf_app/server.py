@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.400"
+APP_VERSION = "2.16.401"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23847,6 +23847,54 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ds)[:300]}, 500)
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
+
+        if p == "/api/sa/autonomy/dashboard":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ad
+                _adr = _co_ad._autonomy_dashboard_task("自主运行面板")
+                return self._json((_adr or {}).get("dashboard") or _adr)
+            except Exception as _ade:
+                return self._json({"ok": False, "error": str(_ade)[:300]}, 500)
+
+        if p == "/autonomy":
+            try:
+                _html = ("<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
+                         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+                         "<title>SA 自主运行面板</title><style>"
+                         "body{font-family:system-ui,Segoe UI,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}"
+                         ".wrap{max-width:980px;margin:0 auto;padding:32px 20px}"
+                         "h1{font-size:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}"
+                         ".card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px}"
+                         ".k{color:#94a3b8;font-size:12px}.v{font-size:24px;font-weight:700;margin-top:6px}"
+                         "pre{white-space:pre-wrap;font-size:12px;color:#cbd5e1}@media(prefers-color-scheme:light)"
+                         "{body{background:#f8fafc;color:#0f172a}.card{background:#fff;border-color:#e2e8f0}}"
+                         "</style></head><body><div class=\"wrap\"><h1>SA 自主运行面板</h1>"
+                         "<div id=\"cards\" class=\"grid\"></div><h2>最近决策</h2><pre id=\"recent\"></pre>"
+                         "<p><a style=\"color:#60a5fa\" href=\"/\">返回 App</a></p></div>"
+                         "<script>const q=location.search;fetch(\"/api/sa/autonomy/dashboard\"+q)"
+                         ".then(r=>r.json()).then(d=>{const p=d.policy||{};const c=document.getElementById(\"cards\");"
+                         "const rows=[[\"模式\",p.mode],[\"自动基线\",String(p.allow_auto_baseline)],"
+                         "[\"自动签署\",String(p.allow_auto_final_signoff)],[\"风险上限\",String(p.max_risk)],"
+                         "[\"自动基线数\",String((d.auto_baselines||[]).length)],"
+                         "[\"自动签署数\",String((d.auto_signed||[]).length)],"
+                         "[\"已撤销\",String((d.revoked||[]).length)],[\"决策事件\",Object.keys(d.decision_events||{}).length]];"
+                         "for(const [k,v] of rows){const e=document.createElement(\"div\");e.className=\"card\";"
+                         "e.innerHTML=\"<div class=k>\"+k+\"</div><div class=v>\"+v+\"</div>\";c.appendChild(e)}"
+                         "document.getElementById(\"recent\").textContent=JSON.stringify(d.recent_decisions||[],null,2)})"
+                         ".catch(e=>{document.getElementById(\"recent\").textContent=String(e)})</script>"
+                         "</body></html>")
+                _raw = _html.encode("utf-8")
+                self.send_response(200)
+                self._send_cookies()
+                self._security_headers()
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(_raw)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(_raw)
+                return
+            except Exception as _ahe:
+                return self._json({"ok": False, "error": str(_ahe)[:300]}, 500)
 
         if p == "/api/app/hot_reload":
             # 热加载 SA 模块，避免每次代码更新都重启 App PID。

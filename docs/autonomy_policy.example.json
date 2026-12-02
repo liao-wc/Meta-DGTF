@@ -3,6 +3,8 @@
   "mode": "autonomous",
   "allow_auto_baseline": true,
   "allow_auto_final_signoff": true,
-  "max_risk": "low",
+  "max_risk": "medium",
+  "auto_tiers": ["low", "medium"],
+  "cooling_hours": 24,
   "forbidden": ["external_publish", "cloud_deploy", "destructive"]
 }
