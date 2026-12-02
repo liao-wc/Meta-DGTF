@@ -13,6 +13,17 @@
    ]
   },
   {
+   "name": "internal_refactor_batch",
+   "file": "refactor_batch_20261203_043752.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "simpleqa_old_prompt_n400",
    "file": "agent_simpleqa_400_raw_20261203_011739.json",
    "n": 400,

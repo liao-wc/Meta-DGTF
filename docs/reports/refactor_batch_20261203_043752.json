@@ -1,0 +1,38 @@
+{
+ "schema": "dgtf.refactor_batch.v1",
+ "ts": "2026-12-03T04:37:52",
+ "n": 3,
+ "pass": 3,
+ "rows": [
+  {
+   "case": "move_function",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 9.0,
+   "answer": "已完成：将 mul 从 dgtf_memory/evals/work/batch_move/a.py 移动到 b.py（并 re-export），随后运行目标测试 dgtf_memory/evals/work/batch_move/test_move.py，结果 1 passed（returncode 0）。"
+  },
+  {
+   "case": "replace_in_file",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.3,
+   "answer": "已完成：在 dgtf_memory/evals/work/batch_replace/calc.py 中将 `return a - b` 精确替换为 `return a + b`（命中并替换 1 处）。随后运行目标测试 dgtf_memory/evals/work/batch_replace/test_calc.py，结果 returncode=0，1 passed（仅 1 条无关的 pytest 弃用警告），测试通过。"
+  },
+  {
+   "case": "append_feature",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 2,
+   "elapsed_s": 7.5,
+   "answer": "已在 dgtf_memory/evals/work/batch_feature/calc.py 末尾追加 mul(a, b) 返回 a*b，并运行目标测试 dgtf_memory/evals/work/batch_feature/test_calc.py：1 passed（returncode 0）。"
+  }
+ ]
+}

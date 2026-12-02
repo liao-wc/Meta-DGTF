@@ -52,6 +52,15 @@ def main():
                      "n": d.get("total"), "k": d.get("pass"),
                      "pct": d.get("score"), "ci95": wilson(
                          int(d.get("pass") or 0), int(d.get("total") or 0))})
+    rb = latest("refactor_batch_*.json")
+    if rb:
+        d1 = json.loads(rb.read_text(encoding="utf-8"))
+        rows.append({"name": "internal_refactor_batch", "file": rb.name,
+                     "n": d1.get("n"), "k": d1.get("pass"),
+                     "pct": round(100 * (d1.get("pass") or 0) /
+                                  max(1, d1.get("n") or 1), 1),
+                     "ci95": wilson(int(d1.get("pass") or 0),
+                                    int(d1.get("n") or 1))})
     add(rows, "simpleqa_old_prompt_n400",
         latest("agent_simpleqa_400_raw_*.json"))
     add(rows, "simpleqa_official_n20_offset400",
