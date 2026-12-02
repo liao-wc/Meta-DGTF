@@ -563,6 +563,36 @@ def main() -> int:
     except Exception:
         pass
 
+    _dn = "_sa_eval_deliver_" + _nonce[:6]
+    _db = ask(sid, "自主立项：一个简单的待办清单网页，支持添加/完成/删除，产品名：" + _dn)
+    _dgate = ""
+    _dname = _dn
+    try:
+        import re as _re_d
+        _m = _re_d.search(r"([0-9a-f]{16})", _db.get("final") or "")
+        _dgate = _m.group(1) if _m else ""
+        _m2 = _re_d.search(r"projects[\\/]([\w-]+)", _db.get("final") or "")
+        if _m2:
+            _dname = _m2.group(1)
+    except Exception:
+        pass
+    if _dgate:
+        ask(sid, "确认产品基线 " + _dgate)
+    _dd = ask(sid, "自主交付 projects/" + _dname)
+    _dd_ok = bool(_dd.get("ok") and "PASS" in (_dd.get("final") or "")
+                  and "交付包" in (_dd.get("final") or ""))
+    rows.append({"case": "autonomous_delivery", "pass": _dd_ok,
+                 "expect": "9-stage delivery + package",
+                 "elapsed": _dd.get("elapsed", 0),
+                 "executor": "sa_tool", "backend": "local_delivery"})
+    print(("PASS " if _dd_ok else "FAIL ") + "autonomous_delivery", flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _dname, ignore_errors=True)
+        for _pkg in (ROOT / "deliveries").glob(_dname + "_*"):
+            _shutil.rmtree(_pkg, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

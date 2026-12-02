@@ -952,3 +952,31 @@ def test_autonomous_product_baseline_and_signoff(tmp_path, monkeypatch):
     s = co.try_local_task("最终确认验收 " + fg)
     assert s and s.get("ok") and s.get("detail") == "final_signed"
     assert (proj / "docs/FINAL_ACCEPTANCE_SIGNED.json").is_file()
+
+def test_autonomous_delivery_v1(tmp_path, monkeypatch):
+    import shutil
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    monkeypatch.setattr(co, "_delivery_llm_files",
+                        lambda proj, docs, kind, error="": {
+                            "files": [{"path": "src/App.jsx",
+                                       "content": "export default function App(){"
+                                                  "return <main className='container'>"
+                                                  "<h1>" + proj.name + "</h1></main>}"}],
+                            "notes": [], "source": "fixture"})
+    shutil.rmtree(tmp_path / "projects" / "deliver-x", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：deliver-x")
+    assert a and a.get("ok")
+    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
+    d = co.try_local_task("自主交付 projects/deliver-x")
+    assert d and d.get("ok"), d
+    assert d.get("detail") == "autonomous_delivery"
+    assert d.get("final_gate") and len(d["final_gate"]) == 16
+    pkg = tmp_path / d["package"]
+    assert (pkg / "manifest.json").is_file()
+    assert (pkg / "DELIVERY.md").is_file()
+    assert (pkg / "RUNBOOK.md").is_file()
+    assert (pkg / "ROLLBACK.md").is_file()
+    s = co.try_local_task("最终确认验收 " + d["final_gate"])
+    assert s and s.get("ok")
