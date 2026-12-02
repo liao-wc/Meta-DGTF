@@ -2174,7 +2174,8 @@ def _engineering_argv(text: str):
                     "detail": "pnpm_add"}
         if sub in ("run", "run-script"):
             script = rest[0] if rest else ""
-            if script not in ("build", "test", "lint", "typecheck", "format"):
+            if script not in ("build", "test", "lint", "typecheck", "format",
+                              "coverage"):
                 return {"error": "pnpm_script_not_allowed"}
             if len(rest) > 1:
                 return {"error": "pnpm_script_args_not_allowed"}
@@ -3669,6 +3670,17 @@ def _vite_scaffold_task(text: str):
             "import react from '@vitejs/plugin-react'\n\n"
             "export default defineConfig({ plugins: [react()] })\n",
             encoding="utf-8")
+        (proj / "tests").mkdir(parents=True, exist_ok=True)
+        (proj / "tests" / "artifact.test.cjs").write_text(
+            "const { test } = require('node:test')\n"
+            "const assert = require('node:assert')\n"
+            "const fs = require('fs')\nconst path = require('path')\n\n"
+            "test('dist artifact exists and has root', () => {\n"
+            "  const p = path.join(__dirname, '..', 'dist', 'index.html')\n"
+            "  assert.ok(fs.existsSync(p), 'dist/index.html missing')\n"
+            "  const html = fs.readFileSync(p, 'utf8')\n"
+            "  assert.ok(html.includes('id=\"root\"'), 'root mount missing')\n"
+            "})\n", encoding="utf-8")
         (proj / "src" / "main.jsx").write_text(
             "import React from 'react'\nimport ReactDOM from 'react-dom/client'\n"
             "import App from './App.jsx'\nimport './index.css'\n\n"
@@ -4438,7 +4450,10 @@ def _delivery_scaffold(proj, kind: str):
         (proj / "package.json").write_text(json.dumps({
             "name": proj.name, "private": True, "version": "0.1.0",
             "type": "module",
-            "scripts": {"dev": "vite", "build": "vite build"},
+            "scripts": {"dev": "vite", "build": "vite build",
+                        "test": "node --test tests/artifact.test.cjs",
+                        "coverage": "node --test --experimental-test-coverage tests/artifact.test.cjs",
+                        "lint": "node --check tests/artifact.test.cjs"},
             "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1"},
             "devDependencies": {"vite": "^5.4.0",
                                 "@vitejs/plugin-react": "^4.3.1"},
@@ -4457,6 +4472,17 @@ def _delivery_scaffold(proj, kind: str):
             "<title>" + proj.name + "</title></head><body><div id=\"root\"></div>"
             "<script type=\"module\" src=\"/src/main.jsx\"></script></body></html>\n",
             encoding="utf-8")
+        (proj / "tests").mkdir(parents=True, exist_ok=True)
+        (proj / "tests" / "artifact.test.cjs").write_text(
+            "const { test } = require('node:test')\n"
+            "const assert = require('node:assert')\n"
+            "const fs = require('fs')\nconst path = require('path')\n\n"
+            "test('dist artifact exists and has root', () => {\n"
+            "  const p = path.join(__dirname, '..', 'dist', 'index.html')\n"
+            "  assert.ok(fs.existsSync(p), 'dist/index.html missing')\n"
+            "  const html = fs.readFileSync(p, 'utf8')\n"
+            "  assert.ok(html.includes('id=\"root\"'), 'root mount missing')\n"
+            "})\n", encoding="utf-8")
         (proj / "src" / "main.jsx").write_text(
             "import React from 'react'\nimport ReactDOM from 'react-dom/client'\n"
             "import App from './App.jsx'\nimport './index.css'\n\n"
@@ -4622,8 +4648,14 @@ def _delivery_quality(proj, kind, build, e2e):
                 '在 ' + rel + ' 目录运行 "pnpm run ' + name + '"')
             checks.append({"name": name, "ok": bool(r and r.get("ok")),
                            "detail": str((r or {}).get("answer") or "")[-400:]})
-        checks.append({"name": "coverage", "ok": True,
-                       "detail": "no coverage provider configured; unit/e2e gates used"})
+        if "coverage" in scripts:
+            rc = _safe_engineering_task(
+                '在 ' + rel + ' 目录运行 "pnpm run coverage"')
+            checks.append({"name": "coverage", "ok": bool(rc and rc.get("ok")),
+                           "detail": str((rc or {}).get("answer") or "")[-600:]})
+        else:
+            checks.append({"name": "coverage", "ok": True,
+                           "detail": "not_configured"})
     else:
         checks.append({"name": "pytest", "ok": bool(build and build.get("ok"))})
         checks.append({"name": "coverage", "ok": True,
