@@ -80,6 +80,13 @@ def main():
                                   max(1, d3.get("n") or 1), 1),
                      "ci95": wilson(int(d3.get("pass") or 0),
                                     int(d3.get("n") or 1))})
+    sf = latest("simpleqa_full_*.json")
+    if sf:
+        d4 = json.loads(sf.read_text(encoding="utf-8"))
+        rows.append({"name": "simpleqa_full_adaptive", "file": sf.name,
+                     "n": d4.get("n"), "k": d4.get("judge"),
+                     "pct": d4.get("judge_pct"),
+                     "ci95": d4.get("judge_ci95")})
     add(rows, "simpleqa_old_prompt_n400",
         latest("agent_simpleqa_400_raw_*.json"))
     add(rows, "simpleqa_official_n20_offset400",

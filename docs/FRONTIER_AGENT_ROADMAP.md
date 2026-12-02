@@ -2,19 +2,22 @@
 
 ## 当前能力
 
-- P4：本地 GPU Qwen2.5-VL + OCR 锚定快速 grounding
-- 视觉任务 5/5；文字 grounding 0.1–0.2s
+- P1：自适应早停 runner；n=112 judge 43.8%（CI 34.9–53.0）
+- P4：本地 GPU 视觉 5/5 + OCR 锚定 grounding
 - P3：UIA 桌面闭环
-- 工具 44
-- 浏览器 9/9、重构 10/10、requests 4/4
 - 内部 54 任务：98.1%
 - 官方口径 n=370：49.5%
-- SimpleQA 全量阶段 52/4332
-- App 2.16.474，health=[]，pending=0，余额 ¥13.65
+- App 2.16.474，health=[]，pending=0，余额 ¥13.23
+
+## 预算事实
+
+- 全量 4332 题线性估算约 ¥16.89
+- 当前余额 ¥13.23，不能硬跑全量
+- 继续按批次/CI 早停推进
 
 ## 下一步
 
-- P4：图标/非文字 grounding（crop/zoom）
-- P1：按预算继续全量
-- P3：更多 UIA 应用
+- P1：余额允许时分批继续
+- P3：更多 UIA
+- P4：图标 grounding
 - P5：审计面板

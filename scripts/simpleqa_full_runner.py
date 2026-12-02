@@ -82,6 +82,8 @@ def main(argv=None):
     ap.add_argument("--total", type=int, default=0)
     ap.add_argument("--max-batches", type=int, default=0)
     ap.add_argument("--min-balance", type=float, default=2.0)
+    ap.add_argument("--ci-width", type=float, default=0.0,
+                    help="stop when Wilson 95%% CI width <= this (pp)")
     ap.add_argument("--reset", action="store_true")
     a = ap.parse_args(argv)
     total = a.total
@@ -110,6 +112,10 @@ def main(argv=None):
                              ensure_ascii=False))
             return 1
         before = len(p["rows"])
+        bal_after = balance()
+        cost = None
+        if isinstance(bal, (int, float)) and isinstance(bal_after, (int, float)):
+            cost = round(max(0.0, float(bal) - float(bal_after)), 4)
         p["rows"].extend(d.get("rows") or [])
         p["next_offset"] = off + limit
         p["batches"].append({"offset": off, "limit": limit,
@@ -117,22 +123,47 @@ def main(argv=None):
                              "contains": d.get("contains"),
                              "judge": d.get("judge"),
                              "balance_before": bal,
-                             "balance_after": balance(),
+                             "balance_after": bal_after,
+                             "cost_cny": cost,
                              "out": d.get("_out")})
         save_progress(p)
         batches += 1
+        _n_all = len(p["rows"])
+        _k_all = sum(1 for x in p["rows"] if x.get("judge") is True)
+        _ci = wilson(_k_all, _n_all)
+        _w = round(_ci[1] - _ci[0], 1)
+        if a.ci_width and _w <= float(a.ci_width):
+            p["stopped"] = "ci_converged"
+            save_progress(p)
+            print(json.dumps({"batch": len(p["batches"]), "n": _n_all,
+                              "judge": _k_all, "ci95": _ci,
+                              "ci_width": _w,
+                              "stopped": "ci_converged"},
+                             ensure_ascii=False), flush=True)
+            break
         print(json.dumps({"batch": len(p["batches"]), "offset": off,
                           "n": d.get("n"), "judge": d.get("judge"),
                           "next": p["next_offset"],
+                          "ci_width": _w,
                           "balance": balance()}, ensure_ascii=False),
               flush=True)
     n = len(p["rows"])
     k = sum(1 for x in p["rows"] if x.get("judge") is True)
+    cost_total = round(sum(float(b.get("cost_cny") or 0)
+                           for b in p["batches"]), 4)
+    cost_per_q = round(cost_total / n, 4) if n else None
+    est_full = (round(cost_per_q * total, 2)
+                if cost_per_q is not None else None)
     out = {"schema": "dgtf.simpleqa.full.v1",
            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "done": p["next_offset"], "total": total, "n": n,
            "judge": k, "judge_pct": round(100 * k / n, 1) if n else 0,
-           "judge_ci95": wilson(k, n), "stopped": p["stopped"],
+           "judge_ci95": wilson(k, n),
+           "judge_ci_width": round(wilson(k, n)[1] - wilson(k, n)[0], 1),
+           "stopped": p["stopped"],
+           "cost_total_cny": cost_total,
+           "cost_per_question_cny": cost_per_q,
+           "estimated_full_cost_cny": est_full,
            "batches": p["batches"], "rows": p["rows"]}
     fp = ROOT / "docs" / "reports" / (
         "simpleqa_full_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
@@ -143,12 +174,17 @@ def main(argv=None):
           "- done: %s/%s" % (p["next_offset"], total),
           "- n: %s judge: %s (%s%%)" % (n, k, out["judge_pct"]),
           "- CI95: %s" % out["judge_ci95"],
-          "- stopped: %s" % p["stopped"]]
+          "- stopped: %s" % p["stopped"],
+          "- cost: total=%s per_q=%s est_full=%s CNY" % (
+              cost_total, cost_per_q, est_full)]
     fp.with_suffix(".md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(json.dumps({"ok": True, "done": p["next_offset"],
                       "total": total, "n": n, "judge": k,
                       "judge_pct": out["judge_pct"],
                       "ci95": out["judge_ci95"],
+                      "cost_total": cost_total,
+                      "cost_per_q": cost_per_q,
+                      "estimated_full_cost": est_full,
                       "stopped": p["stopped"], "out": str(fp)},
                      ensure_ascii=False))
     return 0

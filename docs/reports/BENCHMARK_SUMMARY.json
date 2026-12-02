@@ -46,6 +46,17 @@
    ]
   },
   {
+   "name": "simpleqa_full_adaptive",
+   "file": "simpleqa_full_20261203_061231.json",
+   "n": 112,
+   "k": 49,
+   "pct": 43.8,
+   "ci95": [
+    34.9,
+    53.0
+   ]
+  },
+  {
    "name": "simpleqa_old_prompt_n400",
    "file": "agent_simpleqa_400_raw_20261203_011739.json",
    "n": 400,
