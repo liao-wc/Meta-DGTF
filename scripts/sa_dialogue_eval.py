@@ -376,6 +376,26 @@ def main() -> int:
     except Exception:
         pass
 
+    _pname = "_sa_eval_prod_" + _nonce[:6]
+    _pr = ask(sid, "创建产品 " + _pname + "，需求：做一个可运行的计数器页面；"
+                    "验收标准：页面包含标题和计数按钮")
+    _pr_ok = bool(_pr.get("ok") and "product" in (_pr.get("final") or "").lower()
+                  or _pr.get("ok") and "产品" in (_pr.get("final") or ""))
+    rows.append({"case": "product_create", "pass": _pr_ok,
+                 "expect": "product docs/tasks", **(_pr or {})})
+    print(("PASS " if _pr_ok else "FAIL ") + "product_create %.2fs %s/%s" % (
+        _pr.get("elapsed", 0), _pr.get("executor"), _pr.get("backend")), flush=True)
+    _pv = ask(sid, "验收产品 " + _pname)
+    _pv_ok = bool(_pv.get("ok") and "PASS" in (_pv.get("final") or ""))
+    rows.append({"case": "product_verify", "pass": _pv_ok,
+                 "expect": "auto acceptance pass + manual pending", **(_pv or {})})
+    print(("PASS " if _pv_ok else "FAIL ") + "product_verify %.2fs %s/%s" % (
+        _pv.get("elapsed", 0), _pv.get("executor"), _pv.get("backend")), flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _pname, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

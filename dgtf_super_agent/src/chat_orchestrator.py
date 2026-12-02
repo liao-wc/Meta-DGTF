@@ -281,6 +281,9 @@ def _split_multi_task(text: str):
     t = str(text or "").strip()
     if not t:
         return []
+    if ("创建产品" in t or "需求：" in t or "需求:" in t
+            or "验收标准：" in t or "验收标准:" in t):
+        return []
     parts = [x.strip() for x in re.split(
         r"(?:，\s*)?(?:然后|接着|并且|另外)|；|;|\n", t) if x.strip()]
     return parts if len(parts) >= 2 else []
@@ -314,6 +317,15 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _pc = _product_create_task(t)
+    if _pc is not None:
+        return _pc
+    _pr = _product_run_task(t)
+    if _pr is not None:
+        return _pr
+    _pv = _product_verify_task(t)
+    if _pv is not None:
+        return _pv
     _fe = _frontend_scaffold_task(t)
     if _fe is not None:
         return _fe
@@ -610,7 +622,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)"
     r"|(?:安装依赖|安装\s*[\w./-]*requirements|构建项目|编译项目|打包项目|pnpm\s+|npm\s+|node\s+--version|python\s+-m\s+venv|cmake\s+)"
     r"|(?:创建|新建|搭建|生成|初始化).*(?:前端|网页|Web|web|前端项目)"
-    r"|浏览器\s*E2E|浏览器验收|端到端测试|页面验收",
+    r"|浏览器\s*E2E|浏览器验收|端到端测试|页面验收"
+    r"|(?:创建|新建|立项|初始化).*(?:产品|项目立项)"
+    r"|(?:运行|执行|推进).*(?:产品)?任务|产品验收|验收产品",
     re.S)
 
 
@@ -2407,3 +2421,274 @@ def _frontend_e2e_task(text: str):
     return {"ok": ok, "backend": "local_frontend", "detail": "browser_e2e",
             "path": rel, "checks": checks, "screenshot": shot,
             "answer": "\n".join(lines)[:4000]}
+
+
+def _product_name(text: str):
+    import re
+    t = str(text or "")
+    m = re.search(r"(?:产品|项目)(?:任务|验收)?\s*[：:]?\s*[\"']?([A-Za-z0-9_][\w-]{1,39})", t)
+    return (m.group(1) if m else "").strip()
+
+
+def _split_items(raw: str):
+    import re
+    raw = str(raw or "").strip()
+    if not raw:
+        return []
+    parts = re.split(r"[；;\n]+|(?<=[。])\s*", raw)
+    return [p.strip(" ，。;；") for p in parts if p.strip(" ，。;；")]
+
+
+def _product_create_task(text: str):
+    """Create product spec/architecture/acceptance/tasks (human defines inputs)."""
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:创建|新建|立项|初始化|生成).*(?:产品|项目立项)", t):
+        return None
+    name = _product_name(t)
+    if not name:
+        return None
+    proj = _root() / "projects" / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_product",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    req_raw = ""
+    acc_raw = ""
+    mr = re.search(r"需求\s*[:：]\s*(.+?)(?=\n|验收\s*[:：]|$)", t, re.S)
+    if mr:
+        req_raw = mr.group(1)
+    ma = re.search(r"验收(?:标准)?\s*[:：]\s*(.+)$", t, re.S)
+    if ma:
+        acc_raw = ma.group(1)
+    reqs = _split_items(req_raw) or ["（待人类补充）产品目标与核心需求"]
+    accs = _split_items(acc_raw) or ["（待人类补充）验收标准"]
+    (proj / "docs").mkdir(parents=True)
+    now = __import__("time").strftime("%Y-%m-%dT%H:%M:%S")
+    lines = ["# " + name + " · 产品规格", "",
+             "- 状态：draft（人类确认后转 approved）",
+             "- 创建时间：" + now, "", "## 需求", ""]
+    for i, r in enumerate(reqs, 1):
+        lines.append("R%d. %s" % (i, r))
+    lines += ["", "## 非目标", "", "- （待补充）", "",
+              "## 人类决策点", "",
+              "- [ ] 需求范围确认", "- [ ] 技术栈确认", "- [ ] 验收标准确认"]
+    (proj / "docs" / "PRODUCT_SPEC.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8")
+    arch = ["# " + name + " · 架构", "",
+            "- 技术栈：待人类确认（Node/Python 静态前端可用）",
+            "- 部署目标：待定", "", "## 模块", "",
+            "1. docs：需求/架构/验收/任务（本目录）",
+            "2. 应用代码：待实现", "3. 测试：单元 + 浏览器 E2E", "",
+            "## 数据流", "",
+            "需求 → 架构 → 任务 → 实现 → 验收 → 发布", "",
+            "## 风险与回滚", "", "- 使用 git 分支与可回滚提交", "- 外部发布需显式门"]
+    (proj / "docs" / "ARCHITECTURE.md").write_text(
+        "\n".join(arch) + "\n", encoding="utf-8")
+    tasks = {"schema": "dgtf.product.tasks.v1", "product": name,
+             "updated_at": now, "tasks": [
+                 {"id": "T1", "title": "需求规格", "status": "done",
+                  "type": "file_exists", "target": "docs/PRODUCT_SPEC.md",
+                  "evidence": "created"},
+                 {"id": "T2", "title": "架构文档", "status": "done",
+                  "type": "file_exists", "target": "docs/ARCHITECTURE.md",
+                  "evidence": "created"},
+                 {"id": "T3", "title": "验收清单", "status": "done",
+                  "type": "file_exists", "target": "docs/ACCEPTANCE.json",
+                  "evidence": "created"},
+                 {"id": "T4", "title": "产品实现", "status": "pending",
+                  "type": "manual", "target": "",
+                  "evidence": "等待人类/SA 实现后回填"},
+             ]}
+    (proj / "docs" / "TASKS.json").write_text(
+        json.dumps(tasks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    criteria = [
+        {"id": "A1", "statement": "需求规格存在",
+         "check": {"type": "file_exists", "path": "docs/PRODUCT_SPEC.md"},
+         "status": "pending"},
+        {"id": "A2", "statement": "架构文档存在",
+         "check": {"type": "file_exists", "path": "docs/ARCHITECTURE.md"},
+         "status": "pending"},
+        {"id": "A3", "statement": "任务清单存在",
+         "check": {"type": "file_exists", "path": "docs/TASKS.json"},
+         "status": "pending"},
+        {"id": "A4", "statement": "README 存在",
+         "check": {"type": "file_exists", "path": "README.md"},
+         "status": "pending"},
+    ]
+    for i, a in enumerate(accs, 1):
+        criteria.append({"id": "A%d" % (i + 4), "statement": a,
+                         "check": {"type": "manual"}, "status": "pending"})
+    acceptance = {"schema": "dgtf.product.acceptance.v1", "product": name,
+                  "updated_at": now, "criteria": criteria}
+    (proj / "docs" / "ACCEPTANCE.json").write_text(
+        json.dumps(acceptance, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
+    md = ["# " + name + " · 验收清单", "", "| ID | 标准 | 类型 | 状态 |",
+          "|---|---|---|---|"]
+    for c in criteria:
+        md.append("| %s | %s | %s | %s |" % (
+            c["id"], c["statement"], c["check"].get("type"), c["status"]))
+    (proj / "docs" / "ACCEPTANCE.md").write_text(
+        "\n".join(md) + "\n", encoding="utf-8")
+    (proj / "README.md").write_text(
+        "# " + name + "\n\n由 SA 创建的产品工作区。\n\n"
+        "- 需求：docs/PRODUCT_SPEC.md\n- 架构：docs/ARCHITECTURE.md\n"
+        "- 验收：docs/ACCEPTANCE.md\n- 任务：docs/TASKS.json\n\n"
+        "下一步：对 SA 说「验收产品 " + name + "」或「运行产品任务 " + name + " T4」。\n",
+        encoding="utf-8")
+    rel = str(proj.relative_to(_root()))
+    return {"ok": True, "backend": "local_product", "detail": "product_create",
+            "path": rel,
+            "answer": ("已创建产品工作区 " + rel + "\n"
+                       "需求 " + str(len(reqs)) + " 条 / 验收 " + str(len(criteria)) +
+                       " 条 / 任务 " + str(len(tasks["tasks"])) + " 条\n"
+                       "文件：README.md + docs/PRODUCT_SPEC.md + docs/ARCHITECTURE.md + "
+                       "docs/ACCEPTANCE.md + docs/ACCEPTANCE.json + docs/TASKS.json")}
+
+
+def _product_dir_from_text(text: str):
+    import re
+    m = re.search(r"([\w./\\-]*projects[/\\][\w.-]+)", str(text or ""))
+    if m:
+        p = _safe_path(m.group(1))
+        if p:
+            return p
+    name = _product_name(text)
+    if name:
+        p = _safe_path("projects/" + name)
+        if p and p.is_dir():
+            return p
+    return None
+
+
+def _product_run_task(text: str):
+    """Run one TASKS.json task (file_exists/command/e2e/manual)."""
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:运行|执行|推进).*(?:产品)?任务", t):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_not_found"}
+    tf = proj / "docs" / "TASKS.json"
+    if not tf.is_file():
+        return {"ok": False, "backend": "local_product",
+                "error": "tasks_not_found"}
+    data = json.loads(tf.read_text(encoding="utf-8"))
+    tasks = data.get("tasks") or []
+    mt = re.search(r"\bT(\d+)\b", t)
+    target = None
+    if mt:
+        tid = "T" + mt.group(1)
+        target = next((x for x in tasks if x.get("id") == tid), None)
+    else:
+        target = next((x for x in tasks if x.get("status") == "pending"), None)
+    if target is None:
+        return {"ok": True, "backend": "local_product", "detail": "task_none",
+                "answer": "没有待运行任务（可能全部完成或只有 manual 任务）"}
+    typ = str(target.get("type") or "manual")
+    res = {"ok": False, "detail": "manual"}
+    if typ == "file_exists":
+        p = _safe_path(str(proj / str(target.get("target") or "")))
+        res = {"ok": bool(p and p.exists()), "detail": "file_exists",
+               "path": str(target.get("target"))}
+    elif typ == "command":
+        cmd = str(target.get("target") or "")
+        rel = str(proj.relative_to(_root()))
+        res = _safe_engineering_task('在 ' + rel + ' 目录运行 "' + cmd + '"') or {
+            "ok": False, "detail": "command_rejected"}
+    elif typ == "e2e":
+        rel = str(proj.relative_to(_root()))
+        res = _frontend_e2e_task('对 ' + rel + ' 做浏览器 E2E') or {
+            "ok": False, "detail": "e2e_rejected"}
+    target["status"] = "done" if res.get("ok") else "failed"
+    target["evidence"] = str(res.get("answer") or res.get("detail") or "")[:800]
+    target["finished_at"] = __import__("time").strftime("%Y-%m-%dT%H:%M:%S")
+    data["updated_at"] = target["finished_at"]
+    tf.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    return {"ok": bool(res.get("ok")), "backend": "local_product",
+            "detail": "product_task",
+            "answer": ("任务 %s %s：%s\n%s" % (
+                target.get("id"), target.get("title"),
+                "PASS" if res.get("ok") else "FAIL",
+                str(res.get("answer") or res.get("error") or "")[:1200]))}
+
+
+def _product_verify_task(text: str):
+    """Evaluate ACCEPTANCE.json checks and write evidence."""
+    import json
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"(?:验收|acceptance).*(?:产品|项目|标准)|产品验收", t, re.I):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_product",
+                "error": "product_not_found"}
+    af = proj / "docs" / "ACCEPTANCE.json"
+    if not af.is_file():
+        return {"ok": False, "backend": "local_product",
+                "error": "acceptance_not_found"}
+    data = json.loads(af.read_text(encoding="utf-8"))
+    rows = []
+    for c in data.get("criteria") or []:
+        chk = c.get("check") or {}
+        typ = str(chk.get("type") or "manual")
+        ok = False
+        detail = ""
+        if typ == "file_exists":
+            p = _safe_path(str(proj / str(chk.get("path") or "")))
+            ok = bool(p and p.exists())
+            detail = str(chk.get("path"))
+        elif typ == "text_contains":
+            p = _safe_path(str(proj / str(chk.get("path") or "")))
+            textw = str(chk.get("text") or "")
+            try:
+                ok = bool(p and p.is_file() and textw in p.read_text(
+                    encoding="utf-8", errors="replace"))
+                detail = "contains:" + textw[:60]
+            except Exception:
+                ok = False
+        elif typ == "command":
+            cmd = str(chk.get("command") or "")
+            rel = str(proj.relative_to(_root()))
+            r = _safe_engineering_task('在 ' + rel + ' 目录运行 "' + cmd + '"')
+            ok = bool(r and r.get("ok"))
+            detail = str((r or {}).get("answer") or "")[:200]
+        elif typ == "e2e":
+            rel = str(proj.relative_to(_root()))
+            r = _frontend_e2e_task('对 ' + rel + ' 做浏览器 E2E')
+            ok = bool(r and r.get("ok"))
+            detail = str((r or {}).get("screenshot") or "")
+        else:
+            detail = "manual_pending"
+        c["status"] = "pass" if ok else ("pending" if typ == "manual" else "fail")
+        c["evidence"] = detail[:500]
+        c["checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        rows.append(c)
+    data["criteria"] = rows
+    data["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    af.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    auto = [r for r in rows if (r.get("check") or {}).get("type") != "manual"]
+    manual = [r for r in rows if (r.get("check") or {}).get("type") == "manual"]
+    passed = [r for r in auto if r.get("status") == "pass"]
+    failed = [r for r in auto if r.get("status") == "fail"]
+    ok = not failed and len(passed) == len(auto)
+    rel = str(proj.relative_to(_root()))
+    out = ["产品验收 " + rel + "：" + ("PASS" if ok else "FAIL")]
+    for r in rows:
+        out.append("  %s %s %s %s" % (r.get("status"), r.get("id"),
+                                      r.get("statement"),
+                                      str(r.get("evidence") or "")[:100]))
+    if manual:
+        out.append("人工验收待确认：" + ", ".join(str(r.get("id")) for r in manual))
+    return {"ok": ok, "backend": "local_product", "detail": "product_verify",
+            "path": rel, "criteria": rows,
+            "auto_passed": len(passed), "auto_total": len(auto),
+            "manual_pending": len(manual),
+            "answer": "\n".join(out)[:4000]}

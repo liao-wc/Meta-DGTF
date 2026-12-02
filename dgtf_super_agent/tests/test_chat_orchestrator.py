@@ -807,3 +807,23 @@ def test_frontend_scaffold_and_browser_e2e(tmp_path, monkeypatch):
     assert e2e.get("detail") == "browser_e2e"
     assert all(x.get("ok") for x in e2e.get("checks") or [])
     assert e2e.get("screenshot")
+
+def test_product_create_and_verify(tmp_path, monkeypatch):
+    import shutil
+    shutil.rmtree(tmp_path / "projects" / "demo-prod", ignore_errors=True)
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    text = ("创建产品 demo-prod，需求：做一个可运行的计数器页面；"
+            "验收标准：页面包含标题和计数按钮")
+    r = co.try_local_task(text)
+    assert r and r.get("ok") and r.get("detail") == "product_create"
+    proj = tmp_path / "projects" / "demo-prod"
+    for fn in ("README.md", "docs/PRODUCT_SPEC.md", "docs/ARCHITECTURE.md",
+               "docs/ACCEPTANCE.json", "docs/TASKS.json"):
+        assert (proj / fn).is_file(), fn
+    v = co.try_local_task("验收产品 demo-prod")
+    assert v and v.get("detail") == "product_verify"
+    assert v.get("auto_passed") == 4
+    assert v.get("manual_pending") == 1
+    assert v.get("ok") is True
+    t = co.try_local_task("运行产品任务 demo-prod T1")
+    assert t and t.get("ok") is True
