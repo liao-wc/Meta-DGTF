@@ -476,3 +476,24 @@ def test_portfolio_history_scaffold_policy(tmp_path, monkeypatch):
     assert on and on.get("auto_execute_low_risk") is True
     off = co._proposal_policy_task("低风险自动执行 off")
     assert off and off.get("auto_execute_low_risk") is False
+
+def test_project_check_and_template_components(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "check-demo"
+    (proj / "docs").mkdir(parents=True)
+    for rel in ("README.md", "docs/PRODUCT_SPEC.md", "docs/ARCHITECTURE.md",
+                "docs/ACCEPTANCE.json", "docs/TASKS.json"):
+        (proj / rel).write_text("{}" if rel.endswith(".json") else "x",
+                                encoding="utf-8")
+    (proj / "docs" / "BASELINE_APPROVED.json").write_text("{}", encoding="utf-8")
+    r = co._project_check_task("项目体检 check-demo")
+    assert r and r.get("ok"), r
+    src = tmp_path / "projects" / "tpl2"
+    (src / "src").mkdir(parents=True)
+    (src / "package.json").write_text('{"name":"tpl2"}', encoding="utf-8")
+    (src / "src" / "App.tsx").write_text("export default 1\n", encoding="utf-8")
+    s = co._template_scaffold_task("模板新建 comp-demo --with header,router")
+    assert s and s.get("ok"), s
+    assert (tmp_path / "projects" / "comp-demo" / "src" / "components" / "Header.tsx").is_file()
+    assert (tmp_path / "projects" / "comp-demo" / "src" / "lib" / "router.ts").is_file()

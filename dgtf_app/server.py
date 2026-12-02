@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.414"
+APP_VERSION = "2.16.415"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2165,9 +2165,23 @@ def _autopilot_loop():
             _now_p = _t.time()
             if _now_p - float(_AUTOPILOT.get("last_partner") or 0) > 1800:
                 from dgtf_super_agent.src import partner_loop as _pl
-                _AUTOPILOT["last_partner_result"] = _pl.tick(
-                    Path(__file__).resolve().parent.parent)
+                _pres = _pl.tick(Path(__file__).resolve().parent.parent)
+                _AUTOPILOT["last_partner_result"] = _pres
                 _AUTOPILOT["last_partner"] = _now_p
+                try:
+                    if _pres.get("daily_brief"):
+                        _sa_guard_feedback(
+                            "SA 日报已生成；组合健康分 %s，项目数 %s。" % (
+                                (_pres.get("portfolio") or {}).get("overall"),
+                                (_pres.get("portfolio") or {}).get("count")),
+                            kind="SA日报")
+                    _ae = _pres.get("auto_execute") or {}
+                    if _ae.get("executed"):
+                        _sa_guard_feedback(
+                            "SA 已自动执行低风险提案 %s 条。" % _ae.get("executed"),
+                            kind="SA提案")
+                except Exception:
+                    pass
         except Exception as _ple:
             _AUTOPILOT["last_partner_error"] = str(_ple)[:200]
         try:
@@ -24054,10 +24068,11 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/autonomy/template_scaffold":
             from urllib.parse import parse_qs as _pq_ts
             _name = (_pq_ts(urlparse(self.path).query).get("name") or [""])[0]
+            _with = (_pq_ts(urlparse(self.path).query).get("with") or [""])[0]
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ts
                 return self._json(_co_ts._template_scaffold_task(
-                    "模板新建 " + _name) or {"ok": False})
+                    "模板新建 " + _name + (" --with " + _with if _with else "")) or {"ok": False})
             except Exception as _tse:
                 return self._json({"ok": False, "error": str(_tse)[:300]}, 500)
 
@@ -24128,7 +24143,7 @@ class Handler(BaseHTTPRequestHandler):
                          "function sport(){fetch('/api/sa/autonomy/portfolio'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.portfolio||d,null,2)})}"
                          "function stpl(){fetch('/api/sa/autonomy/templates'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.patterns||d,null,2)})}"
                          "function sexec(){if(!confirm('执行低风险提案？'))return;fetch('/api/sa/autonomy/proposal_execute'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
-                         "function strace(){fetch('/api/sa/autonomy/portfolio_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
+                         "function strace(){fetch('/api/sa/autonomy/portfolio_history'+location.search).then(x=>x.json()).then(d=>{let h='';for(const x of (d.history||[])){const v=Number(x.overall||0);h+='<div style=\"margin:4px 0\">'+x.date+' <span style=\"display:inline-block;height:10px;width:'+v+'%;background:#38bdf8\"></span> '+v+'</div>'}document.getElementById('projout').innerHTML=h||d.answer})}"
                          "function sauto(v){fetch('/api/sa/autonomy/proposal_policy?enabled='+v+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
                          "function tplnew(){const n=document.getElementById('tplname').value.trim();if(!n)return;fetch('/api/sa/autonomy/template_scaffold?name='+encodeURIComponent(n)+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
                          "function ptick(){fetch('/api/sa/autonomy/partner_tick'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"

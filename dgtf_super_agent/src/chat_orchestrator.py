@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _pchk = _project_check_task(t)
+    if _pchk is not None:
+        return _pchk
     _ph = _portfolio_history_task(t)
     if _ph is not None:
         return _ph
@@ -823,6 +826,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|模板复用|模板索引|template\s*(reuse|index)"
     r"|提案执行|执行低风险提案|proposal\s*execute"
     r"|组合趋势|组合历史|portfolio\s*(history|trend)"
+    r"|项目体检|project\s*check"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -8837,7 +8841,7 @@ def _proposal_execute_task(text):
     except Exception:
         return {"ok": False, "backend": "local_proposals",
                 "error": "proposals_missing"}
-    allow = ("生态修复", "冷静期扫描", "生态体检")
+    allow = ("生态修复", "冷静期扫描", "生态体检", "项目体检")
     executed = []
     skipped = []
     for p in d.get("proposals") or []:
@@ -8897,9 +8901,11 @@ def _template_scaffold_task(text):
                 "error": "project_name_missing"}
     name = m.group(1)
     kind = "python" if "python" in t.lower() else "vite"
+    mc = re.search(r"--with\s+([A-Za-z0-9_,-]+)", t)
+    comps = [x for x in (mc.group(1).split(",") if mc else []) if x]
     try:
         from . import project_memory as _pm
-        r = _pm.scaffold_from_template(_root(), name, kind)
+        r = _pm.scaffold_from_template(_root(), name, kind, comps)
     except Exception as exc:
         return {"ok": False, "backend": "local_templates",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
@@ -8908,7 +8914,8 @@ def _template_scaffold_task(text):
             "answer": ("模板新建：" + name + "（" + kind + "）\\n" +
                        "路径：" + str(r.get("path")) +
                        "\\n来源：" + str(r.get("source")) +
-                       "\\n文件：" + str(r.get("files")))}
+                       "\\n文件：" + str(r.get("files")) +
+                       "\\n扩展：" + str(r.get("extras")) + "\\n组件：" + str(comps))}
 
 
 def _proposal_policy_task(text):
@@ -8938,3 +8945,49 @@ def _proposal_policy_task(text):
             "auto_execute_low_risk": bool(d.get("auto_execute_low_risk")),
             "answer": ("低风险提案自动执行：" +
                        ("on" if d.get("auto_execute_low_risk") else "off"))}
+
+def _project_check_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"项目体检|project\s*check", t, re.I):
+        return None
+    m = re.search(r"(?:项目体检|project\s*check)[：:\s]*(.+)$", t, re.I)
+    target = (m.group(1).strip() if m else "").strip().rstrip("。，,;；")
+    proj = None
+    try:
+        if target:
+            p = _safe_path(target)
+            if p and p.is_dir():
+                proj = p
+            else:
+                p = _root() / "projects" / target
+                if p.is_dir():
+                    proj = p
+    except Exception:
+        proj = None
+    if proj is None:
+        return {"ok": False, "backend": "local_project",
+                "error": "project_not_found"}
+    checks = []
+    for rel in ("README.md", "docs/PRODUCT_SPEC.md", "docs/ARCHITECTURE.md",
+                "docs/ACCEPTANCE.json", "docs/TASKS.json"):
+        checks.append({"item": rel, "ok": (proj / rel).is_file()})
+    checks.append({"item": "baseline_approved",
+                   "ok": (proj / "docs" / "BASELINE_APPROVED.json").is_file()})
+    try:
+        tasks = json.loads((proj / "docs" / "TASKS.json").read_text(
+            encoding="utf-8"))
+        failed = sum(1 for x in (tasks.get("tasks") or [])
+                     if x.get("status") == "failed")
+    except Exception:
+        failed = 0
+    checks.append({"item": "no_failed_tasks", "ok": failed == 0,
+                   "detail": failed})
+    ok = all(x.get("ok") for x in checks)
+    return {"ok": ok, "backend": "local_project", "detail": "project_check",
+            "project": proj.name, "checks": checks,
+            "answer": ("项目体检 " + proj.name + "：" +
+                       ("PASS" if ok else "FAIL") + "\n" +
+                       "\n".join("- %s %s" % (x["item"], x.get("ok"))
+                                 for x in checks))}

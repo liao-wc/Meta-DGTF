@@ -305,8 +305,9 @@ def template_index(root):
         pass
     return out
 
-def scaffold_from_template(root, name, kind="vite"):
+def scaffold_from_template(root, name, kind="vite", components=None):
     import shutil
+    comps = {str(x).strip().lower() for x in (components or []) if str(x).strip()}
     root = Path(root)
     name = "".join(c for c in str(name) if c.isalnum() or c in "-_")
     if not name:
@@ -351,13 +352,31 @@ def scaffold_from_template(root, name, kind="vite"):
             "export default function App(){return <main>" + name +
             "</main>}\n", encoding="utf-8")
         copied = ["package.json", "src/App.tsx"]
+    extras = []
+    if "header" in comps:
+        (dst / "src" / "components").mkdir(parents=True, exist_ok=True)
+        (dst / "src" / "components" / "Header.tsx").write_text(
+            "export function Header(){return <header>Header</header>}\n",
+            encoding="utf-8")
+        extras.append("src/components/Header.tsx")
+    if "router" in comps:
+        (dst / "src" / "lib").mkdir(parents=True, exist_ok=True)
+        (dst / "src" / "lib" / "router.ts").write_text(
+            "export const routes = [{path: '/'}];\n", encoding="utf-8")
+        extras.append("src/lib/router.ts")
+    if "api" in comps:
+        (dst / "server.py").write_text(
+            "from http.server import BaseHTTPRequestHandler, HTTPServer\n",
+            encoding="utf-8")
+        extras.append("server.py")
     (dst / "docs").mkdir(parents=True, exist_ok=True)
     (dst / "docs" / "TEMPLATE.md").write_text(
         "# 模板来源\n\n- name: " + name + "\n- kind: " + kind +
         "\n- source: " + (str(source.relative_to(root)) if source else "builtin") +
-        "\n- files: " + str(copied) + "\n", encoding="utf-8")
+        "\n- files: " + str(copied) + "\n- extras: " + str(extras) + "\n",
+        encoding="utf-8")
     (dst / "README.md").write_text(
         "# " + name + "\n\n由 SA 模板复用生成。\n", encoding="utf-8")
     return {"ok": True, "path": str(dst.relative_to(root)),
             "source": str(source.relative_to(root)) if source else "builtin",
-            "files": copied}
+            "files": copied, "extras": extras}
