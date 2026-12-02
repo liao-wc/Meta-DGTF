@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.397"
+APP_VERSION = "2.16.398"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23854,7 +23854,8 @@ class Handler(BaseHTTPRequestHandler):
                 import importlib
                 _mods = []
                 for _mn in ("dgtf_super_agent.src.chat_orchestrator",
-                            "dgtf_super_agent.src.ecosystem"):
+                            "dgtf_super_agent.src.ecosystem",
+                            "dgtf_super_agent.src.web_research"):
                     try:
                         _m = importlib.import_module(_mn)
                         importlib.reload(_m)
