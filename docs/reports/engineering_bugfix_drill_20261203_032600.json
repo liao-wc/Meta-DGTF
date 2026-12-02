@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.engineering.bugfix_drill.v1",
+ "ts": "2026-12-03T03:25:05",
+ "seeded": [
+  true,
+  true
+ ],
+ "before_ok": false,
+ "agent_ok": true,
+ "steps": [
+  {
+   "tool": "list_files",
+   "args": {
+    "path": "dgtf_memory/evals/work/bugfix",
+    "max": 100
+   }
+  },
+  {
+   "tool": "read_file",
+   "args": {
+    "path": "dgtf_memory/evals/work/bugfix/calc.py",
+    "max_lines": 200
+   }
+  },
+  {
+   "tool": "read_file",
+   "args": {
+    "path": "dgtf_memory/evals/work/bugfix/test_calc.py",
+    "max_lines": 200
+   }
+  },
+  {
+   "tool": "write_file",
+   "args": {
+    "path": "dgtf_memory/evals/work/bugfix/calc.py",
+    "content": "def add(a, b):\n    return a + b\n"
+   }
+  },
+  {
+   "tool": "run_tests",
+   "args": {
+    "path": "dgtf_memory/evals/work/bugfix"
+   }
+  }
+ ],
+ "answer": "已修复 dgtf_memory/evals/work/bugfix/calc.py 中的 bug：add 函数原本写成 return a - b，改为 return a + b。运行 pytest 结果：1 passed。",
+ "after_ok": true,
+ "returncode": 0
+}

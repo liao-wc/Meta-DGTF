@@ -518,7 +518,11 @@ WORK_ROOT = ROOT / "dgtf_memory" / "evals" / "work"
 def _safe_work_path(path, must_exist=False):
     try:
         WORK_ROOT.mkdir(parents=True, exist_ok=True)
-        p = (WORK_ROOT / str(path or "")).resolve()
+        sp = str(path or "").replace("\\", "/")
+        prefix = "dgtf_memory/evals/work/"
+        if sp.startswith(prefix):
+            sp = sp[len(prefix):]
+        p = (WORK_ROOT / sp).resolve()
         root = WORK_ROOT.resolve()
         if not str(p).startswith(str(root) + "\\") and p != root:
             return None
