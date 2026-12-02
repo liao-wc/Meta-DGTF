@@ -415,6 +415,53 @@ def research(question, max_pages=2):
 
 
 
+
+
+def browser_screenshot_ocr(url, max_chars=4000):
+    u = str(url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme", "url": u}
+    import tempfile
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            fd, png = tempfile.mkstemp(suffix=".png")
+            try:
+                import os
+                os.close(fd)
+                drv.save_screenshot(png)
+                from PIL import Image
+                import winocr
+                img = Image.open(png)
+                r = winocr.recognize_pil_sync(img, "zh-Hans-CN")
+                text = str(r.get("text") or "")
+                lines = [str(x.get("text") or "") for x in (r.get("lines") or [])]
+                return {"ok": bool(text.strip()), "url": drv.current_url,
+                        "title": str(drv.title or ""),
+                        "text": text[:max_chars], "lines": lines[:60],
+                        "engine": "selenium_screenshot_winocr"}
+            finally:
+                try:
+                    import os
+                    os.unlink(png)
+                except Exception:
+                    pass
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def browser_sequence(url, steps, max_chars=5000):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):

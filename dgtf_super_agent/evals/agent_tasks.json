@@ -401,6 +401,14 @@
    "expect": {
     "contains": "Form submitted"
    }
+  },
+  {
+   "id": "browser-56",
+   "category": "browser",
+   "prompt": "浏览器截图OCR https://www.selenium.dev/selenium/web/web-form.html",
+   "expect": {
+    "contains": "Submit"
+   }
   }
  ]
 }

@@ -194,6 +194,7 @@ TOOLS = {
     "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
     "browser_sequence": "浏览器多步操作（type/click/wait/scroll），参数 {url,steps}",
+    "screenshot_ocr": "浏览器截图并 OCR（视觉→文字），参数 {url}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
@@ -406,6 +407,9 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "screenshot_ocr":
+            from dgtf_super_agent.src import web_research as _wr
+            return _wr.browser_screenshot_ocr(str(args.get("url") or ""))
         if name == "browser_sequence":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_sequence(str(args.get("url") or ""),
@@ -530,7 +534,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
-    "browser_click", "browser_type", "browser_sequence",
+    "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
 }
 PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
@@ -727,6 +731,17 @@ def _exec_run_tests(args):
 def _code_fastpath(question):
     q = str(question or "").strip()
     try:
+        m = re.match(r"(?:浏览器截图OCR|screenshot\s*ocr)\s+(https?://\S+)$", q, re.I)
+        if m:
+            from dgtf_super_agent.src import web_research as _wr
+            r = _wr.browser_screenshot_ocr(m.group(1))
+            return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
+                    "answer": ("截图OCR：" + m.group(1) + "\n标题：" +
+                               str(r.get("title") or "") + "\n" +
+                               str(r.get("text") or r.get("error") or "")[:3000]),
+                    "steps": [{"tool": "screenshot_ocr",
+                               "args": {"url": m.group(1)}, "result": r}],
+                    "step_count": 1}
         m = re.match(r"浏览器多步\s+(https?://\S+)\s+(\[.*\])$", q, re.S)
         if m:
             import json as _json_seq
