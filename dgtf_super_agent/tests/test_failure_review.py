@@ -48,3 +48,18 @@ def test_failure_repair_task(tmp_path, monkeypatch):
     assert r.get("gate_id")
     td = json.loads((proj / "docs" / "TASKS.json").read_text(encoding="utf-8"))
     assert td.get("baseline_status") == "iteration_draft"
+
+def test_delivery_research_decisions(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "rd-demo"
+    (proj / "docs").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "learning").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "learning" / "research_notes.jsonl").write_text(
+        '{"question":"react","repos":["vitejs/vite"]}\n', encoding="utf-8")
+    r = co._delivery_research_decisions(
+        proj, {"spec": "react 全栈"}, {"items": [
+            {"repo": "makeplane/plane", "license": "AGPL-3.0",
+             "url": "https://github.com/makeplane/plane"}]}, True)
+    assert r["ok"] and r["license_risks"] == 1
+    assert (proj / "docs" / "RESEARCH_DECISIONS.json").is_file()
+    assert "AGPL" in (proj / "docs" / "RESEARCH_DECISIONS.md").read_text(encoding="utf-8")

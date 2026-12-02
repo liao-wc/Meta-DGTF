@@ -4718,6 +4718,8 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
            if docs.get("_tech_radar_md") else "")
         + ("\nTech Brief：\n" + docs.get("_tech_brief_md", "")[:1800] + "\n"
            if docs.get("_tech_brief_md") else "")
+        + ("\n研究决策：\n" + docs.get("_research_decisions_md", "")[:1200] + "\n"
+           if docs.get("_research_decisions_md") else "")
         + ("\n本机生态上下文：\n" + docs.get("_ecosystem_brief", "")[:800] + "\n"
            if docs.get("_ecosystem_brief") else "")
         + ("\n最近研究笔记：\n" + _research_notes_brief()[:1200] + "\n"
@@ -4937,6 +4939,13 @@ def _autonomous_delivery_task(text: str):
             encoding="utf-8", errors="replace")[:4000]
     except Exception:
         docs["_tech_brief_md"] = ""
+    _dec = _delivery_research_decisions(proj, docs, _radar, need_backend)
+    try:
+        docs["_research_decisions_md"] = (
+            proj / "docs" / "RESEARCH_DECISIONS.md").read_text(
+                encoding="utf-8", errors="replace")[:2500]
+    except Exception:
+        docs["_research_decisions_md"] = ""
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
@@ -4949,6 +4958,8 @@ def _autonomous_delivery_task(text: str):
                               "skipped": bool(_radar.get("skipped"))}})
     stages.append({"stage": "tech_brief", "ok": bool(_tb.get("ok")),
                    "detail": _tb})
+    stages.append({"stage": "research_decisions", "ok": bool(_dec.get("ok")),
+                   "detail": _dec})
     _delivery_scaffold(proj, kind, backend=need_backend)
     stages.append({"stage": "scaffold", "ok": True,
                    "kind": kind + ("+backend" if need_backend else "")})
@@ -4992,6 +5003,10 @@ def _autonomous_delivery_task(text: str):
         _exec += ["", "## 研究依据", ""]
         _exec += [x for x in str(docs.get("_tech_brief_md")).splitlines()
                   if x.strip()][:10]
+    if docs.get("_research_decisions_md"):
+        _exec += ["", "## 研究决策", ""]
+        _exec += [x for x in str(docs.get("_research_decisions_md")).splitlines()
+                  if x.strip()][:8]
     (proj / "docs" / "EXECUTION_PLAN.md").write_text(
         "\n".join(_exec) + "\n", encoding="utf-8")
     applied_total = []
@@ -6769,3 +6784,54 @@ def _failure_repair_task(text):
     it["answer"] = ("已根据失败教训生成修复提案。\n" +
                     str(it.get("answer") or ""))
     return it
+
+def _delivery_research_decisions(proj, docs, radar, need_backend=False):
+    import json
+    spec = str((docs or {}).get("spec", ""))
+    low = spec.lower()
+    items = (radar or {}).get("items") or []
+    risks = [x for x in items
+             if str(x.get("license") or "").upper() not in
+             ("MIT", "APACHE-2.0", "BSD-3-CLAUSE", "BSD-2-CLAUSE",
+              "ISC", "MPL-2.0", "0BSD")]
+    decisions = {
+        "schema": "dgtf.research_decisions.v1",
+        "product": proj.name,
+        "stack": "vite+react+typescript",
+        "backend": ("python stdlib api + sqlite" if need_backend
+                    else "static frontend"),
+        "tests": ["vitest", "testing-library", "playwright/selenium e2e"],
+        "quality_gates": ["tsc strict", "coverage thresholds", "e2e",
+                          "backend pytest", "security", "perf"],
+        "deploy": "local only; cloud disabled by default",
+        "dependency_policy": "no_auto_install; candidate_review_required",
+        "candidates": [{"repo": x.get("repo"), "license": x.get("license"),
+                        "url": x.get("url")} for x in items[:6]],
+        "license_risks": [{"repo": x.get("repo"), "license": x.get("license")}
+                          for x in risks[:6]],
+        "research_notes": _research_notes_brief(3),
+    }
+    fp = proj / "docs" / "RESEARCH_DECISIONS.json"
+    try:
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(json.dumps(decisions, ensure_ascii=False, indent=1) + "\n",
+                      encoding="utf-8")
+        md = ["# 研究决策（" + proj.name + "）", "",
+              "- 栈：" + decisions["stack"],
+              "- 后端：" + decisions["backend"],
+              "- 部署：" + decisions["deploy"],
+              "- 依赖策略：" + decisions["dependency_policy"], "",
+              "## 许可证风险"]
+        if decisions["license_risks"]:
+            for x in decisions["license_risks"]:
+                md.append("- %s：%s（仅参考/需复核）" % (
+                    x["repo"], x["license"]))
+        else:
+            md.append("- 未发现需复核许可证。")
+        (proj / "docs" / "RESEARCH_DECISIONS.md").write_text(
+            "\n".join(md) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+    return {"ok": True, "path": "docs/RESEARCH_DECISIONS.json",
+            "stack": decisions["stack"], "backend": decisions["backend"],
+            "license_risks": len(decisions["license_risks"])}
