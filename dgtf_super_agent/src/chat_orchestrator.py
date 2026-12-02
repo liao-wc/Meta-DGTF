@@ -9466,50 +9466,70 @@ def _tool_catalog_task(text):
                        "\n".join("- %s: %s" % (k, ", ".join(v))
                                  for k, v in sorted(by.items())))}
 
-def _engineering_task(text, session_id=""):
-    import re
+def _engineering_task(text, session_id="", test_path=""):
+    import re as _re
+    from pathlib import Path as _P
+    import shutil as _sh
+    import time as _tm
     t = str(text or "").strip()
-    m = re.match(r"^(?:工程任务|工程修复|沙箱编程)[：:\s]*(.*)$", t, re.S)
+    m = _re.match(r"^(?:工程任务|工程修复|沙箱编程)[：:\s]*(.*)$", t, _re.S)
     if not m:
         return None
     prompt = m.group(1).strip()
     if not prompt:
         return {"ok": False, "backend": "local_agent",
                 "error": "empty_engineering_prompt"}
-    from pathlib import Path as _P
-    import shutil as _sh
-    import time as _tm
+    try:
+        from . import agent_loop
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+    before_ok = None
+    if test_path:
+        try:
+            before_ok = bool(agent_loop._exec_tool(
+                "run_tests", {"path": test_path}).get("ok"))
+        except Exception:
+            before_ok = None
     _root = _P(__file__).resolve().parent.parent.parent
     _work = _root / "dgtf_memory" / "evals" / "work"
     _backup = (_root / "dgtf_memory" / "evals" / "work_backup" /
                _tm.strftime("%Y%m%d_%H%M%S"))
-    _rolled = False
     try:
         if _work.is_dir():
             _sh.copytree(_work, _backup)
     except Exception:
         _backup = None
+    q = prompt
+    if test_path:
+        q += ("\n目标测试文件：" + test_path +
+              "。只以该测试为准，改动后运行它，必须通过。")
     try:
-        from . import agent_loop
-        r = agent_loop.run(prompt, max_steps=16, session_id=session_id,
-                           deadline_s=180)
+        r = agent_loop.run(q, max_steps=16, session_id=session_id,
+                           deadline_s=240)
     except Exception as exc:
-        if _backup and _backup.is_dir():
-            _sh.rmtree(_work, ignore_errors=True)
-            _sh.copytree(_backup, _work)
-            _rolled = True
-        return {"ok": False, "backend": "local_agent",
-                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300]),
-                "rolled_back": _rolled}
-    if not r.get("ok") and _backup and _backup.is_dir():
+        r = {"ok": False, "error": "%s: %s" % (type(exc).__name__,
+                                               str(exc)[:300])}
+    after_ok = None
+    if test_path:
+        try:
+            after_ok = bool(agent_loop._exec_tool(
+                "run_tests", {"path": test_path}).get("ok"))
+        except Exception:
+            after_ok = None
+    ok = bool(r.get("ok")) and (after_ok is None or bool(after_ok))
+    rolled = False
+    if not ok and _backup and _backup.is_dir():
         try:
             _sh.rmtree(_work, ignore_errors=True)
             _sh.copytree(_backup, _work)
-            _rolled = True
+            rolled = True
         except Exception:
             pass
-    return {"ok": bool(r.get("ok")), "backend": "local_agent",
-            "detail": "engineering_task", "rolled_back": _rolled,
+    return {"ok": ok, "backend": "local_agent",
+            "detail": "engineering_task",
+            "before_ok": before_ok, "after_ok": after_ok,
+            "test_path": test_path, "rolled_back": rolled,
             "backup": str(_backup) if _backup else "",
             "answer_short": r.get("answer_short") or "",
             "steps": [{"tool": x.get("tool"), "args": x.get("args")}

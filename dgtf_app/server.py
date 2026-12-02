@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.442"
+APP_VERSION = "2.16.451"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24267,10 +24267,12 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_eng
             _qeng = (_pq_eng(urlparse(self.path).query).get("q") or [""])[0]
             _seng = (_pq_eng(urlparse(self.path).query).get("session") or [""])[0]
+            _teng = (_pq_eng(urlparse(self.path).query).get("test") or [""])[0]
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_eng
                 return self._json(_co_eng._engineering_task(
-                    "工程任务 " + _qeng, session_id=_seng) or {"ok": False})
+                    "工程任务 " + _qeng, session_id=_seng,
+                    test_path=_teng) or {"ok": False})
             except Exception as _enge:
                 return self._json({"ok": False, "error": str(_enge)[:300]}, 500)
 

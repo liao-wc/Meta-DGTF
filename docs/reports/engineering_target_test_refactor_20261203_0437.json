@@ -1,0 +1,12 @@
+{
+ "schema": "dgtf.engineering.target_test_refactor.v1",
+ "ts": "2026-12-03T04:36:21",
+ "operation": "move_function mul refac_lab/a.py -> refac_lab/b.py",
+ "test_path": "dgtf_memory/evals/work/test_refac_lab.py",
+ "before_ok": false,
+ "after_ok": true,
+ "agent_ok": true,
+ "steps": 2,
+ "rolled_back": false,
+ "answer": "move_function 移动 mul；目标测试 1 passed"
+}
