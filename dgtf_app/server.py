@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.433"
+APP_VERSION = "2.16.434"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24245,6 +24245,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _aue:
                 return self._json({"ok": False, "error": str(_aue)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/routing_stats":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_rs
+                return self._json(_co_rs._routing_stats_task(
+                    "路由统计") or {"ok": False})
+            except Exception as _rse:
+                return self._json({"ok": False, "error": str(_rse)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -24294,7 +24302,9 @@ class Handler(BaseHTTPRequestHandler):
                          "<select id=\"tplkind\"><option>vite</option><option>python</option><option>combo</option></select> "
                          "<input id=\"tplwith\" placeholder=\"header,router,api\" style=\"padding:6px;border-radius:6px\"> "
                          "<button onclick=\"tplnew()\">模板新建</button> "
-                         "<button onclick=\"ptick()\">partner tick</button>"
+                         "<button onclick=\"ptick()\">partner tick</button> "
+                         "<button onclick=\"audit()\">Agent审计</button> "
+                         "<button onclick=\"rstats()\">路由统计</button>"
                          "<pre id=\"relout\"></pre>"
                          "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
                          "<pre id=\"projout\"></pre></div>"
@@ -24319,7 +24329,9 @@ class Handler(BaseHTTPRequestHandler):
                          "function stoday3(){fetch('/api/sa/autonomy/today_three'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function sauto(v){fetch('/api/sa/autonomy/proposal_policy?enabled='+v+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
                          "function tplnew(){const n=document.getElementById('tplname').value.trim();if(!n)return;const k=document.getElementById('tplkind').value;const w=document.getElementById('tplwith').value.trim();fetch('/api/sa/autonomy/template_scaffold?name='+encodeURIComponent(n)+'&kind='+encodeURIComponent(k)+'&with='+encodeURIComponent(w)+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
-                         "function ptick(){fetch('/api/sa/autonomy/partner_tick'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
+                         "function ptick(){fetch('/api/sa/autonomy/partner_tick'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
+                         "function audit(){fetch('/api/agent/loop/audit'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
+                         "function rstats(){fetch('/api/sa/autonomy/routing_stats'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"

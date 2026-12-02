@@ -4,9 +4,9 @@
 
 ```text
 内部 33 任务：router 84.8%，loop 100%
-外部 SimpleQA n=250：judge 67.2%，extracted exact 47.2%
+外部 SimpleQA n=300：judge 63.3%，extracted exact 45.7%
 真实中断恢复：kill → resume → done
-Agent 工具审计：已上线
+Agent 审计/路由统计：面板已接入
 ```
 
 ## 阶段
@@ -17,12 +17,12 @@ Agent 工具审计：已上线
 | P1 | 通用工具循环 | ✅ |
 | P2 | App /api/agent/loop | ✅ |
 | P3 | 多轮记忆/长任务 | ✅ 真实中断恢复 |
-| P4 | 外部 benchmark | ✅ n=250 |
-| P5 | 可靠性/安全/审计 | 进行中 |
+| P4 | 外部 benchmark | ✅ n=300 |
+| P5 | 可靠性/安全/审计 | ✅ 审计面板 |
 
 ## 下一步
 
-- 工具审计接入 UI；
-- n=300；
-- 自动路由质量统计；
-- 工具错误恢复更多场景。
+- n=400（余额允许时）；
+- 自动路由质量统计更细；
+- 工具错误恢复更多场景；
+- 短答抽取质量。
