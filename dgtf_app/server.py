@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.419"
+APP_VERSION = "2.16.420"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24095,10 +24095,11 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/loop":
             from urllib.parse import parse_qs as _pq_al
             _q = (_pq_al(urlparse(self.path).query).get("q") or [""])[0]
+            _sess = (_pq_al(urlparse(self.path).query).get("session") or [""])[0]
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_al
                 return self._json(_co_al._agent_loop_task(
-                    "通用代理 " + _q) or {"ok": False})
+                    "通用代理 " + _q, session_id=_sess) or {"ok": False})
             except Exception as _ale:
                 return self._json({"ok": False, "error": str(_ale)[:300]}, 500)
 

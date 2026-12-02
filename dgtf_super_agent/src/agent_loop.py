@@ -27,6 +27,44 @@ def _op():
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
+
+
+SESSION_DIR = ROOT / "dgtf_memory" / "agent_loop_sessions"
+
+
+def _hist_path(sid):
+    safe = "".join(c for c in str(sid or "") if c.isalnum() or c in "-_")[:80]
+    return SESSION_DIR / (safe + ".json") if safe else None
+
+
+def _hist_load(sid):
+    p = _hist_path(sid)
+    if p is None:
+        return []
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return list(d.get("turns") or [])[-8:]
+    except Exception:
+        return []
+
+
+def _hist_save(sid, question, answer, tools):
+    p = _hist_path(sid)
+    if p is None:
+        return
+    try:
+        turns = _hist_load(sid)
+        turns.append({"q": str(question)[:800], "a": str(answer)[:2000],
+                      "tools": tools[-8:],
+                      "at": __import__("time").strftime("%Y-%m-%dT%H:%M:%S")})
+        SESSION_DIR.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"session": str(sid), "turns": turns[-30:]},
+                                ensure_ascii=False, indent=1) + "\n",
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
 TOOLS = {
     "web_search": "搜索全网，参数 {query}",
     "web_fetch": "抓取网页正文，参数 {url}",
@@ -121,19 +159,25 @@ def _llm(messages):
                  "Authorization": "Bearer " + key,
                  "User-Agent": "dgtf-agent-loop"})
     ctx = ssl._create_unverified_context()
-    try:
-        with _op().open(req, timeout=60) as r:
-            d = json.loads(r.read().decode("utf-8", "replace"))
-        return str(((d.get("choices") or [{}])[0].get("message") or {})
-                   .get("content") or "")
-    except Exception as exc:
-        return {"_error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    last = None
+    for _attempt in range(2):
+        try:
+            with _op().open(req, timeout=60) as r:
+                d = json.loads(r.read().decode("utf-8", "replace"))
+            return str(((d.get("choices") or [{}])[0].get("message") or {})
+                       .get("content") or "")
+        except Exception as exc:
+            last = exc
+            if _attempt == 0:
+                __import__("time").sleep(1.0)
+    return {"_error": "%s: %s" % (type(last).__name__, str(last)[:200])}
 
 
-def run(question, max_steps=5):
+def run(question, max_steps=5, session_id=""):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
+    _hist = _hist_load(session_id)
     _fp = ("项目记忆", "主动巡检", "组合健康", "组合趋势", "SA 日报",
            "发布历史", "发布快照", "快照差异", "回滚演练", "自发布状态",
            "发布策略", "发布策略历史", "模板复用", "项目体检", "一键三件事",
@@ -144,6 +188,9 @@ def run(question, max_steps=5):
             from dgtf_super_agent.src import chat_orchestrator as co
             r = co.try_local_task(question)
             if r is not None:
+                _ans = str(r.get("answer") or "")
+                _hist_save(session_id, question, _ans,
+                           ["local_safe_task"])
                 return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
                         "answer": str(r.get("answer") or ""),
                         "router_detail": r.get("detail"),
@@ -161,8 +208,12 @@ def run(question, max_steps=5):
         '{"action":"final","answer":"最终回答","thought":"..."}\n'
         "可用工具：\n" + json.dumps(TOOLS, ensure_ascii=False) +
         "\n禁止编造观察结果；工具失败就如实说明。")
-    messages = [{"role": "system", "content": system},
-                {"role": "user", "content": question}]
+    messages = [{"role": "system", "content": system}]
+    for _t in _hist:
+        messages.append({"role": "user", "content": str(_t.get("q") or "")})
+        messages.append({"role": "assistant",
+                         "content": str(_t.get("a") or "")})
+    messages.append({"role": "user", "content": question})
     obs = []
     for step in range(max(1, int(max_steps))):
         content = _llm(messages)
@@ -179,8 +230,11 @@ def run(question, max_steps=5):
             except Exception:
                 action = {}
         if action.get("action") == "final":
+            _ans = str(action.get("answer") or "")
+            _hist_save(session_id, question, _ans,
+                       [x.get("tool") for x in obs])
             return {"ok": True, "adapter": "tool_loop",
-                    "answer": str(action.get("answer") or ""),
+                    "answer": _ans,
                     "steps": obs, "step_count": step + 1}
         name = str(action.get("tool") or "")
         args = action.get("args") or {}
@@ -196,6 +250,7 @@ def run(question, max_steps=5):
                          "观察结果（截断）：" +
                          json.dumps(result, ensure_ascii=False)[:2500] +
                          "\n继续：需要更多信息就调用一个工具，否则 final。"})
+    _hist_save(session_id, question, "max_steps", [])
     return {"ok": False, "adapter": "tool_loop",
             "error": "max_steps", "steps": obs}
 
