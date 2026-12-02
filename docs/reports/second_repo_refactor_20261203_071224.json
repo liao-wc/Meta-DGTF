@@ -1,0 +1,20 @@
+{
+ "schema": "dgtf.second_repo_refactor.v1",
+ "ts": "2026-12-03T07:12:24",
+ "repo": "django/django v5.0.14",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "django_5files",
+   "before_ok": false,
+   "attempts": 1,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 8,
+   "elapsed_s": 29.1,
+   "answer": "已完成五文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 django/utils/textnorm.py，提供 normalize_space(text)：转小写、连续空白压成一个空格、去首尾空格。\n2. django/utils/text.py 增加 norm_text(text)。\n3. django/utils/html.py 增加 norm_html(text)。\n4. django/utils/encoding.py 增加 norm_encoding(text)。\n5. django/utils/functional.py 增加 norm_functional(text)。\n\n后 4 个函数均直接调用 normalize_space。运行 dgtf_memory/evals/work/test_django_multifile.py 结果：1 passed。"
+  }
+ ]
+}
