@@ -214,6 +214,45 @@ def test_six():
         "后 5 个函数都直接调用 normalize_space。然后运行目标测试 "
         "dgtf_memory/evals/work/test_multifile_six.py，不要搜索。", test))
 
+    repo = prep("repo_multifile_eight")
+    test = write_test("eight", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_eight' / 'src'))
+from requests.textnorm8 import normalize_space
+from requests.compat import norm_compat
+from requests.utils import norm_utils
+from requests.api import norm_api
+from requests.models import norm_models
+from requests.structures import norm_struct
+from requests.sessions import norm_sessions
+from requests.hooks import norm_hooks
+from requests.exceptions import norm_exceptions
+
+def test_eight():
+    assert normalize_space(' A  B ') == 'a b'
+    assert norm_compat(' A  B ') == 'a b'
+    assert norm_utils(' A  B ') == 'a b'
+    assert norm_api(' A  B ') == 'a b'
+    assert norm_models(' A  B ') == 'a b'
+    assert norm_struct(' A  B ') == 'a b'
+    assert norm_sessions(' A  B ') == 'a b'
+    assert norm_hooks(' A  B ') == 'a b'
+    assert norm_exceptions(' A  B ') == 'a b'
+""")
+    cases.append(("feature_8files",
+        "在 dgtf_memory/evals/work/repo_multifile_eight 中完成八文件特性："
+        "1) 新建 src/requests/textnorm8.py，提供 normalize_space(text)（转小写、连续空白压成一个空格、去首尾空格）；"
+        "2) 在 src/requests/compat.py 增加 norm_compat(text)；"
+        "3) src/requests/utils.py 增加 norm_utils(text)；"
+        "4) src/requests/api.py 增加 norm_api(text)；"
+        "5) src/requests/models.py 增加 norm_models(text)；"
+        "6) src/requests/structures.py 增加 norm_struct(text)；"
+        "7) src/requests/sessions.py 增加 norm_sessions(text)；"
+        "8) src/requests/hooks.py 增加 norm_hooks(text)；"
+        "9) src/requests/exceptions.py 增加 norm_exceptions(text)；"
+        "后 8 个函数都直接调用 normalize_space。然后运行目标测试 "
+        "dgtf_memory/evals/work/test_multifile_eight.py，不要搜索。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))
