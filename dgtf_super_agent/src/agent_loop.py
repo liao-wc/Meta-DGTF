@@ -194,6 +194,10 @@ TOOLS = {
     "desktop_ocr": "截取活动窗口并 OCR（桌面视觉），参数 {}",
     "vision_describe": "图像理解/OCR 兜底，参数 {path,prompt}",
     "vision_ground": "图像文字 grounding 返回 bbox，参数 {path,text}",
+    "desktop_uia_read": "读取窗口 UIA 文本，参数 {window}",
+    "desktop_uia_type": "向窗口发送键盘输入，参数 {text,window,dry_run}",
+    "desktop_uia_click": "按控件名点击窗口按钮，参数 {name,window,dry_run}",
+    "desktop_uia_close": "关闭窗口，参数 {window,dry_run}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -510,6 +514,23 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "desktop_uia_read":
+            from dgtf_super_agent.src import desktop_uia as _du
+            return _du.uia_read(str(args.get("window") or ""))
+        if name == "desktop_uia_type":
+            from dgtf_super_agent.src import desktop_uia as _du
+            return _du.uia_type(str(args.get("text") or ""),
+                                str(args.get("window") or ""),
+                                bool(args.get("dry_run", True)))
+        if name == "desktop_uia_click":
+            from dgtf_super_agent.src import desktop_uia as _du
+            return _du.uia_click(str(args.get("name") or ""),
+                                 str(args.get("window") or ""),
+                                 bool(args.get("dry_run", True)))
+        if name == "desktop_uia_close":
+            from dgtf_super_agent.src import desktop_uia as _du
+            return _du.uia_close(str(args.get("window") or ""),
+                                 bool(args.get("dry_run", True)))
         if name == "vision_describe":
             from dgtf_super_agent.src import vision as _vi
             return _vi.describe_image(str(args.get("path") or ""),
@@ -649,7 +670,7 @@ READ_ONLY_TOOLS = {
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
     "recall_episodes", "goal_list", "goal_next", "desktop_ocr",
-    "vision_describe", "vision_ground",
+    "vision_describe", "vision_ground", "desktop_uia_read",
     "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
     "browser_ocr_click",
 }
@@ -658,7 +679,8 @@ PRIVILEGED_TOOLS = {
     "cooling_finalize", "local_safe_task",
 }
 WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
-               "move_function", "run_tests", "goal_create", "goal_update"}
+               "move_function", "run_tests", "goal_create", "goal_update",
+               "desktop_uia_type", "desktop_uia_click", "desktop_uia_close"}
 
 
 def tool_catalog():
