@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _lgt = _long_task_task(t)
+    if _lgt is not None:
+        return _lgt
     _ags = _agent_sessions_task(t)
     if _ags is not None:
         return _ags
@@ -859,6 +862,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|模板交付|template\s*delivery"
     r"|通用代理|工具循环|agent\s*loop"
     r"|Agent\s*会话|会话记忆|agent\s*sessions"
+    r"|长任务|long\s*task"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9301,3 +9305,49 @@ def _agent_sessions_task(text):
     return {"ok": True, "backend": "local_agent",
             "detail": "agent_sessions", "sessions": rows,
             "answer": "\n".join(lines)[:3000]}
+
+def _long_task_task(text):
+    import hashlib
+    import re
+    import time
+    t = str(text or "").strip()
+    if re.search(r"长任务状态|恢复长任务|long\s*task\s*status", t, re.I):
+        m = re.search(r"([0-9a-f]{8,16})", t)
+        if not m:
+            return {"ok": False, "backend": "local_agent",
+                    "error": "task_id_missing"}
+        tid = m.group(1)
+        try:
+            from . import agent_loop
+            if re.search(r"恢复", t):
+                r = agent_loop.resume_task(tid, max_steps=8)
+            else:
+                r = agent_loop.task_status(tid)
+        except Exception as exc:
+            return {"ok": False, "backend": "local_agent",
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+        return {"ok": bool(r.get("ok")), "backend": "local_agent",
+                "detail": "long_task_status", "task_id": tid,
+                "task": r.get("task") or r,
+                "answer": "长任务 " + tid + "：" + str(
+                    r.get("status") or (r.get("task") or {}).get("status") or
+                    r.get("error"))[:1000]}
+    if not re.search(r"长任务|long\s*task", t, re.I):
+        return None
+    q = re.sub(r"^(?:长任务|long\s*task)[：:\s]*", "", t, flags=re.I).strip()
+    if not q:
+        return {"ok": False, "backend": "local_agent",
+                "error": "question_missing"}
+    tid = hashlib.sha1((q + str(time.time())).encode()).hexdigest()[:12]
+    try:
+        from . import agent_loop
+        r = agent_loop.run(q, max_steps=8,
+                           session_id="long-" + tid, task_id=tid)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    return {"ok": bool(r.get("ok")), "backend": "local_agent",
+            "detail": "long_task", "task_id": tid,
+            "steps": r.get("steps") or [],
+            "answer": ("长任务 " + tid + "\n" + str(r.get("answer") or
+                       r.get("error") or ""))[:5000]}

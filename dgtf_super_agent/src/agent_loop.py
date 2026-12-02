@@ -65,6 +65,62 @@ def _hist_save(sid, question, answer, tools):
         pass
 
 
+
+
+TASK_DIR = ROOT / "dgtf_memory" / "agent_tasks"
+
+
+def _task_path(task_id):
+    safe = "".join(c for c in str(task_id or "") if c.isalnum() or c in "-_")[:80]
+    return TASK_DIR / (safe + ".json") if safe else None
+
+
+def _task_load(task_id):
+    p = _task_path(task_id)
+    if p is None:
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _task_save(task_id, question, messages, obs, step, status,
+               session_id="", answer=""):
+    p = _task_path(task_id)
+    if p is None:
+        return
+    try:
+        TASK_DIR.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({
+            "task_id": str(task_id), "question": question,
+            "messages": messages[-40:], "obs": obs[-12:],
+            "step": int(step), "status": status,
+            "session_id": session_id, "answer": str(answer)[:4000],
+            "updated": __import__("time").strftime("%Y-%m-%dT%H:%M:%S")},
+            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def task_status(task_id):
+    d = _task_load(task_id)
+    if not d:
+        return {"ok": False, "error": "task_not_found"}
+    return {"ok": True, "task": d}
+
+
+def resume_task(task_id, max_steps=6):
+    d = _task_load(task_id)
+    if not d or d.get("status") != "running":
+        return {"ok": False, "adapter": "tool_loop",
+                "error": "task_not_resumable",
+                "status": d.get("status") if d else "missing"}
+    return run(str(d.get("question") or ""), max_steps=max_steps,
+               session_id=str(d.get("session_id") or ""),
+               task_id=str(task_id))
+
+
 TOOLS = {
     "web_search": "搜索全网，参数 {query}",
     "web_fetch": "抓取网页正文，参数 {url}",
@@ -234,7 +290,7 @@ def list_sessions(limit=10):
     return rows
 
 
-def run(question, max_steps=5, session_id=""):
+def run(question, max_steps=5, session_id="", task_id=""):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
@@ -276,7 +332,17 @@ def run(question, max_steps=5, session_id=""):
                          "content": str(_t.get("a") or "")})
     messages.append({"role": "user", "content": question})
     obs = []
-    for step in range(max(1, int(max_steps))):
+    _start_step = 0
+    if task_id:
+        _tst = _task_load(task_id)
+        if _tst.get("status") == "running" and _tst.get("messages"):
+            messages = _tst["messages"]
+            obs = _tst.get("obs") or []
+            _start_step = int(_tst.get("step") or 0)
+    if task_id:
+        _task_save(task_id, question, messages, obs, _start_step,
+                   "running", session_id)
+    for step in range(_start_step, max(1, int(max_steps))):
         content = _llm(messages)
         if isinstance(content, dict) and content.get("_error"):
             return _fallback(question, content["_error"], obs)
@@ -294,6 +360,9 @@ def run(question, max_steps=5, session_id=""):
             _ans = str(action.get("answer") or "")
             _hist_save(session_id, question, _ans,
                        [x.get("tool") for x in obs])
+            if task_id:
+                _task_save(task_id, question, messages, obs, step + 1,
+                           "done", session_id, _ans)
             return {"ok": True, "adapter": "tool_loop",
                     "answer": _ans,
                     "steps": obs, "step_count": step + 1}
@@ -311,6 +380,12 @@ def run(question, max_steps=5, session_id=""):
                          "观察结果（截断）：" +
                          json.dumps(result, ensure_ascii=False)[:2500] +
                          "\n继续：需要更多信息就调用一个工具，否则 final。"})
+        if task_id:
+            _task_save(task_id, question, messages, obs, step + 1,
+                       "running", session_id)
+    if task_id:
+        _task_save(task_id, question, messages, obs, max_steps,
+                   "failed", session_id)
     _hist_save(session_id, question, "max_steps", [])
     return {"ok": False, "adapter": "tool_loop",
             "error": "max_steps", "steps": obs}

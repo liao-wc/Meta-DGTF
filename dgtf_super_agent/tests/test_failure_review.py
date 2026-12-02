@@ -577,10 +577,31 @@ def test_today_execute_push_repair_and_template_delivery(tmp_path, monkeypatch):
 
 def test_agent_loop_task(monkeypatch):
     from dgtf_super_agent.src import agent_loop
-    monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5: {
+    monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5, session_id="": {
         "ok": True, "answer": "组合分 89.9", "steps": [{"tool": "portfolio"}],
         "step_count": 1})
     r = co._agent_loop_task("通用代理 当前组合健康分")
     assert r and r.get("ok")
     assert r.get("detail") == "tool_loop"
     assert "89.9" in r.get("answer", "")
+
+def test_agent_long_task_checkpoint_and_resume(tmp_path, monkeypatch):
+    import json
+    from dgtf_super_agent.src import agent_loop as al
+    monkeypatch.setattr(al, "TASK_DIR", tmp_path / "tasks")
+    monkeypatch.setattr(al, "_llm", lambda messages: json.dumps({
+        "action": "final", "answer": "short answer"}))
+    r = al.run("什么是 checkpoint", task_id="t1", session_id="s1")
+    assert r and r.get("ok")
+    st = al.task_status("t1")
+    assert st.get("ok") and st["task"]["status"] == "done"
+    # resume a running checkpoint
+    (tmp_path / "tasks").mkdir(exist_ok=True)
+    (tmp_path / "tasks" / "t2.json").write_text(json.dumps({
+        "task_id": "t2", "question": "继续任务",
+        "messages": [{"role": "user", "content": "继续任务"}],
+        "obs": [], "step": 0, "status": "running",
+        "session_id": "s2"}), encoding="utf-8")
+    r2 = al.resume_task("t2")
+    assert r2 and r2.get("ok")
+    assert al.task_status("t2")["task"]["status"] == "done"

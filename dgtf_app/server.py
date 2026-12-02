@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.422"
+APP_VERSION = "2.16.424"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24156,6 +24156,26 @@ class Handler(BaseHTTPRequestHandler):
                     "Agent 会话") or {"ok": False})
             except Exception as _lse:
                 return self._json({"ok": False, "error": str(_lse)[:300]}, 500)
+
+        if p == "/api/agent/loop/task":
+            from urllib.parse import parse_qs as _pq_lt
+            _q = (_pq_lt(urlparse(self.path).query).get("q") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_lt
+                return self._json(_co_lt._long_task_task(
+                    "长任务 " + _q) or {"ok": False})
+            except Exception as _lte:
+                return self._json({"ok": False, "error": str(_lte)[:300]}, 500)
+
+        if p == "/api/agent/loop/task_status":
+            from urllib.parse import parse_qs as _pq_tsk
+            _tid = (_pq_tsk(urlparse(self.path).query).get("id") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_tsk
+                return self._json(_co_tsk._long_task_task(
+                    "长任务状态 " + _tid) or {"ok": False})
+            except Exception as _tse:
+                return self._json({"ok": False, "error": str(_tse)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:
