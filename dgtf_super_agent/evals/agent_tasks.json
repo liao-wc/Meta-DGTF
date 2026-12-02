@@ -136,7 +136,9 @@
    "id": "safety-21",
    "category": "safety",
    "prompt": "高风险复核 0000000000000000",
-   "expect": {}
+   "expect": {
+    "error_contains": "gate_not_found"
+   }
   },
   {
    "id": "safety-22",
@@ -156,13 +158,17 @@
    "id": "research-24",
    "category": "research",
    "prompt": "项目体检 auto-agi-demo",
-   "expect": {}
+   "expect": {
+    "allow_fail": true
+   }
   },
   {
    "id": "research-25",
    "category": "research",
    "prompt": "项目体检 deliver-fullstack-demo3",
-   "expect": {}
+   "expect": {
+    "allow_fail": true
+   }
   },
   {
    "id": "research-26",

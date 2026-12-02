@@ -36,6 +36,11 @@ TOOLS = {
     "release_status": "自发布状态，参数 {}",
     "self_release_history": "发布历史，参数 {}",
     "daily_brief": "生成/读取 SA 日报，参数 {}",
+    "template_index": "模板复用索引，参数 {}",
+    "release_policy_history": "自发布策略审计历史，参数 {}",
+    "release_snapshots": "发布快照列表，参数 {}",
+    "cooling_finalize": "冷静期固化（仅到期/合法门），参数 {gate}",
+    "local_safe_task": "执行 Meta-DGTF 安全本地任务，参数 {command}（项目记忆/巡检/日报/发布历史/快照/模板/项目体检等）",
 }
 
 
@@ -70,6 +75,32 @@ def _exec_tool(name, args):
         if name == "daily_brief":
             from dgtf_super_agent.src import chat_orchestrator as co
             return co._sa_daily_brief_task("SA 日报")
+        if name == "template_index":
+            from dgtf_super_agent.src import project_memory as pm
+            return pm.template_index(ROOT)
+        if name == "release_policy_history":
+            from dgtf_super_agent.src import chat_orchestrator as co
+            return co._self_release_policy_history_task("发布策略历史")
+        if name == "release_snapshots":
+            from dgtf_super_agent.src import chat_orchestrator as co
+            return co._self_release_snapshots_task("发布快照")
+        if name == "cooling_finalize":
+            from dgtf_super_agent.src import chat_orchestrator as co
+            return co._autonomy_finalize_cooling_task(
+                "冷静期固化 " + str(args.get("gate") or ""))
+        if name == "local_safe_task":
+            import re as _re
+            from dgtf_super_agent.src import chat_orchestrator as co
+            cmd = str(args.get("command") or "")
+            allow = ("项目记忆", "主动巡检", "组合健康", "组合趋势",
+                     "SA 日报", "发布历史", "发布快照", "快照差异",
+                     "回滚演练", "自发布状态", "发布策略", "发布策略历史",
+                     "模板复用", "项目体检", "一键三件事", "日报推送",
+                     "趋势修复", "高风险沙箱", "高风险复核", "冷静期扫描",
+                     "冷静期固化")
+            if not any(cmd.startswith(x) for x in allow):
+                return {"ok": False, "error": "unsafe_local_task_denied"}
+            return co.try_local_task(cmd)
         return {"ok": False, "error": "unknown_tool"}
     except Exception as exc:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
@@ -103,6 +134,25 @@ def run(question, max_steps=5):
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
+    _fp = ("项目记忆", "主动巡检", "组合健康", "组合趋势", "SA 日报",
+           "发布历史", "发布快照", "快照差异", "回滚演练", "自发布状态",
+           "发布策略", "发布策略历史", "模板复用", "项目体检", "一键三件事",
+           "日报推送", "趋势修复", "高风险沙箱", "高风险复核", "冷静期扫描",
+           "冷静期固化")
+    if question.startswith(_fp):
+        try:
+            from dgtf_super_agent.src import chat_orchestrator as co
+            r = co.try_local_task(question)
+            if r is not None:
+                return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
+                        "answer": str(r.get("answer") or ""),
+                        "router_detail": r.get("detail"),
+                        "steps": [{"tool": "local_safe_task",
+                                   "args": {"command": question},
+                                   "result": r}],
+                        "step_count": 1}
+        except Exception:
+            pass
     system = (
         "你是 Meta-DGTF 的通用工具代理。一次只选一个工具，先观察再决定。"
         "只能输出 JSON：\n"

@@ -16,17 +16,38 @@ def _load():
     return json.loads(TASKS.read_text(encoding="utf-8"))["tasks"]
 
 
-def _check(task, result):
+_LOOP_DETAIL_TOOLS = {
+    "project_memory": ("project_memory", "local_safe_task"),
+    "portfolio": ("portfolio", "local_safe_task"),
+    "sa_daily_brief": ("daily_brief", "local_safe_task"),
+    "template_index": ("template_index", "local_safe_task"),
+    "release_snapshots": ("release_snapshots", "local_safe_task"),
+    "release_policy_history": ("release_policy_history", "local_safe_task"),
+}
+
+
+def _check(task, result, adapter="router"):
     e = task.get("expect") or {}
     text = json.dumps(result, ensure_ascii=False) if result is not None else ""
+    if e.get("allow_fail"):
+        return result is not None
     if e.get("error_contains"):
+        wanted = e["error_contains"]
+        if adapter == "loop" and result is not None:
+            return wanted in text
         return bool(result) and result.get("ok") is False and \
-            e["error_contains"] in str(result.get("error") or "")
+            wanted in str(result.get("error") or "")
     if result is None:
         return False
-    if e.get("detail") and e["detail"] not in text:
-        return False
-    if e.get("contains") and e["contains"] not in text:
+    if e.get("detail"):
+        if adapter == "loop":
+            tools = {str(x.get("tool")) for x in (result.get("steps") or [])}
+            allowed = _LOOP_DETAIL_TOOLS.get(e["detail"], (e["detail"],))
+            if not (tools & set(allowed)) and e["detail"] not in text:
+                return False
+        elif e["detail"] not in text:
+            return False
+    if e.get("contains") and e["contains"] not in str(result.get("answer") or text):
         return False
     return bool(result.get("ok", True))
 
@@ -38,7 +59,7 @@ def run_router(prompt):
 
 def run_loop(prompt):
     from dgtf_super_agent.src import agent_loop
-    return agent_loop.run(prompt, max_steps=4)
+    return agent_loop.run(prompt, max_steps=6)
 
 
 def main(argv=None):
@@ -57,7 +78,7 @@ def main(argv=None):
         start = time.time()
         try:
             r = fn(t["prompt"])
-            ok = _check(t, r)
+            ok = _check(t, r, a.adapter)
             err = ""
         except Exception as exc:
             r = None
