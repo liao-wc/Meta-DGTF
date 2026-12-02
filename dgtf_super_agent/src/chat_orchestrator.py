@@ -6517,13 +6517,22 @@ def _research_answer_task(text):
             }, ensure_ascii=False) + "\n")
         _np = _root() / "dgtf_memory" / "learning" / "research_notes.jsonl"
         _np.parent.mkdir(parents=True, exist_ok=True)
-        with _np.open("a", encoding="utf-8") as _nf:
-            _nf.write(_tj.dumps({
-                "ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
-                "question": question[:500],
-                "repos": [x.get("repo") for x in items[:6]],
-                "ok": bool(answer or items),
-            }, ensure_ascii=False) + "\n")
+        _seen_q = set()
+        try:
+            if _np.is_file():
+                for _ln in _np.read_text(encoding="utf-8").splitlines()[-50:]:
+                    if _ln.strip():
+                        _seen_q.add(str(_tj.loads(_ln).get("question") or ""))
+        except Exception:
+            pass
+        if question[:500] not in _seen_q:
+            with _np.open("a", encoding="utf-8") as _nf:
+                _nf.write(_tj.dumps({
+                    "ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
+                    "question": question[:500],
+                    "repos": [x.get("repo") for x in items[:6]],
+                    "ok": bool(answer or items),
+                }, ensure_ascii=False) + "\n")
     except Exception:
         pass
     return {"ok": bool(answer or items), "backend": "local_research",
