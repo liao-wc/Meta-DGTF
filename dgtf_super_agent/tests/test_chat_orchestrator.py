@@ -880,3 +880,48 @@ def test_deploy_pipeline_and_publish_gate(tmp_path, monkeypatch):
     x = co.try_local_task("外部发布 projects/dp")
     assert x and x.get("ok") is False and x.get("detail") == "publish_gate"
     assert x.get("error") == "external_publish_requires_human_target_and_explicit_approval"
+
+def test_c_cpp_scaffold_build(tmp_path, monkeypatch):
+    import pytest, shutil
+    tc = co._dsh_toolchain()
+    if not tc.get("gcc"):
+        pytest.skip("gcc missing")
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    shutil.rmtree(tmp_path / "projects" / "ct", ignore_errors=True)
+    r = co.try_local_task("创建 C++ 项目 ct")
+    assert r and r.get("ok") and r.get("detail") == "scaffold_cpp"
+    b = co.try_local_task('在 projects/ct 目录运行 "mingw32-make"')
+    assert b and b.get("ok"), b
+    run = co.try_local_task('在 projects/ct 目录运行 "mingw32-make run"')
+    assert run and run.get("ok") and "hello" in (run.get("answer") or "")
+
+
+def test_dotnet_and_rust_scaffold_build(tmp_path, monkeypatch):
+    import pytest, shutil
+    tc = co._dsh_toolchain()
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    if tc.get("dotnet"):
+        shutil.rmtree(tmp_path / "projects" / "nt", ignore_errors=True)
+        assert co.try_local_task("创建 .NET 项目 nt").get("ok")
+        b = co.try_local_task('在 projects/nt 目录运行 "dotnet build"')
+        assert b and b.get("ok"), b
+        run = co.try_local_task('在 projects/nt 目录运行 "dotnet run"')
+        assert run and run.get("ok") and "hello" in (run.get("answer") or "")
+    if tc.get("cargo"):
+        shutil.rmtree(tmp_path / "projects" / "rt", ignore_errors=True)
+        assert co.try_local_task("创建 Rust 项目 rt").get("ok")
+        b = co.try_local_task('在 projects/rt 目录运行 "cargo build"')
+        assert b and b.get("ok"), b
+        run = co.try_local_task('在 projects/rt 目录运行 "cargo run"')
+        assert run and run.get("ok") and "hello" in (run.get("answer") or "")
+
+
+def test_vite_scaffold_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    r = co.try_local_task("创建 Vite 项目 vt")
+    assert r and r.get("ok") and r.get("detail") == "vite_scaffold"
+    p = tmp_path / "projects" / "vt"
+    for fn in ("package.json", "vite.config.js", "index.html",
+               "src/main.jsx", "src/App.jsx", "pnpm-workspace.yaml"):
+        assert (p / fn).is_file(), fn
+    assert "HMR_VERSION" in (p / "src" / "App.jsx").read_text(encoding="utf-8")

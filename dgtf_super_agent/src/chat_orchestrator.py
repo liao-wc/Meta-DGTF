@@ -317,6 +317,12 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _cs = _c_cpp_scaffold_task(t)
+    if _cs is not None:
+        return _cs
+    _cc = _safe_c_cpp_task(t)
+    if _cc is not None:
+        return _cc
     _dp = _deploy_plan_task(t)
     if _dp is not None:
         return _dp
@@ -347,6 +353,15 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _pv = _product_verify_task(t)
     if _pv is not None:
         return _pv
+    _vs = _vite_scaffold_task(t)
+    if _vs is not None:
+        return _vs
+    _vh = _vite_hmr_task(t)
+    if _vh is not None:
+        return _vh
+    _vd = _vite_dev_task(t)
+    if _vd is not None:
+        return _vd
     _fe = _frontend_scaffold_task(t)
     if _fe is not None:
         return _fe
@@ -650,7 +665,11 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:创建|新建|生成|初始化).*(?:Go|Golang|Java|Rust|\.NET|dotnet)\s*项目"
     r"|go\s+(?:build|test|run|version)|java(?:c)?\s+-?\w"
     r"|(?:生成|准备|创建).*(?:部署方案|部署产物|部署包)|部署\s*dry[- ]?run|部署演练|部署检查"
-    r"|批准部署|执行部署|开始部署|外部发布|发布到外部|对外发布",
+    r"|批准部署|执行部署|开始部署|外部发布|发布到外部|对外发布"
+    r"|(?:创建|新建|生成|初始化).*(?:C\+\+|C)\s*项目"
+    r"|(?:gcc|g\+\+|mingw32-make|make)\s+|(?:cargo|dotnet)\s+\w"
+    r"|(?:创建|新建|生成|初始化).*(?:Vite|React)\s*项目|Vite\s*HMR|热更新"
+    r"|(?:启动|运行|停止|关闭).*(?:dev\s*server|开发服务器)",
     re.S)
 
 
@@ -2008,8 +2027,42 @@ def _dsh_toolchain():
         go = shutil.which("go") or ""
     if not java:
         java = shutil.which("java") or ""
+    gcc = gxx = make = dotnet = cargo = ""
+    try:
+        import os as _os
+        la = _os.environ.get("LOCALAPPDATA") or ""
+        if la:
+            from pathlib import Path as _P
+            for gp in _P(la).glob("Microsoft/WinGet/Packages/*WinLibs*/mingw64/bin/gcc.exe"):
+                gcc = str(gp)
+                gxx = str(gp.parent / "g++.exe")
+                make = str(gp.parent / "mingw32-make.exe")
+                break
+        tcroot = _root() / "dgtf_memory" / "toolchains"
+        dp = tcroot / "dotnet" / "dotnet.exe"
+        if dp.is_file():
+            dotnet = str(dp)
+        cp = tcroot / "cargo" / "bin" / "cargo.exe"
+        if not cp.is_file():
+            cp = Path.home() / ".cargo" / "bin" / "cargo.exe"
+        if cp.is_file():
+            cargo = str(cp)
+    except Exception:
+        pass
+    if not gcc:
+        gcc = shutil.which("gcc") or ""
+    if not gxx:
+        gxx = shutil.which("g++") or ""
+    if not make:
+        make = shutil.which("mingw32-make") or shutil.which("make") or ""
+    if not dotnet:
+        dotnet = shutil.which("dotnet") or ""
+    if not cargo:
+        cargo = shutil.which("cargo") or ""
     _TOOLCHAIN_CACHE.update({"node": node, "pnpm": pnpm,
-                             "go": go, "java": java})
+                             "go": go, "java": java, "gcc": gcc,
+                             "gxx": gxx, "make": make, "dotnet": dotnet,
+                             "cargo": cargo})
     return _TOOLCHAIN_CACHE
 
 
@@ -2210,8 +2263,15 @@ def _safe_engineering_task(text: str):
     if node_dir and node_dir not in env.get("PATH", ""):
         env["PATH"] = str(Path(node_dir).parent) + os.pathsep + \
             node_dir + os.pathsep + env.get("PATH", "")
+    for _k in ("gcc", "dotnet", "cargo", "go", "java"):
+        _p = str(tc.get(_k) or "")
+        if _p:
+            env["PATH"] = str(Path(_p).parent) + os.pathsep + env.get("PATH", "")
     env.setdefault("PYTHONUTF8", "1")
     env.setdefault("PYTHONIOENCODING", "utf-8")
+    env.setdefault("npm_config_registry", "https://registry.npmmirror.com")
+    env.setdefault("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
+    env.setdefault("DOTNET_NOLOGO", "1")
     try:
         cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
                             encoding="utf-8", errors="replace",
@@ -2963,11 +3023,43 @@ def _go_argv(text: str):
                     "cwd": cwd, "detail": "javac_build"}
         return {"error": "java_command_not_allowed"}
     if exe == "cargo":
-        if not tc.get("cargo"):
+        cg = tc.get("cargo")
+        if not cg:
             return {"error": "cargo_not_installed"}
+        rest = argv[1:]
+        if rest in (["--version"], ["-V"]):
+            return {"argv": [cg, "--version"], "cwd": cwd,
+                    "detail": "cargo_version"}
+        if rest in (["build"], ["build", "--release"]):
+            if not (cwd / "Cargo.toml").is_file():
+                return {"error": "cargo_manifest_required"}
+            return {"argv": [cg, "build"] + rest[1:], "cwd": cwd,
+                    "detail": "cargo_build"}
+        if rest in (["test"],):
+            if not (cwd / "Cargo.toml").is_file():
+                return {"error": "cargo_manifest_required"}
+            return {"argv": [cg, "test"], "cwd": cwd,
+                    "detail": "cargo_test"}
+        if rest in (["run"],):
+            if not (cwd / "Cargo.toml").is_file():
+                return {"error": "cargo_manifest_required"}
+            return {"argv": [cg, "run"], "cwd": cwd,
+                    "detail": "cargo_run"}
         return {"error": "cargo_command_not_allowed"}
     if exe == "dotnet":
-        return {"error": "dotnet_sdk_missing"}
+        dn = tc.get("dotnet")
+        if not dn:
+            return {"error": "dotnet_sdk_missing"}
+        rest = argv[1:]
+        if rest in (["--version"], ["--info"]):
+            return {"argv": [dn, rest[0]], "cwd": cwd,
+                    "detail": "dotnet_version"}
+        if rest and rest[0] in ("build", "test", "run"):
+            if not list(cwd.glob("*.csproj")) and not list(cwd.glob("*.sln")):
+                return {"error": "dotnet_project_required"}
+            return {"argv": [dn] + rest, "cwd": cwd,
+                    "detail": "dotnet_" + rest[0]}
+        return {"error": "dotnet_command_not_allowed"}
     return None
 
 
@@ -2985,10 +3077,14 @@ def _safe_multilang_task(text: str):
     cwd = str(spec["cwd"])
     env = dict(os.environ)
     tc = _dsh_toolchain()
-    for key in ("go", "java"):
+    for key in ("go", "java", "cargo", "gcc", "dotnet"):
         p = str(tc.get(key) or "")
         if p:
             env["PATH"] = str(Path(p).parent) + os.pathsep + env.get("PATH", "")
+    if tc.get("cargo"):
+        _tcr = Path(str(tc["cargo"])).parent.parent.parent
+        env["RUSTUP_HOME"] = str(_tcr / "rustup")
+        env["CARGO_HOME"] = str(_tcr / "cargo")
     try:
         cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
                             encoding="utf-8", errors="replace",
@@ -3068,7 +3164,7 @@ def _multilang_scaffold_task(text: str):
                 "<OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>"
                 "</PropertyGroup></Project>\n", encoding="utf-8")
             (proj / "Program.cs").write_text(
-                "Console.WriteLine(\"hello from %s\");\n" % name,
+                "using System;\n\nConsole.WriteLine(\"hello from %s\");\n" % name,
                 encoding="utf-8")
         rel = str(proj.relative_to(_root()))
         return {"ok": True, "backend": "local_multilang",
@@ -3337,3 +3433,484 @@ def _external_publish_task(text: str):
             "answer": ("外部发布已阻断：需要先配置目标平台/凭据并由人类显式批准。\n"
                        "已生成请求回执：" + str(p.relative_to(_root())) +
                        "\n门：" + gate)}
+
+
+def _c_cpp_scaffold_task(text: str):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:创建|新建|生成|初始化).*(?:C\+\+|C)\s*项目", t):
+        return None
+    m = re.search(r"(?:C\+\+|C)\s*项目\s*[：:]?\s*[\"']?([A-Za-z0-9_][\w-]{1,39})", t)
+    if not m:
+        return None
+    name = m.group(1)
+    cpp = "C++" in t
+    proj = _root() / "projects" / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_multilang",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    try:
+        proj.mkdir(parents=True)
+        src = "main.cpp" if cpp else "main.c"
+        body = ("#include <iostream>\nint main() {\n"
+                "  std::cout << \"hello from %s\" << std::endl;\n  return 0;\n}\n"
+                % name) if cpp else (
+                "#include <stdio.h>\nint main(void) {\n"
+                "  printf(\"hello from %s\\n\");\n  return 0;\n}\n" % name)
+        (proj / src).write_text(body, encoding="utf-8")
+        cxx = "g++" if cpp else "gcc"
+        (proj / "Makefile").write_text(
+            "CC=%s\nCFLAGS=-Wall -O2\nTARGET=app.exe\n\n"
+            "all: $(TARGET)\n\n$(TARGET): %s\n\t$(CC) $(CFLAGS) -o $(TARGET) %s\n\n"
+            "clean:\n\t$(RM) $(TARGET)\nrun: all\n\t./$(TARGET)\n"
+            % (cxx, src, src), encoding="utf-8")
+        (proj / "README.md").write_text(
+            "# " + name + "\n\n" + ("C++" if cpp else "C") +
+            " 项目。\n\n构建：mingw32-make\n运行：make run / ./app.exe\n",
+            encoding="utf-8")
+        return {"ok": True, "backend": "local_multilang",
+                "detail": "scaffold_cpp" if cpp else "scaffold_c",
+                "path": str(proj.relative_to(_root())),
+                "answer": "已创建 " + ("C++" if cpp else "C") + " 项目 " +
+                          str(proj.relative_to(_root())) +
+                          "\n构建：在目录运行 mingw32-make"}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:140])}
+
+
+def _c_cpp_argv(text: str):
+    import re
+    from pathlib import Path
+    import shlex
+    t = str(text or "").strip()
+    mq = re.search(r"[\"']([^\"']{2,300})[\"']", t)
+    cmd = mq.group(1).strip() if mq else ""
+    if not cmd:
+        mk = re.search(r"((?:gcc|g\+\+|mingw32-make|make)\s+[^，。；\n]{0,200})", t)
+        if mk:
+            cmd = mk.group(1).strip()
+    cmd = re.sub(r"[\u4e00-\u9fff].*$", "", str(cmd or "")).strip().strip("\"'")
+    if not cmd or any(ch in cmd for ch in (";", "&", "|", ">", "<", "$", "\n", "\r")):
+        return None
+    try:
+        argv = shlex.split(cmd, posix=False)
+    except Exception:
+        return None
+    argv = [str(x).strip('"') for x in argv]
+    if not argv:
+        return None
+    exe = argv[0].lower()
+    cwd = _root()
+    mc = re.search(r"(?:在|目录\s*[:：])\s*[\"']?([\w./\\-]{1,200})[\"']?\s*"
+                   r"(?:目录)?\s*(?:下|中)?\s*(?:运行|执行|构建|编译|测试|安装)",
+                   t)
+    if mc:
+        pp = _safe_path(mc.group(1))
+        if pp is None or not pp.is_dir():
+            return {"error": "path_outside_workspace"}
+        cwd = pp
+    tc = _dsh_toolchain()
+    if exe in ("gcc", "g++", "cc", "c++"):
+        comp = tc.get("gcc" if exe in ("gcc", "cc") else "gxx") or exe
+        rest = argv[1:]
+        if rest in (["--version"], ["-v"]):
+            return {"argv": [comp, "--version"], "cwd": cwd,
+                    "detail": "c_compiler_version"}
+        if len(rest) >= 2:
+            src = rest[0]
+            srcp = _safe_path(str(cwd / src)) if not Path(src).is_absolute() \
+                else _safe_path(src)
+            if srcp is None or not srcp.is_file() or srcp.suffix.lower() not in (
+                    ".c", ".cc", ".cpp", ".cxx"):
+                return {"error": "c_source_not_found"}
+            out = None
+            flags = []
+            i = 1
+            while i < len(rest):
+                x = rest[i]
+                if x == "-o" and i + 1 < len(rest):
+                    out = rest[i + 1]
+                    i += 2
+                    continue
+                if x in ("-Wall", "-Wextra", "-O2", "-O0", "-g") or \
+                        x.startswith("-std="):
+                    flags.append(x)
+                    i += 1
+                    continue
+                return {"error": "c_flag_not_allowed"}
+            if out is None:
+                return {"error": "c_output_required"}
+            outp = _safe_path(str(cwd / out)) if not Path(out).is_absolute() \
+                else _safe_path(out)
+            if outp is None:
+                return {"error": "c_output_outside_workspace"}
+            return {"argv": [comp] + flags + ["-o", str(outp), str(srcp)],
+                    "cwd": cwd, "detail": "c_compile"}
+        return {"error": "c_command_not_allowed"}
+    if exe in ("mingw32-make", "make"):
+        mk = tc.get("make") or exe
+        rest = argv[1:]
+        if rest in ([], ["all"], ["run"]):
+            if not (cwd / "Makefile").is_file():
+                return {"error": "makefile_required"}
+            return {"argv": [mk] + rest, "cwd": cwd, "detail": "c_make"}
+        if len(rest) == 1 and re.fullmatch(r"-j\d{1,2}", rest[0]):
+            if not (cwd / "Makefile").is_file():
+                return {"error": "makefile_required"}
+            return {"argv": [mk, rest[0]], "cwd": cwd, "detail": "c_make"}
+        return {"error": "make_command_not_allowed"}
+    return None
+
+
+def _safe_c_cpp_task(text: str):
+    import os
+    from pathlib import Path
+    import subprocess
+    spec = _c_cpp_argv(text)
+    if spec is None:
+        return None
+    if spec.get("error"):
+        return {"ok": False, "backend": "local_multilang",
+                "error": str(spec.get("error"))}
+    argv = spec["argv"]
+    cwd = str(spec["cwd"])
+    env = dict(os.environ)
+    tc = _dsh_toolchain()
+    for key in ("gcc", "make", "cargo", "dotnet"):
+        p = str(tc.get(key) or "")
+        if p:
+            env["PATH"] = str(Path(p).parent) + os.pathsep + env.get("PATH", "")
+    try:
+        cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace",
+                            timeout=300, env=env)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "timeout_300s", "command": " ".join(argv)}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_multilang",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120]),
+                "command": " ".join(argv)}
+    out = ((cp.stdout or "") + ("\n" + cp.stderr if cp.stderr else "")).strip()
+    return {"ok": cp.returncode == 0, "answer": out[:4000] or "(无输出)",
+            "backend": "local_multilang",
+            "detail": str(spec.get("detail") or "c_cpp"),
+            "exit_code": cp.returncode, "command": " ".join(argv),
+            "cwd": cwd}
+
+
+def _vite_scaffold_task(text: str):
+    """Scaffold a Vite + React project with HMR-ready App."""
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:创建|新建|生成|初始化).*(?:Vite|React)\s*(?:项目)?", t, re.I):
+        return None
+    m = re.search(r"(?:Vite|React)\s*项目\s*[：:]?\s*[\"']?([A-Za-z0-9_][\w-]{1,39})", t, re.I)
+    if not m:
+        return None
+    name = m.group(1)
+    proj = _root() / "projects" / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_frontend",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    try:
+        (proj / "src").mkdir(parents=True)
+        (proj / "package.json").write_text(json.dumps({
+            "name": name, "private": True, "version": "0.1.0", "type": "module",
+            "scripts": {"dev": "vite", "build": "vite build",
+                        "preview": "vite preview"},
+            "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1"},
+            "devDependencies": {"vite": "^5.4.0",
+                                "@vitejs/plugin-react": "^4.3.1"},
+            # pnpm v11 从 pnpm-workspace.yaml 读取构建许可（见下）
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (proj / "index.html").write_text(
+            "<!doctype html>\n<html lang=\"zh-CN\">\n  <head>\n"
+            "    <meta charset=\"UTF-8\" />\n"
+            "    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\" />\n"
+            "    <title>" + name + " · Vite</title>\n  </head>\n  <body>\n"
+            "    <div id=\"root\"></div>\n"
+            "    <script type=\"module\" src=\"/src/main.jsx\"></script>\n"
+            "  </body>\n</html>\n", encoding="utf-8")
+        (proj / "pnpm-workspace.yaml").write_text(
+            "onlyBuiltDependencies:\n  - esbuild\ndangerouslyAllowAllBuilds: true\n",
+            encoding="utf-8")
+        (proj / "vite.config.js").write_text(
+            "import { defineConfig } from 'vite'\n"
+            "import react from '@vitejs/plugin-react'\n\n"
+            "export default defineConfig({ plugins: [react()] })\n",
+            encoding="utf-8")
+        (proj / "src" / "main.jsx").write_text(
+            "import React from 'react'\nimport ReactDOM from 'react-dom/client'\n"
+            "import App from './App.jsx'\nimport './index.css'\n\n"
+            "ReactDOM.createRoot(document.getElementById('root')).render(\n"
+            "  <React.StrictMode><App /></React.StrictMode>)\n",
+            encoding="utf-8")
+        (proj / "src" / "App.jsx").write_text(
+            "import { useState } from 'react'\n\n"
+            "const HMR_VERSION = 'v1'\n\n"
+            "export default function App() {\n"
+            "  const [n, setN] = useState(0)\n"
+            "  return (\n"
+            "    <main className=\"card\">\n"
+            "      <h1 id=\"hmr-title\">Vite HMR {HMR_VERSION}</h1>\n"
+            "      <p id=\"subtitle\">Vite + React + HMR</p>\n"
+            "      <button id=\"counter\" onClick={() => setN(n + 1)}>count {n}</button>\n"
+            "    </main>\n  )\n}\n", encoding="utf-8")
+        (proj / "src" / "index.css").write_text(
+            ":root{font-family:system-ui,Segoe UI,sans-serif}"
+            "body{margin:0;min-height:100vh;display:grid;place-items:center;"
+            "background:linear-gradient(135deg,#eef2ff,#f8fafc)}"
+            ".card{background:#fff;padding:40px 56px;border-radius:18px;"
+            "box-shadow:0 20px 60px rgba(15,23,42,.16);text-align:center}\n",
+            encoding="utf-8")
+        (proj / "README.md").write_text(
+            "# " + name + "\n\nVite + React 项目。\n\n"
+            "安装：pnpm install\n构建：pnpm run build\n"
+            "开发服务器：pnpm run dev（HMR）\n", encoding="utf-8")
+        (proj / "ACCEPTANCE.md").write_text(
+            "# 验收标准\n\n- [ ] pnpm install 成功\n- [ ] pnpm run build 成功\n"
+            "- [ ] dev server 可访问\n- [ ] 修改 App.jsx 后 HMR 更新 v1→v2\n",
+            encoding="utf-8")
+        rel = str(proj.relative_to(_root()))
+        return {"ok": True, "backend": "local_frontend", "detail": "vite_scaffold",
+                "path": rel,
+                "answer": ("已创建 Vite + React 项目 " + rel + "\n"
+                           "下一步：在 " + rel + " 目录运行 pnpm install / pnpm run build\n"
+                           "HMR：对 " + rel + " 做 HMR 验收")}
+    except Exception as exc:
+        return {"ok": False, "backend": "local_frontend",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:140])}
+
+
+def _dev_servers_file():
+    return _root() / "dgtf_memory" / "dev_servers.json"
+
+
+def _dev_servers_load() -> dict:
+    import json
+    try:
+        return json.loads(_dev_servers_file().read_text(encoding="utf-8"))
+    except Exception:
+        return {"servers": {}}
+
+
+def _dev_servers_save(d: dict) -> None:
+    import json
+    p = _dev_servers_file()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+
+
+def _port_free() -> int:
+    import socket
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def _http_up(url: str) -> bool:
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def _dev_server_start(proj, wait_s: float = 45):
+    import os
+    import subprocess
+    import time
+    from pathlib import Path
+    tc = _dsh_toolchain()
+    node = str(tc.get("node") or "")
+    pnpm = str(tc.get("pnpm") or "")
+    if not node or not pnpm:
+        return {"ok": False, "error": "node_pnpm_missing"}
+    port = _port_free()
+    url = "http://127.0.0.1:%d/" % port
+    log = _root() / "dgtf_memory" / ("dev_server_%s.log" % proj.name)
+    env = dict(os.environ)
+    env["PATH"] = str(Path(node).parent) + os.pathsep + env.get("PATH", "")
+    env.setdefault("npm_config_registry", "https://registry.npmmirror.com")
+    env.setdefault("BROWSER", "none")
+    vite_bin = proj / "node_modules" / "vite" / "bin" / "vite.js"
+    if not vite_bin.is_file():
+        return {"ok": False, "error": "vite_not_installed"}
+    try:
+        fh = open(log, "a", encoding="utf-8", errors="replace")
+        kwargs = {}
+        if os.name == "nt":
+            kwargs["creationflags"] = 0x00000200  # CREATE_NEW_PROCESS_GROUP
+        proc = subprocess.Popen(
+            [node, str(vite_bin), "--host", "127.0.0.1",
+             "--port", str(port), "--strictPort"],
+            cwd=str(proj), stdout=fh, stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL, env=env, **kwargs)
+    except Exception as exc:
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
+                                                   str(exc)[:140])}
+    deadline = time.time() + wait_s
+    while time.time() < deadline:
+        if _http_up(url):
+            break
+        if proc.poll() is not None:
+            break
+        time.sleep(0.5)
+    up = _http_up(url)
+    if not up:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+        return {"ok": False, "error": "dev_server_not_ready", "log": str(log),
+                "code": proc.poll()}
+    db = _dev_servers_load()
+    db.setdefault("servers", {})[str(proj.relative_to(_root()))] = {
+        "pid": proc.pid, "port": port, "url": url,
+        "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "log": str(log.relative_to(_root())),
+    }
+    _dev_servers_save(db)
+    return {"ok": True, "pid": proc.pid, "port": port, "url": url,
+            "log": str(log.relative_to(_root())), "_proc": proc}
+
+
+def _dev_server_stop(proj_rel: str):
+    import subprocess
+    db = _dev_servers_load()
+    srv = (db.get("servers") or {}).pop(proj_rel, None)
+    if not srv:
+        return {"ok": True, "detail": "not_running"}
+    try:
+        subprocess.run(["taskkill", "/PID", str(srv.get("pid")), "/T", "/F"],
+                       capture_output=True, timeout=20)
+    except Exception:
+        pass
+    _dev_servers_save(db)
+    return {"ok": True, "detail": "stopped", "pid": srv.get("pid")}
+
+
+def _vite_dev_task(text: str):
+    import re
+    t = str(text or "").strip()
+    proj = None
+    m = re.search(r"([\w./\\-]*projects[/\\][\w.-]+)", t)
+    if m:
+        proj = _safe_path(m.group(1))
+    if proj is None or not proj.is_dir():
+        return None
+    if re.search(r"(?:启动|运行).*(?:dev\s*server|开发服务器)", t, re.I):
+        r = _dev_server_start(proj)
+        r.pop("_proc", None)
+        if r.get("ok"):
+            r.update({"backend": "local_frontend", "detail": "dev_server_started",
+                      "answer": "开发服务器已启动：%s（HMR 可用）\n日志：%s"
+                                % (r.get("url"), r.get("log"))})
+        return r
+    if re.search(r"(?:停止|关闭).*(?:dev\s*server|开发服务器)", t, re.I):
+        rel = str(proj.relative_to(_root()))
+        r = _dev_server_stop(rel)
+        r.update({"backend": "local_frontend", "detail": "dev_server_stop",
+                  "answer": "开发服务器" + ("已停止" if r.get("ok") else "未运行")})
+        return r
+    return None
+
+
+def _vite_hmr_task(text: str):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:HMR|热更新)\s*(?:验收|测试|检查)?", t, re.I):
+        return None
+    proj = None
+    m = re.search(r"([\w./\\-]*projects[/\\][\w.-]+)", t)
+    if m:
+        proj = _safe_path(m.group(1))
+    if proj is None or not proj.is_dir():
+        return {"ok": False, "backend": "local_frontend",
+                "error": "project_not_found"}
+    appf = proj / "src" / "App.jsx"
+    if not appf.is_file():
+        return {"ok": False, "backend": "local_frontend",
+                "error": "vite_app_missing"}
+    rel = str(proj.relative_to(_root()))
+    started = _dev_server_start(proj)
+    if not started.get("ok"):
+        return {"ok": False, "backend": "local_frontend",
+                "error": "dev_server_failed:" + str(started.get("error"))}
+    url = started["url"]
+    original = appf.read_text(encoding="utf-8")
+    drv = None
+    shot = ""
+    checks = []
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        import time as _t
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,900")
+        drv = webdriver.Edge(options=o)
+        drv.set_page_load_timeout(20)
+        drv.get(url)
+        _t.sleep(1.5)
+        title0 = str(drv.title or "")
+        text0 = str(drv.execute_script(
+            "return (document.querySelector('#hmr-title')||{}).textContent||''"))
+        checks.append({"name": "initial_v1", "ok": "v1" in text0, "detail": text0})
+        appf.write_text(
+            original.replace("const HMR_VERSION = 'v1'",
+                             "const HMR_VERSION = 'v2'"),
+            encoding="utf-8")
+        changed = False
+        for _ in range(30):
+            _t.sleep(0.5)
+            text1 = str(drv.execute_script(
+                "return (document.querySelector('#hmr-title')||{}).textContent||''"))
+            if "v2" in text1:
+                changed = True
+                break
+        checks.append({"name": "hmr_v2", "ok": changed,
+                       "detail": text1 if 'text1' in locals() else ""})
+        try:
+            ev = _root() / "docs" / "reports"
+            ev.mkdir(parents=True, exist_ok=True)
+            sp = ev / ("vite_hmr_%s_%s.png" % (
+                proj.name[:30], _t.strftime("%Y%m%d_%H%M%S")))
+            drv.save_screenshot(str(sp))
+            shot = str(sp.relative_to(_root()))
+        except Exception:
+            pass
+    except Exception as exc:
+        checks.append({"name": "browser", "ok": False,
+                       "detail": "%s: %s" % (type(exc).__name__,
+                                             str(exc)[:140])})
+    finally:
+        try:
+            appf.write_text(original, encoding="utf-8")
+        except Exception:
+            pass
+        try:
+            if drv is not None:
+                drv.quit()
+        except Exception:
+            pass
+        _dev_server_stop(rel)
+    ok = all(c.get("ok") for c in checks)
+    lines = ["Vite HMR 验收 " + rel + "：" + ("PASS" if ok else "FAIL")]
+    for c in checks:
+        lines.append("  " + ("PASS" if c.get("ok") else "FAIL") + " " +
+                     c["name"] + " " + str(c.get("detail") or ""))
+    if shot:
+        lines.append("截图：" + shot)
+    return {"ok": ok, "backend": "local_frontend", "detail": "vite_hmr",
+            "checks": checks, "screenshot": shot,
+            "answer": "\n".join(lines)[:3000]}

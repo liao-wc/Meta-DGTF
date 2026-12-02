@@ -1,0 +1,38 @@
+{
+ "schema": "dgtf.toolchains.extended.v1",
+ "updated_at": "2026-12-02T14:51:41",
+ "items": {
+  "dotnet": {
+   "version": "8.0.404",
+   "path": "dgtf_memory\\toolchains\\dotnet",
+   "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.404/dotnet-sdk-8.0.404-win-x64.zip",
+   "sha256": "783417b46c6d411576b0dbaf6dbdd07b5728f5cdc5a74b026c2e262435625723"
+  },
+  "rust": {
+   "version": "1.100.1",
+   "toolchain": "stable-x86_64-pc-windows-gnu",
+   "path": "dgtf_memory/toolchains/cargo/bin/cargo.exe",
+   "source": "rustup GNU via rsproxy.cn"
+  },
+  "gcc": {
+   "version": "16.2.0",
+   "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\\mingw64\\bin\\gcc.exe",
+   "source": "winget BrechtSanders.WinLibs.POSIX.UCRT"
+  },
+  "node": {
+   "version": "24.21.0",
+   "path": "C:\\Users\\18432\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe",
+   "source": "DSH bundled"
+  },
+  "go": {
+   "version": "1.27.4",
+   "path": "dgtf_memory/toolchains/go/bin/go.exe",
+   "source": "aliyun go mirror"
+  },
+  "java": {
+   "version": "21.0.13.1",
+   "path": "dgtf_memory/toolchains/java/bin/java.exe",
+   "source": "Adoptium Temurin 21"
+  }
+ }
+}
