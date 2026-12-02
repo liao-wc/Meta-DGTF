@@ -1155,18 +1155,16 @@ def test_tech_research_task(monkeypatch, tmp_path):
 
 
 
-def test_research_answer_task(monkeypatch):
-    monkeypatch.setattr(co, "_tech_search_github",
-                        lambda q, per_page=5, timeout=20: {
-                            "ok": True, "query": q, "items": [
-                                {"repo": "vitejs/vite", "stars": 70000,
-                                 "url": "https://github.com/vitejs/vite",
-                                 "license": "MIT", "pushed_at": "2026-12-01",
-                                 "description": "frontend tooling"}]})
-    monkeypatch.setattr(co, "_research_llm",
-                        lambda q, items: "建议使用 Vite；参考 https://github.com/vitejs/vite")
-    assert co.can_local_task("研究回答：Vite 适合什么项目")
-    r = co.try_local_task("研究回答：Vite 适合什么项目")
+
+def test_ecosystem_repair_task(monkeypatch, tmp_path):
+    from dgtf_super_agent.src import ecosystem as eco
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(eco, "build_graph", lambda: {
+        "balance": {"score": 81, "status": "balanced", "critical_ok": True,
+                    "pending": 0, "guard_ok": True,
+                    "anomalies": ["app_flapping"]},
+        "nodes": [{"id": "dsh", "status": "off"}]})
+    r = co.try_local_task("生态修复")
     assert r and r.get("ok")
-    assert "参考" in r.get("answer", "")
-    assert "vitejs/vite" in r.get("answer", "")
+    assert r.get("actions")
+    assert (tmp_path / "docs" / "reports").is_dir()

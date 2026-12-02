@@ -95,6 +95,22 @@ def build_graph(root: Path | None = None, http_get=None):
     reports = list((root / "docs" / "reports").glob("tech_research_*.json")) if (root / "docs" / "reports").is_dir() else []
     add("research", "Research memory", "ok" if reports else "degraded",
         {"reports": len(reports)})
+    traces = []
+    try:
+        tp = root / "dgtf_memory" / "agent_traces" / "events.jsonl"
+        traces = [x for x in tp.read_text(encoding="utf-8").splitlines() if x.strip()]
+    except Exception:
+        pass
+    add("traces", "Agent traces", "ok" if traces else "degraded",
+        {"events": len(traces)})
+    notes = []
+    try:
+        np = root / "dgtf_memory" / "learning" / "research_notes.jsonl"
+        notes = [x for x in np.read_text(encoding="utf-8").splitlines() if x.strip()]
+    except Exception:
+        pass
+    add("research_notes", "Research memory notes", "ok" if notes else "degraded",
+        {"notes": len(notes)})
 
     edges = [
         {"from": "app", "to": "autonomy", "kind": "executes"},

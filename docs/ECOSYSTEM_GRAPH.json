@@ -1,11 +1,11 @@
 {
  "schema": "dgtf.ecosystem_graph.v1",
- "generated_at": "2026-12-02T21:10:57",
+ "generated_at": "2026-12-02T21:22:55",
  "balance": {
-  "score": 86,
+  "score": 81,
   "status": "balanced",
-  "nodes_ok": 12,
-  "nodes_total": 14,
+  "nodes_ok": 13,
+  "nodes_total": 16,
   "critical_ok": true,
   "pending": 0,
   "guard_ok": true,
@@ -126,6 +126,24 @@
    "status": "ok",
    "detail": {
     "reports": 1
+   },
+   "critical": false
+  },
+  {
+   "id": "traces",
+   "label": "Agent traces",
+   "status": "ok",
+   "detail": {
+    "events": 3
+   },
+   "critical": false
+  },
+  {
+   "id": "research_notes",
+   "label": "Research memory notes",
+   "status": "degraded",
+   "detail": {
+    "notes": 0
    },
    "critical": false
   }

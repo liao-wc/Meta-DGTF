@@ -1,9 +1,9 @@
 # 生态链路图
 
-生成：2026-12-02T21:10:57
+生成：2026-12-02T21:22:55
 
-- 平衡分：86/100（balanced）
-- 节点：12/14 ok
+- 平衡分：81/100（balanced）
+- 节点：13/16 ok
 - pending：0
 
 | 节点 | 状态 | 详情 |
@@ -22,6 +22,8 @@
 | delivery | ok | {'packages': 16} |
 | tech_radar | ok | {'radars': 1} |
 | research | ok | {'reports': 1} |
+| traces | ok | {'events': 3} |
+| research_notes | degraded | {'notes': 0} |
 
 ## 链路
 

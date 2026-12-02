@@ -323,6 +323,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _tr = _tech_research_task(t)
     if _tr is not None:
         return _tr
+    _erp = _ecosystem_repair_task(t)
+    if _erp is not None:
+        return _erp
     _eco = _ecosystem_task(t)
     if _eco is not None:
         return _eco
@@ -705,7 +708,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|研究回答|先检索再回答|检索后回答|深度调研回答"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
-    r"|生态体检|生态图|生态闭环|ecosystem"
+    r"|生态体检|生态图|生态闭环|生态修复|闭环修复|ecosystem"
     r"|产品迭代|确认迭代|批准迭代"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
@@ -6418,9 +6421,87 @@ def _research_answer_task(text):
                 "kind": "research_answer", "question": question[:300],
                 "items": len(items), "ok": bool(answer or items),
             }, ensure_ascii=False) + "\n")
+        _np = _root() / "dgtf_memory" / "learning" / "research_notes.jsonl"
+        _np.parent.mkdir(parents=True, exist_ok=True)
+        with _np.open("a", encoding="utf-8") as _nf:
+            _nf.write(_tj.dumps({
+                "ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
+                "question": question[:500],
+                "repos": [x.get("repo") for x in items[:6]],
+                "ok": bool(answer or items),
+            }, ensure_ascii=False) + "\n")
     except Exception:
         pass
     return {"ok": bool(answer or items), "backend": "local_research",
             "detail": "research_answer", "items": items,
             "evidence": r.get("query"),
             "answer": "\n".join(lines)[:5000]}
+
+def _ecosystem_repair_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"生态修复|闭环修复|ecosystem\s*repair", t, re.I):
+        return None
+    from .ecosystem import build_graph
+    g = build_graph()
+    b = g.get("balance") or {}
+    nodes = g.get("nodes") or []
+    anomalies = list(b.get("anomalies") or [])
+    actions = []
+    for a in anomalies:
+        if a == "app_flapping":
+            actions.append({"anomaly": a, "action": "冷却：禁止继续重启，等待窗口收敛",
+                            "safe": True})
+        elif a == "app_cpu_high":
+            actions.append({"anomaly": a, "action": "等待负载下降；暂停非必要本地任务",
+                            "safe": True})
+        elif a == "external_automation_action":
+            actions.append({"anomaly": a, "action": "检查外部动作记录；不可逆动作保持人工门",
+                            "safe": True})
+        elif str(a).startswith("evidence"):
+            actions.append({"anomaly": a, "action": "在冷却后刷新对应证据",
+                            "safe": True})
+        else:
+            actions.append({"anomaly": str(a), "action": "记录并人工复核",
+                            "safe": True})
+    if b.get("pending") not in (0, None):
+        actions.append({"anomaly": "pending_proposals",
+                        "action": "人工审核 pending proposals", "safe": False})
+    off = [n["id"] for n in nodes if n.get("status") == "off"]
+    deg = [n["id"] for n in nodes if n.get("status") == "degraded"]
+    ev = _root() / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    fp = ev / ("ecosystem_repair_" + ts + ".md")
+    lines = ["# 生态闭环修复计划", "",
+             "- 平衡：" + str(b.get("score")) + "/100 " + str(b.get("status")),
+             "- 离线节点：" + ", ".join(off),
+             "- 降级节点：" + ", ".join(deg), "", "## 动作"]
+    for a in actions:
+        lines.append("- [%s] %s → %s" % (
+            "安全" if a["safe"] else "人工", a["anomaly"], a["action"]))
+    if not actions:
+        lines.append("- 无异常；保持监测。")
+    fp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        lp = _root() / "dgtf_memory" / "learning" / "repairs.jsonl"
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        with lp.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                "score": b.get("score"),
+                                "actions": actions}, ensure_ascii=False) + "\n")
+        tp = _root() / "dgtf_memory" / "agent_traces" / "events.jsonl"
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        with tp.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                "kind": "ecosystem_repair",
+                                "actions": len(actions)}, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return {"ok": bool(b.get("critical_ok")),
+            "backend": "local_ecosystem", "detail": "ecosystem_repair",
+            "actions": actions, "evidence": str(fp.relative_to(_root())),
+            "answer": "\n".join(lines + ["", "证据：" +
+                                          str(fp.relative_to(_root()))])[:4000]}
