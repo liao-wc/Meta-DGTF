@@ -9,10 +9,9 @@ browser 6/6（抓取/点击/输入）
 工具注册表 25
 专用工程验收 11/11
 真实发布→回滚→再发布：通过
-多文件工程：8 步 2 passed
+真实仓库改造：requests compat.py 8 步 1 passed
 官方 prompt n=270：judge 48.1%（CI 42.3–54.1）
-旧 judge n=400：58.2%
-App 2.16.444，health=[]，pending=0，余额 ¥10.73
+App 2.16.444，health=[]，pending=0，余额 ¥10.14
 ```
 
 ## AB 阶段
@@ -29,10 +28,10 @@ App 2.16.444，health=[]，pending=0，余额 ¥10.73
 | B3 | 专用工程验收 | ✅ 11/11 |
 | B4 | 写→测→feature | ✅ |
 | B5 | 真实发布→回滚 | ✅ |
-| B6 | 多文件工程 | ✅ |
+| B6 | 真实仓库改造 | ✅ requests 8 步 |
 
 ## 下一步
 
 - 官方 benchmark 更多样本；
-- 真实仓库 bugfix；
+- 多文件真实仓库任务；
 - 控制成本。
