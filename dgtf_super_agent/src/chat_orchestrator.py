@@ -329,6 +329,12 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _frp = _failure_repair_task(t)
     if _frp is not None:
         return _frp
+    _dgc = _dependency_confirm_task(t)
+    if _dgc is not None:
+        return _dgc
+    _dgp = _dependency_proposal_task(t)
+    if _dgp is not None:
+        return _dgp
     _erp = _ecosystem_repair_task(t)
     if _erp is not None:
         return _erp
@@ -716,6 +722,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
     r"|产品迭代|确认迭代|批准迭代|确认修复|批准修复"
+    r"|依赖提案|评估依赖|添加依赖|确认依赖|批准依赖"
     r"|自主交付|全自动交付|自动交付|交付产品",
     re.S)
 
@@ -6918,3 +6925,117 @@ def _augment_tasks_from_decisions(tasks, need_backend, decisions):
         if t.get("source") == "research_decisions":
             t["decision"] = "research_decisions"
     return out
+
+def _npm_meta(name):
+    import json
+    import re
+    import urllib.request
+    n = str(name or "").strip()
+    if not re.match(r"^(@[a-z0-9._-]+/)?[a-z0-9._-]+$", n, re.I):
+        return {"ok": False, "error": "invalid_package"}
+    try:
+        req = urllib.request.Request(
+            "https://registry.npmjs.org/" + n,
+            headers={"User-Agent": "dgtf-dependency-gate"})
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with op.open(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        latest = (d.get("dist-tags") or {}).get("latest") or ""
+        lv = (d.get("versions") or {}).get(latest) or {}
+        return {"ok": True, "package": n, "latest": latest,
+                "license": str(lv.get("license") or "UNKNOWN"),
+                "repository": str((lv.get("repository") or {}).get("url") or ""),
+                "deprecated": bool(lv.get("deprecated"))}
+    except Exception as exc:
+        return {"ok": False, "package": n,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def _dependency_proposal_task(text):
+    import json
+    import re
+    import secrets
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"依赖提案|评估依赖|添加依赖|dependency\s*proposal", t, re.I):
+        return None
+    proj = _product_dir_from_text(t)
+    if proj is None:
+        return {"ok": False, "backend": "local_dependency",
+                "error": "product_not_found"}
+    m = re.search(r"[：:]\s*([@a-z0-9._/-]+)", t, re.I)
+    if not m:
+        return {"ok": False, "backend": "local_dependency",
+                "error": "package_missing"}
+    pkg = m.group(1).strip()
+    meta = _npm_meta(pkg)
+    if not meta.get("ok"):
+        return {"ok": False, "backend": "local_dependency",
+                "error": meta.get("error"), "package": pkg}
+    gate = secrets.token_hex(8)
+    gdir = _root() / "dgtf_memory" / "dependency_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    g = {"schema": "dgtf.dependency.gate.v1", "gate_id": gate,
+         "product": proj.name, "package": pkg,
+         "version": meta.get("latest"), "license": meta.get("license"),
+         "repository": meta.get("repository"),
+         "deprecated": meta.get("deprecated"),
+         "status": "pending_human_confirmation",
+         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+         "artifact": str(proj.relative_to(_root())),
+         "policy": "no_install_until_confirmed"}
+    (gdir / (gate + ".json")).write_text(
+        json.dumps(g, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"ok": True, "backend": "local_dependency",
+            "detail": "dependency_proposal", "gate_id": gate,
+            "package": pkg, "version": meta.get("latest"),
+            "license": meta.get("license"),
+            "answer": ("依赖提案：" + pkg + "@" + str(meta.get("latest")) +
+                       "\n许可证：" + str(meta.get("license")) +
+                       "\ndeprecated：" + str(meta.get("deprecated")) +
+                       "\n门：" + gate + "（待人类确认）" +
+                       "\n下一步：确认依赖 " + gate)}
+
+
+def _dependency_confirm_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"确认依赖|批准依赖|dependency\s*confirm", t, re.I):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return None
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "dependency_gates" / (gate + ".json")
+    if not gp.is_file():
+        return None
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("status") != "pending_human_confirmation":
+        return {"ok": False, "backend": "local_dependency",
+                "error": "dependency_status:" + str(g.get("status"))}
+    proj = _safe_path(str(g.get("artifact") or ""))
+    if proj is None or not (proj / "package.json").is_file():
+        return {"ok": False, "backend": "local_dependency",
+                "error": "package_json_missing"}
+    try:
+        pj = json.loads((proj / "package.json").read_text(encoding="utf-8"))
+        pj.setdefault("dependencies", {})[str(g.get("package"))] = \
+            "^" + str(g.get("version") or "1.0.0")
+        (proj / "package.json").write_text(
+            json.dumps(pj, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+    except Exception as exc:
+        return {"ok": False, "backend": "local_dependency",
+                "error": type(exc).__name__ + ": " + str(exc)[:160]}
+    g["status"] = "confirmed"
+    g["confirmed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    return {"ok": True, "backend": "local_dependency",
+            "detail": "dependency_confirmed", "gate_id": gate,
+            "package": g.get("package"),
+            "answer": ("依赖 " + str(g.get("package")) + "@^" +
+                       str(g.get("version")) + " 已写入 package.json；"
+                       "下一次交付 install 阶段安装。")}

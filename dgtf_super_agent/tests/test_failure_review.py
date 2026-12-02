@@ -85,3 +85,20 @@ def test_augment_tasks_from_decisions():
     web = co._augment_tasks_from_decisions(base, False, {"ok": True})
     assert "R1" not in [t["id"] for t in web]
     assert any(t["id"] == "R2" for t in web)
+
+def test_dependency_gate(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    proj = tmp_path / "projects" / "dep-demo"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "package.json").write_text('{"dependencies": {}}', encoding="utf-8")
+    monkeypatch.setattr(co, "_npm_meta", lambda n: {
+        "ok": True, "package": n, "latest": "6.0.0", "license": "MIT",
+        "repository": "https://github.com/x/y", "deprecated": False})
+    r = co.try_local_task("依赖提案 projects/dep-demo：react-router-dom")
+    assert r and r.get("ok"), r
+    gate = r["gate_id"]
+    c = co.try_local_task("确认依赖 " + gate)
+    assert c and c.get("ok"), c
+    pj = json.loads((proj / "package.json").read_text(encoding="utf-8"))
+    assert pj["dependencies"]["react-router-dom"] == "^6.0.0"
