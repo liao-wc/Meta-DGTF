@@ -63,3 +63,16 @@ def test_delivery_research_decisions(tmp_path, monkeypatch):
     assert r["ok"] and r["license_risks"] == 1
     assert (proj / "docs" / "RESEARCH_DECISIONS.json").is_file()
     assert "AGPL" in (proj / "docs" / "RESEARCH_DECISIONS.md").read_text(encoding="utf-8")
+
+def test_delivery_stack_check_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    assert co._delivery_stack_check({"spec": "React + Vite + TS"})["ok"]
+    bad = co._delivery_stack_check({"spec": "使用 Vue 3 开发"})
+    assert not bad["ok"] and "Vue" in bad["unsupported"]
+    proj = tmp_path / "projects" / "vue-demo"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "docs" / "BASELINE_APPROVED.json").write_text("{}", encoding="utf-8")
+    (proj / "docs" / "TASKS.json").write_text('{"tasks": []}', encoding="utf-8")
+    (proj / "docs" / "PRODUCT_SPEC.md").write_text("使用 Vue 3 开发", encoding="utf-8")
+    r = co.try_local_task("自主交付 projects/vue-demo")
+    assert r and r.get("error") == "unsupported_stack"

@@ -4909,6 +4909,12 @@ def _autonomous_delivery_task(text: str):
     except Exception:
         pass
     docs = _delivery_read_docs(proj)
+    _stk = _delivery_stack_check(docs)
+    if not _stk.get("ok"):
+        return {"ok": False, "backend": "local_delivery",
+                "error": "unsupported_stack",
+                "detail": _stk,
+                "answer": str(_stk.get("message") or "")}
     stack = ""
     try:
         stack = (proj / "docs" / "ARCHITECTURE.md").read_text(
@@ -5435,6 +5441,10 @@ def _autonomous_delivery_task(text: str):
         lines.append("最终签署门：" + final_gate + "（待人类签署）")
         lines.append("签署命令：最终确认验收 " + final_gate)
     lines.append("交付包：" + str(pkg.relative_to(_root())))
+    _next_action = ""
+    if not ok:
+        _next_action = "失败修复 " + rel
+        lines.append("下一步：" + _next_action)
     try:
         _lp = _root() / "dgtf_memory" / "learning" / "lessons.jsonl"
         _lp.parent.mkdir(parents=True, exist_ok=True)
@@ -5451,6 +5461,7 @@ def _autonomous_delivery_task(text: str):
         pass
     return {"ok": ok, "backend": "local_delivery", "detail": "autonomous_delivery",
             "path": rel, "final_gate": final_gate,
+            "next_action": _next_action,
             "package": str(pkg.relative_to(_root())), "stages": stages,
             "answer": "\n".join(lines)[:5000]}
 
@@ -6835,3 +6846,31 @@ def _delivery_research_decisions(proj, docs, radar, need_backend=False):
     return {"ok": True, "path": "docs/RESEARCH_DECISIONS.json",
             "stack": decisions["stack"], "backend": decisions["backend"],
             "license_risks": len(decisions["license_risks"])}
+
+_UNSUPPORTED_STACKS = {
+    "vue": "Vue",
+    "svelte": "Svelte",
+    "angular": "Angular",
+    "next.js": "Next.js",
+    "nextjs": "Next.js",
+    "nuxt": "Nuxt",
+    "django": "Django",
+    "flask": "Flask",
+    "fastapi": "FastAPI",
+}
+
+
+def _delivery_stack_check(docs):
+    spec = str((docs or {}).get("spec", "")).lower()
+    found = []
+    for key, label in _UNSUPPORTED_STACKS.items():
+        if key in spec:
+            found.append(label)
+    if found:
+        return {"ok": False, "unsupported": found,
+                "supported": ["vite+react+typescript", "python stdlib api"],
+                "message": ("检测到当前模板不支持的栈：" + ", ".join(found) +
+                            "；请改需求为 Vite+React+TS 或 Python stdlib，"
+                            "或扩展模板后再交付。")}
+    return {"ok": True, "unsupported": [],
+            "supported": ["vite+react+typescript", "python stdlib api"]}
