@@ -9491,7 +9491,7 @@ def _engineering_task(text, session_id=""):
         _backup = None
     try:
         from . import agent_loop
-        r = agent_loop.run(prompt, max_steps=12, session_id=session_id,
+        r = agent_loop.run(prompt, max_steps=16, session_id=session_id,
                            deadline_s=180)
     except Exception as exc:
         if _backup and _backup.is_dir():

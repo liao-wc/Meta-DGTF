@@ -1,32 +1,21 @@
 # SA 前沿路线图（不限轮次）
 
-## 目标
+## 当前能力
 
 ```text
-沿前沿方向持续建设：先能力、后阶段评测；每次执行前检索前沿技术
-P1 官方 benchmark 全量
-P2 大型陌生仓库多文件重构
-P3 通用浏览器/电脑操作
-P4 多模态
-P5 多智能体与长期目标
-```
-
-## 当前能力（2026-12-03）
-
-```text
-工具 27：read/write/append/replace/search/list/repo/browser/web/...
-专用工程验收 11/11
-真实发布→回滚→再发布：通过
+工具 29：含 read_function / move_function / replace_in_file
+结构化跨文件重构：truncate utils→compat，目标测试 2 passed
 真实仓库多文件 feature：8 步 2 passed
-跨文件重构：失败，自动回滚成功
+真实发布→回滚→再发布：通过
+失败自动回滚：已验证
 内部 54 任务：98.1%
 官方口径 n=370：49.5%（CI 44.4–54.5）
-App 2.16.449，health=[]，pending=0，余额 ¥8.79
+App 2.16.450，health=[]，pending=0，余额 ¥8.68
 ```
 
 ## 下一步
 
-- P2 重构任务分解；
-- P1 benchmark 预算方案；
-- P3 浏览器多步；
-- P4/P5 选型。
+- P2：带目标测试文件的重构任务批量评测；
+- P1：官方 benchmark 全量预算方案；
+- P3：浏览器多步任务；
+- P4/P5：多模态/多智能体选型。

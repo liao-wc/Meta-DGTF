@@ -196,6 +196,8 @@ TOOLS = {
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
+    "read_function": "读取沙箱内函数源码，参数 {path,name}",
+    "move_function": "把函数从 src 移到 dst 并 re-export，参数 {src,dst,name}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
 }
 
@@ -413,6 +415,10 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "read_function":
+            return _exec_read_function(args)
+        if name == "move_function":
+            return _exec_move_function(args)
         if name == "replace_in_file":
             return _exec_replace_in_file(args)
         if name == "append_file":
@@ -525,7 +531,8 @@ PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
     "cooling_finalize", "local_safe_task",
 }
-WRITE_TOOLS = {"write_file", "append_file", "replace_in_file", "run_tests"}
+WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
+               "move_function", "run_tests"}
 
 
 def tool_catalog():
@@ -571,6 +578,69 @@ def _safe_work_path(path, must_exist=False):
 
 
 
+
+
+
+
+def _func_span(path, name):
+    import ast
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    tree = ast.parse(text)
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and \
+                node.name == name:
+            return lines, node.lineno - 1, node.end_lineno, text
+    return None
+
+
+def _exec_read_function(args):
+    p = _safe_work_path(args.get("path"))
+    name = str(args.get("name") or "").strip()
+    if p is None or not p.is_file() or not name:
+        return {"ok": False, "error": "file_or_name_invalid"}
+    try:
+        got = _func_span(p, name)
+        if not got:
+            return {"ok": False, "error": "function_not_found"}
+        lines, st, en, _ = got
+        return {"ok": True, "name": name, "start_line": st + 1,
+                "end_line": en, "source": "\n".join(lines[st:en])}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+
+
+def _exec_move_function(args):
+    src = _safe_work_path(args.get("src"))
+    dst = _safe_work_path(args.get("dst"))
+    name = str(args.get("name") or "").strip()
+    if src is None or dst is None or not src.is_file() or \
+            not dst.is_file() or not name:
+        return {"ok": False, "error": "src_dst_name_invalid"}
+    try:
+        got = _func_span(src, name)
+        if not got:
+            return {"ok": False, "error": "function_not_found"}
+        lines, st, en, _ = got
+        block = "\n".join(lines[st:en]).rstrip() + "\n"
+        new_src = lines[:st] + lines[en:]
+        dst_text = dst.read_text(encoding="utf-8", errors="replace")
+        if ("def %s(" % name) in dst_text:
+            return {"ok": False, "error": "already_in_dst"}
+        dst.write_text(dst_text.rstrip() + "\n\n\n" + block,
+                       encoding="utf-8")
+        if src.parent == dst.parent:
+            imp = "\nfrom .%s import %s\n" % (dst.stem, name)
+        else:
+            imp = "\nfrom %s import %s\n" % (dst.stem, name)
+        if ("from .%s import %s" % (dst.stem, name)) not in "\n".join(new_src):
+            new_src.append(imp)
+        src.write_text("\n".join(new_src), encoding="utf-8")
+        return {"ok": True, "name": name, "src": str(src.relative_to(WORK_ROOT)),
+                "dst": str(dst.relative_to(WORK_ROOT)),
+                "start_line": st + 1, "end_line": en}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _exec_replace_in_file(args):

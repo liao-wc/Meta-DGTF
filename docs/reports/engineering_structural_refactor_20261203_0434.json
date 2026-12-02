@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.engineering.structural_refactor.v1",
+ "ts": "2026-12-03T04:34:20",
+ "repo": "psf/requests v2.32.3 work copy",
+ "operation": "move_function truncate utils.py -> compat.py",
+ "steps": 4,
+ "agent_ok": true,
+ "moved": true,
+ "removed_from_src": true,
+ "target_tests_ok": true,
+ "target_tests_returncode": 0,
+ "note": "模型额外跑了仓库自带测试，遇到 Python3.13 既有 doctest 失败；目标测试实际 2 passed"
+}
