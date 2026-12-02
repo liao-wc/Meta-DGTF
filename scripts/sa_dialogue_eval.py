@@ -357,6 +357,25 @@ def main() -> int:
     print(("PASS " if _pv_ok else "FAIL ") + "pnpm_version %.2fs %s/%s" % (
         _rpv.get("elapsed", 0), _rpv.get("executor"), _rpv.get("backend")), flush=True)
 
+    import shutil as _shutil
+    _fname = "_sa_eval_fe_" + _nonce[:6]
+    _fr = ask(sid, "创建前端项目 " + _fname)
+    _fs_ok = bool(_fr.get("ok") and _fname in (_fr.get("final") or ""))
+    rows.append({"case": "frontend_scaffold", "pass": _fs_ok,
+                 "expect": "scaffold static project", **(_fr or {})})
+    print(("PASS " if _fs_ok else "FAIL ") + "frontend_scaffold %.2fs %s/%s" % (
+        _fr.get("elapsed", 0), _fr.get("executor"), _fr.get("backend")), flush=True)
+    _fe = ask(sid, "对 projects/" + _fname + " 做浏览器 E2E")
+    _fe_ok = bool(_fe.get("ok") and "PASS" in (_fe.get("final") or ""))
+    rows.append({"case": "frontend_e2e", "pass": _fe_ok,
+                 "expect": "headless Edge E2E pass", **(_fe or {})})
+    print(("PASS " if _fe_ok else "FAIL ") + "frontend_e2e %.2fs %s/%s" % (
+        _fe.get("elapsed", 0), _fe.get("executor"), _fe.get("backend")), flush=True)
+    try:
+        _shutil.rmtree(ROOT / "projects" / _fname, ignore_errors=True)
+    except Exception:
+        pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,

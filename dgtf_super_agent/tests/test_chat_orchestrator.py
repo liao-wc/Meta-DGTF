@@ -786,3 +786,24 @@ def test_engineering_venv_and_pnpm_install_rules(tmp_path):
         assert r3.get("error") == "pnpm_script_not_allowed"
     finally:
         co._root = old
+
+def test_frontend_scaffold_and_browser_e2e(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    r = co.try_local_task("创建前端项目 demo-e2e")
+    assert r and r.get("ok") and r.get("detail") == "scaffold_static"
+    proj = tmp_path / "projects" / "demo-e2e"
+    for fn in ("index.html", "styles.css", "app.js", "favicon.svg",
+               "package.json", "ACCEPTANCE.md"):
+        assert (proj / fn).is_file(), fn
+    dup = co.try_local_task("创建前端项目 demo-e2e")
+    assert dup and not dup.get("ok") and \
+        str(dup.get("error", "")).startswith("project_exists")
+    e2e = co.try_local_task("对 projects/demo-e2e 做浏览器 E2E")
+    if not e2e or e2e.get("error") in ("edge_not_found",) or \
+            str(e2e.get("error", "")).startswith("selenium_unavailable"):
+        pytest.skip("browser unavailable")
+    assert e2e.get("ok"), e2e
+    assert e2e.get("detail") == "browser_e2e"
+    assert all(x.get("ok") for x in e2e.get("checks") or [])
+    assert e2e.get("screenshot")

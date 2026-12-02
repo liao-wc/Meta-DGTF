@@ -314,6 +314,12 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _fe = _frontend_scaffold_task(t)
+    if _fe is not None:
+        return _fe
+    _fe2e = _frontend_e2e_task(t)
+    if _fe2e is not None:
+        return _fe2e
     _table = _safe_table_task(t)
     if _table is not None:
         return _table
@@ -602,7 +608,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:最后|末尾|tail|尾部)\s*\d*\s*行"
     r"|\.(?:csv|jsonl|ndjson).*(?:行数|多少|列|表头|前\s*\d+|统计|字段|摘要)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)"
-    r"|(?:安装依赖|安装\s*[\w./-]*requirements|构建项目|编译项目|打包项目|pnpm\s+|npm\s+|node\s+--version|python\s+-m\s+venv|cmake\s+)",
+    r"|(?:安装依赖|安装\s*[\w./-]*requirements|构建项目|编译项目|打包项目|pnpm\s+|npm\s+|node\s+--version|python\s+-m\s+venv|cmake\s+)"
+    r"|(?:创建|新建|搭建|生成|初始化).*(?:前端|网页|Web|web|前端项目)"
+    r"|浏览器\s*E2E|浏览器验收|端到端测试|页面验收",
     re.S)
 
 
@@ -2164,3 +2172,238 @@ def _safe_engineering_task(text: str):
             "detail": str(spec.get("detail") or "engineering"),
             "exit_code": cp.returncode, "command": " ".join(argv),
             "cwd": cwd}
+
+def _frontend_scaffold_task(text: str):
+    """Create a zero-dependency static frontend project with build hooks."""
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:创建|新建|搭建|生成|初始化).*(?:前端|网页|Web|web|前端项目)", t):
+        return None
+    m = re.search(r"(?:前端项目|前端|网页)\s*[：:]?\s*[\"']?([A-Za-z0-9_][\w-]{1,39})", t)
+    name = (m.group(1) if m else "").strip()
+    if not name:
+        return None
+    base = _root() / "projects"
+    mb = re.search(r"(?:在|放到|生成到)\s*[\"']?([\w./\\-]{2,120})[\"']?\s*(?:目录|下)", t)
+    if mb:
+        bp = _safe_path(mb.group(1))
+        if bp is None:
+            return {"ok": False, "backend": "local_frontend",
+                    "error": "path_outside_workspace"}
+        base = bp
+    proj = base / name
+    if proj.exists():
+        return {"ok": False, "backend": "local_frontend",
+                "error": "project_exists:" + str(proj.relative_to(_root()))}
+    try:
+        (proj / "scripts").mkdir(parents=True)
+        title = name.replace("-", " ").replace("_", " ")
+        (proj / "index.html").write_text(
+            "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n"
+            "  <meta charset=\"utf-8\">\n"
+            "  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+            "  <title>" + title + " · SA Frontend</title>\n"
+            "  <link rel=\"stylesheet\" href=\"styles.css\">\n"
+            "  <link rel=\"icon\" href=\"favicon.svg\">\n"
+            "</head>\n<body>\n  <main class=\"card\">\n"
+            "    <h1 id=\"title\">" + title + "</h1>\n"
+            "    <p id=\"subtitle\">由 SA 生成的可运行前端项目</p>\n"
+            "    <button id=\"counter\" type=\"button\">点击计数</button>\n"
+            "    <p>当前计数：<strong id=\"count\">0</strong></p>\n"
+            "  </main>\n  <script src=\"app.js\"></script>\n"
+            "</body>\n</html>\n", encoding="utf-8")
+        (proj / "styles.css").write_text(
+            ":root{color-scheme:light}body{margin:0;min-height:100vh;display:grid;"
+            "place-items:center;font-family:system-ui,Segoe UI,sans-serif;"
+            "background:linear-gradient(135deg,#eef2ff,#f8fafc)}"
+            ".card{background:#fff;padding:40px 48px;border-radius:18px;"
+            "box-shadow:0 20px 60px rgba(15,23,42,.16);text-align:center}"
+            "h1{margin:0 0 8px}#subtitle{color:#64748b;margin:0 0 24px}"
+            "button{font-size:16px;padding:10px 18px;border:0;border-radius:10px;"
+            "background:#2563eb;color:#fff;cursor:pointer}"
+            "button:hover{background:#1d4ed8}#count{font-size:22px}\n",
+            encoding="utf-8")
+        (proj / "app.js").write_text(
+            "(function () {\n"
+            "  var n = 0;\n"
+            "  var count = document.getElementById('count');\n"
+            "  var btn = document.getElementById('counter');\n"
+            "  if (btn && count) btn.addEventListener('click', function () {\n"
+            "    n += 1; count.textContent = String(n);\n"
+            "  });\n"
+            "})();\n", encoding="utf-8")
+        (proj / "favicon.svg").write_text(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+            "<rect width='32' height='32' rx='8' fill='#2563eb'/>"
+            "<text x='16' y='22' font-size='16' text-anchor='middle' "
+            "fill='#fff'>SA</text></svg>\n", encoding="utf-8")
+        (proj / "scripts" / "build.js").write_text(
+            "const fs = require('fs');\n"
+            "const path = require('path');\n"
+            "const root = path.join(__dirname, '..');\n"
+            "const dist = path.join(root, 'dist');\n"
+            "fs.mkdirSync(dist, {recursive: true});\n"
+            "for (const f of ['index.html', 'styles.css', 'app.js', 'favicon.svg']) {\n"
+            "  fs.copyFileSync(path.join(root, f), path.join(dist, f));\n"
+            "}\n"
+            "if (!fs.existsSync(path.join(dist, 'index.html'))) {\n"
+            "  throw new Error('build failed: index.html missing');\n"
+            "}\n"
+            "console.log('BUILD_OK', dist);\n", encoding="utf-8")
+        (proj / "package.json").write_text(json.dumps({
+            "name": name, "private": True, "version": "0.1.0",
+            "scripts": {"build": "node scripts/build.js",
+                        "test": "node scripts/build.js"}}, ensure_ascii=False,
+            indent=2) + "\n", encoding="utf-8")
+        (proj / "README.md").write_text(
+            "# " + name + "\n\n由 SA 生成的零依赖前端项目。\n\n"
+            "## 构建\n\n运行：pnpm run build\n\n"
+            "## 浏览器 E2E\n\n对 SA 说：对 projects/" + name + " 做浏览器 E2E\n",
+            encoding="utf-8")
+        (proj / "ACCEPTANCE.md").write_text(
+            "# 验收标准\n\n- [ ] 页面标题包含项目名\n- [ ] 按钮存在\n"
+            "- [ ] 点击后计数从 0 变 1\n- [ ] 浏览器控制台无 SEVERE 错误\n"
+            "- [ ] 构建产物 dist/index.html 存在\n", encoding="utf-8")
+    except Exception as exc:
+        return {"ok": False, "backend": "local_frontend",
+                "error": type(exc).__name__ + ": " + str(exc)[:140]}
+    rel = str(proj.relative_to(_root()))
+    return {"ok": True, "backend": "local_frontend", "detail": "scaffold_static",
+            "path": rel,
+            "answer": ("已创建前端项目 " + rel + "\n文件：index.html / styles.css / "
+                       "app.js / scripts/build.js / package.json / README.md / ACCEPTANCE.md\n"
+                       "构建：pnpm run build\nE2E：对 " + rel + " 做浏览器 E2E")}
+
+def _frontend_e2e_task(text: str):
+    """Serve a workspace frontend and run headless Edge E2E checks."""
+    import os
+    from pathlib import Path
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"(?:浏览器\s*E2E|浏览器验收|端到端测试|E2E\s*测试|页面验收)", t,
+                     re.I):
+        return None
+    mq = re.search(r"[\"']([^\"']{2,160})[\"']", t)
+    m = mq or re.search(
+        r"([A-Za-z]:[\\/][^\"'\s]{2,160}|[\w./\\-]*[\\/][\w./\\-]{1,160})", t)
+    target = None
+    if m:
+        target = _safe_path(m.group(1))
+    if target is None:
+        return {"ok": False, "backend": "local_frontend",
+                "error": "project_path_required"}
+    proj = target if target.is_dir() else target.parent
+    index = proj / "index.html"
+    if not index.is_file():
+        return {"ok": False, "backend": "local_frontend",
+                "error": "index_html_not_found"}
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+    except Exception as exc:
+        return {"ok": False, "backend": "local_frontend",
+                "error": "selenium_unavailable:" + str(exc)[:120]}
+    edge = os.getenv("DGTF_EDGE") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    if not Path(edge).is_file():
+        return {"ok": False, "backend": "local_frontend", "error": "edge_not_found"}
+    import http.server
+    import threading
+    import time as _time
+
+    class _Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, directory=str(proj), **kw)
+
+        def log_message(self, *a):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    th = threading.Thread(target=httpd.serve_forever, daemon=True)
+    port = httpd.server_address[1]
+    th.start()
+    drv = None
+    checks = []
+    shot = ""
+    try:
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,900")
+        o.add_argument("--allow-insecure-localhost")
+        o.add_argument("--ignore-certificate-errors")
+        try:
+            o.set_capability("goog:loggingPrefs", {"browser": "ALL"})
+        except Exception:
+            pass
+        drv = webdriver.Edge(options=o)
+        drv.set_page_load_timeout(20)
+        drv.get("http://127.0.0.1:%d/index.html" % port)
+        _time.sleep(0.8)
+        title = str(drv.title or "")
+        checks.append({"name": "title", "ok": bool(title.strip()),
+                       "detail": title[:120]})
+        body = str(drv.execute_script(
+            "return document.body ? document.body.innerText : ''"))
+        checks.append({"name": "body", "ok": len(body.strip()) > 0,
+                       "detail": body[:200]})
+        has_btn = bool(drv.execute_script(
+            "return !!document.querySelector('#counter, button')"))
+        checks.append({"name": "button", "ok": has_btn})
+        if has_btn:
+            before = str(drv.execute_script(
+                "return (document.querySelector('#count')||{}).textContent||''"))
+            drv.execute_script(
+                "var b=document.querySelector('#counter, button'); if(b)b.click();")
+            _time.sleep(0.2)
+            after = str(drv.execute_script(
+                "return (document.querySelector('#count')||{}).textContent||''"))
+            checks.append({"name": "counter_click",
+                           "ok": (before != after) if after else True,
+                           "detail": repr(before) + " -> " + repr(after)})
+        logs = []
+        try:
+            logs = drv.get_log("browser") or []
+        except Exception:
+            pass
+        severe = [x for x in logs if str(x.get("level")) == "SEVERE"]
+        checks.append({"name": "console_no_severe", "ok": not severe,
+                       "detail": str(severe[:3])[:300]})
+        try:
+            ev = _root() / "docs" / "reports"
+            ev.mkdir(parents=True, exist_ok=True)
+            shot_p = ev / ("frontend_e2e_" + proj.name[:30] + "_" +
+                           _time.strftime("%Y%m%d_%H%M%S") + ".png")
+            drv.save_screenshot(str(shot_p))
+            shot = str(shot_p.relative_to(_root()))
+        except Exception:
+            pass
+    except Exception as exc:
+        return {"ok": False, "backend": "local_frontend",
+                "error": type(exc).__name__ + ": " + str(exc)[:160]}
+    finally:
+        try:
+            if drv is not None:
+                drv.quit()
+        except Exception:
+            pass
+        try:
+            httpd.shutdown()
+        except Exception:
+            pass
+        try:
+            httpd.server_close()
+        except Exception:
+            pass
+    ok = all(bool(x.get("ok")) for x in checks)
+    rel = str(proj.relative_to(_root()))
+    lines = ["浏览器 E2E " + rel + "：" + ("PASS" if ok else "FAIL")]
+    for x in checks:
+        lines.append("  " + ("PASS" if x.get("ok") else "FAIL") + " " +
+                     str(x.get("name")) + " " + str(x.get("detail") or ""))
+    if shot:
+        lines.append("截图：" + shot)
+    return {"ok": ok, "backend": "local_frontend", "detail": "browser_e2e",
+            "path": rel, "checks": checks, "screenshot": shot,
+            "answer": "\n".join(lines)[:4000]}
