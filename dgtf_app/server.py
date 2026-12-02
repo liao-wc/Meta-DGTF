@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.420"
+APP_VERSION = "2.16.421"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6894,6 +6894,52 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 except Exception:
                     pass
                 return
+        except Exception:
+            pass
+        # ── Agent tool-loop auto-routing (read-only only) ──────────────
+        try:
+            _alc_path = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_loop_auto.json"
+            try:
+                _alc = json.loads(_alc_path.read_text(encoding="utf-8"))
+            except Exception:
+                _alc = {}
+            _explicit = text.strip().lower().startswith(("/loop", "@loop", "通用代理"))
+            _ro = bool(re.search(r"(为什么|是什么|多少|比较|查看|查询|分析|解释|是否|怎么|如何|哪里|哪个|推荐|总结|评估|预测)", text))
+            _rw = bool(re.search(r"(写|实现|修改|删除|运行|部署|发布|创建|生成|安装|修复|提交|回滚)", text))
+            _auto_on = bool(_alc.get("enabled")) and bool(_alc.get("read_only", True))
+            if _explicit or (_auto_on and _ro and not _rw):
+                _prompt = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
+                                 flags=re.I).strip() or text
+                from dgtf_super_agent.src import agent_loop as _al
+                _ar = _al.run(_prompt, max_steps=5, session_id=local_sid)
+                if _ar.get("ok"):
+                    final = str(_ar.get("answer") or "")
+                    status = "done"
+                    last = 0
+                    steps = [{"type": "agent_loop",
+                              "tool": x.get("tool"),
+                              "args": x.get("args")}
+                             for x in (_ar.get("steps") or [])]
+                    try:
+                        def _al_mut(_e):
+                            _e.update({"final": final, "ts": _time.time(),
+                                       "executor": "agent_loop",
+                                       "steps": steps, "status": status})
+                            _e.pop("progress", None)
+                        _local_history_update(
+                            local_sid,
+                            matcher=lambda e: (str(e.get("status") or "") == "running"
+                                               and _entry_match(e)),
+                            mutator=_al_mut,
+                            append={"task": text, "final": final,
+                                    "ts": _time.time(),
+                                    "session_id": local_sid,
+                                    "executor": "agent_loop",
+                                    "steps": steps, "ticket_id": ticket_id,
+                                    "status": status})
+                    except Exception:
+                        pass
+                    return
         except Exception:
             pass
         if not dsh_sid:
