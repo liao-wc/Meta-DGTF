@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.372"
+APP_VERSION = "2.16.373"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6750,7 +6750,34 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     _tt = "读取 " + _ctx_path + " 的 " + text
             except Exception:
                 _tt = text
-            _lt = _co_local.try_local_task(_tt)
+            # ★ 本地工具长任务（file_summary/code_search/生成保存）也要有
+            #   进度心跳：复用 _DIRECT_HEARTBEAT，由状态端点合并展示。
+            _local_hb_stop = _threading.Event()
+            _local_hb_thread = None
+            try:
+                def _local_tool_heartbeat():
+                    _lhm = __import__("time")
+                    _lt0 = _lhm.time()
+                    while not _local_hb_stop.wait(1.5):
+                        try:
+                            _DIRECT_HEARTBEAT[local_sid] = {
+                                "phase": "local_tool",
+                                "elapsed_s": round(_lhm.time() - _lt0, 1)}
+                            _acl_trace("chat_local_tool_beat",
+                                       sid=local_sid,
+                                       sec=round(_lhm.time() - _lt0, 1))
+                        except Exception:
+                            pass
+                _local_hb_thread = _threading.Thread(
+                    target=_local_tool_heartbeat, daemon=True)
+                _local_hb_thread.start()
+                _lt = _co_local.try_local_task(_tt)
+            finally:
+                try:
+                    _local_hb_stop.set()
+                    _DIRECT_HEARTBEAT.pop(local_sid, None)
+                except Exception:
+                    pass
             if _lt and _lt.get("ok"):
                 try:
                     from dgtf_super_agent.src import tool_audit as _ta_ok
