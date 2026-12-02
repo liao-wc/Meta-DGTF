@@ -186,6 +186,7 @@ TOOLS = {
     "system_status": "App 健康/版本/余额/pending，参数 {}",
     "eval_status": "最近一次 agent 评测分数，参数 {}",
     "agent_sessions": "最近 Agent 会话记忆，参数 {}",
+    "recall_episodes": "召回过往 agent 轨迹记忆，参数 {query,limit}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -236,6 +237,79 @@ def _resolve_repo_path(path):
             if c.is_file() and _safe_repo_path(str(c.relative_to(ROOT))):
                 return c
     return p
+
+
+
+
+EPISODE_DIR = ROOT / "dgtf_memory" / "agent_episodes"
+
+
+def _episode_save(question, obs, answer, session_id="", run_id=""):
+    try:
+        EPISODE_DIR.mkdir(parents=True, exist_ok=True)
+        steps = []
+        for x in (obs or [])[:20]:
+            r = x.get("result") or {}
+            steps.append({"tool": x.get("tool"),
+                          "args": _safe_args(x.get("args")),
+                          "ok": r.get("ok") if isinstance(r, dict) else None,
+                          "error": str((r or {}).get("error") or "")[:120]
+                          if isinstance(r, dict) else ""})
+        row = {"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),
+               "run_id": run_id, "session_id": session_id,
+               "question": str(question)[:600],
+               "steps": steps,
+               "answer": str(answer or "")[:2000]}
+        fp = EPISODE_DIR / (__import__("time").strftime("%Y%m%d_%H%M%S_") +
+                            str(abs(hash(str(question))) % 100000) + ".json")
+        fp.write_text(json.dumps(row, ensure_ascii=False) + "\n",
+                      encoding="utf-8")
+        try:
+            files = sorted(EPISODE_DIR.glob("*.json"))
+            for old in files[:-300]:
+                old.unlink(missing_ok=True)
+        except Exception:
+            pass
+        return str(fp)
+    except Exception:
+        return ""
+
+
+def recall_episodes(query, limit=3):
+    q = str(query or "").lower()
+    if not q:
+        return []
+    scored = []
+    try:
+        for fp in EPISODE_DIR.glob("*.json"):
+            try:
+                d = json.loads(fp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            hay = (str(d.get("question") or "") + " " +
+                   str(d.get("answer") or "") + " " +
+                   " ".join(str(x.get("tool") or "")
+                            for x in (d.get("steps") or []))).lower()
+            score = 0
+            for tok in set(q.split()):
+                if len(tok) >= 2 and tok in hay:
+                    score += 1
+            score += sum(1 for ch in set(q) if "\u4e00" <= ch <= "\u9fff"
+                         and ch in hay) * 0.02
+            if score > 0:
+                scored.append((score, d))
+    except Exception:
+        pass
+    scored.sort(key=lambda x: (-x[0], x[1].get("ts") or ""))
+    return [{"score": round(s, 2), "question": d.get("question"),
+             "steps": d.get("steps"), "answer": str(d.get("answer"))[:500],
+             "ts": d.get("ts")} for s, d in scored[:limit]]
+
+
+def _exec_recall_episodes(args):
+    return {"ok": True,
+            "episodes": recall_episodes(args.get("query") or "",
+                                         int(args.get("limit") or 3))}
 
 
 def _exec_read_file(args):
@@ -429,6 +503,8 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "recall_episodes":
+            return _exec_recall_episodes(args)
         if name == "read_function":
             return _exec_read_function(args)
         if name == "move_function":
@@ -539,6 +615,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
+    "recall_episodes",
     "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
     "browser_ocr_click",
 }
@@ -1033,6 +1110,13 @@ def run(question, max_steps=5, session_id="", task_id="",
         '{"action":"final","answer":"最终回答","thought":"..."}\n'
         "可用工具：\n" + json.dumps(TOOLS, ensure_ascii=False) +
         "\n禁止编造观察结果；工具失败就如实说明。")
+    try:
+        _eps = recall_episodes(question, 2)
+        if _eps:
+            system += ("\n相关过往轨迹记忆：\n" +
+                       json.dumps(_eps, ensure_ascii=False)[:2500])
+    except Exception:
+        pass
     messages = [{"role": "system", "content": system}]
     for _t in _hist:
         messages.append({"role": "user", "content": str(_t.get("q") or "")})
@@ -1083,6 +1167,7 @@ def run(question, max_steps=5, session_id="", task_id="",
             _audit("final", _rid, question, step=step + 1,
                    result={"ok": True},
                    elapsed_ms=(__import__("time").time() - _t_start) * 1000)
+            _episode_save(question, obs, _ans, session_id, _rid)
             if task_id:
                 _task_save(task_id, question, messages, obs, step + 1,
                            "done", session_id, _ans)

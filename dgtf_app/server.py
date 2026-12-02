@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.455"
+APP_VERSION = "2.16.456"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24285,6 +24285,17 @@ class Handler(BaseHTTPRequestHandler):
                     "多智能体 " + _qma) or {"ok": False})
             except Exception as _mae:
                 return self._json({"ok": False, "error": str(_mae)[:300]}, 500)
+
+        if p == "/api/agent/loop/episodes":
+            from urllib.parse import parse_qs as _pq_ep
+            _qep = (_pq_ep(urlparse(self.path).query).get("q") or [""])[0]
+            try:
+                from dgtf_super_agent.src import agent_loop as _al_ep
+                _eps = _al_ep.recall_episodes(_qep, 5)
+                return self._json({"ok": True, "count": len(_eps),
+                                   "episodes": _eps})
+            except Exception as _epe:
+                return self._json({"ok": False, "error": str(_epe)[:300]}, 500)
 
         if p == "/api/sa/autonomy/dashboard":
             try:
