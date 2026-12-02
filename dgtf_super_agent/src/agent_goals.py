@@ -103,6 +103,63 @@ def update_goal(gid, status="", step=None, note=""):
     return get_goal(gid)
 
 
+def claim_goal(gid):
+    gid = str(gid or "")
+    c = _conn()
+    try:
+        row = c.execute("SELECT id FROM goals WHERE id=?", (gid,)).fetchone()
+        if not row:
+            return {"ok": False, "error": "goal_not_found"}
+        c.execute("UPDATE goals SET status='in_progress',updated=? WHERE id=?",
+                  (time.strftime("%Y-%m-%dT%H:%M:%S"), gid))
+        c.commit()
+    finally:
+        c.close()
+    return get_goal(gid)
+
+
+def run_goal_loop(gid="", max_steps=5):
+    """Claim a goal and execute unfinished steps with the agent loop."""
+    from dgtf_super_agent.src import agent_loop as al
+    if not gid:
+        n = next_goal()
+        if not n.get("goal"):
+            return {"ok": False, "error": "no_active_goal"}
+        gid = n["goal"]["id"]
+    g = get_goal(gid)
+    if not g.get("ok"):
+        return g
+    if g["goal"]["status"] == "done":
+        return {"ok": True, "goal": g["goal"], "runs": [],
+                "detail": "already_done"}
+    claim_goal(gid)
+    runs = []
+    steps = [s for s in g["goal"]["steps"] if not s["done"]]
+    for st in steps[:max(1, int(max_steps))]:
+        try:
+            r = al.run(st["text"], max_steps=5, deadline_s=180)
+        except Exception as exc:
+            r = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        ok = bool(r.get("ok"))
+        runs.append({"idx": st["idx"], "step": st["text"], "ok": ok,
+                     "answer": str(r.get("answer") or r.get("error") or "")[:1000]})
+        if ok:
+            update_goal(gid, step=st["idx"])
+        else:
+            update_goal(gid, status="blocked",
+                        note="step %s failed: %s" % (
+                            st["idx"], str(r.get("error") or "")[:300]))
+            return {"ok": False, "goal": get_goal(gid)["goal"], "runs": runs,
+                    "error": "step_failed"}
+    cur = get_goal(gid)["goal"]
+    if cur["steps"] and all(x["done"] for x in cur["steps"]):
+        update_goal(gid, status="done")
+    cur = get_goal(gid)["goal"]
+    return {"ok": True, "goal": cur, "runs": runs,
+            "detail": "goal_loop_completed"}
+
+
 def next_goal():
     c = _conn()
     try:

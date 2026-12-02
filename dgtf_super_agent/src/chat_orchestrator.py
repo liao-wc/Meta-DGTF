@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _grt = _goal_run_task(t)
+    if _grt is not None:
+        return _grt
     _mat = _multi_agent_task(t)
     if _mat is not None:
         return _mat
@@ -883,6 +886,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|工具清单|工具注册表|tool\s*catalog"
     r"|工程任务|工程修复|沙箱编程"
     r"|多智能体|multi[\s-]?agent"
+    r"|执行目标|目标执行"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9560,3 +9564,27 @@ def _multi_agent_task(text, session_id=""):
             "detail": "multi_agent", "subtask_count": r.get("subtask_count"),
             "subtasks": r.get("subtasks"),
             "answer": str(r.get("answer") or r.get("error") or "")[:8000]}
+
+def _goal_run_task(text):
+    import re
+    t = str(text or "").strip()
+    m = re.match(r"^(?:执行目标|目标执行)[：:\s]*([A-Za-z0-9_\-]*)", t)
+    if not m:
+        return None
+    gid = m.group(1).strip()
+    try:
+        from . import agent_goals
+        r = agent_goals.run_goal_loop(gid, max_steps=5)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+    runs = r.get("runs") or []
+    return {"ok": bool(r.get("ok")), "backend": "local_agent",
+            "detail": "goal_run", "goal": r.get("goal"),
+            "runs": runs,
+            "answer": ("目标：%s\n状态：%s\n" % (
+                (r.get("goal") or {}).get("title"),
+                (r.get("goal") or {}).get("status")) +
+                "\n".join("- %s %s" % (x.get("ok"),
+                                        str(x.get("answer"))[:200])
+                          for x in runs))[:6000]}

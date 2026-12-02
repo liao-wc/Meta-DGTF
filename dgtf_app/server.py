@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.457"
+APP_VERSION = "2.16.459"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24314,6 +24314,8 @@ class Handler(BaseHTTPRequestHandler):
                         (_gq.get("note") or [""])[0]))
                 if _ga == "next":
                     return self._json(_ag.next_goal())
+                if _ga == "run":
+                    return self._json(_ag.run_goal_loop("" if False else (_gq.get("id") or [""])[0]))
                 return self._json(_ag.list_goals((_gq.get("status") or [""])[0]))
             except Exception as _ge:
                 return self._json({"ok": False, "error": str(_ge)[:300]}, 500)
