@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ent = _engineering_task(t)
+    if _ent is not None:
+        return _ent
     _tct = _tool_catalog_task(t)
     if _tct is not None:
         return _tct
@@ -875,6 +878,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|路由统计|routing\s*stats|自动路由成功率"
     r"|Agent审计|工具审计|agent\s*audit"
     r"|工具清单|工具注册表|tool\s*catalog"
+    r"|工程任务|工程修复|沙箱编程"
     r"|模板新建|从模板新建|scaffold\s*from\s*template"
     r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
@@ -9461,3 +9465,27 @@ def _tool_catalog_task(text):
             "answer": ("工具 %d 个\n" % len(rows) +
                        "\n".join("- %s: %s" % (k, ", ".join(v))
                                  for k, v in sorted(by.items())))}
+
+def _engineering_task(text, session_id=""):
+    import re
+    t = str(text or "").strip()
+    m = re.match(r"^(?:工程任务|工程修复|沙箱编程)[：:\s]*(.*)$", t, re.S)
+    if not m:
+        return None
+    prompt = m.group(1).strip()
+    if not prompt:
+        return {"ok": False, "backend": "local_agent",
+                "error": "empty_engineering_prompt"}
+    try:
+        from . import agent_loop
+        r = agent_loop.run(prompt, max_steps=8, session_id=session_id,
+                           deadline_s=180)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_agent",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+    return {"ok": bool(r.get("ok")), "backend": "local_agent",
+            "detail": "engineering_task",
+            "answer_short": r.get("answer_short") or "",
+            "steps": [{"tool": x.get("tool"), "args": x.get("args")}
+                      for x in (r.get("steps") or [])],
+            "answer": str(r.get("answer") or r.get("error") or "")[:8000]}
