@@ -9478,7 +9478,7 @@ def _engineering_task(text, session_id=""):
                 "error": "empty_engineering_prompt"}
     try:
         from . import agent_loop
-        r = agent_loop.run(prompt, max_steps=8, session_id=session_id,
+        r = agent_loop.run(prompt, max_steps=10, session_id=session_id,
                            deadline_s=180)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
