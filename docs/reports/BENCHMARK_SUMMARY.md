@@ -2,7 +2,7 @@
 
 | benchmark | n | pass | pct | 95% CI | file |
 |---|---|---|---|---|---|
-| internal_loop | 38 | 37 | 97.4% | 86.5-99.5% | agent_eval_loop_20261203_012515.json |
+| internal_loop | 54 | 53 | 98.1% | 90.2-99.7% | agent_eval_loop_20261203_041643.json |
 | simpleqa_old_prompt_n400 | 400 | 233 | 58.2% | 53.4-63.0% | agent_simpleqa_400_raw_20261203_011739.json |
 | simpleqa_official_n20_offset400 | 20 | 3 | 15.0% | 5.2-36.0% | agent_simpleqa_20261203_032036.json |
 | simpleqa_official_n50_offset450 | 50 | 15 | 30.0% | 19.1-43.8% | agent_simpleqa_20261203_034132.json |

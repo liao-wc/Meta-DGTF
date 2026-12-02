@@ -3,13 +3,13 @@
  "rows": [
   {
    "name": "internal_loop",
-   "file": "agent_eval_loop_20261203_012515.json",
-   "n": 38,
-   "k": 37,
-   "pct": 97.4,
+   "file": "agent_eval_loop_20261203_041643.json",
+   "n": 54,
+   "k": 53,
+   "pct": 98.1,
    "ci95": [
-    86.5,
-    99.5
+    90.2,
+    99.7
    ]
   },
   {
