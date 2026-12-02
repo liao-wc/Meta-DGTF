@@ -341,3 +341,16 @@ def test_self_release_request_and_status(tmp_path, monkeypatch):
     assert req["version"] == "2.16.404"
     s = co.try_local_task("自发布状态")
     assert s and s.get("ok") and s["request"]["version"] == "2.16.404"
+
+def test_self_release_rollback_request(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    snap = tmp_path / "dgtf_memory" / "autonomy" / "release_snapshots" / "20261202_230517"
+    snap.mkdir(parents=True)
+    (snap / "MANIFEST.json").write_text('{"files": []}', encoding="utf-8")
+    r = co.try_local_task("回滚上一版本")
+    assert r and r.get("ok")
+    req = json.loads((tmp_path / "dgtf_memory" / "autonomy" /
+                     "self_release_request.json").read_text(encoding="utf-8"))
+    assert req["action"] == "rollback"
+    assert req["snapshot"] == "20261202_230517"

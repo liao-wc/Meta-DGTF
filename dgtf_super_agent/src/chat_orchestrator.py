@@ -317,6 +317,9 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _srb = _self_release_rollback_task(t)
+    if _srb is not None:
+        return _srb
     _srr = _self_release_request_task(t)
     if _srr is not None:
         return _srr
@@ -763,6 +766,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|冷静期扫描|自动固化到期|finalize\s*due\s*cooling"
     r"|高风险沙箱|高风险复核|双重复核|high\s*risk\s*(sandbox|review)"
     r"|自发布请求|自动发布|self\s*release"
+    r"|回滚自发布|回滚上一版本|rollback\s*release"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
@@ -8228,3 +8232,41 @@ def _self_release_status_task(text):
             "answer": ("自发布状态\n请求：" + json.dumps(req, ensure_ascii=False)[:400] +
                        "\n状态：" + json.dumps(st, ensure_ascii=False)[:500] +
                        "\n心跳：" + json.dumps(hb, ensure_ascii=False)[:300])}
+
+def _self_release_rollback_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"回滚自发布|回滚上一版本|rollback\s*release", t, re.I):
+        return None
+    m = re.search(r"\b(\d{8}_\d{6})\b", t)
+    tag = m.group(1) if m else ""
+    d = _root() / "dgtf_memory" / "autonomy" / "release_snapshots"
+    snaps = []
+    try:
+        snaps = [p.name for p in sorted(d.glob("*"))
+                 if p.is_dir() and (p / "MANIFEST.json").is_file()]
+    except Exception:
+        pass
+    if not tag:
+        tag = snaps[-1] if snaps else ""
+    if not tag:
+        return {"ok": False, "backend": "local_release",
+                "error": "snapshot_not_found"}
+    req = {"schema": "dgtf.self_release.request.v1",
+           "action": "rollback", "snapshot": tag,
+           "reason": "explicit rollback request",
+           "requested_by": "sa_autonomy_policy",
+           "requested_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "force": True}
+    p = _root() / "dgtf_memory" / "autonomy" / "self_release_request.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(req, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+    _autonomy_audit(None, "self_release_rollback_request", req)
+    return {"ok": True, "backend": "local_release",
+            "detail": "self_release_rollback_queued", "snapshot": tag,
+            "available": snaps[-8:],
+            "answer": ("已提交回滚请求：快照 " + tag +
+                       "\n守护将恢复快照→重启→健康验证；失败保留现场。")}

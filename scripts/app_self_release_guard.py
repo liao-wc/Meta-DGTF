@@ -288,7 +288,62 @@ def _pid_alive(pid):
         return False
 
 
+def _version_from_server(path):
+    try:
+        s = Path(path).read_text(encoding="utf-8")
+        m = re.search(r'APP_VERSION\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', s)
+        return m.group(1) if m else ""
+    except Exception:
+        return ""
+
+
+def _snapshots():
+    out = []
+    try:
+        for p in sorted(SNAP_DIR.glob("*")):
+            if p.is_dir() and (p / "MANIFEST.json").is_file():
+                out.append(p.name)
+    except Exception:
+        pass
+    return out
+
+
+def _execute_rollback(req):
+    tag = str(req.get("snapshot") or "").strip()
+    snaps = _snapshots()
+    if not tag:
+        tag = snaps[-1] if snaps else ""
+    if not tag or tag not in snaps:
+        return {"ok": False, "error": "snapshot_not_found",
+                "snapshot": tag, "available": snaps[-10:]}
+    snap = SNAP_DIR / tag
+    h = _health()
+    if not _health_info(h).get("version"):
+        return {"ok": False, "error": "app_unhealthy_before_rollback"}
+    if h.get("warnings"):
+        return {"ok": False, "error": "app_has_warnings_before_rollback",
+                "warnings": h.get("warnings")}
+    old = _current_version()
+    target = _version_from_server(snap / "dgtf_app" / "server.py")
+    _audit("rollback_start", {"snapshot": tag, "from": old, "to": target})
+    _restore(snap)
+    _stop_app()
+    _start_app()
+    hh = _wait_health(target=target, timeout=120)
+    if _health_info(hh).get("version") and not hh.get("warnings") and \
+            (not target or str(_health_info(hh).get("version")) == target):
+        _audit("rollback_success", {"snapshot": tag,
+                                    "version": _health_info(hh).get("version")})
+        return {"ok": True, "action": "rollback", "snapshot": tag,
+                "from": old, "target": target, "health": hh}
+    _audit("rollback_health_failed", {"snapshot": tag, "health": hh})
+    return {"ok": False, "error": "rollback_health_failed",
+            "snapshot": tag, "target": target, "health": hh}
+
+
 def _execute(req):
+    if str(req.get("action") or "") == "rollback":
+        return _execute_rollback(req)
     target = str(req.get("version") or "")
     current = _current_version()
     if not target:
@@ -382,8 +437,10 @@ def run_once(root=None):
         st["last_finished_ts"] = time.time()
         _write_json(STATE, st)
         if out.get("ok"):
-            req["status"] = "released"
-            req["released_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            _act = str(req.get("action") or "release")
+            req["status"] = ("rolled_back" if _act == "rollback"
+                             else "released")
+            req["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             rec = AUTO / "self_release_receipts"
             rec.mkdir(parents=True, exist_ok=True)
             _write_json(rec / (time.strftime("%Y%m%d_%H%M%S") + ".json"),

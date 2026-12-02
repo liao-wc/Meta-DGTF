@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.405"
+APP_VERSION = "2.16.406"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23876,6 +23876,37 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _fde:
                 return self._json({"ok": False, "error": str(_fde)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/self_release_request":
+            from urllib.parse import parse_qs as _pq_sr
+            _q = _pq_sr(urlparse(self.path).query)
+            _ver = (_q.get("version") or [""])[0]
+            _reason = (_q.get("reason") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_sr
+                return self._json(_co_sr._self_release_request_task(
+                    "自发布请求 " + _ver + " " + _reason) or {"ok": False})
+            except Exception as _sre:
+                return self._json({"ok": False, "error": str(_sre)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/self_release_status":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ss
+                return self._json(_co_ss._self_release_status_task(
+                    "自发布状态") or {"ok": False})
+            except Exception as _sse:
+                return self._json({"ok": False, "error": str(_sse)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/self_release_rollback":
+            from urllib.parse import parse_qs as _pq_sb
+            _q = _pq_sb(urlparse(self.path).query)
+            _snap = (_q.get("snapshot") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_sb
+                return self._json(_co_sb._self_release_rollback_task(
+                    "回滚自发布 " + _snap) or {"ok": False})
+            except Exception as _sbe:
+                return self._json({"ok": False, "error": str(_sbe)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -23897,6 +23928,16 @@ class Handler(BaseHTTPRequestHandler):
                          "pre{white-space:pre-wrap;font-size:12px;color:#cbd5e1}@media(prefers-color-scheme:light)"
                          "{body{background:#f8fafc;color:#0f172a}.card{background:#fff;border-color:#e2e8f0}}"
                          "</style></head><body><div class=\"wrap\"><h1>SA 自主运行面板</h1>"
+                         "<h2>自发布</h2><div class=\"card\">"
+                         "<input id=\"relver\" placeholder=\"版本如 2.16.406\" style=\"padding:6px;border-radius:6px\"> "
+                         "<input id=\"relreason\" placeholder=\"发布原因\" style=\"padding:6px;border-radius:6px\"> "
+                         "<button onclick=\"relReq()\">排队发布</button> "
+                         "<button onclick=\"relStatus()\">刷新状态</button> "
+                         "<button onclick=\"relRollback()\">回滚上一版本</button>"
+                         "<pre id=\"relout\"></pre></div>"
+                         "<script>function relReq(){const v=document.getElementById('relver').value.trim();const r=document.getElementById('relreason').value.trim();fetch('/api/sa/autonomy/self_release_request?version='+encodeURIComponent(v)+'&reason='+encodeURIComponent(r)+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relStatus(){fetch('/api/sa/autonomy/self_release_status'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}"
+                         "function relRollback(){fetch('/api/sa/autonomy/self_release_rollback'+location.search).then(x=>x.json()).then(d=>{document.getElementById('relout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"cards\" class=\"grid\"></div><h2>最近决策</h2><pre id=\"recent\"></pre>"
                          "<p><a style=\"color:#60a5fa\" href=\"/\">返回 App</a></p></div>"
                          "<script>const q=location.search;fetch(\"/api/sa/autonomy/dashboard\"+q)"
