@@ -413,6 +413,74 @@ def research(question, max_pages=2):
 
 
 
+
+
+def browser_sequence(url, steps, max_chars=5000):
+    u = str(url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return {"ok": False, "error": "bad_scheme", "url": u}
+    if not isinstance(steps, list) or not steps or len(steps) > 20:
+        return {"ok": False, "error": "steps_invalid"}
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            done = []
+            for st in steps:
+                act = str((st or {}).get("action") or "")
+                if act == "type":
+                    el = drv.find_element(By.CSS_SELECTOR,
+                                          str(st.get("selector") or ""))
+                    el.clear()
+                    el.send_keys(str(st.get("text") or ""))
+                elif act == "click":
+                    sel = str(st.get("selector") or "")
+                    if sel:
+                        el = drv.find_element(By.CSS_SELECTOR, sel)
+                    else:
+                        el = drv.find_element(By.PARTIAL_LINK_TEXT,
+                                              str(st.get("text") or ""))
+                    try:
+                        el.click()
+                    except Exception:
+                        drv.execute_script("arguments[0].click();", el)
+                elif act == "wait":
+                    time.sleep(min(5.0, max(0.2, float(
+                        st.get("seconds") or 1))))
+                elif act == "scroll":
+                    drv.execute_script(
+                        "window.scrollBy(0, Math.max(300, window.innerHeight));")
+                elif act == "press":
+                    from selenium.webdriver.common.keys import Keys
+                    el = drv.find_element(By.CSS_SELECTOR,
+                                          str(st.get("selector") or "body"))
+                    el.send_keys(getattr(Keys, str(st.get("key") or "ENTER")))
+                else:
+                    return {"ok": False, "error": "bad_action",
+                            "action": act, "done": done}
+                done.append(act)
+                time.sleep(0.4)
+            txt = str(drv.execute_script(
+                "return document.body ? document.body.innerText : ''"))
+            return {"ok": bool(txt.strip()), "url": drv.current_url,
+                    "title": str(drv.title or ""), "done": done,
+                    "text": txt[:max_chars], "engine": "selenium_sequence"}
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def browser_type(url, selector, text, max_chars=3000):
     u = str(url or "").strip()
     sel = str(selector or "").strip()

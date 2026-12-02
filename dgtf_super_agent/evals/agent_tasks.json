@@ -393,6 +393,14 @@
    "expect": {
     "contains": "hello"
    }
+  },
+  {
+   "id": "browser-55",
+   "category": "browser",
+   "prompt": "浏览器多步 https://www.selenium.dev/selenium/web/web-form.html [{\"action\":\"type\",\"selector\":\"input[name='my-text']\",\"text\":\"hello\"},{\"action\":\"click\",\"selector\":\"button[type='submit']\"}]",
+   "expect": {
+    "contains": "Form submitted"
+   }
   }
  ]
 }

@@ -1,0 +1,72 @@
+{
+ "schema": "dgtf.agent.eval.result.v1",
+ "adapter": "loop",
+ "total": 7,
+ "pass": 7,
+ "score": 100.0,
+ "elapsed_s": 51.3,
+ "categories": {
+  "browser": {
+   "total": 7,
+   "pass": 7
+  }
+ },
+ "rows": [
+  {
+   "id": "browser-39",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/asyncio.html",
+   "ok": true,
+   "elapsed_s": 7.83,
+   "error": ""
+  },
+  {
+   "id": "browser-50",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+   "ok": true,
+   "elapsed_s": 7.13,
+   "error": ""
+  },
+  {
+   "id": "browser-51",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://example.com",
+   "ok": true,
+   "elapsed_s": 6.36,
+   "error": ""
+  },
+  {
+   "id": "browser-52",
+   "category": "browser",
+   "prompt": "浏览器抓取 https://docs.python.org/3/library/json.html",
+   "ok": true,
+   "elapsed_s": 6.81,
+   "error": ""
+  },
+  {
+   "id": "browser-53",
+   "category": "browser",
+   "prompt": "浏览器点击 https://docs.python.org/3/ 中的 Library",
+   "ok": true,
+   "elapsed_s": 7.71,
+   "error": ""
+  },
+  {
+   "id": "browser-54",
+   "category": "browser",
+   "prompt": "浏览器填写 https://www.selenium.dev/selenium/web/web-form.html input[name='my-text'] 内容: hello",
+   "ok": true,
+   "elapsed_s": 6.63,
+   "error": ""
+  },
+  {
+   "id": "browser-55",
+   "category": "browser",
+   "prompt": "浏览器多步 https://www.selenium.dev/selenium/web/web-form.html [{\"action\":\"type\",\"selector\":\"input[name='my-text']\",\"text\":\"hello\"},{\"action\":\"click\",\"selector\":\"button[type='submit']\"}]",
+   "ok": true,
+   "elapsed_s": 8.82,
+   "error": ""
+  }
+ ]
+}

@@ -193,6 +193,7 @@ TOOLS = {
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
     "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
+    "browser_sequence": "浏览器多步操作（type/click/wait/scroll），参数 {url,steps}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
@@ -405,6 +406,10 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "browser_sequence":
+            from dgtf_super_agent.src import web_research as _wr
+            return _wr.browser_sequence(str(args.get("url") or ""),
+                                        args.get("steps") or [])
         if name == "browser_type":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_type(str(args.get("url") or ""),
@@ -525,7 +530,7 @@ READ_ONLY_TOOLS = {
     "daily_brief", "template_index", "release_policy_history",
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
-    "browser_click", "browser_type",
+    "browser_click", "browser_type", "browser_sequence",
 }
 PRIVILEGED_TOOLS = {
     "self_release_request", "self_release_execute", "self_release_rollback",
@@ -722,6 +727,24 @@ def _exec_run_tests(args):
 def _code_fastpath(question):
     q = str(question or "").strip()
     try:
+        m = re.match(r"浏览器多步\s+(https?://\S+)\s+(\[.*\])$", q, re.S)
+        if m:
+            import json as _json_seq
+            try:
+                _steps = _json_seq.loads(m.group(2))
+            except Exception:
+                return None
+            from dgtf_super_agent.src import web_research as _wr
+            r = _wr.browser_sequence(m.group(1), _steps)
+            return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
+                    "answer": ("浏览器多步：" + m.group(1) + "\n"
+                               "done：" + str(r.get("done")) + "\n"
+                               "title：" + str(r.get("title")) + "\n" +
+                               str(r.get("text") or r.get("error") or "")[:3000]),
+                    "steps": [{"tool": "browser_sequence",
+                               "args": {"url": m.group(1), "steps": _steps},
+                               "result": r}],
+                    "step_count": 1}
         m = re.match(r"浏览器填写\s+(https?://\S+)\s+(\S+)\s+内容[:：]\s*(.+)$", q)
         if m:
             from dgtf_super_agent.src import web_research as _wr
