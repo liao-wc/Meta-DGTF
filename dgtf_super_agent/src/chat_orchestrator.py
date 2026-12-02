@@ -317,6 +317,12 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _arv = _autonomy_revoke_task(t)
+    if _arv is not None:
+        return _arv
+    _adb = _autonomy_dashboard_task(t)
+    if _adb is not None:
+        return _adb
     _bct = _browser_crawl_task(t)
     if _bct is not None:
         return _bct
@@ -733,6 +739,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|全网检索|网页检索|web\s*research"
     r"|网页抓取|抓取网页|web\s*fetch"
     r"|浏览器抓取|深度抓取|browser\s*crawl"
+    r"|自主运行面板|自主面板|自主审计|autonomy\s*dashboard"
+    r"|撤销自动签署|撤销自主签署|revoke\s*auto\s*sign"
     r"|前沿|最佳实践|技术选型|开源项目|框架对比|技术趋势"
     r"|技术调研|前沿技术|开源技术|github\s*检索|tech\s*radar"
     r"|生态体检|生态图|生态闭环|生态修复|闭环修复|失败复盘|故障复盘|复盘交付|失败修复|修复失败产品|ecosystem"
@@ -7692,3 +7700,122 @@ def _delivery_ensure_css(proj):
     except Exception:
         pass
     return out
+
+def _autonomy_dashboard_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"自主面板|自主运行面板|自主审计|autonomy\s*dashboard", t, re.I):
+        return None
+    root = _root()
+    pol = _autonomy_policy()
+    decisions = []
+    dp = root / "dgtf_memory" / "autonomy" / "auto_decisions.jsonl"
+    try:
+        decisions = [json.loads(x) for x in dp.read_text(encoding="utf-8").splitlines()[-200:] if x.strip()]
+    except Exception:
+        pass
+    events = {}
+    for d in decisions:
+        k = str(d.get("event") or "?")
+        events[k] = events.get(k, 0) + 1
+    auto_base, auto_signed, revoked = [], [], []
+    gdir = root / "dgtf_memory" / "product_gates"
+    try:
+        for gp in sorted(gdir.glob("*.json")):
+            try:
+                g = json.loads(gp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if g.get("auto_approved"):
+                auto_base.append({"gate": g.get("gate_id"), "product": g.get("product"),
+                                  "status": g.get("status")})
+            if g.get("signed_by") == "sa_autonomy_policy":
+                auto_signed.append({"gate": g.get("gate_id"), "product": g.get("product"),
+                                    "status": g.get("status")})
+            if g.get("status") == "revoked" and g.get("signed_by") == "sa_autonomy_policy":
+                revoked.append({"gate": g.get("gate_id"), "product": g.get("product"),
+                                "reason": g.get("revoked_reason")})
+    except Exception:
+        pass
+    out = {"schema": "dgtf.autonomy.dashboard.v1",
+           "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "policy": pol,
+           "decision_events": events,
+           "auto_baselines": auto_base[-20:],
+           "auto_signed": auto_signed[-20:],
+           "revoked": revoked[-20:],
+           "recent_decisions": decisions[-10:]}
+    ev = root / "docs" / "reports"
+    ev.mkdir(parents=True, exist_ok=True)
+    fp = ev / ("autonomy_dashboard_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
+    fp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    lines = ["自主运行面板",
+             "- mode：" + str(pol.get("mode")),
+             "- auto_baseline：" + str(pol.get("allow_auto_baseline")),
+             "- auto_final_signoff：" + str(pol.get("allow_auto_final_signoff")),
+             "- auto baselines：" + str(len(auto_base)),
+             "- auto signed：" + str(len(auto_signed)),
+             "- revoked：" + str(len(revoked)),
+             "- decision events：" + json.dumps(events, ensure_ascii=False),
+             "证据：" + str(fp.relative_to(root))]
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "autonomy_dashboard", "dashboard": out,
+            "evidence": str(fp.relative_to(root)),
+            "answer": "\n".join(lines)[:4000]}
+
+
+def _autonomy_revoke_task(text):
+    import json
+    import re
+    import time
+    t = str(text or "").strip()
+    if not re.search(r"撤销自动签署|撤销自主签署|revoke\s*auto\s*sign", t, re.I):
+        return None
+    mg = re.search(r"\b([0-9a-f]{16})\b", t)
+    if not mg:
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "gate_id_missing"}
+    gate = mg.group(1)
+    gp = _root() / "dgtf_memory" / "product_gates" / (gate + ".json")
+    if not gp.is_file():
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "gate_not_found", "gate_id": gate}
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    if g.get("status") != "signed" or g.get("signed_by") != "sa_autonomy_policy":
+        return {"ok": False, "backend": "local_autonomy",
+                "error": "not_an_auto_signed_gate", "status": g.get("status"),
+                "signed_by": g.get("signed_by")}
+    g["status"] = "revoked"
+    g["revoked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    g["revoked_reason"] = "explicit_revoke_request"
+    gp.write_text(json.dumps(g, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    proj = _safe_path(str(g.get("artifact") or ""))
+    moved = ""
+    if proj and proj.is_dir():
+        f = proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json"
+        if f.is_file():
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                if d.get("gate_id") == gate:
+                    dst = proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.revoked.json"
+                    dst.write_text(json.dumps({
+                        "schema": "dgtf.product.final_signed.revoked.v1",
+                        "gate_id": gate, "revoked_at": g["revoked_at"],
+                        "reason": "explicit_revoke_request"},
+                        ensure_ascii=False, indent=1) + "\n",
+                        encoding="utf-8")
+                    f.unlink()
+                    moved = str(dst.relative_to(_root()))
+            except Exception:
+                pass
+        _autonomy_audit(proj, "auto_signoff_revoked",
+                        {"gate": gate, "reason": "explicit_revoke_request"})
+    return {"ok": True, "backend": "local_autonomy",
+            "detail": "auto_signoff_revoked", "gate_id": gate,
+            "revoked_file": moved,
+            "answer": ("已撤销自动签署：" + gate +
+                       ("；签署文件移至 " + moved if moved else ""))}

@@ -213,3 +213,34 @@ def test_autonomy_policy_auto_baseline_and_signoff(tmp_path, monkeypatch):
     s = co._product_final_signoff_task("最终确认验收 " + gate, auto=True)
     assert s and s.get("ok") and s.get("signed_by") == "sa_autonomy_policy"
     assert (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").is_file()
+
+def test_autonomy_dashboard_and_revoke(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    (tmp_path / "dgtf_memory" / "autonomy").mkdir(parents=True)
+    (tmp_path / "dgtf_memory" / "autonomy_policy.json").write_text(
+        json.dumps({"mode": "autonomous", "allow_auto_baseline": True,
+                    "allow_auto_final_signoff": True}), encoding="utf-8")
+    (tmp_path / "dgtf_memory" / "autonomy" / "auto_decisions.jsonl").write_text(
+        json.dumps({"event": "auto_final_signoff"}) + "\n", encoding="utf-8")
+    proj = tmp_path / "projects" / "rev-demo"
+    (proj / "docs").mkdir(parents=True)
+    (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").write_text(
+        json.dumps({"gate_id": "abcdef0123456789"}), encoding="utf-8")
+    gdir = tmp_path / "dgtf_memory" / "product_gates"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gate = "abcdef0123456789"
+    (gdir / (gate + ".json")).write_text(json.dumps({
+        "schema": "dgtf.product.final_gate.v1", "gate_id": gate,
+        "product": "rev-demo", "status": "signed",
+        "signed_by": "sa_autonomy_policy", "artifact": "projects/rev-demo"}),
+        encoding="utf-8")
+    d = co.try_local_task("自主运行面板")
+    assert d and d.get("ok")
+    assert d["dashboard"]["decision_events"].get("auto_final_signoff") == 1
+    r = co.try_local_task("撤销自动签署 " + gate)
+    assert r and r.get("ok")
+    g = json.loads((gdir / (gate + ".json")).read_text(encoding="utf-8"))
+    assert g["status"] == "revoked"
+    assert not (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.json").exists()
+    assert (proj / "docs" / "FINAL_ACCEPTANCE_SIGNED.revoked.json").is_file()
