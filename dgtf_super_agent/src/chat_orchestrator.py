@@ -9525,7 +9525,12 @@ def _engineering_task(text, session_id="", test_path=""):
                 "run_tests", {"path": test_path}).get("ok"))
         except Exception:
             after_ok = None
-    ok = bool(r.get("ok")) and (after_ok is None or bool(after_ok))
+    if test_path and after_ok is not None:
+        # target test is the source of truth: passing work must not be
+        # rolled back just because the agent kept running to max_steps.
+        ok = bool(after_ok)
+    else:
+        ok = bool(r.get("ok"))
     rolled = False
     if not ok and _backup and _backup.is_dir():
         try:

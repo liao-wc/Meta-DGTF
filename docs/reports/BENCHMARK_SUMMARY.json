@@ -35,6 +35,17 @@
    ]
   },
   {
+   "name": "multi_file_refactor",
+   "file": "multi_file_refactor_20261203_063747.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "vision_tasks_local",
    "file": "vision_tasks_20261203_061916.json",
    "n": 7,

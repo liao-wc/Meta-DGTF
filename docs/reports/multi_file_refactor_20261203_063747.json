@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:37:47",
+ "repo": "psf/requests v2.32.3",
+ "n": 2,
+ "pass": 2,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 26.8,
+   "answer": "三文件特性已实现，目标测试 test_multifile_new.py 的 3 条断言全部通过（在 10 passed 中）。\n\n改动：\n1. 新建 `src/requests/slug.py`：`slugify(text)` — 转小写、空白转连字符、去首尾连字符。\n2. `src/requests/utils.py` 末尾追加 `build_url_slug(base, text)`，内部调用 `slugify` 拼接。\n3. `src/requests/api.py` 末尾追加 `slug_url(url)`，用 `rpartition('/')` 取最后一段 slug 化后拼回。\n\n注意：在 repo_multifile_new 目录整体跑 pytest 时有 1 个**与本次改动无关**的既有失败——`requests.utils.from_key_val_list` 的 doc"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 22.9,
+   "answer": "重命名已完成，目标测试通过。\n\n改动：\n1. `src/requests/urlutil.py`：`normalize_name` 重命名为 `slug_name`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n\n测试结果：`test_multifile_rename.py` 的 3 条断言全部通过（10 passed）。唯一失败项是 `utils.py` 中既有的 doctest `from_key_val_list`（Python 3.13 下 Ordered"
+  }
+ ]
+}

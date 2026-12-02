@@ -71,6 +71,15 @@ def main():
                                   max(1, d2.get("n") or 1), 1),
                      "ci95": wilson(int(d2.get("pass") or 0),
                                     int(d2.get("n") or 1))})
+    mf = latest("multi_file_refactor_*.json")
+    if mf:
+        d5 = json.loads(mf.read_text(encoding="utf-8"))
+        rows.append({"name": "multi_file_refactor", "file": mf.name,
+                     "n": d5.get("n"), "k": d5.get("pass"),
+                     "pct": round(100 * (d5.get("pass") or 0) /
+                                  max(1, d5.get("n") or 1), 1),
+                     "ci95": wilson(int(d5.get("pass") or 0),
+                                    int(d5.get("n") or 1))})
     vt = latest("vision_tasks_*.json")
     if vt:
         d3 = json.loads(vt.read_text(encoding="utf-8"))
