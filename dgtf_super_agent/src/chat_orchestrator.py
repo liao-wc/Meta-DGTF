@@ -4441,10 +4441,12 @@ def _delivery_kind(stack: str) -> str:
     return "web"
 
 
-def _delivery_scaffold(proj, kind: str):
+def _delivery_scaffold(proj, kind: str, backend: bool = False):
     import json
     if kind == "web":
         if (proj / "package.json").is_file() and (proj / "index.html").is_file():
+            if backend:
+                _delivery_backend_scaffold(proj)
             return
         (proj / "src").mkdir(parents=True, exist_ok=True)
         (proj / "package.json").write_text(json.dumps({
@@ -4525,6 +4527,8 @@ def _delivery_scaffold(proj, kind: str):
                 "export default function App() {\n"
                 "  return <main className=\"container\"><h1>Loading...</h1></main>\n}\n",
                 encoding="utf-8")
+        if backend:
+            _delivery_backend_scaffold(proj)
     else:
         if (proj / "app.py").is_file():
             return
@@ -4536,8 +4540,10 @@ def _delivery_scaffold(proj, kind: str):
             "import app\n\ndef test_main():\n    assert callable(app.main)\n",
             encoding="utf-8")
 
-def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
+def _delivery_llm_files(proj, docs, kind: str, error: str = "",
+                        task: str = "", backend: bool = False):
     import json
+    backend = bool(backend or docs.get("_backend"))
     current = ""
     try:
         if kind == "web":
@@ -4556,6 +4562,9 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "", task: str = ""):
         "必须实现全部核心需求，界面可运行、有错误/空状态处理；"
         "必须同时返回 src/App.test.tsx：用 vitest + @testing-library/react，"
         "覆盖核心业务行为（至少一个真实交互/数据逻辑测试）。\n"
+        + ("后端已存在：Python stdlib API /api/items（GET/POST/PATCH/DELETE，SQLite）。"
+           "前端必须用相对路径 fetch /api/items 实现核心业务，不要新建后端。\n"
+           if backend else "")
         + ("上次构建/测试错误：\n" + str(error)[:2500] + "\n" if error else "")
         + ("\n当前任务：" + str(task)[:500] + "\n" if task else "")
         + "\n产品需求文档：\n" + docs.get("spec", "")[:5000]
@@ -4645,7 +4654,7 @@ def _delivery_apply(proj, files, backup_dir):
     return applied
 
 
-def _delivery_quality(proj, kind, build, e2e):
+def _delivery_quality(proj, kind, build, e2e, backend_test=None):
     import json
     checks = []
     checks.append({"name": "build", "ok": bool(build and build.get("ok"))})
@@ -4698,6 +4707,10 @@ def _delivery_quality(proj, kind, build, e2e):
         checks.append({"name": "pytest", "ok": bool(build and build.get("ok"))})
         checks.append({"name": "coverage", "ok": True,
                        "detail": "pytest gate; coverage provider optional"})
+    if backend_test is not None:
+        checks.append({"name": "backend_test",
+                       "ok": bool(backend_test.get("ok")),
+                       "detail": str(backend_test.get("answer") or "")[-600:]})
     return checks
 
 
@@ -4725,13 +4738,19 @@ def _autonomous_delivery_task(text: str):
     except Exception:
         pass
     kind = _delivery_kind(stack)
+    _alltext = (stack + "\n" + docs.get("spec", "")).lower()
+    need_backend = kind == "web" and any(
+        k in _alltext for k in ("后端", "backend", "rest api",
+                                "api 服务", "fullstack", "全栈"))
+    docs["_backend"] = need_backend
     ts = time.strftime("%Y%m%d_%H%M%S")
     backup = _root() / "dgtf_memory" / "delivery_backups" / (proj.name + "_" + ts)
     backup.mkdir(parents=True, exist_ok=True)
     stages = []
     applied_all = []
-    _delivery_scaffold(proj, kind)
-    stages.append({"stage": "scaffold", "ok": True, "kind": kind})
+    _delivery_scaffold(proj, kind, backend=need_backend)
+    stages.append({"stage": "scaffold", "ok": True,
+                   "kind": kind + ("+backend" if need_backend else "")})
     tasks = []
     try:
         tasks = [t for t in (json.loads((proj / "docs" / "TASKS.json").read_text(
@@ -4774,6 +4793,13 @@ def _autonomous_delivery_task(text: str):
     build = None
     e2e = None
     repair_rounds = 0
+
+    def _run_e2e():
+        if need_backend:
+            return _fullstack_e2e_task(proj)
+        return _frontend_e2e_task(
+            '对 ' + rel + '/dist 做浏览器 E2E')
+
     if kind == "web":
         inst = _safe_engineering_task('在 ' + rel + ' 目录运行 "pnpm install"')
         stages.append({"stage": "install", "ok": bool(inst and inst.get("ok")),
@@ -4798,7 +4824,7 @@ def _autonomous_delivery_task(text: str):
                 repair_rounds += 1
         if build and build.get("ok"):
             for e_attempt in range(3):
-                e2e = _frontend_e2e_task('对 ' + rel + '/dist 做浏览器 E2E')
+                e2e = _run_e2e()
                 if e2e and e2e.get("ok"):
                     break
                 if e_attempt >= 2:
@@ -4837,7 +4863,19 @@ def _autonomous_delivery_task(text: str):
                  "answer": ((cp.stdout or "") + (cp.stderr or ""))[-2000:]}
         stages.append({"stage": "pytest", "ok": build["ok"],
                        "detail": build["answer"][-800:]})
-    quality = _delivery_quality(proj, kind, build, e2e)
+    backend_test = None
+    if need_backend:
+        import subprocess as _sp
+        import sys as _sys
+        _bcp = _sp.run([_sys.executable, "-m", "pytest", "-q",
+                        "tests/test_api.py"], cwd=str(proj),
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=120)
+        backend_test = {"ok": _bcp.returncode == 0,
+                        "answer": ((_bcp.stdout or "") + (_bcp.stderr or ""))[-1200:]}
+        stages.append({"stage": "backend_test", "ok": backend_test["ok"],
+                       "detail": backend_test["answer"][-600:]})
+    quality = _delivery_quality(proj, kind, build, e2e, backend_test)
     q_ok = all(x.get("ok") for x in quality)
     for q_attempt in range(3):
         if q_ok or q_attempt >= 2 or kind != "web":
@@ -4865,8 +4903,8 @@ def _autonomous_delivery_task(text: str):
                        "detail": str((build or {}).get("answer") or "")[-800:]})
         if not (build and build.get("ok")):
             break
-        e2e = _frontend_e2e_task('对 ' + rel + '/dist 做浏览器 E2E')
-        quality = _delivery_quality(proj, kind, build, e2e)
+        e2e = _run_e2e()
+        quality = _delivery_quality(proj, kind, build, e2e, backend_test)
         q_ok = all(x.get("ok") for x in quality)
     stages.append({"stage": "quality", "ok": q_ok, "checks": quality})
     # auto acceptance + final gate
@@ -4890,6 +4928,14 @@ def _autonomous_delivery_task(text: str):
     try:
         if kind == "web" and (proj / "dist").is_dir():
             shutil.copytree(proj / "dist", pkg / "dist", dirs_exist_ok=True)
+            if need_backend:
+                for _f in ("server.py", "requirements.txt"):
+                    if (proj / _f).is_file():
+                        shutil.copyfile(proj / _f, pkg / _f)
+                if (proj / "tests" / "test_api.py").is_file():
+                    (pkg / "backend_tests").mkdir(exist_ok=True)
+                    shutil.copyfile(proj / "tests" / "test_api.py",
+                                    pkg / "backend_tests" / "test_api.py")
         elif kind == "python":
             for f in ("app.py", "tests"):
                 s = proj / f
@@ -4905,22 +4951,30 @@ def _autonomous_delivery_task(text: str):
                 shutil.copytree(s, pkg / f, dirs_exist_ok=True)
         (pkg / "DELIVERY.md").write_text(
             "# 交付包 " + proj.name + "\n\n- 生成：" + ts +
-            "\n- 类型：" + kind + "\n- 构建：" + ("PASS" if build and build.get("ok") else "FAIL") +
+            "\n- 类型：" + kind + ("+backend" if need_backend else "") +
+            "\n- 构建：" + ("PASS" if build and build.get("ok") else "FAIL") +
             "\n- E2E：" + ("PASS" if e2e and e2e.get("ok") else "FAIL") +
+            "\n- 后端测试：" + ("PASS" if backend_test and backend_test.get("ok") else "N/A") +
             "\n- 质量门：" + str(q_ok) +
             "\n- 最终签署门：" + (final_gate or "未生成") +
             "\n", encoding="utf-8")
-        (pkg / "RUNBOOK.md").write_text(
-            "# 运行手册\n\n## Web\n\n- 静态：python -m http.server 8000 -d dist\n"
-            "- 构建：pnpm install && pnpm run build\n\n"
-            "## 回滚\n\n- 删除交付目录；恢复上一版本 dist。\n",
-            encoding="utf-8")
+        _runbook = ("# 运行手册\n\n## Web\n\n"
+                    "- 静态：python -m http.server 8000 -d dist\n"
+                    "- 构建：pnpm install && pnpm run build\n")
+        if need_backend:
+            _runbook += ("\n## 全栈（API + SQLite + 静态前端）\n\n"
+                         "- 启动：python server.py --port 8000 --db app.db\n"
+                         "- 访问：http://127.0.0.1:8000/\n"
+                         "- 测试：python -m pytest tests/test_api.py -q\n")
+        _runbook += "\n## 回滚\n\n- 删除交付目录；恢复上一版本 dist。\n"
+        (pkg / "RUNBOOK.md").write_text(_runbook, encoding="utf-8")
         (pkg / "ROLLBACK.md").write_text(
             "# 回滚\n\n- 代码备份：" + str(backup.relative_to(_root())) +
             "\n- 恢复文件后重新构建；\n- 产物：dist/。\n", encoding="utf-8")
         (pkg / "manifest.json").write_text(json.dumps({
             "schema": "dgtf.delivery.v1", "product": proj.name,
-            "kind": kind, "created_at": ts, "stages": stages,
+            "kind": kind, "backend": bool(need_backend),
+            "created_at": ts, "stages": stages,
             "final_gate": final_gate,
             "package": str(pkg.relative_to(_root()))},
             ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -4973,3 +5027,203 @@ def _autonomous_delivery_task(text: str):
             "path": rel, "final_gate": final_gate,
             "package": str(pkg.relative_to(_root())), "stages": stages,
             "answer": "\n".join(lines)[:5000]}
+
+def _delivery_backend_scaffold(proj):
+    import json
+    if (proj / "server.py").is_file():
+        return
+    (proj / "tests").mkdir(parents=True, exist_ok=True)
+    (proj / "server.py").write_text(
+        "import argparse\nimport json\nimport mimetypes\nimport sqlite3\n"
+        "from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler\n"
+        "from pathlib import Path\n\n"
+        "DB_PATH = 'app.db'\nSTATIC_DIR = 'dist'\n\n"
+        "def _conn():\n    c = sqlite3.connect(DB_PATH)\n    c.row_factory = sqlite3.Row\n    return c\n\n"
+        "def init_db():\n    with _conn() as c:\n"
+        "        c.execute('CREATE TABLE IF NOT EXISTS items ('\n"
+        "                  'id INTEGER PRIMARY KEY AUTOINCREMENT,'\n"
+        "                  'title TEXT NOT NULL, done INTEGER DEFAULT 0)')\n\n"
+        "class Handler(BaseHTTPRequestHandler):\n"
+        "    def _json(self, code, obj):\n"
+        "        raw = json.dumps(obj, ensure_ascii=False).encode('utf-8')\n"
+        "        self.send_response(code)\n"
+        "        self.send_header('Content-Type', 'application/json; charset=utf-8')\n"
+        "        self.send_header('Content-Length', str(len(raw)))\n        self.end_headers()\n        self.wfile.write(raw)\n\n"
+        "    def _body(self):\n        n = int(self.headers.get('Content-Length') or 0)\n"
+        "        try:\n            return json.loads(self.rfile.read(n).decode('utf-8') or '{}')\n"
+        "        except Exception:\n            return {}\n\n"
+        "    def do_GET(self):\n"
+        "        if self.path.split('?')[0] == '/api/items':\n"
+        "            with _conn() as c:\n"
+        "                rows = [dict(x) for x in c.execute('SELECT id,title,done FROM items ORDER BY id DESC')]\n"
+        "            return self._json(200, {'items': rows})\n"
+        "        p = self.path.split('?')[0].lstrip('/') or 'index.html'\n"
+        "        fp = Path(STATIC_DIR) / p\n"
+        "        if not fp.is_file():\n"
+        "            if '.' in p.rsplit('/', 1)[-1]:\n"
+        "                return self._json(404, {'error': 'not found'})\n"
+        "            fp = Path(STATIC_DIR) / 'index.html'\n"
+        "        if fp.is_file():\n"
+        "            raw = fp.read_bytes()\n            self.send_response(200)\n"
+        "            ctype = mimetypes.guess_type(str(fp))[0] or 'application/octet-stream'\n"
+        "            self.send_header('Content-Type', ctype)\n"
+        "            self.send_header('Content-Length', str(len(raw)))\n            self.end_headers()\n"
+        "            self.wfile.write(raw)\n        else:\n            self._json(404, {'error': 'not found'})\n\n"
+        "    def do_POST(self):\n"
+        "        if self.path.split('?')[0] != '/api/items':\n            return self._json(404, {'error': 'not found'})\n"
+        "        b = self._body(); title = str(b.get('title') or '').strip()\n"
+        "        if not title:\n            return self._json(400, {'error': 'title required'})\n"
+        "        with _conn() as c:\n            cur = c.execute('INSERT INTO items(title) VALUES(?)', (title,))\n"
+        "            iid = cur.lastrowid\n"
+        "        return self._json(201, {'id': iid, 'title': title, 'done': 0})\n\n"
+        "    def do_PATCH(self):\n"
+        "        parts = self.path.split('?')[0].split('/')\n"
+        "        if len(parts) != 4 or parts[2] != 'items':\n            return self._json(404, {'error': 'not found'})\n"
+        "        try:\n            iid = int(parts[3])\n        except Exception:\n            return self._json(400, {'error': 'bad id'})\n"
+        "        done = 1 if self._body().get('done') else 0\n"
+        "        with _conn() as c:\n            c.execute('UPDATE items SET done=? WHERE id=?', (done, iid))\n"
+        "        return self._json(200, {'id': iid, 'done': done})\n\n"
+        "    def do_DELETE(self):\n"
+        "        parts = self.path.split('?')[0].split('/')\n"
+        "        if len(parts) != 4 or parts[2] != 'items':\n            return self._json(404, {'error': 'not found'})\n"
+        "        try:\n            iid = int(parts[3])\n        except Exception:\n            return self._json(400, {'error': 'bad id'})\n"
+        "        with _conn() as c:\n            c.execute('DELETE FROM items WHERE id=?', (iid,))\n"
+        "        return self._json(200, {'deleted': iid})\n\n"
+        "    def log_message(self, *a):\n        pass\n\n"
+        "def make_server(host='127.0.0.1', port=0, db_path='app.db', static_dir='dist'):\n"
+        "    global DB_PATH, STATIC_DIR\n    DB_PATH = db_path; STATIC_DIR = static_dir\n"
+        "    init_db()\n    return ThreadingHTTPServer((host, int(port)), Handler)\n\n"
+        "if __name__ == '__main__':\n"
+        "    ap = argparse.ArgumentParser()\n    ap.add_argument('--port', type=int, default=8000)\n"
+        "    ap.add_argument('--db', default='app.db')\n    ap.add_argument('--static', default='dist')\n"
+        "    a = ap.parse_args()\n"
+        "    srv = make_server(port=a.port, db_path=a.db, static_dir=a.static)\n"
+        "    print('serving on', srv.server_address, flush=True)\n    srv.serve_forever()\n", encoding="utf-8")
+    (proj / "tests" / "test_api.py").write_text(
+        "import json\nimport threading\nimport urllib.request\nimport server\n\n"
+        "def test_api_crud(tmp_path, monkeypatch):\n"
+        "    monkeypatch.chdir(tmp_path)\n"
+        "    srv = server.make_server(port=0, db_path=str(tmp_path/'t.db'), static_dir=str(tmp_path))\n"
+        "    threading.Thread(target=srv.serve_forever, daemon=True).start()\n"
+        "    base = 'http://127.0.0.1:%d' % srv.server_address[1]\n"
+        "    try:\n"
+        "        def req(path, method='GET', body=None):\n"
+        "            data = json.dumps(body or {}).encode() if body is not None else None\n"
+        "            q = urllib.request.Request(base+path, data=data, method=method, headers={'Content-Type':'application/json'})\n"
+        "            with urllib.request.urlopen(q, timeout=5) as r:\n                return r.status, json.loads(r.read().decode())\n"
+        "        st, d = req('/api/items', 'POST', {'title': 'first'})\n"
+        "        assert st == 201 and d['title'] == 'first'\n"
+        "        st, d = req('/api/items'); assert st == 200 and len(d['items']) == 1\n"
+        "        iid = d['items'][0]['id']\n"
+        "        st, _ = req('/api/items/%d' % iid, 'PATCH', {'done': True}); assert st == 200\n"
+        "        st, _ = req('/api/items/%d' % iid, 'DELETE'); assert st == 200\n"
+        "        st, d = req('/api/items'); assert d['items'] == []\n"
+        "    finally:\n        srv.shutdown(); srv.server_close()\n", encoding="utf-8")
+    (proj / "requirements.txt").write_text("# stdlib only\n", encoding="utf-8")
+
+def _fullstack_e2e_task(proj):
+    import subprocess
+    import sys
+    import time
+    import urllib.request
+    from pathlib import Path
+    rel = str(proj.relative_to(_root()))
+    port = _port_free()
+    db = proj / "e2e.db"
+    log = _root() / "dgtf_memory" / ("fullstack_e2e_%s.log" % proj.name)
+    proc = None
+    drv = None
+    checks = []
+    shot = ""
+    try:
+        fh = open(log, "a", encoding="utf-8", errors="replace")
+        proc = subprocess.Popen(
+            [sys.executable, "server.py", "--port", str(port), "--db", str(db)],
+            cwd=str(proj), stdout=fh, stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL)
+        base = "http://127.0.0.1:%d" % port
+        ok = False
+        for _ in range(40):
+            try:
+                op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                with op.open(base + "/api/items", timeout=1) as r:
+                    ok = r.status == 200
+                    break
+            except Exception:
+                time.sleep(0.25)
+        checks.append({"name": "backend_up", "ok": ok, "detail": base})
+        if not ok:
+            return {"ok": False, "backend": "local_delivery",
+                    "error": "backend_not_ready", "log": str(log)}
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,900")
+        try:
+            o.set_capability("goog:loggingPrefs", {"browser": "ALL"})
+        except Exception:
+            pass
+        drv = webdriver.Edge(options=o)
+        t0 = time.time()
+        drv.get(base + "/")
+        load_ms = round((time.time() - t0) * 1000)
+        checks.append({"name": "load_budget", "ok": load_ms < 5000,
+                       "detail": load_ms})
+        time.sleep(0.8)
+        checks.append({"name": "title", "ok": bool(str(drv.title or "").strip()),
+                       "detail": str(drv.title or "")[:120]})
+        body = str(drv.execute_script(
+            "return document.body ? document.body.innerText : ''"))
+        checks.append({"name": "body", "ok": len(body.strip()) > 0,
+                       "detail": body[:200]})
+        try:
+            logs = drv.get_log("browser") or []
+        except Exception:
+            logs = []
+        severe = [x for x in logs if str(x.get("level")) == "SEVERE"
+                  and "favicon.ico" not in str(x.get("message") or "")]
+        checks.append({"name": "console_no_severe", "ok": not severe,
+                       "detail": str(severe[:3])[:300]})
+        try:
+            ev = _root() / "docs" / "reports"
+            ev.mkdir(parents=True, exist_ok=True)
+            sp = ev / ("fullstack_e2e_%s_%s.png" % (
+                proj.name[:30], time.strftime("%Y%m%d_%H%M%S")))
+            drv.save_screenshot(str(sp))
+            shot = str(sp.relative_to(_root()))
+        except Exception:
+            pass
+    except Exception as exc:
+        checks.append({"name": "browser", "ok": False,
+                       "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])})
+    finally:
+        try:
+            if drv is not None:
+                drv.quit()
+        except Exception:
+            pass
+        try:
+            if proc is not None:
+                proc.terminate()
+                proc.wait(timeout=5)
+        except Exception:
+            pass
+        try:
+            if db.is_file():
+                db.unlink()
+        except Exception:
+            pass
+    ok = all(c.get("ok") for c in checks)
+    lines = ["全栈 E2E " + rel + "：" + ("PASS" if ok else "FAIL")]
+    for c in checks:
+        lines.append("  " + ("PASS" if c.get("ok") else "FAIL") + " " +
+                     str(c.get("name")) + " " + str(c.get("detail") or ""))
+    if shot:
+        lines.append("截图：" + shot)
+    return {"ok": ok, "backend": "local_delivery", "detail": "fullstack_e2e",
+            "checks": checks, "screenshot": shot,
+            "load_ms": load_ms if "load_ms" in locals() else None,
+            "answer": "\n".join(lines)[:3000]}
