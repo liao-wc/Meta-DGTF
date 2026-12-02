@@ -2,18 +2,18 @@
 
 ## 当前能力
 
-- P4：本地 GPU Qwen2.5-VL；视觉任务 4/5
+- P4：本地 GPU Qwen2.5-VL；视觉任务 5/5（受控图）
 - P3：UIA 桌面闭环
 - 工具 44
 - 浏览器 9/9、重构 10/10、requests 4/4
 - 内部 54 任务：98.1%
 - 官方口径 n=370：49.5%
-- SimpleQA 全量阶段 52/4332（42.3%，估算全量 ¥9.96）
-- App 2.16.472，health=[]，pending=0，余额 ¥13.91
+- SimpleQA 全量阶段 52/4332
+- App 2.16.473，health=[]，pending=0，余额 ¥13.71
 
 ## 下一步
 
-- P4：改进 grounding（Cancel bbox 过大）
+- P4：crop/zoom 提升 grounding 精度与速度
 - P1：按预算继续全量
-- P3：更多 UIA
+- P3：更多 UIA 应用
 - P5：审计面板

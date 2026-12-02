@@ -112,7 +112,7 @@ def provider_status():
             "has_key": bool(key)}
 
 
-def _post_vision(path, prompt):
+def _post_vision(path, prompt, min_tokens=0):
     st = provider_status()
     if not st["configured"]:
         return {"ok": False, "error": "no_vision_provider",
@@ -139,6 +139,8 @@ def _post_vision(path, prompt):
                "--mmproj", str(LLAMA_MMPROJ),
                "--image", str(path), "-p", str(prompt or "描述图片"),
                "-n", "256", "--temp", "0", "-ngl", "99"]
+        if min_tokens:
+            cmd += ["--image-min-tokens", str(int(min_tokens))]
         env = dict(os.environ)
         if CUDA_RUNTIME.is_dir():
             env["PATH"] = str(CUDA_RUNTIME) + ";" + env.get("PATH", "")
@@ -259,8 +261,9 @@ def ground_image(path, target):
     if st["configured"] and st.get("provider") in (
             "qwen", "openai", "config", "llama_mtmd"):
         r = _post_vision(
-            path, "Locate the UI element containing text '%s'. Reply only "
-                  "JSON {\"bbox\":[x,y,w,h]} in image pixels." % target)
+            path, "Locate the button/element labeled '%s'. Output only JSON: "
+                  "{\"bbox_2d\":[x1,y1,x2,y2],\"label\":\"%s\"} in image "
+                  "pixels." % (target, target), min_tokens=1024)
         if r.get("ok"):
             parsed = _parse_bbox(r.get("text"))
             out = {"ok": True, "provider": "vlm", "raw": r.get("text")}
