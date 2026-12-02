@@ -417,6 +417,86 @@ def research(question, max_pages=2):
 
 
 
+
+
+def browser_ocr_click(url, target, max_chars=3000):
+    u = str(url or "").strip()
+    tgt = str(target or "").strip()
+    if not u.startswith(("http://", "https://")) or not tgt:
+        return {"ok": False, "error": "url_or_target_invalid"}
+    import tempfile
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        o = Options()
+        o.add_argument("--headless=new")
+        o.add_argument("--disable-gpu")
+        o.add_argument("--no-sandbox")
+        o.add_argument("--window-size=1280,1000")
+        drv = webdriver.Edge(options=o)
+        try:
+            drv.get(u)
+            time.sleep(1.0)
+            fd, png = tempfile.mkstemp(suffix=".png")
+            try:
+                import os
+                os.close(fd)
+                drv.save_screenshot(png)
+                from PIL import Image
+                import winocr
+                img = Image.open(png)
+                r = winocr.recognize_pil_sync(img, "zh-Hans-CN")
+                words = []
+                for ln in (r.get("lines") or []):
+                    for wd in (ln.get("words") or []):
+                        words.append({"text": str(wd.get("text") or ""),
+                                      "rect": wd.get("bounding_rect") or {}})
+                low = tgt.lower()
+                hit = None
+                for wd in words:
+                    if low in str(wd["text"]).lower():
+                        hit = wd
+                        break
+                if hit is None:
+                    return {"ok": False, "error": "target_text_not_found",
+                            "url": u, "target": tgt,
+                            "words": [w["text"] for w in words][:40]}
+                rect = hit["rect"]
+                dpr = float(drv.execute_script(
+                    "return window.devicePixelRatio || 1") or 1)
+                iw, ih = drv.execute_script(
+                    "return [window.innerWidth, window.innerHeight]")
+                sx = max(1.0, img.width / max(1.0, float(iw)))
+                sy = max(1.0, img.height / max(1.0, float(ih)))
+                cx = (float(rect.get("x") or 0) +
+                      float(rect.get("width") or 0) / 2) / sx
+                cy = (float(rect.get("y") or 0) +
+                      float(rect.get("height") or 0) / 2) / sy
+                drv.execute_script(
+                    "var el=document.elementFromPoint(arguments[0],arguments[1]);"
+                    "if(el){el.click();}", cx, cy)
+                time.sleep(1.2)
+                txt = str(drv.execute_script(
+                    "return document.body ? document.body.innerText : ''"))
+                return {"ok": True, "url": drv.current_url,
+                        "title": str(drv.title or ""),
+                        "clicked": hit["text"],
+                        "coords": [round(cx, 1), round(cy, 1)],
+                        "text": txt[:max_chars],
+                        "engine": "selenium_ocr_click"}
+            finally:
+                try:
+                    import os
+                    os.unlink(png)
+                except Exception:
+                    pass
+        finally:
+            drv.quit()
+    except Exception as exc:
+        return {"ok": False, "url": u,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def browser_screenshot_ocr(url, max_chars=4000):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):

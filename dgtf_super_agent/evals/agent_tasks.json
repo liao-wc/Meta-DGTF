@@ -409,6 +409,14 @@
    "expect": {
     "contains": "Submit"
    }
+  },
+  {
+   "id": "browser-57",
+   "category": "browser",
+   "prompt": "OCR点击 https://www.selenium.dev/selenium/web/web-form.html Submit",
+   "expect": {
+    "contains": "Form submitted"
+   }
   }
  ]
 }
