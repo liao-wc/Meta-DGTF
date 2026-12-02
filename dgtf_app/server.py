@@ -23848,6 +23848,26 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
 
+        if p == "/api/app/hot_reload":
+            # 热加载 SA 模块，避免每次代码更新都重启 App PID。
+            try:
+                import importlib
+                _mods = []
+                for _mn in ("dgtf_super_agent.src.chat_orchestrator",
+                            "dgtf_super_agent.src.ecosystem"):
+                    try:
+                        _m = importlib.import_module(_mn)
+                        importlib.reload(_m)
+                        _mods.append(_mn)
+                    except Exception as _me:
+                        _mods.append(_mn + ":ERR:" + type(_me).__name__)
+                return self._json({"ok": all(":ERR:" not in x for x in _mods),
+                                   "reloaded": _mods})
+            except Exception as _hex:
+                return self._json({"ok": False,
+                                   "error": type(_hex).__name__ + ": " +
+                                            str(_hex)[:200]}, 500)
+
         if p == "/api/dsh/health":
             # DSH 可用性快照。deep=0（默认）永不阻塞：缓存过期就起后台线程刷新，
             # 本次先返回旧值；deep=1 才同步真探（前端「重新发现」按钮用）。
