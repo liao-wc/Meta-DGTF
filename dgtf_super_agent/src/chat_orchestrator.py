@@ -4914,26 +4914,66 @@ def _autonomous_delivery_task(text: str):
         "\n".join(_exec) + "\n", encoding="utf-8")
     applied_total = []
     sources = []
-    for _tk in [t for w in _waves for t in w][:4]:
-        _tid = str(_tk.get("id") or "?")
-        _st = _state["tasks"].get(_tid) or {}
-        _st["attempts"] = int(_st.get("attempts") or 0) + 1
-        _st["status"] = "in_progress"
-        _st.setdefault("rounds", []).append({"round": 1,
-                                             "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
-        _save_state("executing:" + _tid)
-        _task_title = str(_tk.get("title") or _tk.get("id") or "实现任务")
-        generated = _delivery_llm_files(proj, docs, kind, task=_task_title)
-        applied = _delivery_apply(proj, generated.get("files") or [], backup)
-        applied_all.extend(applied)
-        applied_total.extend(applied)
-        sources.append(generated.get("source"))
-        _st["files"] = applied
-        _st["status"] = "generated"
-        _save_state("generated:" + _tid)
-        stages.append({"stage": "task_" + _tid,
-                       "ok": bool(applied), "title": _task_title,
-                       "source": generated.get("source"), "files": applied})
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    _done_tasks = 0
+    for _wi, _wtasks in enumerate(_waves, 1):
+        _selected = []
+        for _tk in _wtasks:
+            if _done_tasks >= 4:
+                break
+            _selected.append(_tk)
+            _done_tasks += 1
+        if not _selected:
+            continue
+        for _group in _task_conflict_groups(_selected):
+            _gens = {}
+            if len(_group) > 1:
+                _titles = {str(t.get("id") or "?"):
+                           str(t.get("title") or t.get("id") or "实现任务")
+                           for t in _group}
+                with ThreadPoolExecutor(max_workers=min(4, len(_group))) as _ex:
+                    _futs = {_ex.submit(_delivery_llm_files, proj, docs, kind,
+                                        "", _titles[str(t.get("id") or "?")]):
+                             str(t.get("id") or "?") for t in _group}
+                    for _f in as_completed(_futs):
+                        _tid = _futs[_f]
+                        try:
+                            _gens[_tid] = _f.result()
+                        except Exception:
+                            _gens[_tid] = None
+                stages.append({"stage": "parallel_wave_%d" % _wi,
+                               "ok": all(v is not None for v in _gens.values()),
+                               "ids": [str(t.get("id") or "?") for t in _group],
+                               "count": len(_group)})
+            for _tk in _group:
+                _tid = str(_tk.get("id") or "?")
+                _st = _state["tasks"].get(_tid) or {}
+                _st["attempts"] = int(_st.get("attempts") or 0) + 1
+                _st["status"] = "in_progress"
+                _st.setdefault("rounds", []).append({"round": 1,
+                                                     "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+                _save_state("executing:" + _tid)
+                _task_title = str(_tk.get("title") or _tk.get("id") or "实现任务")
+                generated = _gens.get(_tid) if len(_group) > 1 else \
+                    _delivery_llm_files(proj, docs, kind, task=_task_title)
+                if generated is None:
+                    _st["status"] = "failed"
+                    _save_state("failed:" + _tid)
+                    stages.append({"stage": "task_" + _tid, "ok": False,
+                                   "title": _task_title, "error": "parallel_gen_failed"})
+                    continue
+                applied = _delivery_apply(proj, generated.get("files") or [], backup)
+                applied_all.extend(applied)
+                applied_total.extend(applied)
+                sources.append(generated.get("source"))
+                _st["files"] = applied
+                _st["parallel"] = len(_group) > 1
+                _st["status"] = "generated"
+                _save_state("generated:" + _tid)
+                stages.append({"stage": "task_" + _tid,
+                               "ok": bool(applied), "title": _task_title,
+                               "source": generated.get("source"), "files": applied,
+                               "parallel": len(_group) > 1})
     if kind == "web" and not (proj / "src" / "App.test.tsx").is_file():
         _fb_test = (
             "import { render, screen } from '@testing-library/react'\n"
@@ -5782,3 +5822,40 @@ def _local_deploy_verify(dst):
         except Exception:
             pass
     return {"ok": all(c.get("ok") for c in checks), "checks": checks}
+
+def _task_scope_paths(task):
+    raw = task.get("files") or task.get("scope") or task.get("target") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    paths = []
+    for x in raw:
+        p = str(x or "").strip().replace("\\", "/")
+        if p:
+            paths.append(p)
+    if not paths:
+        paths = ["src/App.tsx"]
+    return paths
+
+
+def _scope_disjoint(a, b):
+    for x in a:
+        for y in b:
+            xp = x.rstrip("/")
+            yp = y.rstrip("/")
+            if xp == yp or xp.startswith(yp + "/") or yp.startswith(xp + "/"):
+                return False
+    return True
+
+
+def _task_conflict_groups(tasks):
+    groups = []
+    for tk in tasks:
+        sc = _task_scope_paths(tk)
+        for g in groups:
+            if all(_scope_disjoint(sc, _task_scope_paths(other))
+                   for other in g):
+                g.append(tk)
+                break
+        else:
+            groups.append([tk])
+    return groups

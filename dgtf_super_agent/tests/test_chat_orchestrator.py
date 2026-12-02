@@ -1081,3 +1081,54 @@ def test_task_waves_topological():
     ]
     waves = co._task_waves(tasks)
     assert [[t["id"] for t in w] for w in waves] == [["T1"], ["T2"], ["T3"]]
+
+def test_task_conflict_groups_parallel_scopes():
+    tasks = [
+        {"id": "T1", "target": "src/A.tsx"},
+        {"id": "T2", "target": "src/B.tsx"},
+        {"id": "T3", "target": "src/A.tsx"},
+    ]
+    groups = co._task_conflict_groups(tasks)
+    assert [[t["id"] for t in g] for g in groups] == [["T1", "T2"], ["T3"]]
+
+
+def test_autonomous_delivery_parallel_wave(tmp_path, monkeypatch):
+    import shutil, threading, time, json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    monkeypatch.setattr(co, "_product_llm_draft",
+                        lambda idea: co._fallback_product_draft(idea))
+    lock = threading.Lock()
+    active = {"n": 0, "max": 0}
+    def gen(proj, docs, kind, error="", task=""):
+        with lock:
+            active["n"] += 1
+            active["max"] = max(active["max"], active["n"])
+        time.sleep(0.25)
+        with lock:
+            active["n"] -= 1
+        return {"files": [{"path": "src/App.tsx",
+                           "content": "export default function App(){"
+                                      "return <main><h1>" + proj.name +
+                                      "</h1></main>}"}],
+                "notes": [], "source": "fixture"}
+    monkeypatch.setattr(co, "_delivery_llm_files", gen)
+    monkeypatch.setattr(co, "_delivery_quality",
+                        lambda proj, kind, build, e2e, backend_test=None: [
+                            {"name": "ok", "ok": True}])
+    shutil.rmtree(tmp_path / "projects" / "deliver-par", ignore_errors=True)
+    a = co.try_local_task("自主立项：做一个简单网页，产品名：deliver-par")
+    assert a and a.get("ok")
+    assert co.try_local_task("确认产品基线 " + a["gate_id"]).get("ok")
+    p = tmp_path / "projects" / "deliver-par"
+    td = json.loads((p / "docs" / "TASKS.json").read_text(encoding="utf-8"))
+    td["tasks"] = [
+        {"id": "T1", "title": "A", "status": "pending", "target": "src/A.tsx"},
+        {"id": "T2", "title": "B", "status": "pending", "target": "src/B.tsx"},
+    ]
+    (p / "docs" / "TASKS.json").write_text(
+        json.dumps(td, ensure_ascii=False), encoding="utf-8")
+    d = co.try_local_task("自主交付 projects/deliver-par")
+    assert d and d.get("ok"), d
+    assert active["max"] >= 2
+    assert any(s.get("stage", "").startswith("parallel_wave")
+               for s in d.get("stages") or [])
