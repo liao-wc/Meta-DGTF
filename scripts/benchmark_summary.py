@@ -71,6 +71,15 @@ def main():
                                   max(1, d2.get("n") or 1), 1),
                      "ci95": wilson(int(d2.get("pass") or 0),
                                     int(d2.get("n") or 1))})
+    bt = latest("browser_task_*.json")
+    if bt:
+        d7 = json.loads(bt.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_task_local", "file": bt.name,
+                     "n": d7.get("n"), "k": d7.get("pass"),
+                     "pct": round(100 * (d7.get("pass") or 0) /
+                                  max(1, d7.get("n") or 1), 1),
+                     "ci95": wilson(int(d7.get("pass") or 0),
+                                    int(d7.get("n") or 1))})
     sr = latest("second_repo_refactor_*.json")
     if sr:
         d6 = json.loads(sr.read_text(encoding="utf-8"))

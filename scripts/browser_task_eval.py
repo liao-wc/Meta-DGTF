@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+"""OSWorld-like local browser form task using existing browser_sequence."""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE_DIR = ROOT / "dgtf_memory" / "evals" / "web_task"
+PORT = 8899
+
+
+def main():
+    sys.path.insert(0, str(ROOT))
+    from dgtf_super_agent.src import web_research as wr
+    srv = subprocess.Popen([sys.executable, "-m", "http.server",
+                            str(PORT), "--bind", "127.0.0.1"],
+                           cwd=str(PAGE_DIR),
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+    t0 = time.time()
+    try:
+        time.sleep(1.2)
+        url = "http://127.0.0.1:%d/index.html" % PORT
+        r = wr.browser_sequence(url, [
+            {"action": "type", "selector": "#name", "text": "SA_AGENT"},
+            {"action": "type", "selector": "#email", "text": "sa@example.com"},
+            {"action": "click", "selector": "#submit"},
+            {"action": "wait", "seconds": 1.0},
+        ], max_chars=4000)
+        text = str(r.get("text") or "")
+        ok = bool(r.get("ok")) and ("SUBMITTED:SA_AGENT:sa@example.com:engineer"
+                                    in text)
+        row = {"task": "form_fill_submit", "ok": ok,
+               "elapsed_s": round(time.time() - t0, 1),
+               "done": r.get("done"), "title": r.get("title"),
+               "text": text[:800], "error": r.get("error")}
+    finally:
+        try:
+            srv.terminate()
+        except Exception:
+            pass
+    out = {"schema": "dgtf.browser_task.v1",
+           "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "n": 1, "pass": 1 if row["ok"] else 0, "rows": [row]}
+    fp = ROOT / "docs" / "reports" / (
+        "browser_task_" + time.strftime("%Y%m%d_%H%M%S") + ".json")
+    fp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                  encoding="utf-8")
+    print(json.dumps({"ok": True, "pass": out["pass"], "row": row,
+                      "out": str(fp)}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

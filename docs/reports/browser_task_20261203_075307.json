@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.browser_task.v1",
+ "ts": "2026-12-03T07:53:07",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "form_fill_submit",
+   "ok": true,
+   "elapsed_s": 11.5,
+   "done": [
+    "type",
+    "type",
+    "click",
+    "wait"
+   ],
+   "title": "SA Browser Task",
+   "text": "SA Browser Task\nName \nEmail \n\nengineer\nreviewer\n\nSubmit\nSUBMITTED:SA_AGENT:sa@example.com:engineer",
+   "error": null
+  }
+ ]
+}
