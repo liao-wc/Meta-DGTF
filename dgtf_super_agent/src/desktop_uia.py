@@ -2,7 +2,89 @@
 """Windows UI Automation desktop control (scoped by window title)."""
 import time
 
+import json
+import shlex
+import subprocess
+
 from dgtf_super_agent.src import computer_use as _cu
+
+OWNED = _cu.ROOT / "dgtf_memory" / "autonomy" / "uia_owned_windows.json"
+
+
+def _owned_load():
+    try:
+        return json.loads(OWNED.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _owned_save(d):
+    OWNED.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(d, ensure_ascii=False, indent=1) + chr(10)
+    OWNED.write_text(payload, encoding="utf-8")
+
+
+def owned_status(window=""):
+    d = _owned_load()
+    if window:
+        s = str(window).lower()
+        return {k: v for k, v in d.items()
+                if s in str((v or {}).get("name") or "").lower()}
+    return d
+
+
+def uia_open_app(command, window_hint="", timeout_s=12):
+    cmd = shlex.split(str(command or ""))
+    if not cmd:
+        return {"ok": False, "error": "command_required"}
+    before = set()
+    for w in _windows(""):
+        try:
+            if w.Name:
+                before.add(str(w.Name))
+        except Exception:
+            pass
+    try:
+        proc = subprocess.Popen(cmd)
+    except Exception as exc:
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+    deadline = time.time() + max(2, int(timeout_s))
+    found = None
+    while time.time() < deadline:
+        for w in _windows(window_hint or ""):
+            try:
+                name = str(w.Name or "")
+            except Exception:
+                continue
+            if name and name not in before:
+                found = w
+                break
+        if found is not None:
+            break
+        time.sleep(0.5)
+    if found is None:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+        return {"ok": False, "error": "new_window_not_found",
+                "hint": window_hint, "existing": sorted(before)[:20]}
+    name = str(found.Name)
+    try:
+        hwnd = int(found.NativeWindowHandle)
+    except Exception:
+        hwnd = 0
+    d = _owned_load()
+    d[str(hwnd)] = {"name": name, "pid": proc.pid,
+                    "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "hint": window_hint}
+    _owned_save(d)
+    _cu._audit("uia_open_app", window=name, pid=proc.pid,
+               command=str(command)[:200])
+    return {"ok": True, "window": name, "pid": proc.pid, "hwnd": hwnd,
+            "owned": True, "command": str(command)}
+
 
 
 def _root():
@@ -101,8 +183,20 @@ def uia_type(text, window="", dry_run=True):
         return out
 
 
-def uia_close(window="", dry_run=True):
+def uia_close(window="", dry_run=True, owned_only=True, allow_existing=False):
     win = _find_window(window)
+    hwnd0 = 0
+    if win is not None:
+        try:
+            hwnd0 = int(win.NativeWindowHandle)
+        except Exception:
+            hwnd0 = 0
+    if win is not None and owned_only and not allow_existing:
+        owned = _owned_load()
+        if str(hwnd0) not in owned:
+            return {"ok": False, "error": "window_not_owned",
+                    "window": str(win.Name or ""), "hwnd": hwnd0,
+                    "hint": "use uia_open_app first or allow_existing=true"}
     if win is None:
         return {"ok": True, "closed": False,
                 "detail": "window_not_found_or_already_closed",
@@ -131,6 +225,11 @@ def uia_close(window="", dry_run=True):
         out["ok"] = bool(out["closed"])
         if not out["closed"]:
             out["error"] = err or "window_still_open"
+        if out.get("closed") and hwnd0:
+            owned = _owned_load()
+            if str(hwnd0) in owned:
+                owned.pop(str(hwnd0), None)
+                _owned_save(owned)
         _cu._audit("uia_close", window=win_name,
                    closed=bool(out["closed"]))
         return out

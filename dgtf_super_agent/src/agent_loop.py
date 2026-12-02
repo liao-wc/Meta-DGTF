@@ -197,7 +197,8 @@ TOOLS = {
     "desktop_uia_read": "读取窗口 UIA 文本，参数 {window}",
     "desktop_uia_type": "向窗口发送键盘输入，参数 {text,window,dry_run}",
     "desktop_uia_click": "按控件名点击窗口按钮，参数 {name,window,dry_run}",
-    "desktop_uia_close": "关闭窗口，参数 {window,dry_run}",
+    "desktop_uia_close": "关闭自己打开的窗口，参数 {window,dry_run}",
+    "desktop_uia_open": "打开应用并记录窗口所有权，参数 {command,window_hint}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -527,6 +528,10 @@ def _exec_tool(name, args):
             return _du.uia_click(str(args.get("name") or ""),
                                  str(args.get("window") or ""),
                                  bool(args.get("dry_run", True)))
+        if name == "desktop_uia_open":
+            from dgtf_super_agent.src import desktop_uia as _du
+            return _du.uia_open_app(str(args.get("command") or ""),
+                                    str(args.get("window_hint") or ""))
         if name == "desktop_uia_close":
             from dgtf_super_agent.src import desktop_uia as _du
             return _du.uia_close(str(args.get("window") or ""),
@@ -680,7 +685,8 @@ PRIVILEGED_TOOLS = {
 }
 WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
                "move_function", "run_tests", "goal_create", "goal_update",
-               "desktop_uia_type", "desktop_uia_click", "desktop_uia_close"}
+               "desktop_uia_type", "desktop_uia_click", "desktop_uia_close",
+               "desktop_uia_open"}
 
 
 def tool_catalog():
