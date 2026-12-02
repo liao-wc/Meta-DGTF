@@ -192,6 +192,8 @@ TOOLS = {
     "goal_update": "更新目标状态/步骤，参数 {id,status,step,note}",
     "goal_next": "取下一个 active 目标，参数 {}",
     "desktop_ocr": "截取活动窗口并 OCR（桌面视觉），参数 {}",
+    "vision_describe": "图像理解/OCR 兜底，参数 {path,prompt}",
+    "vision_ground": "图像文字 grounding 返回 bbox，参数 {path,text}",
     "read_file": "读取仓库内文本文件，参数 {path,offset,max_lines}",
     "search_code": "搜索仓库代码，参数 {pattern,path,include,max}",
     "list_files": "列出仓库目录，参数 {path,max}",
@@ -508,6 +510,14 @@ def _exec_tool(name, args):
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
+        if name == "vision_describe":
+            from dgtf_super_agent.src import vision as _vi
+            return _vi.describe_image(str(args.get("path") or ""),
+                                      str(args.get("prompt") or "描述图片"))
+        if name == "vision_ground":
+            from dgtf_super_agent.src import vision as _vi
+            return _vi.ground_image(str(args.get("path") or ""),
+                                    str(args.get("text") or ""))
         if name == "desktop_ocr":
             from dgtf_super_agent.src import computer_use as _cu
             return _cu.desktop_ocr()
@@ -639,6 +649,7 @@ READ_ONLY_TOOLS = {
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
     "recall_episodes", "goal_list", "goal_next", "desktop_ocr",
+    "vision_describe", "vision_ground",
     "browser_click", "browser_type", "browser_sequence", "screenshot_ocr",
     "browser_ocr_click",
 }
