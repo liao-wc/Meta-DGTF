@@ -458,3 +458,21 @@ def test_portfolio_template_daily_and_proposal_exec(tmp_path, monkeypatch):
     assert e and e.get("ok")
     assert len(e.get("executed") or []) == 1
     assert len(e.get("skipped") or []) == 1
+
+def test_portfolio_history_scaffold_policy(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(co, "_root", lambda: tmp_path)
+    src = tmp_path / "projects" / "tpl-src"
+    (src / "src").mkdir(parents=True)
+    (src / "package.json").write_text('{"name":"tpl-src"}', encoding="utf-8")
+    (src / "src" / "App.tsx").write_text("export default 1\n", encoding="utf-8")
+    (tmp_path / "dgtf_memory").mkdir(parents=True)
+    r = co._template_scaffold_task("模板新建 new-demo")
+    assert r and r.get("ok"), r
+    assert (tmp_path / "projects" / "new-demo" / "package.json").is_file()
+    h = co._portfolio_history_task("组合趋势")
+    assert h and h.get("ok") and len(h["history"]) >= 1
+    on = co._proposal_policy_task("低风险自动执行 on")
+    assert on and on.get("auto_execute_low_risk") is True
+    off = co._proposal_policy_task("低风险自动执行 off")
+    assert off and off.get("auto_execute_low_risk") is False

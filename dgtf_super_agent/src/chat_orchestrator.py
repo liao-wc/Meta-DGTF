@@ -317,6 +317,15 @@ def _try_local_task_impl(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _ph = _portfolio_history_task(t)
+    if _ph is not None:
+        return _ph
+    _ts = _template_scaffold_task(t)
+    if _ts is not None:
+        return _ts
+    _ppol = _proposal_policy_task(t)
+    if _ppol is not None:
+        return _ppol
     _sdb = _sa_daily_brief_task(t)
     if _sdb is not None:
         return _sdb
@@ -813,6 +822,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|项目组合|组合健康|portfolio"
     r"|模板复用|模板索引|template\s*(reuse|index)"
     r"|提案执行|执行低风险提案|proposal\s*execute"
+    r"|组合趋势|组合历史|portfolio\s*(history|trend)"
+    r"|模板新建|从模板新建|scaffold\s*from\s*template"
+    r"|低风险自动执行|提案策略|proposal\s*policy"
     r"|回滚演练|回滚沙箱|rollback\s*drill"
     r"|发布历史|自发布历史|release\s*history"
     r"|自发布状态|发布守护状态|self\s*release\s*status"
@@ -8853,3 +8865,76 @@ def _proposal_execute_task(text):
             "skipped": skipped[:20],
             "answer": ("低风险提案执行：%d 条执行，%d 条保留人工/待处理" % (
                 len(executed), len(skipped)))}
+
+def _portfolio_history_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"组合趋势|组合历史|portfolio\s*(history|trend)", t, re.I):
+        return None
+    try:
+        from . import project_memory as _pm
+        d = _pm.portfolio(_root())
+    except Exception as exc:
+        return {"ok": False, "backend": "local_portfolio",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    hist = d.get("history") or []
+    return {"ok": True, "backend": "local_portfolio",
+            "detail": "portfolio_history", "history": hist,
+            "answer": ("组合趋势 " + str(len(hist)) + " 天\n" +
+                       "\n".join("- %s %.1f（%s 项目）" % (
+                           x.get("date"), x.get("overall", 0), x.get("count"))
+                           for x in hist[-15:]))}
+
+
+def _template_scaffold_task(text):
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"模板新建|从模板新建|scaffold\s*from\s*template", t, re.I):
+        return None
+    m = re.search(r"(?:[：:]\s*|\s+)([A-Za-z0-9_-]+)", t)
+    if not m:
+        return {"ok": False, "backend": "local_templates",
+                "error": "project_name_missing"}
+    name = m.group(1)
+    kind = "python" if "python" in t.lower() else "vite"
+    try:
+        from . import project_memory as _pm
+        r = _pm.scaffold_from_template(_root(), name, kind)
+    except Exception as exc:
+        return {"ok": False, "backend": "local_templates",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    return {"ok": bool(r.get("ok")), "backend": "local_templates",
+            "detail": "template_scaffold", "result": r,
+            "answer": ("模板新建：" + name + "（" + kind + "）\\n" +
+                       "路径：" + str(r.get("path")) +
+                       "\\n来源：" + str(r.get("source")) +
+                       "\\n文件：" + str(r.get("files")))}
+
+
+def _proposal_policy_task(text):
+    import json
+    import re
+    t = str(text or "").strip()
+    if not re.search(r"低风险自动执行|提案策略|proposal\s*policy", t, re.I):
+        return None
+    on = bool(re.search(r"\bon\b|enable|开启|打开", t, re.I))
+    off = bool(re.search(r"\boff\b|disable|关闭|停止", t, re.I))
+    p = _root() / "dgtf_memory" / "autonomy_policy.json"
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    if on and not off:
+        d["auto_execute_low_risk"] = True
+    elif off:
+        d["auto_execute_low_risk"] = False
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                 encoding="utf-8")
+    _autonomy_audit(None, "proposal_policy",
+                    {"auto_execute_low_risk": bool(d.get("auto_execute_low_risk"))})
+    return {"ok": True, "backend": "local_proposals",
+            "detail": "proposal_policy",
+            "auto_execute_low_risk": bool(d.get("auto_execute_low_risk")),
+            "answer": ("低风险提案自动执行：" +
+                       ("on" if d.get("auto_execute_low_risk") else "off"))}

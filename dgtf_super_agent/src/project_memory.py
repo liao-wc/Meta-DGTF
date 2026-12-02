@@ -241,9 +241,25 @@ def portfolio(root):
                      "stale_days": p.get("stale_days")})
     rows.sort(key=lambda x: (x["score"], x.get("stale_days") or 0))
     overall = round(total / max(1, len(rows)), 1)
+    hist = []
+    try:
+        hp = Path(root) / "dgtf_memory" / "portfolio_history.jsonl"
+        hist = [json.loads(x) for x in hp.read_text(encoding="utf-8").splitlines()[-60:] if x.strip()]
+    except Exception:
+        hist = []
+    today = time.strftime("%Y-%m-%d")
+    if not hist or hist[-1].get("date") != today:
+        hist.append({"date": today, "overall": overall, "count": len(rows)})
+        try:
+            hp.parent.mkdir(parents=True, exist_ok=True)
+            with hp.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(hist[-1], ensure_ascii=False) + "\n")
+        except Exception:
+            pass
     out = {"schema": "dgtf.project_portfolio.v1",
            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "overall": overall, "count": len(rows),
+           "history": hist[-30:],
            "completed": sum(1 for x in rows if x["status"] == "completed"),
            "failed": sum(1 for x in rows if x["status"] == "failed"),
            "attention": [x for x in rows if x["score"] < 80][:10],
@@ -288,3 +304,60 @@ def template_index(root):
     except Exception:
         pass
     return out
+
+def scaffold_from_template(root, name, kind="vite"):
+    import shutil
+    root = Path(root)
+    name = "".join(c for c in str(name) if c.isalnum() or c in "-_")
+    if not name:
+        return {"ok": False, "error": "bad_name"}
+    dst = root / "projects" / name
+    if dst.exists():
+        return {"ok": False, "error": "project_exists", "path": str(dst)}
+    idx = index_projects(root)
+    source = None
+    for p in idx.get("projects") or []:
+        if p.get("status") == "completed" and p.get("final_signed"):
+            source = root / p["path"]
+            break
+    if source is None:
+        for p in idx.get("projects") or []:
+            if (root / p["path"] / "package.json").is_file():
+                source = root / p["path"]
+                break
+    dst.mkdir(parents=True, exist_ok=True)
+    copied = []
+    if source is not None and (source / "package.json").is_file():
+        for rel in ("package.json", "vite.config.ts", "tsconfig.json",
+                    "index.html", "src/main.tsx", "src/App.tsx",
+                    "src/App.css", "src/setupTests.ts", ".gitignore"):
+            s = source / rel
+            if not s.is_file():
+                continue
+            d = dst / rel
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, d)
+            copied.append(rel)
+    if not copied:
+        (dst / "src").mkdir(parents=True, exist_ok=True)
+        (dst / "package.json").write_text(json.dumps({
+            "name": name, "private": True, "version": "0.1.0",
+            "type": "module",
+            "scripts": {"dev": "vite", "build": "vite build",
+                        "test": "vitest run"},
+            "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1"}},
+            ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (dst / "src" / "App.tsx").write_text(
+            "export default function App(){return <main>" + name +
+            "</main>}\n", encoding="utf-8")
+        copied = ["package.json", "src/App.tsx"]
+    (dst / "docs").mkdir(parents=True, exist_ok=True)
+    (dst / "docs" / "TEMPLATE.md").write_text(
+        "# 模板来源\n\n- name: " + name + "\n- kind: " + kind +
+        "\n- source: " + (str(source.relative_to(root)) if source else "builtin") +
+        "\n- files: " + str(copied) + "\n", encoding="utf-8")
+    (dst / "README.md").write_text(
+        "# " + name + "\n\n由 SA 模板复用生成。\n", encoding="utf-8")
+    return {"ok": True, "path": str(dst.relative_to(root)),
+            "source": str(source.relative_to(root)) if source else "builtin",
+            "files": copied}

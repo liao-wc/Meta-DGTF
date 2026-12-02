@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.413"
+APP_VERSION = "2.16.414"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2161,6 +2161,15 @@ def _autopilot_loop():
             _autopilot_cycle()
         except Exception as exc:
             _AUTOPILOT["last_error"] = "%s: %s" % (type(exc).__name__, exc)
+        try:
+            _now_p = _t.time()
+            if _now_p - float(_AUTOPILOT.get("last_partner") or 0) > 1800:
+                from dgtf_super_agent.src import partner_loop as _pl
+                _AUTOPILOT["last_partner_result"] = _pl.tick(
+                    Path(__file__).resolve().parent.parent)
+                _AUTOPILOT["last_partner"] = _now_p
+        except Exception as _ple:
+            _AUTOPILOT["last_partner_error"] = str(_ple)[:200]
         try:
             stop.wait(max(15.0, float(_autopilot_cfg_load().get("interval") or 120)))
         except Exception:
@@ -24018,6 +24027,40 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _pee:
                 return self._json({"ok": False, "error": str(_pee)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/partner_tick":
+            try:
+                from dgtf_super_agent.src import partner_loop as _co_pt
+                return self._json(_co_pt.tick(Path(__file__).resolve().parent.parent) or {"ok": False})
+            except Exception as _pte:
+                return self._json({"ok": False, "error": str(_pte)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/proposal_policy":
+            from urllib.parse import parse_qs as _pq_pp
+            _on = (_pq_pp(urlparse(self.path).query).get("enabled") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_pp2
+                _arg = "低风险自动执行 " + ("on" if _on == "1" else "off")
+                return self._json(_co_pp2._proposal_policy_task(_arg) or {"ok": False})
+            except Exception as _ppe2:
+                return self._json({"ok": False, "error": str(_ppe2)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/portfolio_history":
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ph2
+                return self._json(_co_ph2._portfolio_history_task("组合趋势") or {"ok": False})
+            except Exception as _phe2:
+                return self._json({"ok": False, "error": str(_phe2)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/template_scaffold":
+            from urllib.parse import parse_qs as _pq_ts
+            _name = (_pq_ts(urlparse(self.path).query).get("name") or [""])[0]
+            try:
+                from dgtf_super_agent.src import chat_orchestrator as _co_ts
+                return self._json(_co_ts._template_scaffold_task(
+                    "模板新建 " + _name) or {"ok": False})
+            except Exception as _tse:
+                return self._json({"ok": False, "error": str(_tse)[:300]}, 500)
+
         if p == "/api/sa/autonomy/dashboard":
             try:
                 from dgtf_super_agent.src import chat_orchestrator as _co_ad
@@ -24058,7 +24101,13 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"sdaily()\">SA日报</button> "
                          "<button onclick=\"sport()\">组合健康</button> "
                          "<button onclick=\"stpl()\">模板复用</button> "
-                         "<button onclick=\"sexec()\">执行低风险提案</button>"
+                         "<button onclick=\"sexec()\">执行低风险提案</button> "
+                         "<button onclick=\"strace()\">组合趋势</button> "
+                         "<button onclick=\"sauto(1)\">自动执行on</button> "
+                         "<button onclick=\"sauto(0)\">自动执行off</button> "
+                         "<input id=\"tplname\" placeholder=\"新项目名\" style=\"padding:6px;border-radius:6px\"> "
+                         "<button onclick=\"tplnew()\">模板新建</button> "
+                         "<button onclick=\"ptick()\">partner tick</button>"
                          "<pre id=\"relout\"></pre>"
                          "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
                          "<pre id=\"projout\"></pre></div>"
@@ -24078,7 +24127,11 @@ class Handler(BaseHTTPRequestHandler):
                          "function sdaily(){fetch('/api/sa/autonomy/daily_brief'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function sport(){fetch('/api/sa/autonomy/portfolio'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.portfolio||d,null,2)})}"
                          "function stpl(){fetch('/api/sa/autonomy/templates'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d.patterns||d,null,2)})}"
-                         "function sexec(){if(!confirm('执行低风险提案？'))return;fetch('/api/sa/autonomy/proposal_execute'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
+                         "function sexec(){if(!confirm('执行低风险提案？'))return;fetch('/api/sa/autonomy/proposal_execute'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
+                         "function strace(){fetch('/api/sa/autonomy/portfolio_history'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
+                         "function sauto(v){fetch('/api/sa/autonomy/proposal_policy?enabled='+v+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
+                         "function tplnew(){const n=document.getElementById('tplname').value.trim();if(!n)return;fetch('/api/sa/autonomy/template_scaffold?name='+encodeURIComponent(n)+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}"
+                         "function ptick(){fetch('/api/sa/autonomy/partner_tick'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"
