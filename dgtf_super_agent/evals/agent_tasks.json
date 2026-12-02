@@ -225,6 +225,46 @@
    "expect": {
     "detail": "portfolio"
    }
+  },
+  {
+   "id": "codebase-34",
+   "category": "codebase",
+   "prompt": "读取 dgtf_app/server.py 中的 APP_VERSION",
+   "expect": {
+    "contains": "2.16."
+   }
+  },
+  {
+   "id": "codebase-35",
+   "category": "codebase",
+   "prompt": "搜索 agent_loop.py 中 def run",
+   "expect": {
+    "contains": "def run"
+   }
+  },
+  {
+   "id": "codebase-36",
+   "category": "codebase",
+   "prompt": "列出 dgtf_super_agent/src 下的文件",
+   "expect": {
+    "contains": "agent_loop.py"
+   }
+  },
+  {
+   "id": "codebase-37",
+   "category": "codebase",
+   "prompt": "仓库最后一条 commit 是什么",
+   "expect": {
+    "contains": "最后提交"
+   }
+  },
+  {
+   "id": "codebase-38",
+   "category": "codebase",
+   "prompt": "读取 agent_loop.py 中的 TOOLS 定义",
+   "expect": {
+    "contains": "web_search"
+   }
   }
  ]
 }

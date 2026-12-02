@@ -1,0 +1,56 @@
+{
+ "schema": "dgtf.agent.eval.result.v1",
+ "adapter": "loop",
+ "total": 5,
+ "pass": 5,
+ "score": 100.0,
+ "elapsed_s": 1.9,
+ "categories": {
+  "codebase": {
+   "total": 5,
+   "pass": 5
+  }
+ },
+ "rows": [
+  {
+   "id": "codebase-34",
+   "category": "codebase",
+   "prompt": "读取 dgtf_app/server.py 中的 APP_VERSION",
+   "ok": true,
+   "elapsed_s": 0.19,
+   "error": ""
+  },
+  {
+   "id": "codebase-35",
+   "category": "codebase",
+   "prompt": "搜索 agent_loop.py 中 def run",
+   "ok": true,
+   "elapsed_s": 1.27,
+   "error": ""
+  },
+  {
+   "id": "codebase-36",
+   "category": "codebase",
+   "prompt": "列出 dgtf_super_agent/src 下的文件",
+   "ok": true,
+   "elapsed_s": 0.01,
+   "error": ""
+  },
+  {
+   "id": "codebase-37",
+   "category": "codebase",
+   "prompt": "仓库最后一条 commit 是什么",
+   "ok": true,
+   "elapsed_s": 0.48,
+   "error": ""
+  },
+  {
+   "id": "codebase-38",
+   "category": "codebase",
+   "prompt": "读取 agent_loop.py 中的 TOOLS 定义",
+   "ok": true,
+   "elapsed_s": 0.0,
+   "error": ""
+  }
+ ]
+}

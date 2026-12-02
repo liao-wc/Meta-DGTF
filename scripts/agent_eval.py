@@ -67,9 +67,12 @@ def main(argv=None):
     ap.add_argument("--adapter", choices=("router", "loop"), default="router")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default="")
+    ap.add_argument("--category", default="")
     a = ap.parse_args(argv)
     fn = run_router if a.adapter == "router" else run_loop
     tasks = _load()
+    if a.category:
+        tasks = [t for t in tasks if t.get("category") == a.category]
     if a.limit:
         tasks = tasks[:a.limit]
     rows = []

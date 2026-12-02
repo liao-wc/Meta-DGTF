@@ -186,7 +186,117 @@ TOOLS = {
     "system_status": "App 健康/版本/余额/pending，参数 {}",
     "eval_status": "最近一次 agent 评测分数，参数 {}",
     "agent_sessions": "最近 Agent 会话记忆，参数 {}",
+    "read_file": "读取仓库内文本文件，参数 {path,max_lines}",
+    "search_code": "搜索仓库代码，参数 {pattern,include,max}",
+    "list_files": "列出仓库目录，参数 {path,max}",
+    "repo_status": "仓库分支/最后提交，参数 {}",
 }
+
+
+
+
+def _safe_repo_path(path):
+    try:
+        p = (ROOT / str(path or "")).resolve()
+        r = ROOT.resolve()
+        if not str(p).startswith(str(r) + "\\") and p != r:
+            return None
+        low = str(p).lower()
+        if any(x in low for x in (".env", ".access_token", "credentials",
+                                  "id_rsa", "private_key", ".git")):
+            return None
+        return p
+    except Exception:
+        return None
+
+
+
+
+def _resolve_repo_path(path):
+    p = _safe_repo_path(path)
+    if p and p.is_file():
+        return p
+    sp = str(path or "")
+    if "/" not in sp and "\\\\" not in sp:
+        for base in (ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+                     ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"):
+            c = base / sp
+            if c.is_file() and _safe_repo_path(str(c.relative_to(ROOT))):
+                return c
+    return p
+
+
+def _exec_read_file(args):
+    p = _resolve_repo_path(args.get("path"))
+    if p is None or not p.is_file():
+        return {"ok": False, "error": "file_not_found_or_denied"}
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        n = max(1, min(int(args.get("max_lines") or 200), 800))
+        return {"ok": True, "path": str(p.relative_to(ROOT)),
+                "lines": lines[:n], "total_lines": len(lines)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+
+
+def _exec_search_code(args):
+    import fnmatch
+    pat = str(args.get("pattern") or "")
+    inc = str(args.get("include") or "*.py")
+    if not pat:
+        return {"ok": False, "error": "pattern_required"}
+    roots = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+             ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"]
+    out = []
+    try:
+        for base in roots:
+            if not base.is_dir():
+                continue
+            for p in base.rglob("*"):
+                if len(out) >= int(args.get("max") or 30):
+                    break
+                if not p.is_file() or not fnmatch.fnmatch(p.name, inc):
+                    continue
+                try:
+                    for i, ln in enumerate(p.read_text(encoding="utf-8",
+                                                       errors="replace").splitlines(), 1):
+                        if pat.lower() in ln.lower():
+                            out.append({"path": str(p.relative_to(ROOT)),
+                                        "line": i, "text": ln.strip()[:300]})
+                            if len(out) >= int(args.get("max") or 30):
+                                break
+                except Exception:
+                    pass
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "matches": out, "count": len(out)}
+
+
+def _exec_list_files(args):
+    p = _safe_repo_path(args.get("path") or ".")
+    if p is None or not p.is_dir():
+        return {"ok": False, "error": "dir_not_found_or_denied"}
+    out = []
+    try:
+        for x in sorted(p.iterdir())[:int(args.get("max") or 100)]:
+            out.append({"name": x.name, "dir": x.is_dir()})
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "entries": out, "path": str(p.relative_to(ROOT))}
+
+
+def _exec_repo_status(args):
+    import subprocess
+    try:
+        b = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                           cwd=str(ROOT), capture_output=True, text=True,
+                           timeout=10)
+        c = subprocess.run(["git", "log", "-1", "--oneline"], cwd=str(ROOT),
+                           capture_output=True, text=True, timeout=10)
+        return {"ok": True, "branch": (b.stdout or "").strip(),
+                "last_commit": (c.stdout or "").strip()}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _exec_tool(name, args):
@@ -272,6 +382,14 @@ def _exec_tool(name, args):
                 except Exception:
                     pass
             return {"ok": True, "sessions": rows}
+        if name == "read_file":
+            return _exec_read_file(args)
+        if name == "search_code":
+            return _exec_search_code(args)
+        if name == "list_files":
+            return _exec_list_files(args)
+        if name == "repo_status":
+            return _exec_repo_status(args)
         if name == "local_safe_task":
             import re as _re
             from dgtf_super_agent.src import chat_orchestrator as co
@@ -347,6 +465,71 @@ def _extract_short_llm(question, answer):
         return ""
 
 
+
+
+def _code_fastpath(question):
+    q = str(question or "").strip()
+    try:
+        m = re.match(r"读取\s+(\S+?)\s+中的\s+(.+)$", q)
+        if m:
+            path, token = m.group(1), m.group(2).strip()
+            r = _exec_read_file({"path": path, "max_lines": 800})
+            if not r.get("ok"):
+                return None
+            words = [w for w in re.split(r"\s+", token) if w]
+            lines = r.get("lines") or []
+            if "TOOLS" in token:
+                hit = [i for i, ln in enumerate(lines)
+                       if ln.strip().startswith("TOOLS")]
+                if hit:
+                    body = "\n".join(lines[hit[0]:hit[0] + 45])
+                else:
+                    body = "\n".join(lines[:30])
+            else:
+                hits = [ln for ln in lines if any(w.lower() in ln.lower()
+                                                  for w in words)]
+                body = "\n".join(hits[:20] or lines[:30])
+            return {"ok": True, "adapter": "tool_loop_fastpath",
+                    "answer": "文件 " + path + "：\n" + body[:2500],
+                    "steps": [{"tool": "read_file",
+                               "args": {"path": path}, "result": r}],
+                    "step_count": 1}
+        m = re.match(r"搜索\s+(\S+?)\s+中\s+(.+)$", q)
+        if m:
+            fname, pat = m.group(1), m.group(2).strip()
+            r = _exec_search_code({"pattern": pat, "include": fname,
+                                   "max": 20})
+            hits = r.get("matches") or []
+            body = "\n".join("%s:%s %s" % (x["path"], x["line"], x["text"])
+                              for x in hits[:20])
+            return {"ok": True, "adapter": "tool_loop_fastpath",
+                    "answer": "搜索 " + fname + " 中 " + pat + "：\n" +
+                              (body or "未找到"),
+                    "steps": [{"tool": "search_code",
+                               "args": {"pattern": pat}, "result": r}],
+                    "step_count": 1}
+        m = re.match(r"列出\s+(\S+)", q)
+        if m:
+            d = m.group(1).rstrip("下的文件").rstrip("/")
+            r = _exec_list_files({"path": d, "max": 100})
+            names = [x["name"] for x in (r.get("entries") or [])]
+            return {"ok": True, "adapter": "tool_loop_fastpath",
+                    "answer": "目录 " + d + "：\n" + "\n".join(names[:60]),
+                    "steps": [{"tool": "list_files",
+                               "args": {"path": d}, "result": r}],
+                    "step_count": 1}
+        if re.search(r"最后一条\s*commit|仓库状态|repo\s*status", q, re.I):
+            r = _exec_repo_status({})
+            return {"ok": True, "adapter": "tool_loop_fastpath",
+                    "answer": "分支：" + str(r.get("branch")) +
+                              "\n最后提交：" + str(r.get("last_commit")),
+                    "steps": [{"tool": "repo_status", "args": {}, "result": r}],
+                    "step_count": 1}
+    except Exception:
+        pass
+    return None
+
+
 def _short_answer(question, answer):
     text = str(answer or "").strip()
     if not text:
@@ -411,6 +594,9 @@ def run(question, max_steps=5, session_id="", task_id="",
     question = str(question or "").strip()
     if not question:
         return {"ok": False, "adapter": "tool_loop", "error": "empty_question"}
+    _cf = _code_fastpath(question)
+    if _cf:
+        return _cf
     _t_start = __import__("time").time()
     _rid = __import__("time").strftime("%Y%m%d_%H%M%S_") + str(
         abs(hash(question)) % 100000)
