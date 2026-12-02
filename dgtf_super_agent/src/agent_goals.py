@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DB = ROOT / "dgtf_memory" / "agent_goals.sqlite3"
+AUDIT_LOG = ROOT / "dgtf_memory" / "agent_goal_audit.jsonl"
 
 
 
@@ -46,6 +47,32 @@ def verify_step(answer, spec):
         return sp.lower() in lower
     except Exception:
         return False
+
+
+
+
+def _audit(event, **fields):
+    try:
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "event": event}
+        row.update(fields)
+        AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with AUDIT_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def list_audit(limit=100):
+    rows = []
+    try:
+        for ln in AUDIT_LOG.read_text(encoding="utf-8").splitlines()[-limit:]:
+            try:
+                rows.append(json.loads(ln))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return rows[-limit:]
 
 
 def _conn():
@@ -107,6 +134,8 @@ def create_goal(title, steps=None, notes=""):
         c.commit()
     finally:
         c.close()
+    _audit("create", goal_id=gid, title=title[:200],
+           steps=len(steps or []))
     return {"ok": True, "goal": get_goal(gid)["goal"]}
 
 
@@ -193,6 +222,8 @@ def approve_step(gid, idx=None):
         c.commit()
     finally:
         c.close()
+    _audit("approve", goal_id=str(gid),
+           step=(None if idx is None else int(idx)))
     return get_goal(gid)
 
 
@@ -232,6 +263,7 @@ def run_goal_loop(gid="", max_steps=5, retry=1):
         if st.get("approval_required") and not st.get("approved"):
             update_goal(gid, status="awaiting_approval",
                         note="step %s requires human approval" % st["idx"])
+            _audit("awaiting_approval", goal_id=str(gid), step=st["idx"])
             return {"ok": False, "error": "awaiting_approval",
                     "goal": get_goal(gid)["goal"], "runs": [],
                     "detail": "human_approval_required"}
@@ -258,16 +290,21 @@ def run_goal_loop(gid="", max_steps=5, retry=1):
                      "answer": str(r.get("answer") or r.get("error") or "")[:1000]})
         if ok:
             update_goal(gid, step=st["idx"])
+            _audit("step_done", goal_id=str(gid), step=st["idx"],
+                   attempts=attempts)
         else:
             update_goal(gid, status="blocked",
                         note="step %s failed after %s attempts: %s" % (
                             st["idx"], attempts,
                             str(r.get("error") or "")[:300]))
+            _audit("blocked", goal_id=str(gid), step=st["idx"],
+                   attempts=attempts)
             return {"ok": False, "goal": get_goal(gid)["goal"], "runs": runs,
                     "error": "step_failed", "blocked": True}
     cur = get_goal(gid)["goal"]
     if cur["steps"] and all(x["done"] for x in cur["steps"]):
         update_goal(gid, status="done")
+        _audit("done", goal_id=str(gid))
     cur = get_goal(gid)["goal"]
     return {"ok": True, "goal": cur, "runs": runs,
             "detail": "goal_loop_completed"}
@@ -283,6 +320,7 @@ def resume_goal(gid):
         return {"ok": False, "error": "goal_not_blocked",
                 "status": g["goal"]["status"]}
     update_goal(gid, status="active", note="resumed by operator")
+    _audit("resume", goal_id=str(gid))
     return get_goal(gid)
 
 
