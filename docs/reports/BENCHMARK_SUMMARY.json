@@ -35,6 +35,17 @@
    ]
   },
   {
+   "name": "vision_tasks_local",
+   "file": "vision_tasks_20261203_055604.json",
+   "n": 5,
+   "k": 4,
+   "pct": 80.0,
+   "ci95": [
+    37.6,
+    96.4
+   ]
+  },
+  {
    "name": "simpleqa_old_prompt_n400",
    "file": "agent_simpleqa_400_raw_20261203_011739.json",
    "n": 400,

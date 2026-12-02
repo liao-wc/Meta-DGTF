@@ -71,6 +71,15 @@ def main():
                                   max(1, d2.get("n") or 1), 1),
                      "ci95": wilson(int(d2.get("pass") or 0),
                                     int(d2.get("n") or 1))})
+    vt = latest("vision_tasks_*.json")
+    if vt:
+        d3 = json.loads(vt.read_text(encoding="utf-8"))
+        rows.append({"name": "vision_tasks_local", "file": vt.name,
+                     "n": d3.get("n"), "k": d3.get("pass"),
+                     "pct": round(100 * (d3.get("pass") or 0) /
+                                  max(1, d3.get("n") or 1), 1),
+                     "ci95": wilson(int(d3.get("pass") or 0),
+                                    int(d3.get("n") or 1))})
     add(rows, "simpleqa_old_prompt_n400",
         latest("agent_simpleqa_400_raw_*.json"))
     add(rows, "simpleqa_official_n20_offset400",
