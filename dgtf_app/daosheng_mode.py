@@ -1991,6 +1991,22 @@ def build_plan(question: str, opts: dict | None = None, *,
                               "dual_judge_mode": "llm",
                               "reason": "backend_router 异常回退云：%s" % _bre,
                               "evidence": "", "metrics": {}}
+    # ★ 显式本地 OpenAI 兼容链路（8772/8773）：router 的 hybrid 串行深跑
+    #   在 0.5B 上会超过预算；本地链强制 fast/B，先保证任务完成。
+    try:
+        _ov0 = (opts.get("overrides") or {})
+        _base0 = str((_ov0.get("api") or {}).get("base_url") or "") \
+            if isinstance(_ov0.get("api"), dict) else str(_ov0.get("api.base_url") or "")
+    except Exception:
+        _base0 = ""
+    if _base0 and ("127.0.0.1:8772" in _base0 or "127.0.0.1:8773" in _base0):
+        if tier == "quality":
+            tier = "fast"
+        engine_mode = "fast"
+        _backend_route = dict(_backend_route)
+        _backend_route["backend"] = "local"
+        _backend_route["reason"] = "显式本地链路：强制 fast/B 保证预算内的任务完成"
+        warnings.append("显式本地链路：engine_mode=fast/parallel=B")
 
     def _mechanism_via(name: str):
         """新机制键生效通道：auto 走预设 config（--config 里有）；非 auto 才走 CLI flag。"""

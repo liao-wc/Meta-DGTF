@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "45.7ms (baseline 45.6, samples=[45.7])"
+   "detail": "66.5ms (baseline 45.6, samples=[66.5])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "1.400ms"
+   "detail": "2.690ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "120ms"
+   "detail": "189ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "66.7ms (samples=[66.7])"
+   "detail": "88.0ms (samples=[88.0])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-02T05:43:00",
+  "created": "2026-12-02T08:58:17",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 33.23,
-   "p95": 45.7,
-   "min": 29.59,
-   "max": 127.41,
-   "mean": 39.63
+   "p50": 56.59,
+   "p95": 66.45,
+   "min": 48.62,
+   "max": 182.71,
+   "mean": 62.94
   },
   "plan_ms": {
    "n": 100,
-   "p50": 1.06,
-   "p95": 1.4,
-   "min": 0.81,
-   "max": 1.62,
-   "mean": 1.08
+   "p50": 1.98,
+   "p95": 2.69,
+   "min": 1.27,
+   "max": 3.23,
+   "mean": 2.0
   },
-  "plan_per_call_ms": 1.062,
+  "plan_per_call_ms": 1.976,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
-   "min": 17635,
+   "min": 17636,
    "max": 17641,
    "mean": 17638.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 25536.0,
    "p95": 25538.0,
-   "min": 25533,
+   "min": 25534,
    "max": 25539,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 120.12,
-  "cold_import_backend_impls_ms": 137.85,
+  "cold_import_dgtf_arch_ms": 189.36,
+  "cold_import_backend_impls_ms": 243.8,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 47.54,
-   "p95": 66.66,
-   "min": 47.11,
-   "max": 66.66,
-   "mean": 52.91
+   "p50": 53.0,
+   "p95": 88.03,
+   "min": 44.79,
+   "max": 88.03,
+   "mean": 58.98
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"
