@@ -62,17 +62,24 @@ def _audit(event, **fields):
         pass
 
 
-def list_audit(limit=100):
+def list_audit(limit=100, goal_id="", event=""):
     rows = []
+    cap = max(1, int(limit or 100))
     try:
-        for ln in AUDIT_LOG.read_text(encoding="utf-8").splitlines()[-limit:]:
-            try:
-                rows.append(json.loads(ln))
-            except Exception:
-                pass
+        lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
     except Exception:
-        pass
-    return rows[-limit:]
+        return []
+    for ln in lines[-max(cap * 20, cap):]:
+        try:
+            row = json.loads(ln)
+        except Exception:
+            continue
+        if goal_id and str(row.get("goal_id") or "") != str(goal_id):
+            continue
+        if event and str(row.get("event") or "") != str(event):
+            continue
+        rows.append(row)
+    return rows[-cap:]
 
 
 def _conn():
