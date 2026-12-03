@@ -11,6 +11,10 @@ _TMP = Path(tempfile.mkdtemp(prefix='sa_chat_ctx_'))
 os.environ['SA_CHAT_PROFILE'] = str(_TMP / 'profile.json')
 
 from dgtf_super_agent.src.dgtf_arch import chat_context as cc
+import dgtf_engine.sa.chat_context as _engine_cc
+
+_engine_cc.PROFILE = _TMP / 'profile.json'
+cc.PROFILE = _engine_cc.PROFILE
 
 
 class TestProfile(unittest.TestCase):

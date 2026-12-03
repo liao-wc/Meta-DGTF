@@ -2093,7 +2093,7 @@ def run(question, max_steps=5, session_id="", task_id="",
     _audit("start", _rid, question, step=0)
     # ★ 2026-12-03：简单文件写/读直接执行（不依赖会卡住的 LLM 工具循环）。
     try:
-        from dgtf_super_agent.src.dgtf_arch.chat_actions import (
+        from dgtf_engine.sa.chat_actions import (
             simple_task_action as _sfa)
         _fa = _sfa(question)
         if _fa:
@@ -2186,7 +2186,7 @@ def run(question, max_steps=5, session_id="", task_id="",
         if action.get("action") == "final":
             _ans = str(action.get("answer") or "")
             try:
-                from dgtf_super_agent.src.dgtf_arch.chat_context import (
+                from dgtf_engine.sa.chat_context import (
                     finalize_answer as _finalize)
                 _ans = _finalize(question, _ans, obs)
             except Exception:

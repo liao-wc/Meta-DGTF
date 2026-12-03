@@ -2096,7 +2096,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     #   file/搜索/列表/目标/状态/时间/算术/回收站等不再依赖内部路由，
     #   避免同一条链路因路由波动而时快时慢、甚至被模型答成“没权限”。
     try:
-        from dgtf_super_agent.src.dgtf_arch.chat_actions import (
+        from dgtf_engine.sa.chat_actions import (
             simple_task_action as _sta)
         _pre = _sta(task)
     except Exception:
@@ -2117,7 +2117,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.dgtf_arch import chat_context as _cc0
+            from dgtf_engine.sa import chat_context as _cc0
             _cc0.observe(task, _ans0)
         except Exception:
             pass
@@ -2227,7 +2227,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
             if ev.get("type") == "final":
                 final_text = str(ev.get("text") or "")
                 try:
-                    from dgtf_super_agent.src.dgtf_arch.chat_context import (
+                    from dgtf_engine.sa.chat_context import (
                         finalize_answer as _finalize)
                     final_text = _finalize(task, final_text)
                 except Exception:
@@ -2245,7 +2245,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
             pass
         # ★ 2026-12-03：对话结束后抽取用户档案（称呼），跨会话生效。
         try:
-            from dgtf_super_agent.src.dgtf_arch import chat_context as _cc
+            from dgtf_engine.sa import chat_context as _cc
             _cc.observe(task, final_text)
         except Exception:
             pass

@@ -625,7 +625,7 @@ class RemoteBackend(BackendPort):
                     model=_engine_chat_model(),   # 模型名沿用 Meta-DGTF 引擎参数
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 # ★ 2026-12-03：纯对话人味层（语气/人设/去机器人腔）。
-                from .dgtf_arch.chat_style import (
+                from dgtf_engine.sa.chat_style import (
                     build_system_prompt as _bsp, detect_tone as _dtone,
                     humanize as _humanize, is_smalltalk as _smalltalk,
                     MAX_TOKENS as _MAXTOK)
@@ -648,7 +648,7 @@ class RemoteBackend(BackendPort):
                     sys_p += ("\n\n更早会话摘要（可参考，不要机械复述）：\n"
                               + _mem0[-3000:])
                 try:
-                    from .dgtf_arch import chat_context as _cc
+                    from dgtf_engine.sa import chat_context as _cc
                     _pb0 = _cc.profile_block()
                     if _pb0:
                         sys_p += "\n\n" + _pb0
@@ -784,7 +784,7 @@ class RemoteBackend(BackendPort):
                                   "result": "模型自主联网：%d 条来源" % len(_srcs)})
                     except Exception:
                         pass
-                from .dgtf_arch.chat_context import finalize_answer as _finalize
+                from dgtf_engine.sa.chat_context import finalize_answer as _finalize
                 ans = _finalize(task, ans, tone=_tone)
                 if ans:
                     note = "remote 对话（deepseek-flash"

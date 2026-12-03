@@ -81,3 +81,20 @@ class TestEngineTasksBridge(unittest.TestCase):
             self.assertEqual(T.wait('t1', timeout=2)['status'], 'done')
             self.assertEqual(T.list_tasks(1)[0]['id'], 't1')
 
+
+class TestEngineChatModules(unittest.TestCase):
+    def test_chat_context_moved(self):
+        from dgtf_engine.sa import chat_context as ec
+        from dgtf_super_agent.src.dgtf_arch import chat_context as oc
+        self.assertIs(oc.finalize_answer, ec.finalize_answer)
+        self.assertIs(oc.capability_answer, ec.capability_answer)
+        self.assertTrue(str(ec.ROOT).endswith('Meta-DGTF-道生三阶模型'))
+
+    def test_chat_actions_moved(self):
+        from dgtf_engine.sa import chat_actions as ea
+        from dgtf_super_agent.src.dgtf_arch import chat_actions as oa
+        self.assertIs(oa.simple_task_action, ea.simple_task_action)
+        r = ea.simple_task_action('今天几号？')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertIn('年', r.get('answer', ''))
+

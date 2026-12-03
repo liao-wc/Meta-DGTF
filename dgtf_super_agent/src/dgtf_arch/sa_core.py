@@ -206,7 +206,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     import time as _t
     t0 = _t.time()
     # ★ 2026-12-03：纯对话走人味提示词，不再暴露“被判定为纯回答”这类内部话。
-    from .chat_style import (build_system_prompt as _bsp,
+    from dgtf_engine.sa.chat_style import (build_system_prompt as _bsp,
                              detect_tone as _dtone,
                              humanize as _humanize,
                              is_smalltalk as _smalltalk,
@@ -223,7 +223,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
         sys_p += ("\n用户只是在打招呼/寒暄：用一两句自然回应即可，"
                   "不要讲技术、不要汇报系统状态、不要列清单。")
     try:
-        from . import chat_context as _cctx
+        from dgtf_engine.sa import chat_context as _cctx
         _pb = _cctx.profile_block()
         if _pb:
             sys_p += "\n\n" + _pb
@@ -272,7 +272,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
                        max_tokens=_MAXTOK.get(_tone, 800))
         content = (msg.get("content") if isinstance(msg, dict)
                    else getattr(msg, "content", ""))
-        from .chat_context import finalize_answer as _finalize
+        from dgtf_engine.sa.chat_context import finalize_answer as _finalize
         answer = _finalize(task, str(content or "").strip(), tone=_tone)
         err = ""
     except Exception as exc:  # noqa: BLE001
@@ -1403,7 +1403,7 @@ def _evidence_first_result(task, c, emit=None):
         return None
     # ★ 2026-12-03：英文问候/情绪小话不是“可检索事实”，不要先联网。
     try:
-        from .chat_style import is_smalltalk as _ist, detect_tone as _dtn
+        from dgtf_engine.sa.chat_style import is_smalltalk as _ist, detect_tone as _dtn
         if _ist(t) or (_dtn(t) == "emotional" and len(t) <= 30):
             return None
     except Exception:
@@ -2010,7 +2010,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
               or "tools")
     # ★ 2026-12-03：能力问题用“能力卡”确定性回答（真实 TOOLS，不靠小模型编）。
     try:
-        from .chat_context import (is_capability_query as _icq,
+        from dgtf_engine.sa.chat_context import (is_capability_query as _icq,
                                    capability_answer as _cap_ans)
         if _icq(task):
             return _direct_result("capability_card", True, _cap_ans(), [],
@@ -2018,7 +2018,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     except Exception:
         pass
     try:
-        from .chat_actions import simple_task_action as _sfa2
+        from dgtf_engine.sa.chat_actions import simple_task_action as _sfa2
         _fa2 = _sfa2(task)
         if _fa2:
             return _direct_result(

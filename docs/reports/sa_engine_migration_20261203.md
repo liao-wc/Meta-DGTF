@@ -102,3 +102,17 @@ outputs_index 命中同一条产物记录
 - 把 chat_context / chat_actions / sa_core 迁入 dgtf_engine/sa/，旧路径保留 shim。
 - 先迁纯逻辑（chat_context），再迁动作层（chat_actions），最后迁编排入口（sa_core）。
 - 每迁一个都跑 40/40，确认旧 import 仍工作。
+## M3 已落地（本轮，第一批）
+
+- chat_context 迁入 dgtf_engine/sa/chat_context.py：ROOT parents[3]→parents[2]，能力卡 TOOLS 改绝对导入。
+- chat_actions 迁入 dgtf_engine/sa/chat_actions.py：相对导入改引擎侧绝对导入，路径深度修正。
+- 旧路径 dgtf_super_agent/src/dgtf_arch/{chat_context,chat_actions}.py 改为兼容 shim。
+- 调用方切换：sa_core / agent_loop / backend_impls / agent_console 直接 import dgtf_engine.sa.*。
+- 修复 shim 导出：__all__ 补 finalize_answer / unsafe_claim_guard / capability_answer / ROOT / PROFILE。
+- 单测：62 passed + 32 subtests；shim 与引擎模块函数同一对象。
+
+## 下一步 M3b
+
+- sa_core 依赖 dgtf_arch 的 contracts/symbolic/feedback_memory/cache 等 10+ 模块与 dgtf_native，迁移需先建兼容转发层；
+- 先做 sa_core 的 import 图谱与转发 shim，再迁 sa_core，避免一次性拆太多。
+- 迁移后 chat 对话入口只剩 dgtf_engine/sa/ 调用链。
