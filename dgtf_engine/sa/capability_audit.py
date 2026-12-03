@@ -91,7 +91,7 @@ def audit(force: bool = False) -> dict:
         if not _jq.is_file():
             _wj = shutil.which("jq")
             _jq = Path(_wj) if _wj else _jq
-        _jr = _sp_jq.run([str(_jq), "--version"], capture_output=True, text=True, timeout=10) if _jq.is_file() else None
+        _jr = _sp_jq.run([str(_jq), "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10) if _jq.is_file() else None
         checks["jq:cli"] = {"ok": bool(_jr and _jr.returncode == 0 and "jq-" in (_jr.stdout or "")),
                             "path": str(_jq), "version": (_jr.stdout or "").strip() if _jr else ""}
     except Exception as exc:  # noqa: BLE001
@@ -102,7 +102,7 @@ def audit(force: bool = False) -> dict:
         if not _ff.is_file():
             _wf = shutil.which("ffmpeg")
             _ff = Path(_wf) if _wf else _ff
-        _fr = _sp_ff.run([str(_ff), "-version"], capture_output=True, text=True, timeout=10) if _ff.is_file() else None
+        _fr = _sp_ff.run([str(_ff), "-version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10) if _ff.is_file() else None
         checks["ffmpeg:cli"] = {"ok": bool(_fr and _fr.returncode == 0 and "ffmpeg version" in (_fr.stdout or "")),
                                 "path": str(_ff)}
     except Exception as exc:  # noqa: BLE001

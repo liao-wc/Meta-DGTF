@@ -87,7 +87,7 @@ class TestZeroCostLoginProbe(unittest.TestCase):
 
     def test_source_ast_no_billing_call(self):
         """AST：三个探测函数体内不出现 _call / subprocess / codebuddy 调用。"""
-        src = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(
+        src = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(
             encoding="utf-8", errors="replace")
         tree = ast.parse(src)
         wanted = {"probe_wb_login", "_wb_local_login_state", "probe_login"}

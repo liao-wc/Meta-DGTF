@@ -100,7 +100,7 @@ def t_loop_ask_then_resume():
 
 
 def t_wiring():
-    src = (ROOT / "dgtf_super_agent" / "src" / "autonomy"
+    src = (ROOT / "dgtf_engine" / "sa" / "autonomy"
            / "loop.py").read_text(encoding="utf-8")
     i_human = src.find("needs_human(goal)")
     i_gate = src.find("gate.check(goal, action)")

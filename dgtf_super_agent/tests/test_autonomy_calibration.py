@@ -139,7 +139,7 @@ def t_propose_injects_calibration():
 
 
 def t_wiring():
-    src = (ROOT / "dgtf_super_agent" / "src" / "autonomy"
+    src = (ROOT / "dgtf_engine" / "sa" / "autonomy"
            / "strategic.py").read_text(encoding="utf-8")
     check("wiring:calibrate_called", "calibrate(root" in src)
     check("wiring:prompt_hint_called", "prompt_hint(_snap)" in src)

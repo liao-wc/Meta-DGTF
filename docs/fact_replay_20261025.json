@@ -4,13 +4,13 @@
  "today_gaps_cleared": 0,
  "today_numeric_before": 0,
  "today_numeric_after": 0,
- "n_fact_replayed": 40,
+ "n_fact_replayed": 42,
  "n_numeric": 6,
- "answered_now": 31,
+ "answered_now": 33,
  "gaps_cleared": 0,
  "numeric_answer_before": 3,
  "numeric_answer_after": 3,
- "official_now": 37,
+ "official_now": 39,
  "rows": [
   {
    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
@@ -1280,15 +1280,69 @@
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
    "gaps_cleared": false
+  },
+  {
+   "file": "20261203_161047_读一下hello3txt文件告诉.packed.json",
+   "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "uncovered:读一下"
+   ],
+   "stored_official": [
+    "E19"
+   ],
+   "stored_answer": "**结论：无法完成——我没有读取本地文件的工具。** 工具清单核实： | 项 | 结果 | |---|---| | 可用工具 | 仅 `search_web`（网页搜索）与 `fe",
+   "new_status": "answered",
+   "new_gaps": [
+    "uncovered:读一下"
+   ],
+   "new_official": [
+    "E19"
+   ],
+   "new_answer": "**结论：无法完成——我没有读取本地文件的工具。** 工具清单核实： | 项 | 结果 | |---|---| | 可用工具 | 仅 `search_web`（网页搜索）与 `fe",
+   "new_display": "**结论：无法完成——我没有读取本地文件的工具。** 工具清单核实： | 项 | 结果 | |---|---| | 可用工具 | 仅 `search_web`（网页搜索）与 `fe",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261203_195832_x.packed.json",
+   "question": "x",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E3",
+    "E34",
+    "E36",
+    "E60"
+   ],
+   "stored_answer": "where \\( X = [X_1^T,X_2^T,...,X_p^T]^T \\) is the output differential vector; \\( X_i^T = [y",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E3",
+    "E34",
+    "E36",
+    "E60"
+   ],
+   "new_answer": "where \\( X = [X_1^T,X_2^T,...,X_p^T]^T \\) is the output differential vector; \\( X_i^T = [y",
+   "new_display": "where \\( X = [X_1^T,X_2^T,...,X_p^T]^T \\) is the output differential vector; \\( X_i^T = [y",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
   }
  ],
- "answered_ratio": 0.775,
+ "answered_ratio": 0.786,
  "disposed_ratio": 1.0,
  "undecided_reasoned": 9,
  "undecided_bare": [],
- "mutation_disposed_ratio": 0.975,
- "official_ratio": 0.925,
- "gap_bearing": 13,
+ "mutation_disposed_ratio": 0.976,
+ "official_ratio": 0.929,
+ "gap_bearing": 14,
  "gap_regressions": [],
  "thresholds": {
   "n_fact_replayed_min": 30,

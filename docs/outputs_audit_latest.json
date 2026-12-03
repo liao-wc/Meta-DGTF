@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generated_at": 1796310469.4042299,
+ "generated_at": 1796317742.3502846,
  "counts": {
   "packed": 255,
   "md": 313,
-  "run_json": 631,
+  "run_json": 634,
   "verified": 47,
   "needs_evidence": 5,
   "unverified": 203,
@@ -115,7 +115,8 @@
   "cancelled": 76,
   "interrupted": 97,
   "?": 1,
-  "paused": 3
+  "paused": 3,
+  "running": 3
  },
  "duplicate_questions": 25,
  "missing_md_n": 3,
@@ -127,7 +128,7 @@
   "window": {
    "packed": 255,
    "md": 313,
-   "run": 631
+   "run": 634
   }
  },
  "strata": {
@@ -139,7 +140,7 @@
     "2026": 313
    },
    "run": {
-    "2026": 631
+    "2026": 634
    }
   },
   "by_origin": {
@@ -150,7 +151,7 @@
     "root": 313
    },
    "run": {
-    "root": 631
+    "root": 634
    }
   },
   "by_source": {
@@ -320,6 +321,7 @@
     "run:Meta-DGTF-V2.4.5.py/daosheng": 85,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,
+    "run:mock_engine/daosheng": 3,
     "run:元DGTF-V1.23.22.py": 9,
     "run:元DGTF-V1.23.23.py": 1,
     "run:元DGTF-V1.23.29.py": 1,

@@ -14,11 +14,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-DSWEB = (ROOT / "dgtf_super_agent" / "src" / "deepseek_web_backend.py").read_text(encoding="utf-8")
-IMPLS = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
-LLM = (ROOT / "dgtf_super_agent" / "src" / "llm.py").read_text(encoding="utf-8")
-DSH = (ROOT / "dgtf_super_agent" / "src" / "dsh_client.py").read_text(encoding="utf-8")
-OT = (ROOT / "dgtf_super_agent" / "src" / "official_tools.py").read_text(encoding="utf-8")
+DSWEB = (ROOT / "dgtf_engine" / "sa" / "deepseek_web_backend.py").read_text(encoding="utf-8")
+IMPLS = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
+LLM = (ROOT / "dgtf_engine" / "sa" / "llm.py").read_text(encoding="utf-8")
+DSH = (ROOT / "dgtf_engine" / "sa" / "dsh_client.py").read_text(encoding="utf-8")
+OT = (ROOT / "dgtf_engine" / "sa" / "official_tools.py").read_text(encoding="utf-8")
 SERVER = (ROOT / "dgtf_app" / "server.py").read_text(encoding="utf-8")
 HTML = (ROOT / "dgtf_app" / "static" / "index.html").read_text(encoding="utf-8")
 JS = (ROOT / "dgtf_app" / "static" / "app.js").read_text(encoding="utf-8")

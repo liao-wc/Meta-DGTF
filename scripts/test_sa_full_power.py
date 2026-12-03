@@ -78,11 +78,11 @@ def test_app_emit_real_time():
 
 def test_executor_forwards_emit_and_search():
     """执行器必须把 emit 外传，并注入 search_fn（否则过程只有 1 步、联网恒 disabled）。"""
-    src = (ROOT / "dgtf_super_agent" / "src" / "executor_port.py").read_text(encoding="utf-8")
+    src = (ROOT / "dgtf_engine" / "sa" / "executor_port.py").read_text(encoding="utf-8")
     assert "def run(self, state: dict, timeout_s: float = 90.0, emit=None)" in src, \
         "RemoteExecutor.run 未接收 emit"
     assert "search_fn=_search" in src, "未注入 search_fn"
-    impl = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
+    impl = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
     assert "emit=emit)" in impl or "emit=emit" in impl, "RemoteBackend 未透传 emit"
     assert 'c.get("history")' in impl, "对话未接多轮历史"
 
@@ -135,12 +135,12 @@ def test_web_fetch_module():
 
 def test_only_official_api_no_html_scraping():
     """联网/爬取必须走官方 API，不得残留 HTML 抓取实现。"""
-    src = (ROOT / "dgtf_super_agent" / "src" / "web_search.py").read_text(encoding="utf-8")
+    src = (ROOT / "dgtf_engine" / "sa" / "web_search.py").read_text(encoding="utf-8")
     assert "/v1/tools/search" in src, "未用官方 Search API"
     assert "/v1/tools/fetch" in src, "未用官方 Fetch API"
     assert "b_algo" not in src and "cn.bing.com" not in src, "仍残留 Bing HTML 抓取"
     # 任务内爬取也必须优先官方
-    au = (ROOT / "dgtf_super_agent" / "src" / "autonomous.py").read_text(encoding="utf-8")
+    au = (ROOT / "dgtf_engine" / "sa" / "autonomous.py").read_text(encoding="utf-8")
     assert "_ws.fetch(url)" in au, "autonomous._fetch 未接官方 Fetch"
     assert 'via": "deepseek_fetch' in au or '"via": "deepseek_fetch"' in au, \
         "任务爬取未标明走官方"

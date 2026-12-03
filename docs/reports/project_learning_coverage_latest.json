@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-04T00:15:56",
+ "at": "2026-12-04T01:16:11",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.598",
+    "version": "2.16.602",
     "warnings": []
    },
    "gap": "health warnings"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 475,
-    "last_run": "2026-12-04T00:04:28"
+    "runs": 477,
+    "last_run": "2026-12-04T01:04:49"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1239
+    "runs": 1245
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-3616ec69c4",
+    "latest_id": "sa-b6da295bd0",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 3076.9
+    "storage_age_s": 3004.7
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": false,
    "evidence": {
     "balance": {
-     "amount_cny": 0.37,
+     "amount_cny": -0.01,
      "threshold_cny": 1.0,
      "low": true
     }
@@ -176,7 +176,7 @@
     "counts": {
      "packed": 255,
      "md": 313,
-     "run_json": 631,
+     "run_json": 634,
      "verified": 47,
      "needs_evidence": 5,
      "unverified": 203,
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3698
+    "docs_md": 3699
    },
    "gap": "no docs"
   },
@@ -218,7 +218,7 @@
    "ok": true,
    "evidence": {
     "packed": 255,
-    "md": 313
+    "md": 328
    },
    "gap": "no packed artifacts"
   },
@@ -236,19 +236,19 @@
   },
   {
    "domain": "ui_api",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "latency_guard_ok": true
+    "latency_guard_ok": false
    },
    "gap": "latency/health failed"
   }
  ],
- "passed": 19,
+ "passed": 18,
  "total": 21,
- "coverage_ratio": 0.905,
+ "coverage_ratio": 0.857,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.905,
+ "actionable_ratio": 0.857,
  "ok": false
 }

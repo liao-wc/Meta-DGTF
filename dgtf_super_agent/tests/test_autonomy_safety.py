@@ -170,7 +170,7 @@ def t_commit_rollback_real_repo():
 
 def t_gate_wired_in_loop():
     """判据本身扫源码：loop.py 必须在 runner 之前调用 gate.check。"""
-    loop_src = (ROOT / "dgtf_super_agent" / "src" / "autonomy"
+    loop_src = (ROOT / "dgtf_engine" / "sa" / "autonomy"
                 / "loop.py").read_text(encoding="utf-8")
     i_gate = loop_src.find("gate.check(goal, action)")
     i_runner = loop_src.find("self._user_runner(action)(action)")

@@ -211,8 +211,8 @@ def main() -> int:
         server = (ROOT / "dgtf_app" / "server.py").read_text(
             encoding="utf-8", errors="replace")
         check("/api/self/hybrid_ecosystem" in server, "S8_status_api")
-        check("workbuddy_tools" in (ROOT / "dgtf_super_agent" / "src"
-                                    / "dgtf_arch" / "app_tools.py").read_text(
+        check("workbuddy_tools" in (ROOT / "dgtf_engine" / "sa"
+                                    / "arch" / "app_tools.py").read_text(
             encoding="utf-8", errors="replace"), "S8_sa_tool_gate")
     finally:
         hc._probe_models = old_probe

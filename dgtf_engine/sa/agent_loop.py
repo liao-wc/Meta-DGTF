@@ -476,12 +476,13 @@ def _exec_repo_status(args):
     try:
         b = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
                            cwd=str(ROOT), capture_output=True, text=True,
-                           timeout=10)
+                           encoding="utf-8", errors="replace", timeout=10)
         c = subprocess.run(["git", "log", "-1", "--oneline"], cwd=str(ROOT),
-                           capture_output=True, text=True, timeout=10)
+                           capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=10)
         d = subprocess.run(["git", "status", "--porcelain"],
                            cwd=str(ROOT), capture_output=True, text=True,
-                           timeout=15)
+                           encoding="utf-8", errors="replace", timeout=15)
         _lines = [x for x in (d.stdout or "").splitlines() if x.strip()]
         return {"ok": True, "branch": (b.stdout or "").strip(),
                 "last_commit": (c.stdout or "").strip(),
@@ -1422,7 +1423,8 @@ def _exec_run_tests(args):
     try:
         r = subprocess.run([sys.executable, "-m", "pytest", "-q",
                             str(p)], cwd=str(ROOT), capture_output=True,
-                           text=True, timeout=90)
+                           text=True, encoding="utf-8", errors="replace",
+                           timeout=90)
         return {"ok": r.returncode == 0, "returncode": r.returncode,
                 "stdout": (r.stdout or "")[-3000:],
                 "stderr": (r.stderr or "")[-1000:]}

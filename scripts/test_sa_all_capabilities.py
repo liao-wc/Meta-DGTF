@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-OT_SRC = (ROOT / "dgtf_super_agent" / "src" / "official_tools.py").read_text(encoding="utf-8")
-EXEC_SRC = (ROOT / "dgtf_super_agent" / "src" / "executor_port.py").read_text(encoding="utf-8")
-DISP_SRC = (ROOT / "dgtf_super_agent" / "src" / "backend_dispatch.py").read_text(encoding="utf-8")
+OT_SRC = (ROOT / "dgtf_engine" / "sa" / "official_tools.py").read_text(encoding="utf-8")
+EXEC_SRC = (ROOT / "dgtf_engine" / "sa" / "executor_port.py").read_text(encoding="utf-8")
+DISP_SRC = (ROOT / "dgtf_engine" / "sa" / "backend_dispatch.py").read_text(encoding="utf-8")
 
 
 def test_official_tools_contract():
@@ -109,7 +109,7 @@ def test_reason_has_budget():
 
 def test_builtin_ocr_prefers_official():
     """内置 ocr_image 必须优先走官方 OCR（质量），失败才退本地。"""
-    src = (ROOT / "dgtf_super_agent" / "src" / "autonomous.py").read_text(encoding="utf-8")
+    src = (ROOT / "dgtf_engine" / "sa" / "autonomous.py").read_text(encoding="utf-8")
     i = src.find("def _ocr_image")
     seg = src[i:i + 1200]
     assert "official_tools" in seg, "内置 OCR 未接官方"

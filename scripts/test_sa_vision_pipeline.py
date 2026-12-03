@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT))
 
 JS = (ROOT / "dgtf_app" / "static" / "app.js").read_text(encoding="utf-8")
 HTML = (ROOT / "dgtf_app" / "static" / "index.html").read_text(encoding="utf-8")
-IMPLS = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
-DISP = (ROOT / "dgtf_super_agent" / "src" / "backend_dispatch.py").read_text(encoding="utf-8")
+IMPLS = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
+DISP = (ROOT / "dgtf_engine" / "sa" / "backend_dispatch.py").read_text(encoding="utf-8")
 
 
 def test_front_stage_queue():

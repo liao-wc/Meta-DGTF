@@ -144,7 +144,7 @@ out = review.native_contract_review("答案", q, c, judge=veto)
 assert out.get("negative") is True, "M1: veto 未并入"
 assert (out.get("quality_judge") or {}).get("negative") is True, "M2: 来源未留痕"
 
-src = (root / "dgtf_super_agent" / "src" / "dgtf_arch" / "pipeline.py").read_text(
+src = (root / "dgtf_engine" / "sa" / "arch" / "pipeline.py").read_text(
     encoding="utf-8", errors="replace")
 assert ("quality_judge" in src and "review.native_contract_review" in src) or "judge=(ctx or {}).get(\"quality_judge\")" in src, "M3: 管线接线丢失"
 

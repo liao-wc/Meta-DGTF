@@ -8692,7 +8692,8 @@ def _self_release_drill_task(text):
     if sp.is_file():
         import subprocess
         cp = subprocess.run([__import__("sys").executable, "-m", "py_compile",
-                             str(sp)], capture_output=True, text=True, timeout=60)
+                             str(sp)], capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=60)
         compile_ok = cp.returncode == 0
     def _ver(path):
         try:

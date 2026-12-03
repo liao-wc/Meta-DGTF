@@ -1,22 +1,22 @@
 {
- "n_packs_with_trace": 233,
+ "n_packs_with_trace": 238,
  "n_fixture_packs": 65,
- "n_fact": 123,
- "n_four_layer": 109,
+ "n_fact": 125,
+ "n_four_layer": 112,
  "four_layer_standard_true": 84,
- "four_layer_standard_ratio": 0.771,
+ "four_layer_standard_ratio": 0.75,
  "four_layer_audit_unrepaired_rows": 0,
  "n_fact_only": 45,
  "fact_only_ok": 45,
  "fact_only_ok_ratio": 1.0,
  "all_standard_true": 48,
- "audit_repaired_rows": 62,
+ "audit_repaired_rows": 64,
  "audit_unrepaired_rows": 41,
  "waived_runs": 2,
  "fact_fail_layers": {
-  "1": 46,
-  "both": 71,
-  "all": 70,
+  "1": 47,
+  "both": 73,
+  "all": 72,
   "0": 56
  },
  "rows": [
@@ -4601,6 +4601,110 @@
    "standard_all": false,
    "notes": {},
    "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261202_213806_3636_69d0245a_中国将对法国等49国单方面免签政策延长至.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261203_130806_4592_236f7b44_中科院空天院完成Tbps级星地激光通.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json",
+   "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261203_161047_读一下hello3txt文件告诉.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261203_195832_x.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
     "both",
     "all"
    ],

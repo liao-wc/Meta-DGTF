@@ -114,7 +114,7 @@ def t_consecutive_unattended():
 
 
 def t_boundary_declared():
-    p = (ROOT / "dgtf_super_agent" / "src" / "autonomy"
+    p = (ROOT / "dgtf_engine" / "sa" / "autonomy"
          / "complex_runner.py").read_text(encoding="utf-8")
     check("boundary:not_llm_claimed",
           "不验证 LLM" in p and "不走 LLM" in p)

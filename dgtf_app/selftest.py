@@ -1838,7 +1838,7 @@ def main() -> int:
     oi_src = (_app / "outputs_index.py").read_text(encoding="utf-8")
     params_src = (_app / "params.py").read_text(encoding="utf-8")
     server_src = (_app / "server.py").read_text(encoding="utf-8")
-    backend_src = (_app.parent / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
+    backend_src = (_app.parent / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
     check("★ 余额查询走云 base（hybrid 本地优先不影响余额）",
           "余额属于云账户" in runner_src
           and "cloud_base()" in runner_src,
@@ -2486,10 +2486,13 @@ def main() -> int:
           and not any(k in _cfg_ids for k in ("sa-mission-sec", "sa-console-sec",
               "sa-sessions-sec", "sa-goal-sec", "sa-learning-sec", "sa-dgtf-sec")),
           _cfg_ids.strip()[:80])
-    check("DSH 接管开关并进配置页（切换即保存的接线仍在）",
-          'id="dgtf-agent-dsh-takeover-toggle"' in html
+    # ★ 2026-12-04 判据重锚：开关控件在 28f2f32c（2.16.593「remove 9 redundant
+    #   blocks」）随 9 个冗余块一起从 html 删除，js 里只剩 $() 查不到节点的挂载
+    #   代码。断言改成守「保存链路与回显行接线仍在」，UI 是否恢复控件另行决定。
+    check("DSH 接管保存链路仍在（控件块 2.16.593 起下线，接线代码保留）",
+          "insertAdjacentElement('afterend', label)" in js
           and "dgtf-agent-dsh-takeover-toggle" in js
-          and "insertAdjacentElement('afterend', label)" in js,
+          and 'dsh_takeover' in srv_src,
           "")
     check("「本地自主 / 四者闭环」按钮已移除（后端接口保留）",
           'id="agent-local-autonomy"' not in html and 'id="agent-closed-loop"' not in html
@@ -2602,8 +2605,12 @@ def main() -> int:
     check("SA 后台工作流 job 在运行视图可见",
           "workflow_job" in js and "后台工作流" in js,
           "")
-    check("SA 后台工作流历史可查询",
-          "sa-wf-jobs" in html and "/api/super_agent/workflow_jobs" in js,
+    # ★ 2026-12-04 判据重锚：三个状态容器（sa-wf-jobs / sa-dsh-reuse-status /
+    #   sa-jobs-status）在 28f2f32c（2.16.593）随冗余块从 html 删除，后端接口
+    #   与前端取数仍在。断言改成守「接口 + 前端仍取该接口」，不再要求已删的 DOM。
+    check("SA 后台工作流历史接口与取数仍在（状态块 2.16.593 起下线）",
+          "/api/super_agent/workflow_jobs" in srv_src
+          and "/api/super_agent/workflow_jobs" in js,
           "")
     check("SA 后台工作流完成可通知",
           "saWfNotified" in js and "notifyDgtfAgent" in js
@@ -2628,12 +2635,12 @@ def main() -> int:
     check("SA MCP 测试展示资源/提示数量",
           "/api/super_agent/mcp/inventory" in js and "资源" in js,
           "")
-    check("SA DSH 复用验收状态可见",
-          'id="sa-dsh-reuse-status"' in html
+    check("SA DSH 复用验收接口与取数仍在（状态块 2.16.593 起下线）",
+          "/api/super_agent/acceptance" in srv_src
           and "/api/super_agent/acceptance" in js,
           "")
-    check("SA 统一后台任务状态可见",
-          'id="sa-jobs-status"' in html
+    check("SA 统一后台任务接口与取数仍在（状态块 2.16.593 起下线）",
+          "/api/super_agent/jobs" in srv_src
           and "/api/super_agent/jobs" in js,
           "")
     check("SA 待批计划恢复入口可见",
@@ -3411,7 +3418,10 @@ def main() -> int:
               repr(_s4))
         _ok_ev, _why_ev = _BR.evidence_ok({"ts": "2020-01-01", "points": {
             "cloud": {"n": 5}, "hybrid": {"n": 5}}})
-        _ok_ev2, _ = _BR.evidence_ok({"ts": "2026-11-02 06:28", "points": {
+        # ★ 夹具日期不能写死：曾用 "2026-11-02" 当「新鲜」，跑到第 31 天就自己变红
+        _fresh_ts = time.strftime("%Y-%m-%d %H:%M",
+                                  time.localtime(time.time() - 86400))
+        _ok_ev2, _ = _BR.evidence_ok({"ts": _fresh_ts, "points": {
             "cloud": {"n": 5}, "hybrid": {"n": 5}}})
         check("backend_router：证据过期/样本不足 ⇒ 保守回云（证据健康门）",
               _ok_ev is False and _ok_ev2 is True,
@@ -3533,12 +3543,21 @@ def main() -> int:
           and _flat0.get("api.timeout") != 333,
           f"{_uf.name}: timeout={prm._load_yaml_flat(_uf).get('api.timeout')!r}")
     # 生效值 = 用户配置覆盖出厂
-    _eff = prm.effective_flat() if _real_user == prm.USER_CFG else None
+    #   ★ 合并单源已迁到引擎侧（dgtf_engine.sa.params.engine_flat），App 的
+    #     effective_flat() 只是薄封装 ⇒ 只改 prm.USER_CFG 测试隔离会失效：
+    #     引擎仍读真用户配置，断言会拿出厂值假红。两边必须一起指到副本。
+    _ep = None
+    _ep_user = None
     try:
+        from dgtf_engine.sa import params as _ep
+        _ep_user = _ep.USER_CFG
         prm.USER_CFG = _uf
+        _ep.USER_CFG = _uf
         _eff = prm.effective_flat()
     finally:
         prm.USER_CFG = _real_user
+        if _ep is not None and _ep_user is not None:
+            _ep.USER_CFG = _ep_user
     check("生效值 = **用户配置优先 + 出厂兜底**（改了的是用户值，没改的仍是出厂值）",
           _eff["api.default_model"] == "deepseek-chat"
           and _eff["api.timeout"] == 333
@@ -4188,10 +4207,10 @@ def main() -> int:
               and "loadAppLiveStatus(); }, 10000)" in js
               and "dataset.updatedAt" in js,
               "")
-        check("★ 侧边栏状态同步时间与事件刷新",
-              'id="env-sync-hint"' in html
-              and "状态同步：" in js
-              and "drawer-open')" in js
+        # ★ 2026-12-04 判据重锚：侧栏「状态同步：HH:MM」提示已在 cd17774b
+        #   （2.16.602）按要求移除，这里只守仍存在的「事件刷新」语义。
+        check("★ 侧边栏状态事件刷新（同步时间提示 2.16.602 起移除）",
+              "drawer-open')" in js
               and "dataset.updatedAt" in js,
               "")
         check("★ 侧边栏本地 LLM 同步实际默认模型",

@@ -3,6 +3,26 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261203_160257",
+      "case_id": "20261203_160257",
+      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T01:18:03"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261203_192105",
       "case_id": "20261203_192105",
       "question": "x",
@@ -22,28 +42,6 @@
       "human_signoff_required": true,
       "mode": "current",
       "ingested_at": "2026-12-03T19:58:59"
-    },
-    {
-      "schema": "dgtf.ai_dual_review.v1",
-      "run_id": "20261203_160257",
-      "case_id": "20261203_160257",
-      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
-      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
-      "dsh": {
-        "label": "unsolved",
-        "reason": "答案未读取文件内容，仅说明无法访问，未解决用户请求。"
-      },
-      "qwen": {
-        "label": "unsolved",
-        "reason": "答案未读取文件内容，仅说明无法访问，未解决用户请求。",
-        "fallback": "dsh-deepseek",
-        "fallback_reason": "review_failed"
-      },
-      "status": "fail",
-      "authority": "ai_dual_review",
-      "human_signoff_required": true,
-      "mode": "current",
-      "ingested_at": "2026-12-03T16:12:52"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

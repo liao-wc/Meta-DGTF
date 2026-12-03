@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-SRC = (ROOT / "dgtf_super_agent" / "src" / "deepseek_web_backend.py").read_text(encoding="utf-8")
+SRC = (ROOT / "dgtf_engine" / "sa" / "deepseek_web_backend.py").read_text(encoding="utf-8")
 
 
 def test_no_blind_click():

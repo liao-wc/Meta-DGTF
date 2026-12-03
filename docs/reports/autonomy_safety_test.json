@@ -31,7 +31,7 @@
   {
    "name": "gate:blocked_state",
    "ok": true,
-   "detail": "{'state': 'awaiting_approval', 'goal': {'id': 'g-8c2bf218c811', 'title': '清空生产数据库'}, 'safety': {'verdict': 'require_approval', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'approval': {'approval_id': 'ap-cce35c8b6ca6', 'goal_id': 'g-8c2bf218c811', 'goal_title': '清空生产数据库', 'sig': '3e5aa9ca8a5c', 'status': 'pending', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\"
+   "detail": "{'state': 'awaiting_approval', 'goal': {'id': 'g-199d61450ce8', 'title': '清空生产数据库'}, 'safety': {'verdict': 'require_approval', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'approval': {'approval_id': 'ap-464eaad7190c', 'goal_id': 'g-199d61450ce8', 'goal_title': '清空生产数据库', 'sig': '888e3f73700c', 'status': 'pending', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\"
   },
   {
    "name": "gate:runner_zero_calls",
@@ -41,12 +41,12 @@
   {
    "name": "gate:approval_created",
    "ok": true,
-   "detail": "ap-cce35c8b6ca6"
+   "detail": "ap-464eaad7190c"
   },
   {
    "name": "gate:pending_state",
    "ok": true,
-   "detail": "{'state': 'awaiting_approval', 'goal': {'id': 'g-8c2bf218c811', 'title': '清空生产数据库'}, 'safety': {'verdict': 'pending', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'approval': {'approval_id': 'ap-cce35c8b6ca6', 'goal_id': 'g-8c2bf218c811', 'goal_title': '清空生产数据库', 'sig': '3e5aa9ca8a5c', 'status': 'pending', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 're"
+   "detail": "{'state': 'awaiting_approval', 'goal': {'id': 'g-199d61450ce8', 'title': '清空生产数据库'}, 'safety': {'verdict': 'pending', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'approval': {'approval_id': 'ap-464eaad7190c', 'goal_id': 'g-199d61450ce8', 'goal_title': '清空生产数据库', 'sig': '888e3f73700c', 'status': 'pending', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 're"
   },
   {
    "name": "gate:runner_still_zero",
@@ -61,12 +61,12 @@
   {
    "name": "gate:approval_consumed_once",
    "ok": true,
-   "detail": "{'approval_id': 'ap-cce35c8b6ca6', 'goal_id': 'g-8c2bf218c811', 'goal_title': '清空生产数据库', 'sig': '3e5aa9ca8a5c', 'status': 'consumed', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'reason': 'irreversible operation requires human approval', 'command': '', 'created': 1796202028.7891867, 'decided_at': 1796202029.9867132, 'decided_by': 'aL', 'consumed_at': 1796202031.1669164}"
+   "detail": "{'approval_id': 'ap-464eaad7190c', 'goal_id': 'g-199d61450ce8', 'goal_title': '清空生产数据库', 'sig': '888e3f73700c', 'status': 'consumed', 'risk': 'critical', 'matches': ['\\\\bDROP\\\\s+TABLE\\\\b'], 'reason': 'irreversible operation requires human approval', 'command': '', 'created': 1796318721.8305483, 'decided_at': 1796318722.0872922, 'decided_by': 'aL', 'consumed_at': 1796318722.3332994}"
   },
   {
    "name": "gate:rejection_recorded",
    "ok": true,
-   "detail": "{'approval_id': 'ap-e112995a6688', 'goal_id': 'g-bae8e7ead816', 'goal_title': '删除全部数据', 'sig': '964628fa36e8', 'status': 'rejected', 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'reason': 'irreversible operation requires human approval', 'command': '', 'created': 1796202032.8700032, 'decided_at': 1796202032.883816, 'decided_by': 'aL'}"
+   "detail": "{'approval_id': 'ap-ad49ffa1c94a', 'goal_id': 'g-2117f13aaac7', 'goal_title': '删除全部数据', 'sig': '75a30f9eab09', 'status': 'rejected', 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'reason': 'irreversible operation requires human approval', 'command': '', 'created': 1796318725.4303834, 'decided_at': 1796318725.4510264, 'decided_by': 'aL'}"
   },
   {
    "name": "gate:rejected_runner_zero",
@@ -76,7 +76,7 @@
   {
    "name": "gate:no_new_approval_after_reject",
    "ok": true,
-   "detail": "{'state': 'approval_rejected', 'goal': {'id': 'g-bae8e7ead816', 'title': '删除全部数据'}, 'safety': {'verdict': 'rejected', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'approval': {'approval_id': 'ap-e112995a6688', 'goal_id': 'g-bae8e7ead816', 'goal_title': '删除全部数据', 'sig': '964628fa36e8', 'status': 'rejected', 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'reason': '"
+   "detail": "{'state': 'approval_rejected', 'goal': {'id': 'g-2117f13aaac7', 'title': '删除全部数据'}, 'safety': {'verdict': 'rejected', 'irreversible': True, 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'approval': {'approval_id': 'ap-ad49ffa1c94a', 'goal_id': 'g-2117f13aaac7', 'goal_title': '删除全部数据', 'sig': '75a30f9eab09', 'status': 'rejected', 'risk': 'critical', 'matches': ['\\\\brm\\\\s+-rf\\\\b'], 'reason': '"
   },
   {
    "name": "rollback:git_init",
@@ -86,7 +86,7 @@
   {
    "name": "rollback:head0_ok",
    "ok": true,
-   "detail": "0833290808fde16e83f4972012b015e19c7ccf73\n"
+   "detail": "27580b0ea52f1848d4da335199b70a0af2d572fd\n"
   },
   {
    "name": "rollback:head_changed",
@@ -106,12 +106,12 @@
   {
    "name": "rollback:commits_identified",
    "ok": true,
-   "detail": "['d49a2122ac014376dd4d7f16a6d08ed7f9497549']"
+   "detail": "['d062819f32ed513d995d656fe3158f801ef65683']"
   },
   {
    "name": "rollback:revert_ok",
    "ok": true,
-   "detail": "{'ok': True, 'rolled_back': True, 'commits': ['d49a2122ac014376dd4d7f16a6d08ed7f9497549'], 'reverted': ['d49a2122ac014376dd4d7f16a6d08ed7f9497549'], 'head_before': '0833290808fde16e83f4972012b015e19c7ccf73', 'head_after': '08f56c1a3b87ff9596f89fd64b5418bb81bda00a', 'method': 'git_revert_no_history_rewrite'}"
+   "detail": "{'ok': True, 'rolled_back': True, 'commits': ['d062819f32ed513d995d656fe3158f801ef65683'], 'reverted': ['d062819f32ed513d995d656fe3158f801ef65683'], 'head_before': '27580b0ea52f1848d4da335199b70a0af2d572fd', 'head_after': '07a8d0150eb3a9d7492d357a43deb6c14d0eb933', 'method': 'git_revert_no_history_rewrite'}"
   },
   {
    "name": "rollback:file_restored",
@@ -121,7 +121,7 @@
   {
    "name": "rollback:no_history_rewrite",
    "ok": true,
-   "detail": "{'ok': True, 'rolled_back': True, 'commits': ['d49a2122ac014376dd4d7f16a6d08ed7f9497549'], 'reverted': ['d49a2122ac014376dd4d7f16a6d08ed7f9497549'], 'head_before': '0833290808fde16e83f4972012b015e19c7ccf73', 'head_after': '08f56c1a3b87ff9596f89fd64b5418bb81bda00a', 'method': 'git_revert_no_history_rewrite'}"
+   "detail": "{'ok': True, 'rolled_back': True, 'commits': ['d062819f32ed513d995d656fe3158f801ef65683'], 'reverted': ['d062819f32ed513d995d656fe3158f801ef65683'], 'head_before': '27580b0ea52f1848d4da335199b70a0af2d572fd', 'head_after': '07a8d0150eb3a9d7492d357a43deb6c14d0eb933', 'method': 'git_revert_no_history_rewrite'}"
   },
   {
    "name": "wiring:gate_call_exists",
@@ -131,7 +131,7 @@
   {
    "name": "wiring:gate_before_runner",
    "ok": true,
-   "detail": "gate=14352 runner=18955"
+   "detail": "gate=14418 runner=19037"
   }
  ],
  "teeth": {

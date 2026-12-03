@@ -81,11 +81,11 @@ def c_deterministic_fastpath():
     check("C.counter_recorded", info2["external_judge_calls"] == 1)
     check("C.pass_requires_external", v2["negative"] is False)
 
-    src = (ROOT / "dgtf_super_agent" / "src" / "dgtf_arch" / "review.py").read_text(
+    src = (ROOT / "dgtf_engine" / "sa" / "arch" / "review.py").read_text(
         encoding="utf-8")
     check("C.defined_and_exported", "def deterministic_fastpath" in src)
     # 「定义了没人调」反查：pipeline 必须真接了 opt-in 开关
-    pipe = (ROOT / "dgtf_super_agent" / "src" / "dgtf_arch" / "pipeline.py").read_text(
+    pipe = (ROOT / "dgtf_engine" / "sa" / "arch" / "pipeline.py").read_text(
         encoding="utf-8")
     check("C.wired_in_pipeline",
           "review.deterministic_fastpath" in pipe

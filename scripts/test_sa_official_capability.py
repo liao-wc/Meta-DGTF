@@ -9,9 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-IMPLS = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
-LLM = (ROOT / "dgtf_super_agent" / "src" / "llm.py").read_text(encoding="utf-8")
-EXEC = (ROOT / "dgtf_super_agent" / "src" / "executor_port.py").read_text(encoding="utf-8")
+IMPLS = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
+LLM = (ROOT / "dgtf_engine" / "sa" / "llm.py").read_text(encoding="utf-8")
+EXEC = (ROOT / "dgtf_engine" / "sa" / "executor_port.py").read_text(encoding="utf-8")
 
 
 def test_official_model_name():

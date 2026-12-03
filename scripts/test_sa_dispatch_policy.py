@@ -76,7 +76,7 @@ def test_chain_task_has_tool_backends():
 
 def test_mission_returns_real_result_not_placeholder():
     """mission 的 run 不得把 "mission xxx done" 当答案返回。"""
-    src = (ROOT / "dgtf_super_agent" / "src" / "backend_impls.py").read_text(encoding="utf-8")
+    src = (ROOT / "dgtf_engine" / "sa" / "backend_impls.py").read_text(encoding="utf-8")
     assert 'answer=str(r.get("note")' not in src, "mission 仍把状态串当答案（假成功）"
     assert 'r.get("answer")' in src, "mission 未取真实产出"
 

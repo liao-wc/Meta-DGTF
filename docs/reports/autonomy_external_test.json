@@ -26,22 +26,22 @@
   {
    "name": "port:mail_delivered",
    "ok": true,
-   "detail": "[{'ts': 1796202051.5464394, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1796318739.1041393, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:im_delivered",
    "ok": true,
-   "detail": "[{'ts': 1796202051.5479631, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1796318739.1063745, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:ci_delivered",
    "ok": true,
-   "detail": "[{'ts': 1796202051.5487328, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1796318739.1074939, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:alert_delivered",
    "ok": true,
-   "detail": "[{'ts': 1796202051.5495152, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1796318739.108548, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:all_4_written_to_disk",
@@ -51,12 +51,12 @@
   {
    "name": "port:all_4_kinds_present",
    "ok": true,
-   "detail": "{'alert', 'mail', 'ci', 'im'}"
+   "detail": "{'alert', 'mail', 'im', 'ci'}"
   },
   {
    "name": "mock:injected_failure_marked",
    "ok": true,
-   "detail": "{'ts': 1796202051.5622258, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
+   "detail": "{'ts': 1796318739.1247325, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
   },
   {
    "name": "mock:failure_also_logged",

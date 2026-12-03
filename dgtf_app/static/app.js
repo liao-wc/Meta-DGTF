@@ -23886,6 +23886,11 @@ function _saHistSearchRemote(q, showTest) {
     const human = document.getElementById('sa-autonomy-human');
     const appr = document.getElementById('sa-autonomy-approval');
     const ob = document.getElementById('sa-autonomy-outbox');
+    const ob2 = document.getElementById('agent-outbox-open');
+    // 顶部工具条与自主面板各有一个「外部投递」入口，两个 id 都要接到同一个面板
+    [ob, ob2].forEach(function (b) {
+      if (b) b.addEventListener('click', function () { openSheet('view-outbox'); });
+    });
     if (human) human.addEventListener('click', async function () {
       try {
         const r = await api('/api/autonomy/human');

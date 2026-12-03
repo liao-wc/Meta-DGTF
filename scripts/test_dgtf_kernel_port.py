@@ -15,12 +15,14 @@ import importlib.util
 import json
 import py_compile
 import sys
+import time as _time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-PORT = ROOT / "dgtf_super_agent" / "src" / "dgtf_v2_port"
+# v2_port 自 M6v 起迁到引擎侧：dgtf_super_agent/src 已清空（见 2.16.589/2.16.590）
+PORT = ROOT / "dgtf_engine" / "sa" / "v2_port"
 MANIFEST = PORT / "PORT_MANIFEST.json"
 
 
