@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.487"
+APP_VERSION = "2.16.488"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24423,7 +24423,7 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"audit()\">Agent审计</button> "
                          "<button onclick=\"rstats()\">路由统计</button> "
                          "<button onclick=\"tools()\">工具清单</button> "
-                         "<button onclick=\"gaudit()\">目标审批</button>"
+                         "<button onclick=\"gaudit()\">目标审批</button> <button onclick=\"downloadAudit('md')\">下载MD</button> <button onclick=\"downloadAudit('csv')\">下载CSV</button>"
                          "<pre id=\"relout\"></pre>"
                          "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
                          "<pre id=\"projout\"></pre></div>"
@@ -24452,7 +24452,7 @@ class Handler(BaseHTTPRequestHandler):
                          "function audit(){fetch('/api/agent/loop/audit'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function rstats(){fetch('/api/sa/autonomy/routing_stats'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function tools(){fetch('/api/agent/loop/tools'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
-                         "function gaudit(){fetch('/api/agent/goals?action=audit&limit=20'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
+                         "function gaudit(){fetch('/api/agent/goals?action=audit&limit=20'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})};function downloadAudit(fmt){fetch('/api/agent/goals?action=audit&format='+fmt+'&limit=100'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{var blob=new Blob([d.content||''],{type:fmt==='md'?'text/markdown':'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='goal_audit.'+fmt;document.body.appendChild(a);a.click();a.remove();document.getElementById('projout').textContent='downloaded '+fmt+' count='+d.count})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"
