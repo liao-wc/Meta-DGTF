@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T12:08:00",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-9359",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "e2ee3144ed6e241dea8d96215fcdca18b3892551",
+ "problem": "Source.getstatement for decorated function omits @decorator lines",
+ "fail_to_pass": [
+  "testing/code/test_source.py::test_decorator"
+ ],
+ "offline_test": "old pytest inside source repo via subprocess; Source(s).getstatement(3) must contain @foo",
+ "setup_note": "pytest7.2 repo; py==1.11.0 + atomicwrites installed; generated _version.py",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 3,
+ "elapsed_s": 51.8,
+ "rolled_back": false,
+ "agent_fix": "_pytest/_code/source.py get_statement_startend2: include decorator_list linenos",
+ "direct_after_test": true,
+ "attempts_note": "first agent run reported success but after_ok false and rolled back; manual gold validation then precise prompt retry passed"
+}
