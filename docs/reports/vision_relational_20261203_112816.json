@@ -1,0 +1,47 @@
+{
+ "schema": "dgtf.vision.relational.v1",
+ "ts": "2026-12-03T11:28:16",
+ "provider": {
+  "configured": true,
+  "provider": "llama_mtmd",
+  "base_url": "",
+  "model": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "has_key": true
+ },
+ "n": 3,
+ "pass": 3,
+ "rows": [
+  {
+   "task": "count_shapes",
+   "ok": true,
+   "expects": [
+    "3"
+   ],
+   "text": "3",
+   "elapsed_s": 26.2,
+   "provider": "llama_mtmd"
+  },
+  {
+   "task": "leftmost_color",
+   "ok": true,
+   "expects": [
+    "red",
+    "红"
+   ],
+   "text": "red",
+   "elapsed_s": 26.2,
+   "provider": "llama_mtmd"
+  },
+  {
+   "task": "rightmost_shape",
+   "ok": true,
+   "expects": [
+    "triangle",
+    "三角"
+   ],
+   "text": "Triangle",
+   "elapsed_s": 25.0,
+   "provider": "llama_mtmd"
+  }
+ ]
+}

@@ -156,6 +156,17 @@
    ]
   },
   {
+   "name": "vision_relational",
+   "file": "vision_relational_20261203_112816.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "vision_tasks_local",
    "file": "vision_tasks_20261203_093153.json",
    "n": 10,
