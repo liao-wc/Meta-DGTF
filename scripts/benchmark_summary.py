@@ -134,6 +134,15 @@ def main():
                                   max(1, d18.get("n") or 1), 1),
                      "ci95": wilson(int(d18.get("pass") or 0),
                                     int(d18.get("n") or 1))})
+    bcp = latest("browser_cookie_profile_*.json")
+    if bcp:
+        d21 = json.loads(bcp.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_cookie_profile", "file": bcp.name,
+                     "n": d21.get("n"), "k": d21.get("pass"),
+                     "pct": round(100 * (d21.get("pass") or 0) /
+                                  max(1, d21.get("n") or 1), 1),
+                     "ci95": wilson(int(d21.get("pass") or 0),
+                                    int(d21.get("n") or 1))})
     bpre = latest("browser_probe_real_*.json")
     if bpre:
         d19 = json.loads(bpre.read_text(encoding="utf-8"))
