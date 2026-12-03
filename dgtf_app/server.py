@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.569"
+APP_VERSION = "2.16.570"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24564,7 +24564,7 @@ class Handler(BaseHTTPRequestHandler):
                 _mods = []
                 for _mn in ("dgtf_super_agent.src.chat_orchestrator",
                             "dgtf_super_agent.src.ecosystem",
-                            "dgtf_super_agent.src.web_research",
+                            "dgtf_engine.sa.web_research",
                             "dgtf_super_agent.src.project_memory"):
                     try:
                         _m = importlib.import_module(_mn)
@@ -25188,7 +25188,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cost_dashboard":
             try:
-                from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
+                from dgtf_engine.sa.cost_dashboard import dashboard as _cost_dash
 
                 _sid = str((q.get("session_id") or [""])[0] or "")
 

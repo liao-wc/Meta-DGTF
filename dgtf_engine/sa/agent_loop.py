@@ -529,10 +529,10 @@ def _exec_tool(name, args):
     args = args or {}
     try:
         if name == "web_search":
-            from dgtf_super_agent.src import web_research as wr
+            from dgtf_engine.sa import web_research as wr
             return wr.web_search(str(args.get("query") or ""), limit=4)
         if name == "web_fetch":
-            from dgtf_super_agent.src import web_research as wr
+            from dgtf_engine.sa import web_research as wr
             return wr.fetch_page(str(args.get("url") or ""), max_chars=4000)
         if name == "project_memory":
             from dgtf_super_agent.src import project_memory as pm
@@ -609,34 +609,34 @@ def _exec_tool(name, args):
                     pass
             return {"ok": True, "sessions": rows}
         if name == "browser_ocr_click":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_ocr_click(str(args.get("url") or ""),
                                          str(args.get("text") or ""))
         if name == "screenshot_ocr":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_screenshot_ocr(str(args.get("url") or ""))
         if name == "browser_sequence":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_sequence(str(args.get("url") or ""),
                                         args.get("steps") or [],
                                         profile_dir=str(args.get("profile_dir") or ""))
         if name == "browser_visual_gate":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_visual_gate(
                 str(args.get("url") or ""), str(args.get("selector") or ""),
                 str(args.get("expectation") or ""))
         if name == "browser_probe":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_probe(str(args.get("url") or ""),
                                      str(args.get("selector") or ""),
                                      screenshot=bool(args.get("screenshot")))
         if name == "browser_type":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_type(str(args.get("url") or ""),
                                     str(args.get("selector") or ""),
                                     str(args.get("text") or ""))
         if name == "browser_click":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_click(str(args.get("url") or ""),
                                      str(args.get("text") or ""),
                                      max_chars=6000)
@@ -675,7 +675,7 @@ def _exec_tool(name, args):
             return _vi.ground_image(str(args.get("path") or ""),
                                     str(args.get("text") or ""))
         if name == "desktop_ocr":
-            from dgtf_super_agent.src import computer_use as _cu
+            from dgtf_engine.sa import computer_use as _cu
             return _cu.desktop_ocr()
         if name == "goal_create":
             from dgtf_engine.sa import agent_goals as _ag
@@ -713,7 +713,7 @@ def _exec_tool(name, args):
         if name == "run_tests":
             return _exec_run_tests(args)
         if name == "browser_fetch":
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             return _wr.browser_deep_fetch(str(args.get("url") or ""),
                                           scroll_steps=int(args.get("scroll") or 2),
                                           max_chars=6000)
@@ -1435,7 +1435,7 @@ def _code_fastpath(question):
     try:
         m = re.match(r"(?:OCR点击|ocr\s*click)\s+(https?://\S+)\s+(.+)$", q, re.I)
         if m:
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_ocr_click(m.group(1), m.group(2).strip())
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
                     "answer": ("OCR点击：" + m.group(1) + "\n点击：" +
@@ -1449,7 +1449,7 @@ def _code_fastpath(question):
                     "step_count": 1}
         m = re.match(r"(?:浏览器截图OCR|screenshot\s*ocr)\s+(https?://\S+)$", q, re.I)
         if m:
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_screenshot_ocr(m.group(1))
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
                     "answer": ("截图OCR：" + m.group(1) + "\n标题：" +
@@ -1465,7 +1465,7 @@ def _code_fastpath(question):
                 _steps = _json_seq.loads(m.group(2))
             except Exception:
                 return None
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_sequence(m.group(1), _steps)
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
                     "answer": ("浏览器多步：" + m.group(1) + "\n"
@@ -1478,7 +1478,7 @@ def _code_fastpath(question):
                     "step_count": 1}
         m = re.match(r"浏览器填写\s+(https?://\S+)\s+(\S+)\s+内容[:：]\s*(.+)$", q)
         if m:
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_type(m.group(1), m.group(2), m.group(3))
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
                     "answer": ("浏览器填写：" + m.group(1) + "\n"
@@ -1493,7 +1493,7 @@ def _code_fastpath(question):
                     "step_count": 1}
         m = re.match(r"浏览器点击\s+(https?://\S+)\s+中的\s+(.+)$", q)
         if m:
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_click(m.group(1), m.group(2).strip(),
                                   max_chars=6000)
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",
@@ -1508,7 +1508,7 @@ def _code_fastpath(question):
                     "step_count": 1}
         m = re.match(r"(?:浏览器抓取|browser\s*fetch)[：:\s]+(https?://\S+)", q, re.I)
         if m:
-            from dgtf_super_agent.src import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             r = _wr.browser_deep_fetch(m.group(1), scroll_steps=2,
                                        max_chars=6000)
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fastpath",

@@ -15,7 +15,7 @@ PORT = 8903
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     shutil.rmtree(PROFILE, ignore_errors=True)
     PROFILE.mkdir(parents=True, exist_ok=True)
     srv = subprocess.Popen([sys.executable, "-m", "http.server",

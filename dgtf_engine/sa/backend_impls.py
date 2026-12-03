@@ -225,7 +225,7 @@ class ActionsBackend(BackendPort):
             acts = [acts[_i]]
         # 串/并/串并智能调度：只读动作按段并行，写/命令保持串行屏障。
         # 结果始终按原清单顺序回放，失败语义保持“遇错即停”。
-        from dgtf_super_agent.src import hybrid_exec as _hx
+        from dgtf_engine.sa import hybrid_exec as _hx
         _tasks = []
         for _i, _a in enumerate(acts):
             _op = str((_a or {}).get("op") or "")

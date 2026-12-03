@@ -21,7 +21,7 @@ def start(d, p):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     s1, s2 = start(GATE_DIR, P1), start(BLUR_DIR, P2)
     t0 = time.time()
     rows = []

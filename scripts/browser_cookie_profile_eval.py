@@ -12,7 +12,7 @@ PROFILE = ROOT / "dgtf_memory" / "evals" / "work" / "browser_cookie_profile"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     shutil.rmtree(PROFILE, ignore_errors=True)
     PROFILE.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

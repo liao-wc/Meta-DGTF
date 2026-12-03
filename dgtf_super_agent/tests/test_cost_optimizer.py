@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from dgtf_super_agent.src.cost_optimizer import CachingLLM, RunCache, normalize_task, compress_messages, workspace_fingerprint
+from dgtf_engine.sa.cost_optimizer import CachingLLM, RunCache, normalize_task, compress_messages, workspace_fingerprint
 
 
 class Fake:
@@ -49,7 +49,7 @@ class TestCostOptimizer(unittest.TestCase):
 
 class TestRunCachePersistent(unittest.TestCase):
     def test_stats_redaction_and_clear(self):
-        from dgtf_super_agent.src.cost_optimizer import RunCache
+        from dgtf_engine.sa.cost_optimizer import RunCache
         path = Path(tempfile.mkdtemp()) / "run_results.json"
         rc = RunCache(path=path, ttl_seconds=3600)
         self.assertIsNone(rc.get("task", ".", "model", "v1", "fp"))
@@ -71,7 +71,7 @@ class TestRunCachePersistent(unittest.TestCase):
 
 class TestCacheCorrectness(unittest.TestCase):
     def test_memory_fingerprint_changes(self):
-        from dgtf_super_agent.src.cost_optimizer import memory_fingerprint
+        from dgtf_engine.sa.cost_optimizer import memory_fingerprint
         root = Path(tempfile.mkdtemp())
         a = memory_fingerprint(root)
         path = root / "runs" / "v2main"
@@ -131,7 +131,7 @@ class TestCostDashboard(unittest.TestCase):
     def test_usage_ledger_aggregate(self):
         import os
         from unittest import mock
-        from dgtf_super_agent.src.cost_dashboard import record_usage, dashboard
+        from dgtf_engine.sa.cost_dashboard import record_usage, dashboard
         d = Path(tempfile.mkdtemp())
         with mock.patch.dict(os.environ, {
                 "DGTF_USAGE_DIR": str(d),
@@ -166,7 +166,7 @@ class TestOfficialPricing(unittest.TestCase):
         import os
         from datetime import datetime, timedelta, timezone
         from unittest import mock
-        from dgtf_super_agent.src.cost_dashboard import dashboard
+        from dgtf_engine.sa.cost_dashboard import dashboard
         d = Path(tempfile.mkdtemp())
         day = "2026-11-09"
         tz = timezone(timedelta(hours=8))
@@ -198,7 +198,7 @@ class TestSessionAttribution(unittest.TestCase):
     def test_current_vs_global(self):
         import os
         from unittest import mock
-        from dgtf_super_agent.src.cost_dashboard import record_usage, dashboard
+        from dgtf_engine.sa.cost_dashboard import record_usage, dashboard
         root = Path(tempfile.mkdtemp())
         mem = root / "dgtf_memory"
         mem.mkdir()
@@ -210,7 +210,7 @@ class TestSessionAttribution(unittest.TestCase):
                 "DGTF_USAGE_DIR": str(mem / "cache" / "llm_usage"),
                 "DGTF_USAGE_LOG": "1",
                 "DGTF_LLM_SESSION_ID": ""}), \
-                mock.patch("dgtf_super_agent.src.cost_dashboard._CURRENT_IDS_CACHE", {}):
+                mock.patch("dgtf_engine.sa.cost_dashboard._CURRENT_IDS_CACHE", {}):
             record_usage("deepseek-flash", {
                 "prompt_tokens": 10, "completion_tokens": 2,
                 "total_tokens": 12, "prompt_cache_hit_tokens": 6,

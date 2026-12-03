@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.cost_dashboard import _is_peak, _row_cost  # noqa: E402
+from dgtf_engine.sa.cost_dashboard import _is_peak, _row_cost  # noqa: E402
 
 
 def _atomic_json(path, data):

@@ -13,7 +13,7 @@ PORT = 8908
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     srv = subprocess.Popen([sys.executable, "-m", "http.server",
                             str(PORT), "--bind", "127.0.0.1"],
                            cwd=str(PAGE_DIR),

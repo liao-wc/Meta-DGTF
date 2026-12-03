@@ -204,7 +204,7 @@ class LLMLayerExecutor:
     def _record_cost(self, llm) -> None:
         try:
             usage = dict(getattr(llm, "last_usage", {}) or {})
-            from ..cost_dashboard import _row_cost
+            from dgtf_engine.sa.cost_dashboard import _row_cost
             row = {
                 "cache_hit_tokens": int(usage.get("prompt_cache_hit_tokens") or 0),
                 "cache_miss_tokens": int(usage.get("prompt_cache_miss_tokens") or 0),

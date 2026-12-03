@@ -6,7 +6,7 @@ import json
 import shlex
 import subprocess
 
-from dgtf_super_agent.src import computer_use as _cu
+from dgtf_engine.sa import computer_use as _cu
 
 OWNED = _cu.ROOT / "dgtf_memory" / "autonomy" / "uia_owned_windows.json"
 

@@ -11,7 +11,7 @@ URL = "https://www.saucedemo.com/"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     t0 = time.time()
     rows = []
     pos = wr.browser_visual_gate(URL, "#login-button", "Login")

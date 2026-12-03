@@ -32,7 +32,7 @@ CASES = [
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     rows = []
     t0 = time.time()
     for name, url, steps, expect in CASES:

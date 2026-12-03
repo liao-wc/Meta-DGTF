@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     t0 = time.time()
     r = wr.browser_sequence("https://www.saucedemo.com/", [
         {"action": "type", "selector": "#user-name", "text": "standard_user"},

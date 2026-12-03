@@ -127,7 +127,7 @@ def test_iteration_gate_sa_takeover(tmp_path, monkeypatch):
 def test_delivery_web_brief(tmp_path, monkeypatch):
     monkeypatch.setattr(co, "_root", lambda: tmp_path)
     monkeypatch.setenv("DGTF_WEB_RESEARCH", "1")
-    from dgtf_super_agent.src import web_research as wr
+    from dgtf_engine.sa import web_research as wr
     monkeypatch.setattr(wr, "web_search",
                         lambda q, limit=6: {"ok": True, "engine": "deepseek_search",
                                             "results": [{"title": "Docs",

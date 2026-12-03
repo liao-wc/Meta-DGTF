@@ -93,7 +93,7 @@ def default_cache() -> AnswerCache:
 def cache_source_fingerprint(root=None, ttl_s: float = 5.0) -> str:
     """Cheap workspace fingerprint reused from cost_optimizer."""
     try:
-        from ..cost_optimizer import workspace_fingerprint
+        from dgtf_engine.sa.cost_optimizer import workspace_fingerprint
         return str(workspace_fingerprint(root) or "")
     except Exception:
         return ""

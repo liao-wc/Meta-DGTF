@@ -6824,7 +6824,7 @@ def _research_answer_task(text):
     try:
         import os as _os_w
         if (_os_w.environ.get("DGTF_WEB_RESEARCH") or "1") != "0":
-            from . import web_research as _wr
+            from dgtf_engine.sa import web_research as _wr
             _web = _wr.research(question, max_pages=2)
             _web_links = _web.get("results") or []
             _web_ctx = "\n".join(
@@ -7159,7 +7159,7 @@ def _delivery_tech_brief(proj, docs, radar):
         import os as _os_tb
         if ((_os_tb.environ.get("DGTF_WEB_RESEARCH") or "1") != "0"
                 and official):
-            from . import web_research as _wr_tb
+            from dgtf_engine.sa import web_research as _wr_tb
             _ex = []
             for _off in official[:2]:
                 _pg = _wr_tb.fetch_page(_off["url"], max_chars=2500)
@@ -7450,7 +7450,7 @@ def _web_research_task(text):
     if not m:
         return None
     q = m.group(1).strip()[:300]
-    from . import web_research as _wr
+    from dgtf_engine.sa import web_research as _wr
     r = _wr.research(q, max_pages=2)
     ev = _root() / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
@@ -7483,7 +7483,7 @@ def _web_fetch_task(text):
     if not m:
         return None
     url = m.group(1).strip().rstrip("。，,;；")
-    from . import web_research as _wr
+    from dgtf_engine.sa import web_research as _wr
     r = _wr.fetch_page(url, max_chars=8000)
     ev = _root() / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
@@ -7522,7 +7522,7 @@ def _delivery_web_brief(proj, docs, stack):
     if not q:
         q = "software architecture best practices official"
     try:
-        from . import web_research as _wr
+        from dgtf_engine.sa import web_research as _wr
         s = _wr.web_search(q, limit=6)
         pages = []
         for x in (s.get("results") or [])[:3]:
@@ -7768,7 +7768,7 @@ def _browser_crawl_task(text):
     if not m:
         return None
     url = m.group(1).strip().rstrip("。，,;；")
-    from . import web_research as _wr
+    from dgtf_engine.sa import web_research as _wr
     r = _wr.browser_deep_fetch(url, scroll_steps=3, max_chars=12000)
     ev = _root() / "docs" / "reports"
     ev.mkdir(parents=True, exist_ok=True)
