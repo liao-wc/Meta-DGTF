@@ -1,0 +1,39 @@
+{
+ "schema": "dgtf.grounding_evidence_chain.v1",
+ "ts": "2026-12-03T13:44:30",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "case": "no_steps",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "ground_verified",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "ground_unverified",
+   "ok": true,
+   "expect": false,
+   "got": false
+  },
+  {
+   "case": "bbox_match",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "bbox_mismatch",
+   "ok": true,
+   "expect": false,
+   "got": false
+  }
+ ]
+}

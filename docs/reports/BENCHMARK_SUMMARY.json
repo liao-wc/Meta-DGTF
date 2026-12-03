@@ -629,6 +629,17 @@
    ]
   },
   {
+   "name": "grounding_evidence_chain",
+   "file": "grounding_evidence_chain_20261203_134430.json",
+   "n": 5,
+   "k": 5,
+   "pct": 100.0,
+   "ci95": [
+    56.6,
+    100.0
+   ]
+  },
+  {
    "name": "ground_verify_tolerance",
    "file": "ground_verify_tolerance_20261203_134300.json",
    "n": 5,

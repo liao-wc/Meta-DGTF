@@ -1139,6 +1139,20 @@ def _verify_answer(question, answer, obs):
 
 
 
+def _grounding_verified_ok(steps):
+    """Reject evidence produced by failed grounding verification."""
+    for s in (steps or []):
+        tool = str((s or {}).get("tool") or "")
+        res = (s or {}).get("result") or {}
+        if not isinstance(res, dict):
+            continue
+        if tool == "vision_ground" and res.get("verified") is False:
+            return False
+        if tool == "vision_verify_bbox" and res.get("match") is False:
+            return False
+    return True
+
+
 def _evidence_bind(task, answer, check_targets=True):
     """Bind claimed evidence to required file(s), quoted target(s) and units."""
     import re as _re
@@ -1435,6 +1449,9 @@ def multi_agent_run(question, max_subtasks=3):
         total_steps += len(r.get("steps") or [])
         item = {"task": st, "ok": bool(r.get("ok")),
                 "answer": str(r.get("answer") or r.get("error") or "")[:2000],
+                "steps": [{"tool": x.get("tool"),
+                           "result": x.get("result")}
+                          for x in (r.get("steps") or [])][:20],
                 "critic_ok": None, "retried": False}
         # critic agent: deterministic evidence precheck + LLM review
         _pre_ok = True
@@ -1503,6 +1520,8 @@ def multi_agent_run(question, max_subtasks=3):
             if not _bind.get("ok"):
                 _miss2 = list(_miss2) + ["bind:" + e for e in
                                          (_bind.get("errors") or [])]
+            if not _grounding_verified_ok(item.get("steps")):
+                _miss2 = list(_miss2) + ["grounding_unverified"]
             item["evidence_ok"] = not _miss2
             if _miss2:
                 item["evidence_error"] = ("missing required evidence after "
