@@ -142,7 +142,7 @@ def research(queries) -> dict:
     out = {"schema": "meta_dgtf.evolution.research.v1",
            "ts": time.time(), "queries": []}
     try:
-        from dgtf_super_agent.src import web_search as ws
+        from dgtf_engine.sa import web_search as ws
     except Exception as exc:  # noqa: BLE001
         out["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:160])
         return out

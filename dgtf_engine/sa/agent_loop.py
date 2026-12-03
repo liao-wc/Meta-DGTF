@@ -641,37 +641,37 @@ def _exec_tool(name, args):
                                      str(args.get("text") or ""),
                                      max_chars=6000)
         if name == "desktop_uia_read":
-            from dgtf_super_agent.src import desktop_uia as _du
+            from dgtf_engine.sa import desktop_uia as _du
             return _du.uia_read(str(args.get("window") or ""))
         if name == "desktop_uia_type":
-            from dgtf_super_agent.src import desktop_uia as _du
+            from dgtf_engine.sa import desktop_uia as _du
             return _du.uia_type(str(args.get("text") or ""),
                                 str(args.get("window") or ""),
                                 bool(args.get("dry_run", True)))
         if name == "desktop_uia_click":
-            from dgtf_super_agent.src import desktop_uia as _du
+            from dgtf_engine.sa import desktop_uia as _du
             return _du.uia_click(str(args.get("name") or ""),
                                  str(args.get("window") or ""),
                                  bool(args.get("dry_run", True)))
         if name == "desktop_uia_open":
-            from dgtf_super_agent.src import desktop_uia as _du
+            from dgtf_engine.sa import desktop_uia as _du
             return _du.uia_open_app(str(args.get("command") or ""),
                                     str(args.get("window_hint") or ""))
         if name == "desktop_uia_close":
-            from dgtf_super_agent.src import desktop_uia as _du
+            from dgtf_engine.sa import desktop_uia as _du
             return _du.uia_close(str(args.get("window") or ""),
                                  bool(args.get("dry_run", True)))
         if name == "vision_describe":
-            from dgtf_super_agent.src import vision as _vi
+            from dgtf_engine.sa import vision as _vi
             return _vi.describe_image(str(args.get("path") or ""),
                                       str(args.get("prompt") or "描述图片"))
         if name == "vision_verify_bbox":
-            from dgtf_super_agent.src import vision as _vision
+            from dgtf_engine.sa import vision as _vision
             return _vision.verify_bbox(str(args.get("path") or ""),
                                        args.get("bbox"),
                                        str(args.get("target") or ""))
         if name == "vision_ground":
-            from dgtf_super_agent.src import vision as _vi
+            from dgtf_engine.sa import vision as _vi
             return _vi.ground_image(str(args.get("path") or ""),
                                     str(args.get("text") or ""))
         if name == "desktop_ocr":

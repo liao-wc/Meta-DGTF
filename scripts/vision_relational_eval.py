@@ -11,7 +11,7 @@ IMG = ROOT / "dgtf_memory" / "evals" / "vision_tasks" / "icons.png"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import vision
+    from dgtf_engine.sa import vision
     if not IMG.is_file():
         print(json.dumps({"ok": False, "error": "icons.png missing"}))
         return 1

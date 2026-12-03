@@ -223,7 +223,7 @@ def layer_retrieval(task: str, mode: str = "auto", root=".", limit: int = 3,
         items = _local_knowledge(q, limit)
     if not items and mode == "web":
         try:
-            from dgtf_super_agent.src import web_search
+            from dgtf_engine.sa import web_search
             rows, _st = web_search.search(q, max_results=max(1, int(limit or 3)))
             items = list(rows or [])
             source = "web"

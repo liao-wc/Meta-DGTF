@@ -64,7 +64,7 @@ def _remote_plan(text: str, history, timeout: float = 8.0) -> dict:
     )
     route = ""
     try:
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(
             base_url="https://api.deepseek.com/v1",
             model="deepseek-flash",

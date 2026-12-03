@@ -1245,7 +1245,7 @@ def _direct_capability_result(task, c, emit=None):
         q = _re.sub(r"确认执行|找到后.*$", "", q).strip()[:300]
         if q:
             try:
-                from dgtf_super_agent.src.web_search import search as _ws
+                from dgtf_engine.sa.web_search import search as _ws
                 _rows, _status = _ws(q, max_results=5)
                 _rows = list(_rows or [])
                 _toks = [_x.lower() for _x in _re.findall(
@@ -1328,7 +1328,7 @@ def _auto_project_result(task, c, emit=None):
         "测试命令仅允许 python -m unittest ... 或 "
         "python -m py_compile ...；文件内容为完整源码，不要省略。")
     try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         client = OpenAICompatibleClient(timeout=60)
         raw = client.complete(system, "需求：\n" + goal, json_mode=True)
         _i = str(raw).find("{")
@@ -1414,7 +1414,7 @@ def _evidence_first_result(task, c, emit=None):
     if not _fact:
         return None
     try:
-        from dgtf_super_agent.src.web_search import search as _ws
+        from dgtf_engine.sa.web_search import search as _ws
         _rows, _status = _ws(t[:300], max_results=5)
         _rows = list(_rows or [])
     except Exception:
@@ -1444,7 +1444,7 @@ def _evidence_first_result(task, c, emit=None):
             "top": [{"title": str(x.get("title") or "")[:160],
                      "url": str(x.get("url") or "")[:300]} for x in _hits[:4]]}]
     try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         _client = OpenAICompatibleClient(timeout=45)
         _sys = ("你是证据约束型助手。只能依据给出的证据回答；"
                 "每个结论后用 [1][2] 标注来源；证据不足时明确说"
@@ -1483,7 +1483,7 @@ def _llm_plan_long_task_result(task, c, emit=None):
         "禁止 shell、网络、merge、删除、读取密钥。只输出 JSON，不要解释。")
     user = "用户目标：\n" + goal[:2000]
     try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         client = OpenAICompatibleClient(timeout=45)
         raw = client.complete(system, user, json_mode=True)
     except Exception as exc:  # noqa: BLE001

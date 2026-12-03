@@ -190,7 +190,7 @@ def dashboard(root=None, day=None, session_id=None):
         s = str(r.get("session_id") or "unattributed")
         sessions[s] = int(sessions.get(s) or 0) + 1
     try:
-        from .llm import budget_stats
+        from dgtf_engine.sa.llm import budget_stats
         budget = budget_stats()
     except Exception:
         budget = {}

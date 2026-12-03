@@ -239,7 +239,7 @@ class TestBackendImpls(unittest.TestCase):
         """
         from types import SimpleNamespace
         from dgtf_engine.sa.backend_impls import RemoteBackend
-        with mock.patch("dgtf_super_agent.src.llm.OpenAICompatibleClient.chat",
+        with mock.patch("dgtf_engine.sa.llm.OpenAICompatibleClient.chat",
                         return_value=SimpleNamespace(
                             content="你好！很高兴见到你", tool_calls=[], usage={})) as mc:
             r = RemoteBackend().run("你好", {})

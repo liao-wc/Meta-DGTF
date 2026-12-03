@@ -58,7 +58,7 @@ def _det_review(ctx, wins):
 def _cloud_review(ctx, wins, det):
     ag._ensure_dotenv_keys()
     import os
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     c = OpenAICompatibleClient(
         base_url=os.getenv("DGTF_CLOUD_BASE_URL", "https://api.deepseek.com/v1"),
         model=os.getenv("DGTF_CLOUD_MODEL", "deepseek-chat"),
@@ -155,7 +155,7 @@ def _mcp_read_file(path: Path):
 def _cloud_compare(label: str, a, b):
     ag._ensure_dotenv_keys()
     import os
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     c = OpenAICompatibleClient(
         base_url=os.getenv("DGTF_CLOUD_BASE_URL", "https://api.deepseek.com/v1"),
         model=os.getenv("DGTF_CLOUD_MODEL", "deepseek-chat"),

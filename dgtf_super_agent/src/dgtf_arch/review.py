@@ -208,7 +208,7 @@ def _review_client():
     """Remote LLM for full-power review/repair; None when no credential."""
     import os as _os
     try:
-        from ..llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         key_env = str(_os.getenv("DGTF_REVIEW_KEY_ENV")
                       or "DEEPSEEK_API_KEY").strip() or "DEEPSEEK_API_KEY"
         if not _os.getenv(key_env):

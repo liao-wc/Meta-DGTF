@@ -158,7 +158,7 @@ def repair_answer(prompt):
     """Direct model call for replan/repair; avoids state-route noise."""
     import os
     try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         if os.getenv("DEEPSEEK_API_KEY") and _remote_allowed():
             client = OpenAICompatibleClient(
                 base_url="https://api.deepseek.com/v1",

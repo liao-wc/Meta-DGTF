@@ -83,7 +83,7 @@ class TestCacheCorrectness(unittest.TestCase):
     def test_remote_daily_budget(self):
         import os
         from unittest import mock
-        from dgtf_super_agent.src import llm as llm_mod
+        from dgtf_engine.sa import llm as llm_mod
         payload = {"choices": [{"message": {"content": "ok"}}],
                    "usage": {"total_tokens": 1}}
         class R:

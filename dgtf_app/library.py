@@ -232,7 +232,7 @@ def _decode_entry(f: dict) -> tuple[bytes, str]:
 def _vision_ocr(paths, hint=""):
     """本地文档/图片 → DeepSeek Vision OCR 文本；失败返回空串。"""
     try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         from dgtf_app import llm_credentials as _lc
         client = OpenAICompatibleClient(
             base_url=_lc.base_url(), model="deepseek-flash",

@@ -285,7 +285,7 @@ class LocalBackend(BackendPort):
         return False, "本地 8773 不是通用模型（实测只回 QA 校验 JSON），默认关闭"
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         c = dict(ctx or {})
         llm = OpenAICompatibleClient(
             base_url=str(c.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
@@ -318,7 +318,7 @@ class LocalHybridBackend(BackendPort):
             return False, "本地混合链路不可用：%s" % str(exc)[:120]
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         try:
             from dgtf_app import hybrid_chain as hc
             c = dict(ctx or {})
@@ -553,7 +553,7 @@ class RemoteBackend(BackendPort):
         #   images 支持 [{name,b64} | path | url]，由前端/调用方提供。
         _imgs = c.get("images") or []
         if isinstance(_imgs, list) and _imgs:
-            from dgtf_super_agent.src.llm import OpenAICompatibleClient
+            from dgtf_engine.sa.llm import OpenAICompatibleClient
             try:
                 llm = OpenAICompatibleClient(
                     base_url="https://api.deepseek.com/v1",
@@ -618,7 +618,7 @@ class RemoteBackend(BackendPort):
         # ★ 纯对话：底层直调 DeepSeek API 返回文本（零浏览器、零截图、秒回）。
         #   不碰网页 DOM —— 那是 2.11.281 之前 deepseek_web 反复假超时的根源。
         if not _needs_tools(task, c):
-            from dgtf_super_agent.src.llm import OpenAICompatibleClient
+            from dgtf_engine.sa.llm import OpenAICompatibleClient
             try:
                 llm = OpenAICompatibleClient(
                     base_url="https://api.deepseek.com/v1",
@@ -681,7 +681,7 @@ class RemoteBackend(BackendPort):
                               "args": {"query": _txt[:80]}})
                 if _need_web and not _web_tools_on:
                     try:
-                        from dgtf_super_agent.src import web_search as _ws
+                        from dgtf_engine.sa import web_search as _ws
                         if emit:
                             emit({"type": "tool_call", "phase": "web",
                                   "tool": "web_search", "args": {"query": _txt[:80]}})

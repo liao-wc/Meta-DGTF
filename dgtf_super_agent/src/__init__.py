@@ -13,7 +13,7 @@ from .dgtf_arch.four_layer import (
     AgentGoal, AgentPlan, AgentState, AgentStatus, AgentStep, OutputComposer,
     Phase, StatefulChainTeam, StepResult, TeamStateMachine, TeamSynthesizer,
 )
-from .llm import OpenAICompatibleClient
+from dgtf_engine.sa.llm import OpenAICompatibleClient
 from .version import VERSION
 
 __all__ = [

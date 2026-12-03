@@ -12,7 +12,7 @@ URL = "https://httpbin.org/forms/post"
 def main():
     sys.path.insert(0, str(ROOT))
     from dgtf_super_agent.src import web_research as wr
-    from dgtf_super_agent.src import vision
+    from dgtf_engine.sa import vision
     t0 = time.time()
     p = wr.browser_probe(URL, "button", screenshot=True)
     fp = Path(str(p.get("screenshot_path") or ""))

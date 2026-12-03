@@ -2853,7 +2853,7 @@ class WorkspaceTools:
         # ★ 爬取走 DeepSeek 官方 Fetch API（返回干净 Markdown，自动去导航/广告）。
         #   urllib 直抓拿到的是整页 HTML，噪声大且易被站点策略拦。
         try:
-            from . import web_search as _ws
+            from dgtf_engine.sa import web_search as _ws
             text, st = _ws.fetch(url)
             if st == "ok" and text:
                 return {"ok": True, "output": text[:n], "truncated": len(text) > n,

@@ -1070,7 +1070,7 @@ def _playbook_validate(proposal: dict):
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     _ensure_dotenv_keys()
-    from ..llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     # ★ DNT L2：把三态证据读数前置到规划器上下文。
     #   undecided ⇒ 先只读取证，禁止猜写/删参数；commit ⇒ 可执行。
     _dnt_line = ""
@@ -1826,7 +1826,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 except Exception:
                     pass
     if tool == "search":
-        from ..web_search import search
+        from dgtf_engine.sa.web_search import search
         rows, status = search(str(args.get("query") or ""),
                               max_results=int(args.get("max_results") or 5))
         rows = list(rows or [])

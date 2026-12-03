@@ -18,7 +18,7 @@ def retrieve(question: str, max_results: int = 3, timeout: float = 12.0) -> dict
         hit["cached"] = True
         return hit
     try:
-        from ..web_search import search
+        from dgtf_engine.sa.web_search import search
         rows, status = search(str(question or ""),
                               max_results=max(1, min(8, int(max_results))),
                               timeout=float(timeout))

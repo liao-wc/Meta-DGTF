@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.568"
+APP_VERSION = "2.16.569"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24428,7 +24428,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/agent/vision/status":
             try:
-                from dgtf_super_agent.src import vision as _vi_st
+                from dgtf_engine.sa import vision as _vi_st
                 return self._json({"ok": True, "provider": _vi_st.provider_status()})
             except Exception as _vse:
                 return self._json({"ok": False, "error": str(_vse)[:300]}, 500)
@@ -25211,7 +25211,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cache_stats":
             try:
-                from dgtf_super_agent.src.llm import (cache_stats as _llm_cache_stats,
+                from dgtf_engine.sa.llm import (cache_stats as _llm_cache_stats,
                                                      budget_stats as _llm_budget_stats)
                 from dgtf_super_agent.src.dgtf_arch import cache as _sa_cache
                 from dgtf_super_agent.src.dgtf_arch import runstore as _sa_store
@@ -27896,7 +27896,7 @@ class Handler(BaseHTTPRequestHandler):
                 _llm = None
                 if _ar.get("app_tools", True) is not False:
                     try:
-                        from dgtf_super_agent.src.llm import (
+                        from dgtf_engine.sa.llm import (
                             OpenAICompatibleClient as _LLM_ar)
                         from dgtf_app import llm_credentials as _lc_ar
                         _llm = _LLM_ar(base_url=_lc_ar.base_url(),
@@ -30661,7 +30661,7 @@ class Handler(BaseHTTPRequestHandler):
                     _llm_ctrl = None
                     if _payload_ur.get("app_tools", True) is not False:
                         try:
-                            from dgtf_super_agent.src.llm import (
+                            from dgtf_engine.sa.llm import (
                                 OpenAICompatibleClient as _LLM_ctrl)
                             from dgtf_app import llm_credentials as _lc_ctrl
                             _llm_ctrl = _LLM_ctrl(
@@ -30769,7 +30769,7 @@ class Handler(BaseHTTPRequestHandler):
                 _task_ur = str(_payload_ur.get("task") or "")
                 _tools_on = _payload_ur.get("app_tools", True) is not False
                 if _tools_on and _looks_ur(_task_ur):
-                    from dgtf_super_agent.src.llm import (
+                    from dgtf_engine.sa.llm import (
                         OpenAICompatibleClient as _LLM_ur)
                     from dgtf_app import llm_credentials as _lc_ur
                     _llm_ur = _LLM_ur(
@@ -32093,7 +32093,7 @@ class Handler(BaseHTTPRequestHandler):
                 _llm = None
                 if _ar.get("app_tools", True) is not False:
                     try:
-                        from dgtf_super_agent.src.llm import (
+                        from dgtf_engine.sa.llm import (
                             OpenAICompatibleClient as _LLM_ar)
                         from dgtf_app import llm_credentials as _lc_ar
                         _llm = _LLM_ar(base_url=_lc_ar.base_url(),

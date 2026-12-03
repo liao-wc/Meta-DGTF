@@ -381,7 +381,7 @@ def vision_locate(target: str, path: str = "", detail: str = "high") -> dict:
     """视觉定位：截图 + 视觉模型返回 0-1000 归一化框，转成实际像素坐标。"""
     import json as _json
     try:
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         cap = capture(path)
         if not cap.get("ok"):
             return cap

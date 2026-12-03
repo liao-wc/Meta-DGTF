@@ -87,7 +87,7 @@ def _budget_reserve(remote):
     if (remote_limit or total_limit) and str(os.getenv(
             "DGTF_BUDGET_PERSIST", "1")).lower() not in ("0", "false", "off", "no"):
         try:
-            from .cost_optimizer import key_lock
+            from dgtf_super_agent.src.cost_optimizer import key_lock
             root = _budget_ledger_path().parents[2]
             with key_lock(root, "llm_budget", timeout=10):
                 data = _ledger_read()
@@ -232,7 +232,7 @@ class OpenAICompatibleClient:
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
         try:
-            from .cost_dashboard import record_usage
+            from dgtf_super_agent.src.cost_dashboard import record_usage
             record_usage(self.model, usage, not self._is_local())
         except Exception:
             pass
@@ -310,7 +310,7 @@ class OpenAICompatibleClient:
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
         try:
-            from .cost_dashboard import record_usage
+            from dgtf_super_agent.src.cost_dashboard import record_usage
             record_usage(self.model, usage, not self._is_local())
         except Exception:
             pass

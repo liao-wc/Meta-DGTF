@@ -54,7 +54,7 @@ def local_prefix_stats() -> dict:
 
 def cache_report() -> dict:
     try:
-        from .llm import cache_stats as _llm_cache_stats
+        from dgtf_engine.sa.llm import cache_stats as _llm_cache_stats
         llm = dict(_llm_cache_stats())
     except Exception:
         llm = {}

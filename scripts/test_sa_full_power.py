@@ -108,7 +108,7 @@ def test_timeline_renders_executor_events():
 
 def test_web_search_module():
     """联网搜索真跑（DeepSeek 官方 Search）；无 key/外网不通时 SKIP。"""
-    from dgtf_super_agent.src import web_search as ws
+    from dgtf_engine.sa import web_search as ws
     rows, st = ws.search("Python 编程语言", max_results=3)
     if st.startswith("error:"):
         print("SKIP: 官方搜索不可用（%s）" % st)
@@ -121,7 +121,7 @@ def test_web_search_module():
 
 def test_web_fetch_module():
     """官方 Fetch 真跑：返回 Markdown 正文。无 key/网络不通时 SKIP。"""
-    from dgtf_super_agent.src import web_search as ws
+    from dgtf_engine.sa import web_search as ws
     rows, st = ws.search("example.com", max_results=1)
     if st.startswith("error:") or not rows:
         print("SKIP: 无可用 URL（%s）" % st)

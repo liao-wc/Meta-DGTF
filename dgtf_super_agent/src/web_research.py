@@ -555,7 +555,7 @@ def browser_visual_gate(url, selector, expectation, max_chars=2000,
                 "detail": p.get("error")}
     fp = str(p.get("screenshot_path") or "")
     try:
-        from dgtf_super_agent.src import vision
+        from dgtf_engine.sa import vision
         v = vision.describe_image(
             fp, "Does this element show or match: %s ? "
                 "Answer yes or no." % exp)

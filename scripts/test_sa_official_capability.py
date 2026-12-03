@@ -47,7 +47,7 @@ def test_vision_wired():
 def test_no_temperature_in_thinking_body():
     """结构性检查：thinking=enabled 时请求体不得带 temperature 键。"""
     import inspect
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     src = inspect.getsource(OpenAICompatibleClient.chat)
     i_think = src.find('body["thinking"]')
     i_pop = src.find('body.pop("temperature"')

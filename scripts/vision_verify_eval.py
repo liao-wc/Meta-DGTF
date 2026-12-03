@@ -12,7 +12,7 @@ OUTDIR = ROOT / "dgtf_memory" / "evals" / "work" / "vision_verify_crops"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import vision
+    from dgtf_engine.sa import vision
     from PIL import Image
     OUTDIR.mkdir(parents=True, exist_ok=True)
     im = Image.open(IMG).convert("RGB")

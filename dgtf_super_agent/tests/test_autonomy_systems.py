@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from dgtf_super_agent.src.retry import is_retryable, retry_call
 from dgtf_super_agent.src.task_queue import TaskQueue
-from dgtf_super_agent.src.llm import OpenAICompatibleClient
+from dgtf_engine.sa.llm import OpenAICompatibleClient
 
 
 class _Resp:

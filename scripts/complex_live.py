@@ -236,7 +236,7 @@ def call_llm(prompt: str, model: str = MODEL,
              provider: str = "workbuddy") -> dict:
     t0 = time.time()
     if provider in ("deepseek", "remote"):
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         try:
             base = "https://api.deepseek.com/v1"
             model_name = "deepseek-chat"
@@ -262,7 +262,7 @@ def call_llm(prompt: str, model: str = MODEL,
             return {"ok": False, "elapsed_s": round(time.time() - t0, 1),
                     "error": "deepseek:" + str(exc)[:300]}
     if provider == "local":
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         try:
             c = OpenAICompatibleClient(base_url="http://127.0.0.1:8773/v1",
                                        model="local", timeout=PER_CALL_TIMEOUT,

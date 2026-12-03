@@ -98,7 +98,7 @@ class AutonomousExecutor(ExecutorPort):
         self.llm_model = str(llm_model or "local")
 
     def _llm(self):
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         return OpenAICompatibleClient(base_url=self.llm_base_url,
                                       model=self.llm_model,
                                       api_key_env="DGTF_LOCAL_KEY",
@@ -1230,7 +1230,7 @@ class RemoteExecutor(ExecutorPort):
 
     def run(self, state: dict, timeout_s: float = 90.0, emit=None) -> StepResult:
         from .autonomous import run_autonomous
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         key = self._key()
         if not key:
             return StepResult(False, False, "缺少远端密钥（%s）" % self.key_env)
@@ -1253,7 +1253,7 @@ class RemoteExecutor(ExecutorPort):
             _search = None
             if state.get("allow_web", True):
                 try:
-                    from . import web_search as _ws
+                    from dgtf_engine.sa import web_search as _ws
                     _search = lambda q, n=5: _ws.search(q, max_results=n)  # noqa: E731
                 except Exception:
                     _search = None

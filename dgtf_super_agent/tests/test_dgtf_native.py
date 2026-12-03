@@ -223,7 +223,7 @@ class TestDGTFNative(unittest.TestCase):
         from unittest import mock
         rows = [{"title": "T", "url": "https://e", "claim": "C",
                  "date": "2026-11-18"}]
-        with mock.patch("dgtf_super_agent.src.web_search.search",
+        with mock.patch("dgtf_engine.sa.web_search.search",
                         return_value=(rows, "ok")) as m:
             first = native_evidence.retrieve("缓存证据问题", max_results=2)
             second = native_evidence.retrieve("缓存证据问题", max_results=2)

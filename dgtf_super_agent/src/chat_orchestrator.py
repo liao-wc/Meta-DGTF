@@ -1097,7 +1097,7 @@ def _direct_remote_answer(prompt: str, max_tokens: int = 700,
                           timeout: float = 20.0) -> str:
     """Fast direct remote call (no agent loop) for tool-augmented Q&A."""
     try:
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(
             base_url="https://api.deepseek.com/v1",
             model="deepseek-flash",
@@ -4344,7 +4344,7 @@ def _product_llm_draft(idea: str):
         "要求：需求 5-8 条；验收标准必须可判定（优先 file_exists/manual）；"
         "架构与需求一致；只输出 JSON。\n想法：" + str(idea or "")[:1500])
     try:
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(
             base_url="https://api.deepseek.com/v1", model="deepseek-flash",
             api_key_env="Super_Agent_API_KEY", timeout=60)
@@ -4996,7 +4996,7 @@ def _delivery_llm_files(proj, docs, kind: str, error: str = "",
         + "\n架构文档：\n" + docs.get("arch", "")[:3000]
         + "\n当前代码：\n" + current[:4000])
     try:
-        from .llm import OpenAICompatibleClient
+        from dgtf_engine.sa.llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(
             base_url="https://api.deepseek.com/v1", model="deepseek-flash",
             api_key_env="Super_Agent_API_KEY", timeout=90)
@@ -6763,7 +6763,7 @@ def _ecosystem_task(text):
 
 def _research_llm(question, items, official=None, history="", web=""):
     import json
-    from .llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     ev = "\n".join(
         "- %s ★%s %s 许可证 %s 更新 %s：%s" % (
             x.get("repo"), x.get("stars"), x.get("url"), x.get("license"),

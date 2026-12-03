@@ -72,7 +72,7 @@ def test_backend_vision_capability():
 def test_vision_real_call():
     """真调一次视觉（有 key 才跑，否则 SKIP）。"""
     try:
-        from dgtf_super_agent.src import llm as _llm
+        from dgtf_engine.sa import llm as _llm
         from dgtf_app import llm_credentials as _lc
     except Exception:
         print("SKIP: 依赖不可用")

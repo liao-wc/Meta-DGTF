@@ -22,7 +22,7 @@ def iou(a, b):
 def main():
     sys.path.insert(0, str(ROOT))
     from PIL import Image, ImageDraw, ImageFont
-    from dgtf_super_agent.src import vision
+    from dgtf_engine.sa import vision
     font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 48)
     im = Image.new("RGB", (900, 300), "white")
     d = ImageDraw.Draw(im)

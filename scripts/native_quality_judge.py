@@ -42,7 +42,7 @@ def main() -> int:
     data = json.loads(src.read_text(encoding="utf-8"))
     from dgtf_app import llm_credentials as lc
     lc.apply_env()
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     llm = OpenAICompatibleClient(model=str(lc.model() or "deepseek-chat"),
                                  timeout=120.0)
     rows = []

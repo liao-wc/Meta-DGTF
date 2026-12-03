@@ -602,7 +602,7 @@ def _desktop_action(task: str):
                 'evidence': [{'type': 'desktop_uia_read', 'ok': True}]}
     # 列窗口：只读。
     try:
-        from dgtf_super_agent.src import desktop_uia as _du
+        from dgtf_engine.sa import desktop_uia as _du
         wins = _du._windows()
         names = []
         for w in wins:
@@ -706,7 +706,7 @@ def _vision_action(task: str):
     if not p.is_file():
         return None
     _want_ocr = any(k in t.lower() for k in ('文字', 'ocr', '识别'))
-    from dgtf_super_agent.src import vision as _vi
+    from dgtf_engine.sa import vision as _vi
     if _want_ocr:
         import threading as _th
         box = {}

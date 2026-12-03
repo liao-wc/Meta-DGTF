@@ -81,12 +81,12 @@ def _llm_from_ctx(ctx: dict):
             _key = _os.getenv(key_env) or str(_lc.api_key() or "")
             from dgtf_engine.sa.remote_balance import check_balance as _cb
             if _cb(_key, _base).get("usable") is False:
-                from ..llm import WorkBuddyLLM
+                from dgtf_engine.sa.llm import WorkBuddyLLM
                 return WorkBuddyLLM(model=_os.getenv(
                     "DGTF_WORKBUDDY_MODEL", "hy4flash"))
         except Exception:
             pass
-    from ..llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     return OpenAICompatibleClient(
         base_url=_base or "https://api.deepseek.com/v1",
         model=_model or "deepseek-chat",

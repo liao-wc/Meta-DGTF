@@ -21,7 +21,7 @@ _FENCE = chr(96) * 3
 
 
 def _client():
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
+    from dgtf_engine.sa.llm import OpenAICompatibleClient
     try:
         from dgtf_app import llm_credentials as lc
         lc.apply_env()
