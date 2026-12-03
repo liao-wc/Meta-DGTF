@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.django_consumers.v1",
+ "ts": "2026-12-03T15:18:44",
+ "repo": "django/django v5.0.14",
+ "files": 12,
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "django_consumer_migration",
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 16,
+   "elapsed_s": 139.6,
+   "answer": "迁移完成，目标测试通过（1 passed）。\n\n执行内容：\n1. 新建 django/utils/newcore.py，实现 norm(a,b)=str(a)+'/'+str(b)。\n2. 6 个 provider 文件（text/html/dates/http/tree/encoding）导入改为 from .newcore import norm，函数体改为 return norm(a,b)，并将 legacy_<mod> 重命名为 new_<mod>。\n3. 6 个 consumer 文件（consumer_text/html/dates/http/tree/encoding）导入与调用点同步改为 new_<mod>。\n4. legacycore.py 已清空（工具无删除能力，loca"
+  }
+ ]
+}

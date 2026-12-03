@@ -719,6 +719,15 @@ def main():
                                   max(1, d95.get("n") or 1), 1),
                      "ci95": wilson(int(d95.get("pass") or 0),
                                     int(d95.get("n") or 1))})
+    dcs = latest("django_consumers_*.json")
+    if dcs:
+        d97 = json.loads(dcs.read_text(encoding="utf-8"))
+        rows.append({"name": "django_consumer_migration", "file": dcs.name,
+                     "n": d97.get("n"), "k": d97.get("pass"),
+                     "pct": round(100 * (d97.get("pass") or 0) /
+                                  max(1, d97.get("n") or 1), 1),
+                     "ci95": wilson(int(d97.get("pass") or 0),
+                                    int(d97.get("n") or 1))})
     dht = latest("django_hetero_*.json")
     if dht:
         d87 = json.loads(dht.read_text(encoding="utf-8"))
