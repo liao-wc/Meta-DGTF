@@ -9,7 +9,7 @@ def execute(command: str, *, root=".", mode: str = "auto",
             execute_it: bool = False, stdin: str = "",
             timeout_s: float = 30.0, allow_risk: bool = False,
             permission: str = "workspace-write") -> dict:
-    from dgtf_super_agent.src import executor_port
+    from dgtf_engine.sa import executor_port
     ok, why, argv = executor_port.resolve_cmd({"cmd": command})
     mode = str(mode or "auto").lower()
     if mode == "sandbox" or (mode == "auto" and not ok):

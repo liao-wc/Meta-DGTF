@@ -34,7 +34,7 @@
 | goal_app_restart | 1 | 1 | 100.0% | 20.7-100.0% | goal_app_restart_20261203_152028.json |
 | goal_restart_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_restart_20261203_151515.json |
 | sa_chat_ext | 28 | 28 | 100.0% | 87.9-100.0% | sa_chat_ext_20261203_191825.json |
-| sa_chat_battery | 12 | 12 | 100.0% | 75.7-100.0% | sa_chat_battery_20261203_191747.json |
+| sa_chat_battery | 12 | 12 | 100.0% | 75.7-100.0% | sa_chat_battery_20261203_192151.json |
 | goal_external_state | 1 | 1 | 100.0% | 20.7-100.0% | goal_external_state_20261203_135713.json |
 | goal_multi_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_multi_recover_20261203_135607.json |
 | goal_long5_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_long5_recover_20261203_135445.json |

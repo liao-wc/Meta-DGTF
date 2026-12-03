@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from . import autonomy_loop as loop
-from . import executor_port
+from dgtf_engine.sa import executor_port
 from . import autonomy_templates as tpl
 from . import goal_rounds as gr
 

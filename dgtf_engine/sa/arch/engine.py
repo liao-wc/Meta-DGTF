@@ -111,7 +111,7 @@ def _history_memory(history) -> str:
 
     """真实四层工具循环：并入 dgtf_native 的 tools intent。"""
 def _run_agent_loop(registry, exec_plan: dict, ctx: dict, emit=None) -> dict:
-    from dgtf_super_agent.src.executor_port import RemoteExecutor
+    from dgtf_engine.sa.executor_port import RemoteExecutor
     t0 = time.time()
     req = dict(exec_plan.get("request") or {})
     task = str(req.get("task") or "")

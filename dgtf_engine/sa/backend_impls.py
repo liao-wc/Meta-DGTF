@@ -211,7 +211,7 @@ class ActionsBackend(BackendPort):
         return bool((ctx or {}).get("actions")), "没有动作清单"
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src import executor_port as ep
+        from dgtf_engine.sa import executor_port as ep
         c = dict(ctx or {})
         root = str(c.get("root") or ROOT)
         acts = list(c.get("actions") or [])
@@ -523,7 +523,7 @@ class RemoteBackend(BackendPort):
     quality = 5
 
     def available(self, ctx):
-        from dgtf_super_agent.src.executor_port import RemoteExecutor
+        from dgtf_engine.sa.executor_port import RemoteExecutor
         ex = RemoteExecutor()
         key = ex._key()
         if not key:
@@ -799,7 +799,7 @@ class RemoteBackend(BackendPort):
             except Exception as _exc:  # noqa: BLE001
                 return BackendResult(False, note="remote 对话失败：%s" % str(_exc)[:160])
         # 任务/工具：autonomous function calling
-        from dgtf_super_agent.src.executor_port import RemoteExecutor
+        from dgtf_engine.sa.executor_port import RemoteExecutor
         # ★ 透传 emit：让执行中的思考/工具调用实时出现在「执行过程」。
         #   任务型给足时间（复杂任务 90s 常不够，与 App async 超时对齐）。
         try:
@@ -809,7 +809,7 @@ class RemoteBackend(BackendPort):
         # ★ 2026-11-17：原来固定用 RemoteExecutor() 的默认 max_steps=3，
         #   "重构一个模块"这种任务会在第 3 步被硬停、产出半成品。
         #   改为按任务复杂度估（显式传入的 step_max_steps 优先）。
-        from dgtf_super_agent.src.executor_port import estimate_steps as _est
+        from dgtf_engine.sa.executor_port import estimate_steps as _est
         _ms, _mt = _est(str(task or ""), c)
         r = RemoteExecutor(max_steps=_ms, max_tool_steps=_mt).run(
             {"goal": str(task or ""),

@@ -35,7 +35,7 @@ def control(task: str, *, root=".", execute_command: bool = False) -> dict:
     if not cmd:
         return {"ok": False, "error": "not_app_control_or_command",
                 "hint": "示例：打开 Super Agent 面板 / 刷新 App / 执行命令: python --version"}
-    from dgtf_super_agent.src import executor_port as ep
+    from dgtf_engine.sa import executor_port as ep
     ok, why, argv = ep.resolve_cmd({"cmd": cmd})
     if not ok:
         return {"ok": False, "kind": "command", "error": why,

@@ -136,7 +136,7 @@ def search_fn(allow_web):
 
 def external_tools():
     try:
-        from ..executor_port import _official_tools
+        from dgtf_engine.sa.executor_port import _official_tools
         return _official_tools()
     except Exception:
         return None

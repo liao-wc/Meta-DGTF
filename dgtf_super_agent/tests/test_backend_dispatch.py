@@ -175,7 +175,7 @@ class TestBackendDispatch(unittest.TestCase):
         self.assertIn("原样保留", rows[4]["text"])
 
     def test_state_ctx_forces_actions_and_step(self):
-        from dgtf_super_agent.src import executor_port as ep
+        from dgtf_engine.sa import executor_port as ep
         ctx = ep._state_to_ctx({
             "goal": "", "actions": [{"op": "mkdir", "path": "tmp/x"}],
             "step": 2, "root": "/tmp"}, 90)

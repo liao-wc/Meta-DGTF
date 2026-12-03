@@ -55,7 +55,7 @@ def _remote_key(root: str) -> bool:
 
 def _budget(task: str, ctx: dict, engine: str) -> dict:
     try:
-        from dgtf_super_agent.src.executor_port import estimate_steps as _est
+        from dgtf_engine.sa.executor_port import estimate_steps as _est
         max_steps, max_tool_steps = _est(str(task or ""), ctx)
     except Exception:
         max_steps, max_tool_steps = 4, 4

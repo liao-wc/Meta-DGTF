@@ -156,7 +156,7 @@ def validate_tool_call(name: str, args: dict) -> dict:
                                        "label": ("暂停" if act == "pause" else "恢复")
                                                 + " DSH 目标"}}
     if name == "run_command":
-        from dgtf_super_agent.src import executor_port
+        from dgtf_engine.sa import executor_port
         cmd = str((args or {}).get("command") or "")
         ok, why, argv = executor_port.resolve_cmd({"cmd": cmd})
         if not ok:
@@ -247,7 +247,7 @@ def plan_with_llm(task: str, llm, *, max_actions: int = 4,
             continue
         if a.get("name") == "run_command":
             if execute_commands:
-                from dgtf_super_agent.src import executor_port
+                from dgtf_engine.sa import executor_port
                 detail = {}
                 ok, note = executor_port.apply_action(
                     ".", {"op": "run_cmd", "cmd": a["command"]},

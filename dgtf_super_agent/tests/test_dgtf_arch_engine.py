@@ -4,7 +4,7 @@ from unittest import mock
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_engine.sa.arch import engine as engine_mod
-from dgtf_super_agent.src.executor_port import StepResult
+from dgtf_engine.sa.executor_port import StepResult
 
 
 class TestAgentLoopEngine(unittest.TestCase):
@@ -29,7 +29,7 @@ class TestAgentLoopEngine(unittest.TestCase):
                 "dispatch_plan": {"chain": ["remote"], "chosen": "remote"},
                 "budget": {"max_steps": 4, "max_tool_steps": 4,
                            "max_wall_s": 30}}
-        with mock.patch("dgtf_super_agent.src.executor_port.RemoteExecutor.run",
+        with mock.patch("dgtf_engine.sa.executor_port.RemoteExecutor.run",
                         return_value=st):
             res = engine_mod.DGTFNativeEngine(bd.BackendRegistry(), intent="agent_loop").run(
                 plan, {"root": "."})
@@ -45,7 +45,7 @@ class TestAgentLoopEngine(unittest.TestCase):
                 "route": ["1"], "dispatch_plan": {"chain": ["remote"]},
                 "budget": {"max_steps": 2, "max_tool_steps": 2,
                            "max_wall_s": 10}}
-        with mock.patch("dgtf_super_agent.src.executor_port.RemoteExecutor.run",
+        with mock.patch("dgtf_engine.sa.executor_port.RemoteExecutor.run",
                         return_value=st):
             res = engine_mod.DGTFNativeEngine(bd.BackendRegistry(), intent="agent_loop").run(
                 plan, {"root": "."})

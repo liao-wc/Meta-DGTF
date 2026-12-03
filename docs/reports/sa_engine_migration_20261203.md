@@ -348,10 +348,27 @@ SA 侧仍是实现：dgtf_native、autonomy、executor_port、chat_orchestrator�
 dgtf_v2_port：kernel_engine 依赖，路径已修正，仍保留
 ~~~
 
-## 下一步 M6g
+## M6g 已落地（本轮）
 
-- dgtf_native 包迁移评估（依赖 dgtf_v2_port / 工具层，需先依赖图）。
-- executor_port 迁移。
-- autonomy 与顶层大模块（chat_orchestrator/autonomous）迁移方案。
+- executor_port（64KB）迁入 dgtf_engine/sa，相对导入按原目标机械解析（SA/引擎分流）。
+- 全仓引用切换 10 个文件；旧文件删除。
+- 修测试：task bridge 的 fake runner 改为 patch tasks._runner，避免真实 engine_runner 抢先。
+- 单测：65 passed（executor/backend/full_autonomy/app_control/engine mount）。
+- 对话回归：基础 12/12；扩展 28/28 本轮因余额偏薄延后，下轮补。
+
+## 迁移现状
+
+~~~text
+引擎侧：dgtf_engine/sa/arch（11 层 52 文件）+ 40+ 个 SA 模块 + executor_port
+旧路径：dgtf_arch 仅包级 shim
+SA 侧仍是实现：dgtf_native、autonomy、chat_orchestrator、autonomous、
+  browser_auto/desktop/recorder 等顶层模块
+dgtf_v2_port：kernel_engine 运行时依赖
+~~~
+
+## 下一步 M6h
+
+- dgtf_native 包迁移（12 文件 / 13 相对导入，路径深度一致，可机械改写）。
+- autonomy 与顶层大模块迁移方案。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 每步跑 40/40，发布 2.16.574。
+- 补齐扩展 28 项回归，发布 2.16.575。

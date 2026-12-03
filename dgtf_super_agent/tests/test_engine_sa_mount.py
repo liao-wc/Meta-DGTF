@@ -71,9 +71,8 @@ class TestEngineTasksBridge(unittest.TestCase):
             get_task=lambda tid: {'id': 't1', 'status': 'done',
                                   'output_name': '', 'session_id': 's'},
             list_tasks=lambda: [{'id': 't1', 'status': 'done'}])
-        with mock.patch.dict(sys.modules,
-                             {'dgtf_app.engine_runner': fake}):
-            from dgtf_engine.sa import tasks as T
+        from dgtf_engine.sa import tasks as T
+        with mock.patch.object(T, '_runner', return_value=fake):
             r = T.submit('x', session_id='s')
             self.assertEqual(r['task_id'], 't1')
             self.assertTrue(T.available())

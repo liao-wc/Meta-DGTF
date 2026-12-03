@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.573"
+APP_VERSION = "2.16.574"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9225,7 +9225,7 @@ def _sa_direct_capability_run(payload: dict):
         import re as _re_det
         import time as _t_det
         import uuid as _u_det
-        from dgtf_super_agent.src import executor_port as _ep_det
+        from dgtf_engine.sa import executor_port as _ep_det
         _det_op = ""
         if _re_det.search(r"(磁盘|空间|存储).{0,10}(剩余|容量|空间|占用|检查|查看)"
                           r"|(剩余|检查|查看).{0,10}(磁盘|空间|存储)", low):

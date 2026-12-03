@@ -50,7 +50,7 @@ def test_offpeak_window():
 
 
 def test_official_tools_registered():
-    from dgtf_super_agent.src.executor_port import _official_tools
+    from dgtf_engine.sa.executor_port import _official_tools
     t = _official_tools()
     # ocr_file 已并入内置 ocr_image（优先官方、失败退本地），避免同名工具让 Agent 犹豫
     assert set(("parse_document", "billing_window")) <= set(t.keys())

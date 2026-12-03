@@ -64,7 +64,7 @@ class PlannedActionsBackend(BackendPort):
 
     def run(self, task, ctx=None, emit=None):
         emit = emit or (lambda ev: None)
-        from . import executor_port as ep
+        from dgtf_engine.sa import executor_port as ep
         c = dict(ctx or {})
         root = str(c.get("root") or ROOT)
         prompt = PLANNER_PROMPT.replace("{task}", str(task or "")[:1500])

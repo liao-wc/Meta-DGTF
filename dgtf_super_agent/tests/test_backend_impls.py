@@ -251,7 +251,7 @@ class TestBackendImpls(unittest.TestCase):
     def test_remote_task_uses_autonomous(self):
         """remote 任务分支：needs_tools 命中时不走 complete，走 RemoteExecutor。"""
         from dgtf_engine.sa.backend_impls import RemoteBackend
-        with mock.patch("dgtf_super_agent.src.executor_port.RemoteExecutor") as ME:
+        with mock.patch("dgtf_engine.sa.executor_port.RemoteExecutor") as ME:
             ME.return_value.run.return_value = mock.Mock(
                 ok=True, output="done", progress=True, note="ok")
             r = RemoteBackend().run("写个文件到 docs", {"needs_tools": True})
