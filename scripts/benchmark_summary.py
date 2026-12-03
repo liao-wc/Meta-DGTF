@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    pcl = latest("probe_click_loop_*.json")
+    if pcl:
+        d35 = json.loads(pcl.read_text(encoding="utf-8"))
+        rows.append({"name": "probe_click_loop", "file": pcl.name,
+                     "n": d35.get("n"), "k": d35.get("pass"),
+                     "pct": round(100 * (d35.get("pass") or 0) /
+                                  max(1, d35.get("n") or 1), 1),
+                     "ci95": wilson(int(d35.get("pass") or 0),
+                                    int(d35.get("n") or 1))})
     cfb = latest("click_fallback_*.json")
     if cfb:
         d34 = json.loads(cfb.read_text(encoding="utf-8"))

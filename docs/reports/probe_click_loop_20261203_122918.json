@@ -1,0 +1,41 @@
+{
+ "schema": "dgtf.probe_click_loop.v1",
+ "ts": "2026-12-03T12:29:18",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "probe_click_reprobe",
+   "ok": true,
+   "elapsed_s": 20.9,
+   "before_probe": {
+    "selector": "#add-to-cart-sauce-labs-backpack",
+    "tag": "button",
+    "text": "Add to cart",
+    "rect": {
+     "x": 399.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "after_probe": {
+    "selector": "#remove-sauce-labs-backpack",
+    "tag": "button",
+    "text": "Remove",
+    "rect": {
+     "x": 399.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "final_text": "Open Menu\nSwag Labs\n1\nYour Cart\nQTYDescription\n1\nSauce Labs Backpack\ncarry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.\n$29.99\nRemove\nContinue Shopping\nCheckout\nX\nFacebook\nLinkedIn\n© 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy",
+   "error": null
+  }
+ ]
+}

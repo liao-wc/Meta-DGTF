@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "probe_click_loop",
+   "file": "probe_click_loop_20261203_122918.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "click_fallback",
    "file": "click_fallback_20261203_122529.json",
    "n": 2,
