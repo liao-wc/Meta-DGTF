@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.visual_gate.v1",
+ "ts": "2026-12-03T12:44:32",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 38.5,
+ "rows": [
+  {
+   "case": "accept_click",
+   "ok": true,
+   "gate": "accepted",
+   "vision_text": "Yes.",
+   "clicked": true,
+   "text": "Gate\nContinue\nclicked:go"
+  },
+  {
+   "case": "reject_no_click",
+   "ok": true,
+   "gate": "rejected",
+   "vision_text": "No.",
+   "clicked": false
+  }
+ ]
+}

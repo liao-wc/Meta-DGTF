@@ -431,6 +431,17 @@
    ]
   },
   {
+   "name": "visual_gate",
+   "file": "visual_gate_20261203_124432.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "vision_verify",
    "file": "vision_verify_20261203_124240.json",
    "n": 3,

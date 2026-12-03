@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Gate</title></head>
+<body>
+<h1>Gate</h1>
+<button id="go">Continue</button>
+<div id="status">none</div>
+<script>
+document.getElementById('go').addEventListener('click', function(){
+  document.getElementById('status').textContent = 'clicked:go';
+});
+</script>
+</body></html>

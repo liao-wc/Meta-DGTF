@@ -542,6 +542,47 @@ def browser_screenshot_ocr(url, max_chars=4000):
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
+def browser_visual_gate(url, selector, expectation, max_chars=2000):
+    u = str(url or "").strip()
+    sel = str(selector or "").strip()
+    exp = str(expectation or "").strip()
+    if not sel or not exp:
+        return {"ok": False, "error": "selector_and_expectation_required"}
+    p = browser_probe(u, sel, screenshot=True)
+    if not p.get("ok"):
+        return {"ok": False, "error": "probe_failed",
+                "detail": p.get("error")}
+    fp = str(p.get("screenshot_path") or "")
+    try:
+        from dgtf_super_agent.src import vision
+        v = vision.describe_image(
+            fp, "Does this element show or match: %s ? "
+                "Answer yes or no." % exp)
+    except Exception as exc:
+        return {"ok": False, "error": "vision_failed",
+                "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    vtext = str(v.get("text") or "")
+    low = vtext.strip().lower()
+    accepted = low.startswith("yes") or " yes" in low[:20]
+    if not accepted:
+        return {"ok": True, "gate": "rejected", "clicked": False,
+                "expectation": exp, "vision_text": vtext[:300],
+                "probe": {"selector": sel, "text": p.get("text"),
+                          "id": p.get("id")},
+                "screenshot_path": fp}
+    r = browser_sequence(u, [
+        {"action": "click", "selector": sel},
+        {"action": "wait", "seconds": 0.6},
+    ], max_chars=max_chars * 2)
+    return {"ok": bool(r.get("ok")), "gate": "accepted", "clicked": True,
+            "expectation": exp, "vision_text": vtext[:300],
+            "probe": {"selector": sel, "text": p.get("text"),
+                      "id": p.get("id")},
+            "screenshot_path": fp,
+            "url": r.get("url"), "text": str(r.get("text") or "")[:max_chars],
+            "error": r.get("error")}
+
+
 def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):

@@ -395,6 +395,15 @@ def main():
                                   max(1, d5.get("n") or 1), 1),
                      "ci95": wilson(int(d5.get("pass") or 0),
                                     int(d5.get("n") or 1))})
+    vg = latest("visual_gate_*.json")
+    if vg:
+        d43 = json.loads(vg.read_text(encoding="utf-8"))
+        rows.append({"name": "visual_gate", "file": vg.name,
+                     "n": d43.get("n"), "k": d43.get("pass"),
+                     "pct": round(100 * (d43.get("pass") or 0) /
+                                  max(1, d43.get("n") or 1), 1),
+                     "ci95": wilson(int(d43.get("pass") or 0),
+                                    int(d43.get("n") or 1))})
     vv = latest("vision_verify_*.json")
     if vv:
         d42 = json.loads(vv.read_text(encoding="utf-8"))

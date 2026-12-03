@@ -208,6 +208,7 @@ TOOLS = {
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
     "browser_sequence": "浏览器多步操作（type/click/wait/scroll/press/probe/back/forward/refresh/switch_tab；可选 profile_dir），参数 {url,steps,profile_dir}",
     "browser_probe": "点击前探测元素元数据，参数 {url,selector}",
+    "browser_visual_gate": "视觉门控点击：截图+VLM验证通过才点击，参数 {url,selector,expectation}",
     "screenshot_ocr": "浏览器截图并 OCR（视觉→文字），参数 {url}",
     "browser_ocr_click": "截图 OCR 找文字并坐标点击，参数 {url,text}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
@@ -508,6 +509,11 @@ def _exec_tool(name, args):
             return _wr.browser_sequence(str(args.get("url") or ""),
                                         args.get("steps") or [],
                                         profile_dir=str(args.get("profile_dir") or ""))
+        if name == "browser_visual_gate":
+            from dgtf_super_agent.src import web_research as _wr
+            return _wr.browser_visual_gate(
+                str(args.get("url") or ""), str(args.get("selector") or ""),
+                str(args.get("expectation") or ""))
         if name == "browser_probe":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_probe(str(args.get("url") or ""),
