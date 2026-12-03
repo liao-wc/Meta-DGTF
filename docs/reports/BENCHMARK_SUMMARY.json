@@ -431,6 +431,17 @@
    ]
   },
   {
+   "name": "vision_gate_stress",
+   "file": "vision_gate_stress_20261203_124916.json",
+   "n": 7,
+   "k": 7,
+   "pct": 100.0,
+   "ci95": [
+    64.6,
+    100.0
+   ]
+  },
+  {
    "name": "visual_gate_real",
    "file": "visual_gate_real_20261203_124700.json",
    "n": 2,

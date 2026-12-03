@@ -1,0 +1,57 @@
+{
+ "schema": "dgtf.vision_gate_stress.v1",
+ "ts": "2026-12-03T12:49:16",
+ "n": 7,
+ "pass": 7,
+ "rows": [
+  {
+   "case": "submit_normal|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 11.3
+  },
+  {
+   "case": "submit_dark|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 10.3
+  },
+  {
+   "case": "submit_blur|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 9.6
+  },
+  {
+   "case": "submit_left_half|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 8.9
+  },
+  {
+   "case": "cancel_normal|Cancel",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 9.0
+  },
+  {
+   "case": "submit_normal|Cancel",
+   "ok": true,
+   "expect_yes": false,
+   "text": "No.",
+   "elapsed_s": 8.7
+  },
+  {
+   "case": "cancel_normal|Submit",
+   "ok": true,
+   "expect_yes": false,
+   "text": "No.",
+   "elapsed_s": 9.1
+  }
+ ]
+}
