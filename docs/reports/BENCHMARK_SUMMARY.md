@@ -14,6 +14,7 @@
 | goal_partial_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_partial_20261203_121556.json |
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
+| goal_long_5steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long5_20261203_135305.json |
 | goal_long_3steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long_20261203_114859.json |
 | one_target_multi_bbox | 5 | 5 | 100.0% | 56.6-100.0% | one_target_multi_bbox_20261203_132732.json |
 | multi_bbox_order | 5 | 5 | 100.0% | 56.6-100.0% | multi_bbox_order_20261203_132621.json |

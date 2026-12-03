@@ -152,7 +152,16 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
-    gl = latest("goal_long_*.json")
+    gl5 = latest("goal_long5_*.json")
+    if gl5:
+        d70 = json.loads(gl5.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_long_5steps", "file": gl5.name,
+                     "n": d70.get("n"), "k": d70.get("pass"),
+                     "pct": round(100 * (d70.get("pass") or 0) /
+                                  max(1, d70.get("n") or 1), 1),
+                     "ci95": wilson(int(d70.get("pass") or 0),
+                                    int(d70.get("n") or 1))})
+    gl = latest("goal_long_2*.json")
     if gl:
         d23 = json.loads(gl.read_text(encoding="utf-8"))
         rows.append({"name": "goal_long_3steps", "file": gl.name,

@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.goal.long5.v1",
+ "ts": "2026-12-03T13:53:05",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_long_5steps",
+   "ok": true,
+   "goal_id": "g-20261203_135255-110",
+   "status": "done",
+   "steps_done": 5,
+   "steps_total": 5,
+   "a": "STEP1STEP2\n",
+   "b": "STEP3STEP4\n",
+   "elapsed_s": 10.7,
+   "run": {
+    "ok": true,
+    "detail": "goal_loop_completed"
+   }
+  }
+ ]
+}
