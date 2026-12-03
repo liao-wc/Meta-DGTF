@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T13:52:00",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-7373",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "7b77fc086aab8b3a8ebc890200371884555eea1e",
+ "problem": "dynamic skipif expression cached across modules: second module skip=False still skipped",
+ "fail_to_pass": [
+  "testing/test_mark.py::TestSkipif::test_reevaluate_dynamic_expr"
+ ],
+ "offline_test": "two modules skip True/False with @pytest.mark.skipif('skip'); expect 1 passed 1 skipped",
+ "setup_note": "pytest6.2 repo; py1.11+atomicwrites+more-itertools; generated _version.py",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 12,
+ "elapsed_s": 62.7,
+ "rolled_back": false,
+ "agent_fix": "_pytest/mark/evaluate.py cached_eval: remove cross-module expression cache",
+ "direct_after_test": true
+}
