@@ -9579,7 +9579,7 @@ def _goal_run_task(text):
         return None
     gid = m.group(1).strip()
     try:
-        from . import agent_goals
+        from dgtf_engine.sa import agent_goals
         r = agent_goals.run_goal_loop(gid, max_steps=5)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",

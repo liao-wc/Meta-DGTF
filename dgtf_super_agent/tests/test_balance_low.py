@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import remote_balance as rb  # noqa: E402
+from dgtf_engine.sa import remote_balance as rb  # noqa: E402
 from dgtf_engine.sa.backend_impls import RemoteBackend  # noqa: E402
 
 

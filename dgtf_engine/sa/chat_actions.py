@@ -126,7 +126,7 @@ def _goal_action(task: str):
         if not title:
             return None
         try:
-            from dgtf_super_agent.src.agent_goals import create_goal
+            from dgtf_engine.sa.agent_goals import create_goal
             c = create_goal(title, steps=[{'text': title, 'verify': ''}])
             g = (c or {}).get('goal') or {}
             if not c.get('ok'):
@@ -145,7 +145,7 @@ def _goal_action(task: str):
                     'evidence': [{'type': 'goal_create', 'ok': False}]}
     if _is_goal_list(t):
         try:
-            from dgtf_super_agent.src.agent_goals import list_goals
+            from dgtf_engine.sa.agent_goals import list_goals
             d = list_goals('') or {}
             goals = d.get('goals') or []
             if not goals:

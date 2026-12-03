@@ -678,19 +678,19 @@ def _exec_tool(name, args):
             from dgtf_super_agent.src import computer_use as _cu
             return _cu.desktop_ocr()
         if name == "goal_create":
-            from dgtf_super_agent.src import agent_goals as _ag
+            from dgtf_engine.sa import agent_goals as _ag
             return _ag.create_goal(args.get("title") or "",
                                    args.get("steps") or [])
         if name == "goal_list":
-            from dgtf_super_agent.src import agent_goals as _ag
+            from dgtf_engine.sa import agent_goals as _ag
             return _ag.list_goals(str(args.get("status") or ""))
         if name == "goal_update":
-            from dgtf_super_agent.src import agent_goals as _ag
+            from dgtf_engine.sa import agent_goals as _ag
             return _ag.update_goal(args.get("id") or "",
                                    str(args.get("status") or ""),
                                    args.get("step"), str(args.get("note") or ""))
         if name == "goal_next":
-            from dgtf_super_agent.src import agent_goals as _ag
+            from dgtf_engine.sa import agent_goals as _ag
             return _ag.next_goal()
         if name == "recall_episodes":
             return _exec_recall_episodes(args)

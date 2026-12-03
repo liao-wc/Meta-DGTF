@@ -19,7 +19,7 @@ DISP_SRC = (ROOT / "dgtf_super_agent" / "src" / "backend_dispatch.py").read_text
 
 
 def test_official_tools_contract():
-    from dgtf_super_agent.src import official_tools as OT
+    from dgtf_engine.sa import official_tools as OT
     for fn in ("search", "fetch", "upload_document", "ocr", "ocr_text",
                "tts", "asr", "is_offpeak", "price_factor"):
         if fn in ("search", "fetch"):
@@ -29,7 +29,7 @@ def test_official_tools_contract():
 
 def test_multipart_purpose_order():
     """官方要求 purpose 必须在 file 之前（写反会 400）。"""
-    from dgtf_super_agent.src import official_tools as OT
+    from dgtf_engine.sa import official_tools as OT
     b, ct = OT._multipart({"purpose": "text_recognition"}, "file",
                           Path(__file__), field_order=["purpose"])
     i_purpose = b.find(b'name="purpose"')
@@ -40,7 +40,7 @@ def test_multipart_purpose_order():
 def test_offpeak_window():
     """时段判定：周一至五 9-12/14-18 高峰，其余半价。"""
     import time as _t
-    from dgtf_super_agent.src import official_tools as OT
+    from dgtf_engine.sa import official_tools as OT
     # 构造一个周一 10:00 的时间戳（用 2026-11-16 周一）
     ts_peak = _t.mktime((2026, 11, 16, 10, 0, 0, 0, 0, -1))
     ts_night = _t.mktime((2026, 11, 16, 23, 0, 0, 0, 0, -1))
@@ -119,7 +119,7 @@ def test_builtin_ocr_prefers_official():
 
 def test_ocr_real():
     """OCR 真跑（无 key/网络不通 SKIP）。"""
-    from dgtf_super_agent.src import official_tools as OT
+    from dgtf_engine.sa import official_tools as OT
     if not OT._key():
         print("SKIP: 无 API key")
         return

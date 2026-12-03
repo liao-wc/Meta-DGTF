@@ -234,10 +234,27 @@ SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、工具依赖模
 dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
 ~~~
 
-## 下一步 M6
+## M6a 已落地（本轮）
 
-- M6a：工具依赖模块迁移（先 agent_goals，再 web_research/desktop_uia/vision）。
-- M6b：dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
-- M6c：autonomy 迁移；kernel_engine 去 dgtf_v2_port。
-- 目标形态：dgtf_super_agent/ 只剩兼容转发或彻底删除。
-- 每步跑 40/40，发布 2.16.568。
+- 工具依赖模块迁入引擎：agent_goals / official_tools / remote_balance。
+- 全仓引用批量切换（26 个文件），旧文件删除，不保留 shim。
+- 单测：165 passed + 32 subtests（含 goal/balance/backend/sa_core 回归）。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 22 个模块：chat_* / sa_core / agent_loop / backend_* /
+  clock / profiles / permission_policy / agent_goals / official_tools /
+  remote_balance / params / tasks / bridge
+旧路径 shim：0 个
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、
+  工具依赖模块（web_research / vision / desktop_uia / web_search / llm …）
+dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
+~~~
+
+## 下一步 M6b
+
+- 继续迁工具依赖：web_search / llm / vision / desktop_uia（按依赖图，先低风险）。
+- dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
+- autonomy 迁移；kernel_engine 去 dgtf_v2_port。
+- 每步跑 40/40，发布 2.16.569。

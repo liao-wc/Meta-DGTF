@@ -11,7 +11,7 @@ ART = ROOT / "dgtf_memory" / "evals" / "work" / "goal_repair_artifact.txt"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_engine.sa import agent_goals as ag
     ART.unlink(missing_ok=True)
     rel = "dgtf_memory/evals/work/goal_repair_artifact.txt"
     c = ag.create_goal("阻塞修复恢复", steps=[{

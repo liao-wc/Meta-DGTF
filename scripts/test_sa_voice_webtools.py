@@ -96,7 +96,7 @@ def test_voice_api_routes():
 
 def test_tts_asr_roundtrip_real():
     """真跑 TTS→ASR 闭环（无 key/网络不通 SKIP）。"""
-    from dgtf_super_agent.src import official_tools as _ot
+    from dgtf_engine.sa import official_tools as _ot
     if not _ot._key():
         print("SKIP: 无 API key")
         return

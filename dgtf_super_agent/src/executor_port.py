@@ -1145,7 +1145,7 @@ def _official_tools() -> dict:
     还是文档解析，而不是只能 read_file 看到二进制。
     """
     def _parse_doc(args):
-        from . import official_tools as _ot
+        from dgtf_engine.sa import official_tools as _ot
         p = str((args or {}).get("path") or "").strip()
         if not p:
             return {"ok": False, "error": "path_required"}
@@ -1156,7 +1156,7 @@ def _official_tools() -> dict:
                 "file_id": fid}
 
     def _peak(args):
-        from . import official_tools as _ot
+        from dgtf_engine.sa import official_tools as _ot
         return {"ok": True,
                 "output": "当前%s，价格系数 %.1f"
                           % ("半价时段" if _ot.is_offpeak() else "高峰时段",

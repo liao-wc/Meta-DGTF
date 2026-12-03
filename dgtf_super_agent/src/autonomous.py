@@ -1909,7 +1909,7 @@ class WorkspaceTools:
         # ★ 优先 DeepSeek 官方 OCR（质量远高于本地 OCR，且支持 PDF/Word/PPT）；
         #   官方不可用（无 key/无网/限流）才退回本地脚本 OCR。
         try:
-            from . import official_tools as _ot
+            from dgtf_engine.sa import official_tools as _ot
             _txt, _st = _ot.ocr_text(str(p),
                                      rich_layout=bool(args.get("rich_layout")))
             if _st == "ok" and _txt.strip():

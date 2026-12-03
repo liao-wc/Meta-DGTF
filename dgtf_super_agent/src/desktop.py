@@ -50,7 +50,7 @@ def capture(path: str = "") -> dict:
 
 def ocr(path: str, max_chars: int = 60000) -> dict:
     try:
-        from .official_tools import ocr_text
+        from dgtf_engine.sa.official_tools import ocr_text
         text, status = ocr_text(str(path), max_chars=max_chars)
         return {"ok": bool(text), "text": text, "status": status}
     except Exception as exc:  # noqa: BLE001

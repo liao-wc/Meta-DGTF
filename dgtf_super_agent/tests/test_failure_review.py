@@ -710,7 +710,7 @@ def test_agent_replace_in_file(monkeypatch, tmp_path):
     assert bad.get("ok") is False
 
 def test_goal_verify_step():
-    from dgtf_super_agent.src.agent_goals import verify_step
+    from dgtf_engine.sa.agent_goals import verify_step
     assert verify_step("答案是7", "contains:7")
     assert not verify_step("答案是8", "contains:7")
     assert verify_step("abc123", "regex:^abc")
@@ -718,7 +718,7 @@ def test_goal_verify_step():
     assert verify_step("exact", "equals:exact")
 
 def test_goal_verify_artifacts(monkeypatch, tmp_path):
-    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_engine.sa import agent_goals as ag
     from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
     (tmp_path / "calc.py").write_text("def add(a, b):\n    return a + b\n",

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.567"
+APP_VERSION = "2.16.568"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19319,7 +19319,7 @@ def _app_health():
                             "storage_consistency")
                 if not checks[k]]
     try:
-        from dgtf_super_agent.src.remote_balance import low_threshold as _lt
+        from dgtf_engine.sa.remote_balance import low_threshold as _lt
         _bg_bal = runner.current_balance()
         _bg_th = _lt()
         _balance_guard = {"amount_cny": _bg_bal, "threshold_cny": _bg_th,
@@ -24344,7 +24344,7 @@ class Handler(BaseHTTPRequestHandler):
             _gq = _pq_goal(urlparse(self.path).query)
             _ga = (_gq.get("action") or ["list"])[0]
             try:
-                from dgtf_super_agent.src import agent_goals as _ag
+                from dgtf_engine.sa import agent_goals as _ag
                 if _ga == "create":
                     _steps = [x.strip() for x in (_gq.get("steps") or [""])[0].split("|") if x.strip()]
                     _vers = [x.strip() for x in (_gq.get("verify") or [""])[0].split("|")]
@@ -30029,7 +30029,7 @@ class Handler(BaseHTTPRequestHandler):
                 _txt = str(_tp.get("text") or "").strip()
                 if not _txt:
                     return self._json({"ok": False, "error": "text 不能为空"}, 400)
-                from dgtf_super_agent.src import official_tools as _ot
+                from dgtf_engine.sa import official_tools as _ot
                 _voice = str(_tp.get("voice") or "stella")
                 if _voice not in ("stella", "tide"):
                     _voice = "stella"
@@ -30090,7 +30090,7 @@ class Handler(BaseHTTPRequestHandler):
                         return self._json({"ok": False,
                                            "error": _local_err or "local ASR empty",
                                            "provider": "sensevoice-local"}, 502)
-                    from dgtf_super_agent.src import official_tools as _ot2
+                    from dgtf_engine.sa import official_tools as _ot2
                     _text, _st2 = _ot2.asr(_tmp)
                     if _st2 != "ok":
                         return self._json({"ok": False, "error": _st2,

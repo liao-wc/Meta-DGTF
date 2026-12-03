@@ -11,7 +11,7 @@ A = ROOT / "dgtf_memory" / "evals" / "work" / "goal_ext_a.txt"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_engine.sa import agent_goals as ag
     A.unlink(missing_ok=True)
     ra = "dgtf_memory/evals/work/goal_ext_a.txt"
     c = ag.create_goal("外部状态保持", steps=[

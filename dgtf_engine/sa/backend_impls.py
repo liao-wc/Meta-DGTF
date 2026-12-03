@@ -534,7 +534,7 @@ class RemoteBackend(BackendPort):
         if c.get("skip_balance_probe"):
             return True, ""
         try:
-            from dgtf_super_agent.src.remote_balance import check_balance
+            from dgtf_engine.sa.remote_balance import check_balance
             res = check_balance(key, getattr(ex, "base_url", ""))
             self._balance = res
             if res.get("usable") is False:

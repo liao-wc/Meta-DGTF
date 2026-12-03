@@ -12,7 +12,7 @@ A = ROOT / "dgtf_memory" / "evals" / "work" / "goal_restart_a.txt"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_engine.sa import agent_goals as ag
     A.unlink(missing_ok=True)
     rel = "dgtf_memory/evals/work/goal_restart_a.txt"
     c = ag.create_goal("跨进程恢复", steps=[
@@ -30,7 +30,7 @@ def main():
     done1 = sum(1 for x in g1.get("steps") or [] if x.get("done"))
     child_code = (
         "import sys,json;sys.path.insert(0, r'%s');"
-        "from dgtf_super_agent.src import agent_goals as ag;"
+        "from dgtf_engine.sa import agent_goals as ag;"
         "r=ag.run_goal_loop(r'%s', max_steps=5, retry=1);"
         "g=ag.get_goal(r'%s')['goal'];"
         "print(json.dumps({'status':g.get('status'),"

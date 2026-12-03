@@ -12,7 +12,7 @@ B = ROOT / "dgtf_memory" / "evals" / "work" / "goal_mr_b.txt"
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_goals as ag
+    from dgtf_engine.sa import agent_goals as ag
     for p in (A, B):
         p.unlink(missing_ok=True)
     ra = "dgtf_memory/evals/work/goal_mr_a.txt"

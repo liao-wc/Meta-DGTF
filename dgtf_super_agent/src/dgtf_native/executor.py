@@ -79,7 +79,7 @@ def _llm_from_ctx(ctx: dict):
         try:
             from dgtf_app import llm_credentials as _lc
             _key = _os.getenv(key_env) or str(_lc.api_key() or "")
-            from ..remote_balance import check_balance as _cb
+            from dgtf_engine.sa.remote_balance import check_balance as _cb
             if _cb(_key, _base).get("usable") is False:
                 from ..llm import WorkBuddyLLM
                 return WorkBuddyLLM(model=_os.getenv(

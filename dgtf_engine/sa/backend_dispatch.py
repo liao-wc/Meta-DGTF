@@ -340,7 +340,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                    "local_hybrid": 2.0}
     _offpeak = None
     try:
-        from dgtf_super_agent.src.official_tools import is_offpeak as _is_off
+        from dgtf_engine.sa.official_tools import is_offpeak as _is_off
         _offpeak = bool(_is_off())
     except Exception:
         _offpeak = None

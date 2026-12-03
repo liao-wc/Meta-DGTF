@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src import remote_balance as rb  # noqa: E402
+from dgtf_engine.sa import remote_balance as rb  # noqa: E402
 from dgtf_engine.sa.backend_dispatch import plan  # noqa: E402
 from dgtf_engine.sa.backend_impls import (  # noqa: E402
     RemoteBackend, build_registry)
@@ -98,7 +98,7 @@ def t_owed_remote_out_of_chain():
     reg = build_registry({})
     remote = reg.get("remote")
     # 用 monkeypatch 让 remote.available 内部的 check_balance 拿到欠费结论
-    import dgtf_super_agent.src.remote_balance as mod
+    import dgtf_engine.sa.remote_balance as mod
     orig = mod.check_balance
     mod.check_balance = lambda *a, **kw: {"usable": False, "from_cache": True,
                                           "probe": {}}
@@ -118,7 +118,7 @@ def t_owed_remote_out_of_chain():
 
 def t_funded_remote_back_to_top():
     rb.clear_cache()
-    import dgtf_super_agent.src.remote_balance as mod
+    import dgtf_engine.sa.remote_balance as mod
     orig = mod.check_balance
     mod.check_balance = lambda *a, **kw: {"usable": True, "from_cache": True,
                                           "probe": {}}
