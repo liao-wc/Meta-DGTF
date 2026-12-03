@@ -542,7 +542,8 @@ def browser_screenshot_ocr(url, max_chars=4000):
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
-def browser_visual_gate(url, selector, expectation, max_chars=2000):
+def browser_visual_gate(url, selector, expectation, max_chars=2000,
+                        allow_text_fallback=True):
     u = str(url or "").strip()
     sel = str(selector or "").strip()
     exp = str(expectation or "").strip()
@@ -564,6 +565,12 @@ def browser_visual_gate(url, selector, expectation, max_chars=2000):
     vtext = str(v.get("text") or "")
     low = vtext.strip().lower()
     accepted = low.startswith("yes") or " yes" in low[:20]
+    fallback = False
+    if not accepted and allow_text_fallback:
+        dom_text = str(p.get("text") or "")
+        if exp.lower() in dom_text.lower():
+            accepted = True
+            fallback = True
     if not accepted:
         return {"ok": True, "gate": "rejected", "clicked": False,
                 "expectation": exp, "vision_text": vtext[:300],
@@ -574,8 +581,11 @@ def browser_visual_gate(url, selector, expectation, max_chars=2000):
         {"action": "click", "selector": sel},
         {"action": "wait", "seconds": 0.6},
     ], max_chars=max_chars * 2)
-    return {"ok": bool(r.get("ok")), "gate": "accepted", "clicked": True,
+    return {"ok": bool(r.get("ok")),
+            "gate": "accepted_text_fallback" if fallback else "accepted",
+            "clicked": True,
             "expectation": exp, "vision_text": vtext[:300],
+            "text_fallback": fallback,
             "probe": {"selector": sel, "text": p.get("text"),
                       "id": p.get("id")},
             "screenshot_path": fp,

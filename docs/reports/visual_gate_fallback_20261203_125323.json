@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.visual_gate_fallback.v1",
+ "ts": "2026-12-03T12:53:23",
+ "n": 3,
+ "pass": 3,
+ "elapsed_s": 58.7,
+ "rows": [
+  {
+   "case": "normal_accept",
+   "ok": true,
+   "gate": "accepted",
+   "vision_text": "Yes.",
+   "clicked": true
+  },
+  {
+   "case": "blur_accept_fallback",
+   "ok": true,
+   "gate": "accepted_text_fallback",
+   "vision_text": "No.",
+   "text_fallback": true,
+   "clicked": true
+  },
+  {
+   "case": "blur_reject",
+   "ok": true,
+   "gate": "rejected",
+   "vision_text": "No.",
+   "clicked": false
+  }
+ ]
+}

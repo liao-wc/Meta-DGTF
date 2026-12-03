@@ -431,6 +431,17 @@
    ]
   },
   {
+   "name": "visual_gate_fallback",
+   "file": "visual_gate_fallback_20261203_125323.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "vision_gate_degraded",
    "file": "vision_gate_degraded_20261203_125110.json",
    "n": 5,
