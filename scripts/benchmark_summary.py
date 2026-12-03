@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    wlk = latest("write_lock_*.json")
+    if wlk:
+        d77 = json.loads(wlk.read_text(encoding="utf-8"))
+        rows.append({"name": "write_lock", "file": wlk.name,
+                     "n": d77.get("n"), "k": d77.get("pass"),
+                     "pct": round(100 * (d77.get("pass") or 0) /
+                                  max(1, d77.get("n") or 1), 1),
+                     "ci95": wilson(int(d77.get("pass") or 0),
+                                    int(d77.get("n") or 1))})
     rbl = latest("read_baseline_*.json")
     if rbl:
         d75 = json.loads(rbl.read_text(encoding="utf-8"))

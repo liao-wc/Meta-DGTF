@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.write_lock.v1",
+ "ts": "2026-12-03T14:07:58",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "case": "locked_blocks",
+   "ok": true,
+   "result": {
+    "ok": false,
+    "error": "write_locked",
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\write_lock_test.txt.agent.lock"
+   }
+  },
+  {
+   "case": "file_not_written",
+   "ok": true
+  },
+  {
+   "case": "after_unlock_ok",
+   "ok": true
+  },
+  {
+   "case": "lock_released",
+   "ok": true
+  }
+ ]
+}

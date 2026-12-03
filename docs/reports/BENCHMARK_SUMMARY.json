@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "write_lock",
+   "file": "write_lock_20261203_140758.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "read_baseline",
    "file": "read_baseline_20261203_140016.json",
    "n": 4,

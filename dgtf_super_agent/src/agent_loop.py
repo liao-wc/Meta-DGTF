@@ -969,6 +969,18 @@ def _exec_write_file(args):
     if len(content) > 50000:
         return {"ok": False, "error": "content_too_large"}
     force = bool(args.get("force"))
+    import os as _os
+    lock = p.with_name(p.name + ".agent.lock")
+    created = False
+    try:
+        _fd = _os.open(str(lock), _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
+        _os.close(_fd)
+        created = True
+    except FileExistsError:
+        return {"ok": False, "error": "write_locked",
+                "lock": str(lock)}
+    except Exception:
+        pass
     try:
         if p.is_file() and not force:
             _prev = _ledger_get(p)
@@ -987,6 +999,12 @@ def _exec_write_file(args):
                 "bytes": len(content.encode("utf-8"))}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
+    finally:
+        if created:
+            try:
+                lock.unlink()
+            except Exception:
+                pass
 
 
 def _exec_run_tests(args):
