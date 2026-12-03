@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T15:02:10",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pylint-dev__pylint-7228",
+ "repo": "pylint-dev/pylint",
+ "base_commit": "d597f252915ddcaaa15ccdfcb35670152cb83587",
+ "problem": "invalid regex option value raises raw re.error instead of clean argparse error",
+ "fail_to_pass": [
+  "tests/config/test_config.py::test_regex_error"
+ ],
+ "offline_test": "Run([mod, '--function-rgx=[\\\\p{Han}a-z_]']) raises SystemExit; stderr has Error in provided regular expression",
+ "setup_note": "pylint repo; astroid 2.13.5 + toml/tomlkit/isort/colorama/platformdirs/mccabe/dill",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 12,
+ "elapsed_s": 132.4,
+ "rolled_back": false,
+ "agent_fix": "config/argument.py: _regexp_transformer -> argparse.ArgumentTypeError; regexp type uses it",
+ "direct_after_test": true
+}
