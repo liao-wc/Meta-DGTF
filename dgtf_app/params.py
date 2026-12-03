@@ -691,13 +691,17 @@ def _load_yaml_flat(path: Path) -> dict:
 def effective_flat() -> dict:
     """**出厂默认 + 用户配置覆盖** 合并后的扁平值表（生效值）。
 
-    ★ 单一实现：`load_params()`（给前端看）与 `build_temp_config()`（给引擎用）
-      都从这里取值 —— 两处各写一遍「谁优先」迟早漂移。
+    ★ 单一实现：合并逻辑在引擎侧 `dgtf_engine.sa.params.engine_flat()`，
+      App 只在合并结果上追加部署模式（hybrid）覆盖，避免两套「谁优先」漂移。
     """
-    base = _load_yaml_flat(CFG)
-    user = _load_yaml_flat(USER_CFG)
-    if user:
-        base.update(user)
+    try:
+        from dgtf_engine.sa.params import engine_flat as _engine_flat
+        base = dict(_engine_flat())
+    except Exception:  # noqa: BLE001
+        base = _load_yaml_flat(CFG)
+        user = _load_yaml_flat(USER_CFG)
+        if user:
+            base.update(user)
     # ★ 2026-11-28：部署模式文件（仅 App 进程读）为 hybrid 时，全局生效配置
     #   切到本地链路；测试/脚本仍 legacy，32 个 chat parity golden case 逐字不变。
     try:

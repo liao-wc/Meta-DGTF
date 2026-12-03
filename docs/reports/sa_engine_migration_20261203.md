@@ -688,8 +688,30 @@ dgtf_super_agent：tests/ 保留；旧路径包全部删除
 产物索引：dgtf_app/outputs_index.py 唯一
 ~~~
 
-## 下一步 M6y
+## M6y 已落地（本轮 · 最终验收）
 
-- 参数读取器收敛评估（两个读取器是否共用同一合并逻辑）。
-- 最终验收证据汇总（health/pending/balance/提交记录）。
-- 40/40 回归后发布 2.16.592。
+- 参数合并逻辑收敛到引擎：`dgtf_engine/sa/params.engine_flat()` 是唯一合并实现，
+  App `effective_flat()` 调用它后仅追加部署模式（hybrid）覆盖。
+- 校验：App effective_flat() == engine_flat()（当前部署模式），llm_model/web_enabled 正常。
+- 清理旧目录 __pycache__；dgtf_super_agent/src 最终只剩 __init__.py / README.md / .gitignore。
+- 单测：46 passed（engine/chat/backend/kernel）。
+
+## 最终验收证据（2026-12-03）
+
+~~~text
+1) 旧 dgtf_super_agent：src 只剩 __init__.py / README.md / .gitignore
+   → 无实现、无 shim（旧路径包全部删除）
+2) 对话回归：基础 12/12 + 扩展 28/28 = 40/40
+   sa_chat_battery_20261203_212333.json / sa_chat_ext_20261203_212530.json
+3) 参数单源：dgtf_config.yaml（出厂）+ dgtf_config.user.yaml（用户增量）
+   唯一合并实现 dgtf_engine/sa/params.py；App 读取器委托它
+4) 任务队列：engine_runner 唯一；旧 task_queue.py / worker / bench 已删除
+5) 产物索引：dgtf_app/outputs_index.py 唯一
+6) health=[] / pending=0 / 余额 ≥1（发布后复核）
+7) 迁移报告：docs/reports/sa_engine_migration_20261203.md；提交记录见 git log
+~~~
+
+## 收尾
+
+- 发布 2.16.592；提交迁移收尾代码与文档。
+- 目标达成后保持低频维护；余额接近下限时不再跑全量对话。

@@ -57,7 +57,11 @@ def _flat_cached(c1, c2):
 
 
 def engine_flat() -> dict:
-    """引擎参数扁平表（出厂 + 用户配置合并）。"""
+    """引擎参数扁平表（出厂 + 用户配置合并）。
+
+    这是全仓唯一的配置合并实现：App 的 effective_flat() 也调用这里，
+    再叠加部署模式覆盖，避免两套合并逻辑漂移。
+    """
     return dict(_flat_cached(*_stamp()))
 
 
