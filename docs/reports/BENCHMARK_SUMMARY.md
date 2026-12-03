@@ -55,6 +55,7 @@
 | browser_real_cart | 1 | 1 | 100.0% | 20.7-100.0% | browser_real_cart_20261203_115834.json |
 | browser_real_login | 3 | 3 | 100.0% | 43.8-100.0% | browser_real_login_20261203_115414.json |
 | browser_auth_real | 2 | 2 | 100.0% | 34.2-100.0% | browser_auth_real_20261203_114744.json |
+| browser_frame | 1 | 1 | 100.0% | 20.7-100.0% | browser_frame_20261203_152250.json |
 | browser_target_blank | 1 | 1 | 100.0% | 20.7-100.0% | browser_target_blank_20261203_150326.json |
 | browser_multitab_form | 1 | 1 | 100.0% | 20.7-100.0% | browser_multitab_form_20261203_145442.json |
 | browser_multitab | 1 | 1 | 100.0% | 20.7-100.0% | browser_multitab_20261203_134848.json |

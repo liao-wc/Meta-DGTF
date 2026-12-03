@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.browser_frame.v1",
+ "ts": "2026-12-03T15:22:50",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "frame_switch",
+   "ok": true,
+   "elapsed_s": 13.1,
+   "in_frame": "HELLO:SA_FRAME",
+   "parent": "FRAME PARENT",
+   "done": [
+    "switch_frame",
+    "type",
+    "click",
+    "wait",
+    "probe",
+    "default_content",
+    "probe"
+   ],
+   "error": null
+  }
+ ]
+}
