@@ -1,0 +1,51 @@
+{
+ "schema": "dgtf.vision.refine_experiment.v1",
+ "ts": "2026-12-03T08:34:20",
+ "image": "dgtf_memory/evals/vision_tasks/icons_black.png",
+ "method": "full coarse bbox -> crop(35% margin) -> refined bbox",
+ "results": [
+  {
+   "target": "gear",
+   "coarse": {
+    "provider": "vlm",
+    "bbox": null,
+    "inside": false,
+    "elapsed_s": 57.8
+   },
+   "refine": {
+    "provider": "vlm",
+    "bbox": null,
+    "inside": false,
+    "elapsed_s": 118.2
+   }
+  },
+  {
+   "target": "star",
+   "coarse": {
+    "provider": "vlm",
+    "bbox": {
+     "x": 116,
+     "y": 139,
+     "width": 328,
+     "height": 308
+    },
+    "inside": true,
+    "elapsed_s": 57.8
+   },
+   "refine": {
+    "provider": "llama_mtmd_refined",
+    "bbox": {
+     "x": 163,
+     "y": 164,
+     "width": 455,
+     "height": 427
+    },
+    "inside": false,
+    "elapsed_s": 122.8
+   }
+  }
+ ],
+ "conclusion": "two-stage crop refine did not improve grounding and doubled latency; default refine=False",
+ "pass": 1,
+ "n": 2
+}

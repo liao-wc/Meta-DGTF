@@ -332,7 +332,7 @@ def _ocr_ground(path, target):
     return None
 
 
-def ground_image(path, target, prefer_ocr=True):
+def ground_image(path, target, prefer_ocr=True, refine=False):
     if prefer_ocr:
         fast = _ocr_ground(path, target)
         if fast:
@@ -341,12 +341,51 @@ def ground_image(path, target, prefer_ocr=True):
         if fast:
             return fast
     st = provider_status()
+    _gp = ("Locate the element labeled '%s'. Output only JSON: "
+           "{\"bbox_2d\":[x1,y1,x2,y2],\"label\":\"%s\"} in image "
+           "pixels." % (target, target))
+    if refine and st.get("provider") == "llama_mtmd":
+        coarse = _parse_bbox(str(_post_vision(path, _gp,
+                                              min_tokens=1024).get("text")
+                                 or ""))
+        if coarse:
+            try:
+                import tempfile
+                from PIL import Image
+                im = Image.open(path).convert("RGB")
+                b = coarse["bbox"]
+                mx = max(20.0, b["width"] * 0.35)
+                my = max(20.0, b["height"] * 0.35)
+                box = (max(0, int(b["x"] - mx)), max(0, int(b["y"] - my)),
+                       min(im.width, int(b["x"] + b["width"] + mx)),
+                       min(im.height, int(b["y"] + b["height"] + my)))
+                crop = im.crop(box)
+                tmp = Path(tempfile.gettempdir()) / "dgtf_ground_crop.png"
+                crop.save(tmp)
+                fine = _parse_bbox(str(_post_vision(
+                    str(tmp), _gp, min_tokens=1024).get("text") or ""))
+                try:
+                    tmp.unlink()
+                except Exception:
+                    pass
+                if fine:
+                    fb = fine["bbox"]
+                    return {"ok": True, "provider": "llama_mtmd_refined",
+                            "bbox": {"x": fb["x"] + box[0],
+                                     "y": fb["y"] + box[1],
+                                     "width": fb["width"],
+                                     "height": fb["height"]},
+                            "center": [round(fb["x"] + box[0] +
+                                             fb["width"] / 2, 1),
+                                       round(fb["y"] + box[1] +
+                                             fb["height"] / 2, 1)],
+                            "coarse_bbox": b, "crop": list(box)}
+            except Exception:
+                pass
     if st["configured"] and st.get("provider") in (
             "qwen", "openai", "config", "llama_mtmd"):
         r = _post_vision(
-            path, "Locate the button/element labeled '%s'. Output only JSON: "
-                  "{\"bbox_2d\":[x1,y1,x2,y2],\"label\":\"%s\"} in image "
-                  "pixels." % (target, target), min_tokens=1024)
+            path, _gp, min_tokens=1024)
         if r.get("ok"):
             parsed = _parse_bbox(r.get("text"))
             out = {"ok": True, "provider": "vlm", "raw": r.get("text")}
