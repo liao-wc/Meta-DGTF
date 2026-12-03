@@ -81,6 +81,7 @@ DEFAULT_CONFIG = {
     # 「Super Agent 配置」里勾回「DSH 接管」即可切回。
     "dsh_super_agent_takeover": False,
     "quality_threshold": 50,
+    "reply_style": "natural",
 }
 
 
@@ -147,6 +148,8 @@ def load_config() -> dict:
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
     cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
     cfg["backend"] = str({"v2main":"dgtf_super_agent","team":"dgtf_super_agent","unified":"dgtf_super_agent","dgtf_super_agent":"dgtf_super_agent","dry":"dry"}.get(str(cfg.get("backend")), "dgtf_super_agent"))
+    _rs = str(cfg.get("reply_style") or "natural").lower()
+    cfg["reply_style"] = _rs if _rs in ("natural", "concise", "professional") else "natural"
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
@@ -331,6 +334,10 @@ def save_config(updates: dict) -> dict:
         cfg["layer_retrieval"] = _ret if _ret in ("off", "local", "auto") else "auto"
     if "instructions" in updates:
         cfg["instructions"] = str(updates.get("instructions") or "")[:4000]
+    if "reply_style" in updates:
+        _rs2 = str(updates.get("reply_style") or "natural").lower()
+        cfg["reply_style"] = (_rs2 if _rs2 in ("natural", "concise",
+                                                "professional") else "natural")
     for key, lo, hi, cast in (("rounds", 1, 6, int),
                               ("outer_rounds", 0, 4, int),
                               ("layer_spiral_rounds", 0, 4, int),
@@ -2111,6 +2118,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
            "--thinking", str(cfg.get("thinking") or "off"),
            "--instructions", str(cfg.get("instructions") or "")[:4000],
+           "--reply-style", str(cfg.get("reply_style") or "natural"),
            "--history-file", str(hist_file)]
     if resume:
         cmd.append("--resume")
@@ -2158,6 +2166,12 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
         try:
             proc.wait(timeout=10)
         except Exception:  # noqa: BLE001
+            pass
+        # ★ 2026-12-03：对话结束后抽取用户档案（称呼），跨会话生效。
+        try:
+            from dgtf_super_agent.src.dgtf_arch import chat_context as _cc
+            _cc.observe(task, final_text)
+        except Exception:
             pass
         if not saw_done:
             yield {"type": "done", "ok": False, "status": "cancelled",

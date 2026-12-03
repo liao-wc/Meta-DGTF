@@ -1,0 +1,377 @@
+# -*- coding: utf-8 -*-
+"""对话里的简单文件动作：确定性解析 + 直接调用工具，不依赖 LLM 工具循环。"""
+from __future__ import annotations
+
+import re
+
+_EXTS = 'txt|md|json|py|csv|log|html|yaml|yml|toml|ini'
+_WRITE = re.compile(
+    r'(?:帮我)?(?:写|创建|新建)(?:一个|个|一份)?(?:文件)?\s*[：:]?\s*'
+    r'([^\s，,。]+\.(?:%s))(?:\s*文件)?\s*[，,;；]?\s*'
+    r'(?:内容(?:是)?|写入|写)\s*[：:]?\s*(.+)$' % _EXTS, re.S)
+_APPEND = re.compile(
+    r'(?:把|给)?\s*([^\s，,。]+\.(?:%s))\s*(?:文件)?\s*'
+    r'(?:追加|添加|写入|加上|加一行)\s*(?:一行|内容|一行内容)?\s*[：:]?\s*(.+)$'
+    % _EXTS, re.S)
+_READ = re.compile(
+    r'(?:帮我)?(?:读|读取|看一下|看看)\s*(?:一下)?(?:文件)?\s*[：:]?\s*'
+    r'([^\s，,。]+\.(?:%s))' % _EXTS)
+
+
+def _clean_path(name):
+    n = str(name or '').strip().strip('"\'')
+    if not n or len(n) > 200 or '..' in n:
+        return ''
+    if n.startswith(('/', '\\')) or re.match(r'^[A-Za-z]:', n):
+        return ''
+    return n
+
+
+def _read_text(name):
+    from ..agent_loop import _exec_tool
+    for cand in (name, 'dgtf_memory/evals/work/' + name):
+        r = _exec_tool('read_file', {'path': cand})
+        if r.get('ok'):
+            lines = r.get('lines') or []
+            text = '\n'.join(str(x) for x in lines) if isinstance(lines, list) else str(lines)
+            return r, text
+    return r, ''
+
+
+def simple_file_action(task: str):
+    '返回 {ok,answer,tool,path,evidence} 或 None。'
+    t = str(task or '').strip()
+    if not t or len(t) > 500:
+        return None
+    m = _WRITE.search(t)
+    if m:
+        name = _clean_path(m.group(1))
+        content = str(m.group(2) or '').strip()
+        if content.endswith(('。', '.')) and len(content) > 1:
+            content = content[:-1].rstrip()
+        if not name or not content or len(content) > 2000:
+            return None
+        from ..agent_loop import _exec_tool
+        r = _exec_tool('write_file', {'path': name, 'content': content,
+                                      'force': True})
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'write_file',
+                    'answer': '写文件失败了：%s' % str(r.get('error') or '未知错误')[:200],
+                    'evidence': [{'type': 'write_file', 'ok': False}]}
+        rel = str(r.get('path') or name)
+        return {'ok': True, 'tool': 'write_file', 'path': rel,
+                'answer': '写好了，文件在 %s，内容是：%s' % (rel, content),
+                'evidence': [{'type': 'write_file', 'ok': True, 'path': rel}]}
+    ma = _APPEND.search(t)
+    if ma:
+        aname = _clean_path(ma.group(1))
+        acontent = str(ma.group(2) or '').strip()
+        if acontent.endswith(('。', '.')) and len(acontent) > 1:
+            acontent = acontent[:-1].rstrip()
+        if aname and acontent and len(acontent) <= 2000:
+            from ..agent_loop import _exec_tool
+            ar = _exec_tool('append_file', {'path': aname,
+                                            'content': acontent + '\n'})
+            if ar.get('ok'):
+                arel = str(ar.get('path') or aname)
+                return {'ok': True, 'tool': 'append_file', 'path': arel,
+                        'answer': '已在 %s 末尾追加：%s' % (arel, acontent),
+                        'evidence': [{'type': 'append_file', 'ok': True,
+                                      'path': arel}]}
+            return {'ok': False, 'tool': 'append_file',
+                    'answer': '追加失败：%s' % str(ar.get('error') or '')[:200],
+                    'evidence': [{'type': 'append_file', 'ok': False}]}
+    m = _READ.search(t)
+    if m:
+        name = _clean_path(m.group(1))
+        if not name:
+            return None
+        r, text = _read_text(name)
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'read_file',
+                    'answer': '读不到 %s：%s' % (name, str(r.get('error') or '文件不存在')[:200]),
+                    'evidence': [{'type': 'read_file', 'ok': False}]}
+        if len(text) > 1500:
+            text = text[:1500] + '…'
+        rel = str(r.get('path') or name)
+        return {'ok': True, 'tool': 'read_file', 'path': rel,
+                'answer': '读到了，%s 的内容是：\n%s' % (rel, text or '(空文件)'),
+                'evidence': [{'type': 'read_file', 'ok': True, 'path': rel}]}
+    return None
+
+
+__all__ = ['simple_file_action', 'simple_task_action']
+
+_GOAL_CREATE = re.compile(
+    r'(?:帮我)?(?:创建|新建|建|设)(?:一个|个)?(?:长期)?目标\s*[：:]?\s*(.+)')
+_GOAL_LIST = re.compile(r'目标')
+
+
+def _is_goal_list(t: str) -> bool:
+    return ('目标' in t and any(k in t for k in (
+        '看看', '查看', '列出', '列一下', '有什么', '我的', '当前', '现有',
+        '进度', '哪些')))
+_STATUS = re.compile(r'(项目|仓库|系统|App|应用)\s*(?:的)?\s*(状态|健康)')
+
+
+def _goal_action(task: str):
+    t = str(task or '').strip()
+    m = _GOAL_CREATE.search(t)
+    if m:
+        title = str(m.group(1) or '').strip()[:120]
+        if not title:
+            return None
+        try:
+            from ..agent_goals import create_goal
+            c = create_goal(title, steps=[{'text': title, 'verify': ''}])
+            g = (c or {}).get('goal') or {}
+            if not c.get('ok'):
+                return {'ok': False, 'tool': 'goal_create',
+                        'answer': '目标没建成：%s' % str(c.get('error') or '未知')[:200],
+                        'evidence': [{'type': 'goal_create', 'ok': False}]}
+            gid = str(g.get('id') or '')
+            return {'ok': True, 'tool': 'goal_create', 'goal_id': gid,
+                    'answer': '目标建好了：%s（id %s）。要开始推进就说“跑这个目标”。'
+                              % (title, gid),
+                    'evidence': [{'type': 'goal_create', 'ok': True,
+                                  'goal_id': gid}]}
+        except Exception as exc:
+            return {'ok': False, 'tool': 'goal_create',
+                    'answer': '目标创建失败：%s' % str(exc)[:200],
+                    'evidence': [{'type': 'goal_create', 'ok': False}]}
+    if _is_goal_list(t):
+        try:
+            from ..agent_goals import list_goals
+            d = list_goals('') or {}
+            goals = d.get('goals') or []
+            if not goals:
+                return {'ok': True, 'tool': 'goal_list',
+                        'answer': '现在还没有目标。想建一个就说“帮我创建一个目标：……”。',
+                        'evidence': [{'type': 'goal_list', 'ok': True, 'n': 0}]}
+            lines = ['现在有 %d 个目标：' % len(goals)]
+            for g in goals[:5]:
+                lines.append('- %s（%s，%d 步）' % (
+                    str(g.get('title') or '')[:60],
+                    str(g.get('status') or ''),
+                    len(g.get('steps') or [])))
+            return {'ok': True, 'tool': 'goal_list', 'answer': '\n'.join(lines),
+                    'evidence': [{'type': 'goal_list', 'ok': True,
+                                  'n': len(goals)}]}
+        except Exception as exc:
+            return {'ok': False, 'tool': 'goal_list',
+                    'answer': '读目标失败：%s' % str(exc)[:200],
+                    'evidence': [{'type': 'goal_list', 'ok': False}]}
+    return None
+
+
+def _status_action(task: str):
+    m = _STATUS.search(str(task or ''))
+    if not m:
+        return None
+    kind = m.group(1)
+    try:
+        from ..agent_loop import _exec_tool
+        if kind in ('系统', 'App', '应用'):
+            r = _exec_tool('system_status', {})
+            label = '系统'
+        else:
+            r = _exec_tool('repo_status', {})
+            label = '项目'
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'system_status' if label == '系统' else 'repo_status',
+                    'answer': '%s状态读取失败：%s' % (label, str(r.get('error') or '')[:200]),
+                    'evidence': [{'type': 'status', 'ok': False}]}
+        keep = []
+        for k in ('branch', 'last_commit', 'dirty_files', 'dirty_sample',
+                  'version', 'balance_cny', 'pending'):
+            if k in r and r.get(k) not in (None, ''):
+                keep.append('%s=%s' % (k, r.get(k)))
+        body = '；'.join(keep)[:500] or '已读取'
+        return {'ok': True, 'tool': 'status',
+                'answer': '%s状态：%s。' % (label, body),
+                'evidence': [{'type': 'status', 'ok': True}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'status',
+                'answer': '状态读取失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'status', 'ok': False}]}
+
+
+
+
+_KNOWN_DIRS = ("dgtf_app", "dgtf_super_agent", "dgtf_engine", "scripts",
+               "docs", "tmp", "dgtf_memory", "projects", "configs")
+_LIST_INTENT = ("列一下", "列出", "列个", "有哪些文件", "目录下",
+                "文件夹下", "看看目录", "查看目录")
+
+
+def _list_action(task: str):
+    t = str(task or '').strip()
+    if not any(k in t for k in _LIST_INTENT):
+        return None
+    target = '.'
+    for d in _KNOWN_DIRS:
+        if d in t:
+            target = d
+            break
+    try:
+        from ..agent_loop import _exec_tool
+        r = _exec_tool('list_files', {'path': target, 'max': 60})
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'list_files',
+                    'answer': '列目录失败：%s' % str(r.get('error') or '')[:200],
+                    'evidence': [{'type': 'list_files', 'ok': False}]}
+        entries = r.get('entries') or []
+        _skip = {'__pycache__', '.git', 'node_modules', '.venv', 'cache'}
+        _files = [e for e in entries
+                  if not e.get('dir') and str(e.get('name')) not in _skip
+                  and not str(e.get('name')).startswith('.')]
+        _dirs = [e for e in entries
+                 if e.get('dir') and str(e.get('name')) not in _skip
+                 and not str(e.get('name')).startswith('.')]
+        _all = [str(e.get('name')) for e in _files]
+        _key = [k for k in ('server.py', 'index.html', 'app.js',
+                            'agent_console.py', 'README.md')
+                if k in _all]
+        _pick = []
+        for x in _all[:18] + [k for k in _key if k not in _all[:18]]:
+            if x not in _pick:
+                _pick.append(x)
+        names = _pick
+        more = ('…（共 %d 个文件、%d 个目录）'
+                % (len(_files), len(_dirs))) if len(_all) > len(_pick) else ''
+        return {'ok': True, 'tool': 'list_files',
+                'answer': '%s 目录下有：%s%s' % (r.get('path') or target,
+                                                '、'.join(names), more),
+                'evidence': [{'type': 'list_files', 'ok': True,
+                              'n': len(entries)}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'list_files',
+                'answer': '列目录失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'list_files', 'ok': False}]}
+
+
+
+
+_SEARCH_WORD = ('搜索', '查找', '找一下', '搜一下', 'grep', '查一下')
+
+
+def _search_action(task: str):
+    t = str(task or '').strip()
+    if not any(k in t for k in _SEARCH_WORD):
+        return None
+    pat = ''
+    mq = re.search(r'[“"\']([^”"\']{2,60})[”"\']', t)
+    if mq:
+        pat = mq.group(1).strip()
+    if not pat:
+        m = re.search(r'(?:搜索|查找|找一下|搜一下|grep|查一下)\s*[：:]?\s*'
+                      r'([A-Za-z0-9_./-]{2,60})', t)
+        if m:
+            pat = m.group(1).strip()
+    if not pat:
+        return None
+    if pat in ('这个模块', '模块', '文件', '代码', '一下', '项目'):
+        return None
+    try:
+        from ..agent_loop import _exec_tool
+        r = _exec_tool('search_code', {'pattern': pat,
+                                       'path': 'dgtf_super_agent/src',
+                                       'include': '*.py', 'max': 20})
+        if not (r.get('matches') or []):
+            r = _exec_tool('search_code', {'pattern': pat, 'path': '.',
+                                           'include': '*.py', 'max': 20})
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'search_code',
+                    'answer': '搜索失败：%s' % str(r.get('error') or '')[:200],
+                    'evidence': [{'type': 'search_code', 'ok': False}]}
+        hits = r.get('matches') or []
+        if not hits:
+            return {'ok': True, 'tool': 'search_code',
+                    'answer': '我搜索了「%s」，没有找到匹配。' % pat,
+                    'evidence': [{'type': 'search_code', 'ok': True, 'n': 0}]}
+        lines = ['我在项目里搜索「%s」，找到 %d 处：' % (pat, len(hits))]
+        for h in hits[:8]:
+            lines.append('- %s:%s  %s' % (h.get('path'), h.get('line'),
+                                          str(h.get('text'))[:100]))
+        return {'ok': True, 'tool': 'search_code',
+                'answer': '\n'.join(lines),
+                'evidence': [{'type': 'search_code', 'ok': True,
+                              'n': len(hits)}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'search_code',
+                'answer': '搜索失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'search_code', 'ok': False}]}
+
+
+
+
+_MATH_HINT = ('等于多少', '算一下', '计算', '多少', '等于几', '求值')
+
+
+def _safe_eval(expr: str):
+    import ast
+    import operator as op
+    _ops = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul,
+            ast.Div: op.truediv, ast.Pow: op.pow, ast.Mod: op.mod,
+            ast.USub: op.neg, ast.UAdd: op.pos}
+    node = ast.parse(expr, mode='eval').body
+    def _ev(n):
+        if isinstance(n, ast.Constant):
+            if isinstance(n.value, (int, float)):
+                return n.value
+            raise ValueError('bad_const')
+        if isinstance(n, ast.BinOp) and type(n.op) in _ops:
+            return _ops[type(n.op)](_ev(n.left), _ev(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _ops:
+            return _ops[type(n.op)](_ev(n.operand))
+        raise ValueError('bad_expr')
+    return _ev(node)
+
+
+def _calc_action(task: str):
+    t = str(task or '').strip()
+    if not any(k in t for k in _MATH_HINT):
+        return None
+    _low = t.lower()
+    if '__' in _low or any(k in _low for k in (
+            'import', 'eval(', 'exec(', 'system(', '__')):
+        return None
+    s = (t.replace('乘以', '*').replace('乘', '*').replace('×', '*')
+          .replace('除以', '/').replace('除', '/').replace('÷', '/')
+          .replace('加', '+').replace('减', '-'))
+    import re as _re
+    m = _re.search(r'[-+*/().0-9][-+*/().0-9\s]{2,80}', s)
+    if not m:
+        return None
+    expr = m.group(0).strip()
+    if not _re.fullmatch(r'[-+*/().0-9\s]+', expr):
+        return None
+    if not any(ch.isdigit() for ch in expr):
+        return None
+    try:
+        val = _safe_eval(expr)
+    except Exception:
+        return None
+    if isinstance(val, float) and abs(val - round(val)) < 1e-9:
+        val = int(round(val))
+    elif isinstance(val, float):
+        val = round(val, 6)
+    only_num = '只给数字' in t or '只回数字' in t or '只输出数字' in t
+    ans = str(val) if only_num else '%s = %s' % (expr, val)
+    return {'ok': True, 'tool': 'calculator',
+            'answer': ans,
+            'evidence': [{'type': 'calculator', 'ok': True,
+                          'expr': expr, 'value': val}]}
+
+
+def simple_task_action(task: str):
+    for fn in (simple_file_action, _calc_action, _search_action,
+               _list_action, _goal_action, _status_action):
+        try:
+            r = fn(task)
+        except Exception:
+            r = None
+        if r:
+            return r
+    return None
+

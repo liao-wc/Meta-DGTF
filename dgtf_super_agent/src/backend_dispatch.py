@@ -57,7 +57,8 @@ def _cfg(name: str, default: str = "") -> str:
 
 # 任务里出现这些词就认为"要动手"，不是纯对话
 # 【写操作】改/删/建
-WRITE_WORDS = ("写文件", "写个文件", "写一份", "改文件", "修改", "重构", "删除",
+WRITE_WORDS = ("写文件", "写个文件", "写一份", "追加", "写入", "写到",
+               "存到", "保存到", "改文件", "修改", "重构", "删除",
                "创建", "新建", "保存到", "生成文件", "做个", "修复", "实现",
                "改成", "改为", "换成", "替换", "调整", "统一为", "保持一致",
                "对齐", "更新为", "改一下",
@@ -155,6 +156,16 @@ def needs_tools(task: str, ctx: dict = None) -> bool:
     text = str(task or "").lower()
     if any(w in text for w in TOOL_WORDS):
         return True
+    import re as _re
+    # ★ 2026-12-03：自然说法“在 tmp 下写一个 hello.txt”此前被判纯对话，
+    #   结果只给 bash 片段、不执行。这里补文件动作/目标文件模式。
+    if _re.search(r"(写|创建|新建|保存|存|生成|建)\s*(一?个|一份)?\s*"
+                  r"[^\s，。]{0,24}\.(txt|md|py|json|csv|log|html|sh|yaml|yml)",
+                  text):
+        return True
+    if _re.search(r"(在|到)[^\s，。]{1,30}(下|里|中)?\s*"
+                  r"(写|创建|新建|保存|存|生成)", text):
+        return True
     return any(h in text for h in PATH_HINTS)
 
 
@@ -164,7 +175,12 @@ def write_intent(task: str, ctx: dict = None) -> bool:
     if c.get("write_intent") is not None:
         return bool(c.get("write_intent"))
     text = str(task or "").lower()
-    return any(w in text for w in (WRITE_WORDS + EXEC_WORDS))
+    if any(w in text for w in (WRITE_WORDS + EXEC_WORDS)):
+        return True
+    import re as _re
+    return bool(_re.search(r"(写|创建|新建|保存|存|生成|建)\s*(一?个|一份)?\s*"
+                           r"[^\s，。]{0,24}\.(txt|md|py|json|csv|log|html|sh|yaml|yml)",
+                           text))
 
 
 def _cost(b) -> int:

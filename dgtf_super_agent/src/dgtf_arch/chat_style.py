@@ -59,7 +59,7 @@ def is_smalltalk(task: str) -> bool:
 
 
 def build_system_prompt(tone: str = "casual", extra: str = "",
-                        now: str = "") -> str:
+                        now: str = "", reply_style: str = "natural") -> str:
     base = (
         "你是 SA，一个住在用户电脑里的朋友型智能伙伴，不是客服，也不是说明书。"
         "用自然、口语化的中文聊天：像人一样有温度、有判断，先接住对方的话，再说你的看法。"
@@ -79,6 +79,13 @@ def build_system_prompt(tone: str = "casual", extra: str = "",
     else:
         base += ("\n这轮是闲聊：别上价值、别列清单、别写成公告；"
                  "可以有自己的语气和一点小观点。")
+    _style = str(reply_style or "natural").lower()
+    if _style == "concise":
+        base += ("\n风格：更简洁。先给结论，1-3 句，能省就省；"
+                 "除非必要不展开步骤，不写客套话。")
+    elif _style == "professional":
+        base += ("\n风格：专业克制。信息密度高、用词准确，"
+                 "不用网络口头禅，但也不写成公文或说明书。")
     if extra:
         base += "\n用户对 SA 的长期要求（优先遵守）：\n" + str(extra)[:1500]
     if now:

@@ -1691,6 +1691,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-thinking', dgtfAgentCfg.thinking || 'off');
   set('#dgtf-agent-mcp', dgtfAgentCfg.mcp_config || '');
   set('#dgtf-agent-instructions', dgtfAgentCfg.instructions || '');
+  set('#dgtf-agent-reply-style', dgtfAgentCfg.reply_style || 'natural');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
   const _lt = $('#dgtf-agent-long-term-memory'); if (_lt) _lt.checked = dgtfAgentCfg.long_term_memory !== false;
@@ -1745,6 +1746,7 @@ async function saveDgtfAgentConfig() {
         thinking: val('#dgtf-agent-thinking') || 'off',
         mcp_config: val('#dgtf-agent-mcp'),
         instructions: val('#dgtf-agent-instructions'),
+        reply_style: val('#dgtf-agent-reply-style') || 'natural',
         max_tool_steps: Number(val('#dgtf-agent-tool-steps') || 6),
         self_review: !!(($('#dgtf-agent-self-review') || {}).checked),
         remote_api_enabled: !!(($('#dgtf-agent-remote-enabled') || {}).checked),

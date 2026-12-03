@@ -352,47 +352,110 @@ def _exec_read_file(args):
 
 def _exec_search_code(args):
     import fnmatch
+    import os as _os
+    import time as _t
     pat = str(args.get("pattern") or "")
     inc = str(args.get("include") or "*.py")
     if not pat:
         return {"ok": False, "error": "pattern_required"}
+    _PRUNE = {".git", "cache", "node_modules", "__pycache__", ".venv",
+              "venv", "dist", "build", ".idea", ".mypy_cache",
+              ".pytest_cache", ".dsh", "archive", "artifacts",
+              "dgtf_memory", "projects", "tmp", "work_backup"}
+    _MAX_FILES = int(args.get("max_files") or 3000)
+    _deadline = _t.time() + float(args.get("scan_timeout") or 8.0)
     out = []
     target = str(args.get("path") or "").strip()
-    files = []
+    bases = []
     try:
-        if target:
+        _tgt = target.replace("\\", "/").strip()
+        if _tgt in ("", ".", "./", "*", "项目", "仓库"):
+            p0 = None
+        else:
             p0 = _safe_repo_path(target)
             if p0 is None or not p0.exists():
                 return {"ok": False, "error": "path_denied_or_missing"}
-            if p0.is_file():
-                files = [p0]
-            else:
-                files = [p for p in p0.rglob("*")
-                         if p.is_file() and fnmatch.fnmatch(p.name, inc)]
+        if p0 is not None:
+            bases = [p0]
         else:
-            roots = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+            bases = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
                      ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"]
-            for base in roots:
-                if base.is_dir():
-                    files.extend([p for p in base.rglob("*")
-                                  if p.is_file() and
-                                  fnmatch.fnmatch(p.name, inc)])
-        for p in files:
-            if len(out) >= int(args.get("max") or 30):
-                break
-            try:
-                for i, ln in enumerate(p.read_text(encoding="utf-8",
-                                                   errors="replace").splitlines(), 1):
-                    if pat.lower() in ln.lower():
-                        out.append({"path": str(p.relative_to(ROOT)),
-                                    "line": i, "text": ln.strip()[:300]})
+        seen = 0
+        truncated = False
+        for base in bases:
+            if not base.is_dir():
+                if base.is_file():
+                    files = [base]
+                else:
+                    continue
+            else:
+                files = None
+            if files is None:
+                for dirpath, dirnames, filenames in _os.walk(str(base)):
+                    dirnames[:] = [d for d in dirnames
+                                   if d not in _PRUNE and not d.startswith(".")]
+                    for fn in filenames:
+                        if not fnmatch.fnmatch(fn, inc):
+                            continue
+                        fp = Path(dirpath) / fn
+                        # 文件名直接命中：不用读内容，快且准。
+                        if pat.lower() in fn.lower():
+                            try:
+                                out.append({"path": str(fp.relative_to(ROOT)),
+                                            "line": 0,
+                                            "text": "文件名匹配"})
+                            except Exception:
+                                pass
+                            if len(out) >= int(args.get("max") or 30):
+                                break
+                            continue
+                        try:
+                            if fp.stat().st_size > 512 * 1024:
+                                continue
+                        except Exception:
+                            continue
+                        seen += 1
+                        if seen > _MAX_FILES or _t.time() > _deadline:
+                            truncated = True
+                            break
+                        try:
+                            for i, ln in enumerate(
+                                    fp.read_text(encoding="utf-8",
+                                                 errors="replace").splitlines(), 1):
+                                if pat.lower() in ln.lower():
+                                    out.append({"path": str(fp.relative_to(ROOT)),
+                                                "line": i,
+                                                "text": ln.strip()[:300]})
+                                    if len(out) >= int(args.get("max") or 30):
+                                        break
+                        except Exception:
+                            pass
                         if len(out) >= int(args.get("max") or 30):
                             break
-            except Exception:
-                pass
+                    if truncated or len(out) >= int(args.get("max") or 30):
+                        break
+            else:
+                for fp in files:
+                    if not fnmatch.fnmatch(fp.name, inc):
+                        continue
+                    try:
+                        for i, ln in enumerate(
+                                fp.read_text(encoding="utf-8",
+                                             errors="replace").splitlines(), 1):
+                            if pat.lower() in ln.lower():
+                                out.append({"path": str(fp.relative_to(ROOT)),
+                                            "line": i,
+                                            "text": ln.strip()[:300]})
+                                if len(out) >= int(args.get("max") or 30):
+                                    break
+                    except Exception:
+                        pass
+            if truncated or len(out) >= int(args.get("max") or 30):
+                break
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
-    return {"ok": True, "matches": out, "count": len(out)}
+    return {"ok": True, "matches": out, "count": len(out),
+            "scanned": seen, "truncated": truncated}
 
 
 def _exec_list_files(args):
@@ -416,10 +479,49 @@ def _exec_repo_status(args):
                            timeout=10)
         c = subprocess.run(["git", "log", "-1", "--oneline"], cwd=str(ROOT),
                            capture_output=True, text=True, timeout=10)
+        d = subprocess.run(["git", "status", "--porcelain"],
+                           cwd=str(ROOT), capture_output=True, text=True,
+                           timeout=15)
+        _lines = [x for x in (d.stdout or "").splitlines() if x.strip()]
         return {"ok": True, "branch": (b.stdout or "").strip(),
-                "last_commit": (c.stdout or "").strip()}
+                "last_commit": (c.stdout or "").strip(),
+                "dirty_files": len(_lines),
+                "dirty_sample": [x[:80] for x in _lines[:5]]}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
+
+
+_TOOL_TIMEOUTS = {
+    "search_code": 12, "list_files": 8, "read_file": 5, "write_file": 5,
+    "append_file": 5, "read_function": 5, "move_function": 8,
+    "replace_in_file": 8, "replace_in_files": 10, "repo_status": 15,
+    "run_tests": 120, "web_search": 45, "browser_fetch": 60,
+    "browser_sequence": 120, "browser_probe": 60, "vision_ground": 60,
+    "vision_verify_bbox": 60, "desktop_ocr": 90, "system_status": 20,
+}
+
+
+def _exec_tool_timed(name, args):
+    """工具级超时：任何工具卡住都返回 tool_timeout，不拖死整条链路。"""
+    import threading as _th
+    try:
+        _to = float(_TOOL_TIMEOUTS.get(str(name), 30))
+    except Exception:
+        _to = 30.0
+    box = {}
+    def _run_tool():
+        try:
+            box["r"] = _exec_tool(name, args)
+        except Exception as exc:  # noqa: BLE001
+            box["r"] = {"ok": False,
+                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    th = _th.Thread(target=_run_tool, daemon=True)
+    th.start()
+    th.join(_to)
+    if th.is_alive():
+        return {"ok": False, "error": "tool_timeout", "tool": str(name),
+                "timeout_s": _to}
+    return box.get("r") or {"ok": False, "error": "tool_no_result"}
 
 
 def _exec_tool(name, args):
@@ -658,7 +760,7 @@ def _llm(messages):
     last = None
     for _attempt in range(2):
         try:
-            with _op().open(req, timeout=60) as r:
+            with _op().open(req, timeout=25) as r:
                 d = json.loads(r.read().decode("utf-8", "replace"))
             return str(((d.get("choices") or [{}])[0].get("message") or {})
                        .get("content") or "")
@@ -909,6 +1011,15 @@ def _exec_replace_in_file(args):
 
 def _exec_append_file(args):
     p = _safe_work_path(args.get("path"))
+    # ★ 2026-12-03：模型常把工作区文件猜成 work/xxx；找不到时回退同名文件，
+    #   避免“文件明明在、却被路径拒绝”的假失败。
+    if p is None or not p.is_file():
+        _raw = str(args.get("path") or "").replace("\\", "/").strip()
+        _base = _raw.rsplit("/", 1)[-1]
+        if _base:
+            _alt = _safe_work_path(_base)
+            if _alt is not None and _alt.is_file():
+                p = _alt
     if p is None or not p.is_file():
         return {"ok": False, "error": "path_denied"}
     content = str(args.get("content") or "")
@@ -1970,6 +2081,23 @@ def run(question, max_steps=5, session_id="", task_id="",
     _rid = __import__("time").strftime("%Y%m%d_%H%M%S_") + str(
         abs(hash(question)) % 100000)
     _audit("start", _rid, question, step=0)
+    # ★ 2026-12-03：简单文件写/读直接执行（不依赖会卡住的 LLM 工具循环）。
+    try:
+        from dgtf_super_agent.src.dgtf_arch.chat_actions import (
+            simple_task_action as _sfa)
+        _fa = _sfa(question)
+        if _fa:
+            _ans_fa = str(_fa.get("answer") or "")
+            _hist_save(session_id, question, _ans_fa, [_fa.get("tool")])
+            _audit("file_action", _rid, question, _fa.get("tool"),
+                   result={"ok": bool(_fa.get("ok"))}, step=1)
+            return {"ok": bool(_fa.get("ok")),
+                    "adapter": "chat_file_action", "answer": _ans_fa,
+                    "steps": [{"tool": _fa.get("tool"), "args": {},
+                               "result": _fa}],
+                    "step_count": 1, "path": _fa.get("path")}
+    except Exception:
+        pass
     _hist = _hist_load(session_id)
     _fp = ("项目记忆", "主动巡检", "组合健康", "组合趋势", "SA 日报",
            "发布历史", "发布快照", "快照差异", "回滚演练", "自发布状态",
@@ -2034,9 +2162,9 @@ def run(question, max_steps=5, session_id="", task_id="",
                     "error": "deadline_exceeded", "steps": obs}
         content = _llm(messages)
         if isinstance(content, dict) and content.get("_error"):
-            return _fallback(question, content["_error"], obs)
+            return _fallback_timed(question, content["_error"], obs)
         if not content:
-            return _fallback(question, "llm_unavailable", obs)
+            return _fallback_timed(question, "llm_unavailable", obs)
         try:
             action = json.loads(content)
         except Exception:
@@ -2050,7 +2178,10 @@ def run(question, max_steps=5, session_id="", task_id="",
             try:
                 from dgtf_super_agent.src.dgtf_arch.chat_style import (
                     humanize_task_answer as _hta)
+                from dgtf_super_agent.src.dgtf_arch.chat_context import (
+                    augment_with_artifacts as _awa)
                 _ans = _hta(_ans)
+                _ans = _awa(_ans, obs)
             except Exception:
                 pass
             if verify:
@@ -2080,7 +2211,7 @@ def run(question, max_steps=5, session_id="", task_id="",
                              "content": "工具不存在，必须从列表选择或 final。"})
             continue
         _t_tool = __import__("time").time()
-        result = _exec_tool(name, args)
+        result = _exec_tool_timed(name, args)
         _audit("tool", _rid, question, name, args, result, step + 1,
                elapsed_ms=(__import__("time").time() - _t_tool) * 1000)
         obs.append({"tool": name, "args": args, "result": result})
@@ -2097,9 +2228,111 @@ def run(question, max_steps=5, session_id="", task_id="",
     if task_id:
         _task_save(task_id, question, messages, obs, max_steps,
                    "failed", session_id)
-    _hist_save(session_id, question, "max_steps", [])
-    return {"ok": False, "adapter": "tool_loop",
-            "error": "max_steps", "steps": obs}
+    _fin = _finalize_answer(question, obs)
+    _hist_save(session_id, question, _fin or "max_steps", [])
+    if task_id:
+        _task_save(task_id, question, messages, obs, max_steps,
+                   "done" if _fin else "failed", session_id, _fin)
+    return {"ok": bool(_fin), "adapter": "tool_loop_finalized",
+            "answer": _fin, "error": "" if _fin else "max_steps",
+            "steps": obs, "step_count": max_steps}
+
+
+def _fallback_timed(question, why, obs, timeout=8.0):
+    import threading as _thr
+    box = {}
+    def _run():
+        try:
+            box["r"] = _fallback(question, why, obs)
+        except Exception:
+            pass
+    t = _thr.Thread(target=_run, daemon=True)
+    t.start()
+    t.join(float(timeout))
+    if not t.is_alive() and box.get("r"):
+        return box["r"]
+    return {"ok": False, "adapter": "tool_loop", "error": why, "steps": obs}
+
+
+def _llm_text(messages, max_tokens=800):
+    """普通文本补全（不要求 JSON），用于把工具观察收敛成最终答复。"""
+    key = _key()
+    if not key:
+        return ""
+    body = json.dumps({"model": "deepseek-chat", "messages": messages,
+                       "temperature": 0.4,
+                       "max_tokens": int(max_tokens)}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.deepseek.com/chat/completions", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "dgtf-agent-loop-final"})
+    try:
+        with _op().open(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        return str(((d.get("choices") or [{}])[0].get("message") or {})
+                   .get("content") or "").strip()
+    except Exception:
+        return ""
+
+
+def _finalize_answer(question, obs):
+    """工具跑完但模型没给 final 时，用观察结果收敛出人话答复。"""
+    try:
+        brief = json.dumps(obs[-6:], ensure_ascii=False)[:6000]
+        ans = _llm_text([
+            {"role": "system", "content":
+             "你是 SA。根据工具观察直接回答用户，只输出自然语言，"
+             "不要 JSON、不要复述工具名；如果没查到就如实说。"},
+            {"role": "user", "content":
+             "用户问题：\n" + str(question)[:1500] +
+             "\n\n工具观察：\n" + brief}])
+        if ans:
+            return ans
+    except Exception:
+        pass
+    # 先尝试把关键工具证据确定性写进答复，避免模型忽略 observation。
+    _ev_lines = []
+    for o in (obs or []):
+        if not isinstance(o, dict):
+            continue
+        tool = str(o.get("tool") or "")
+        r = o.get("result") if isinstance(o.get("result"), dict) else {}
+        if tool == "search_code" and r.get("matches"):
+            for m in (r.get("matches") or [])[:6]:
+                _ev_lines.append("- %s:%s  %s" % (
+                    m.get("path"), m.get("line"), str(m.get("text"))[:120]))
+        elif tool in ("write_file", "append_file") and r.get("ok"):
+            _ev_lines.append("- 已写入：%s" % str(r.get("path") or ""))
+    if _ev_lines:
+        _head = "我查到了这些关键结果：\n" + "\n".join(_ev_lines)
+        try:
+            _brief_ans = _llm_text([
+                {"role": "system", "content":
+                 "根据工具证据用自然中文回答用户；必须提到证据里的路径/结果；"
+                 "只输出自然语言。"},
+                {"role": "user", "content":
+                 "用户问题：\n" + str(question)[:1000] +
+                 "\n\n工具证据：\n" + _head}])
+        except Exception:
+            _brief_ans = ""
+        if _brief_ans and not any(k in _brief_ans for k in
+                                  ("未找到", "没有找到", "无法找到")):
+            return _brief_ans
+        return _head
+    # 模型也不可用时，至少给可读的工具摘要，避免空答复。
+    lines = []
+    for o in (obs or [])[-4:]:
+        if not isinstance(o, dict):
+            continue
+        tool = str(o.get("tool") or "")
+        r = o.get("result") if isinstance(o.get("result"), dict) else {}
+        if r.get("ok"):
+            _m = r.get("matches") or r.get("entries") or r.get("path")
+            lines.append("- %s：%s" % (tool, str(_m)[:200]))
+        else:
+            lines.append("- %s 失败：%s" % (tool, str(r.get("error") or "")[:120]))
+    return ("我执行了这些步骤：\n" + "\n".join(lines)) if lines else ""
 
 
 def _fallback(question, why, obs):

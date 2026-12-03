@@ -619,12 +619,14 @@ class RemoteBackend(BackendPort):
                 _hist0 = c.get("history")
                 _tone = _dtone(task, _hist0)
                 _small = _smalltalk(task)
+                _web_chat_ok = not (_small or _tone == "emotional")
                 if _small:
                     _tone = "casual"
                     _hist0 = []  # 打招呼不续写上一轮技术长文
                 sys_p = _bsp(_tone,
                              str(c.get("system_extra") or ""),
-                             "")
+                             "",
+                             str(c.get("reply_style") or "natural"))
                 if _small:
                     sys_p += ("\n用户只是在打招呼/寒暄：用一两句自然回应即可，"
                               "不要讲技术、不要汇报系统状态、不要列清单。")
@@ -632,6 +634,16 @@ class RemoteBackend(BackendPort):
                 if _mem0:
                     sys_p += ("\n\n更早会话摘要（可参考，不要机械复述）：\n"
                               + _mem0[-3000:])
+                try:
+                    from .dgtf_arch import chat_context as _cc
+                    _pb0 = _cc.profile_block()
+                    if _pb0:
+                        sys_p += "\n\n" + _pb0
+                    _cp0 = _cc.capability_prompt(task)
+                    if _cp0:
+                        sys_p += "\n\n" + _cp0
+                except Exception:
+                    pass
                 try:
                     from .clock import now_line as _now_line
                     sys_p += (chr(10) * 2) + _now_line()
@@ -644,8 +656,8 @@ class RemoteBackend(BackendPort):
                        "股价", "汇率", "行情", "价格", "发布", "上市", "本周",
                        "本月", "最近", "今年", "实时", "刚刚", "http")
                 _txt = str(task or "")
-                _need_web = bool(c.get("allow_web", True)) and any(
-                    w in _txt for w in _RT)
+                _need_web = (bool(c.get("allow_web", True)) and _web_chat_ok
+                             and any(w in _txt for w in _RT))
                 # 服务端联网工具：模型自己决定搜什么、搜几次、打开哪些页面
                 _web_tools_on = False
                 if _need_web and c.get("use_web_tools", True):

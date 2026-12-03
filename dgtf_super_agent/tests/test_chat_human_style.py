@@ -104,3 +104,18 @@ class TestTaskAnswerHumanize(unittest.TestCase):
     def test_empty_safe(self):
         self.assertEqual(cs.humanize_task_answer(""), "")
 
+
+class TestReplyStyle(unittest.TestCase):
+    def test_concise_style(self):
+        p = cs.build_system_prompt("casual", reply_style="concise")
+        self.assertIn("更简洁", p)
+
+    def test_professional_style(self):
+        p = cs.build_system_prompt("technical", reply_style="professional")
+        self.assertIn("专业克制", p)
+
+    def test_natural_style_no_extra_rule(self):
+        p = cs.build_system_prompt("casual", reply_style="natural")
+        self.assertNotIn("更简洁", p)
+        self.assertNotIn("专业克制", p)
+

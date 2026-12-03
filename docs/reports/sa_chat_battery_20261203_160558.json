@@ -1,0 +1,146 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T16:05:58",
+ "n": 12,
+ "pass": 9,
+ "elapsed_s": 300.7,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 2.9,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "小周，下午好啊。今天过得怎么样？"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 2.7,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 3.9,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [
+    "tool_call:deepseek_web_search",
+    "tool_result:deepseek_web_search"
+   ],
+   "errors": [],
+   "final": "累了就歇会儿吧，不用硬撑。我在这儿呢。\n这个点还没到下班的钟，是不是今天事情特别多？要是想吐槽两句就说，不想说也没事，就安静待会儿也行。"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 8.1,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "快排的递归核心就一句话：**把「排序一个数组」拆成「排序两个更小的数组」**，拆到只剩 0 或 1 个元素时天然有序，再一路原路返回。\n具体分三步：\n- **选基准**：从当前区间挑一个元素当 pivot。\n- **划分**：把区间内比它小的挪左边、大的挪右边，基准落到最终位置。这一步是 O(n)，只做比较和交换。\n- **递归**：对基准左右两段分别重复上面过程。\n关键点在于**递归完之后不需要合并**。归并排序要 merge，快排不用——因为划分时已经保证了「左段所有元素 ≤ 基准 ≤ 右段所有元素」，而左右各自内部有序，整体自然就有序了。这是它能原地排序的原因。\n从递归式看是：\n```\nT(n) = T(k) + T(n-1-k) + O(n)\n```\nk 是划分后左段长度。基准取得均匀（k ≈ n/2）时递归树深度 log n，每层总共 O(n)，得到 O(n log n)；如果每次基准都是极值（比如对已排序数组取首元素），k 恒为 0，递归退化成链表，深度 n，就变成 O(n²)。\n所以递归的正确性靠「划分不变量」，性能靠「基准选得好」——随机化或三数取中都是为了把最坏情况压"
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": true,
+   "elapsed": 4.7,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56088"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 3.5,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "小周，你叫小周。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": false,
+   "elapsed": 75.8,
+   "attempts": [],
+   "tools": [],
+   "errors": [
+    "TimeoutError: The read operation timed out"
+   ],
+   "final": ""
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": false,
+   "elapsed": 76.3,
+   "attempts": [],
+   "tools": [],
+   "errors": [
+    "TimeoutError: The read operation timed out"
+   ],
+   "final": ""
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 35.2,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "已执行 shell：\n## main...origin/main [领先 1232]\n M dgtf_app/agent_console.py\n M dgtf_app/server.py\n M dgtf_app/static/app.js\n M dgtf_app/static/index.html\n M dgtf_engine/dgtf_v2/NAMING.md\n M dgtf_super_agent/src/agent_loop.py\n M dgtf_super_agent/src/autonomous_runner.py\n M dgtf_super_agent/src/backend_dispatch.py\n M dgtf_super_agent/src/backend_impls.py\n M dgtf_super_agent/src/dgtf_arch/chat_style.py\n M dgtf_super_agent/src/dgtf_arch/sa_core.py\n M dgtf_super_agent/tests/test_chat_human_style.py\n M do"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 7.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我无法直接访问你电脑上的 `dgtf_app` 目录，因此不能凭空列出其中的文件。请你在终端执行以下命令，并把输出贴给我：\n\n```bash\nls -la dgtf_app\n```\n\n如果你希望我直接给出“主要文件”的判断，也可以补充说明这个目录属于什么项目（例如前端、后端、嵌入式等），我会根据输出帮你挑出关键文件。"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": false,
+   "elapsed": 75.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [
+    "TimeoutError: The read operation timed out"
+   ],
+   "final": ""
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 5.2,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "URL 抓取成功：https://httpbin.org/html\n页面标题：Herman Melville - Moby-Dick"
+  }
+ ]
+}

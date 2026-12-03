@@ -39,6 +39,7 @@ def main(argv=None) -> int:
     ap.add_argument("--json-out", default="")
     ap.add_argument("--instructions", default="")
     ap.add_argument("--history-file", default="")
+    ap.add_argument("--reply-style", default="natural")
     a, _unknown = ap.parse_known_args(argv)
     task = str(a.task or "").strip()
     if not task:
@@ -58,7 +59,8 @@ def main(argv=None) -> int:
                "max_tokens": int(a.max_tokens or 0),
                "max_wall": float(a.max_wall or 0.0),
                "rounds": int(a.rounds or 1),
-               "system_extra": str(a.instructions or "")[:4000]}
+               "system_extra": str(a.instructions or "")[:4000],
+               "reply_style": str(a.reply_style or "natural")}
         # ★ 2026-12-03：多轮会话历史真正注入（此前 --history-file 被忽略，
         #   SA 每轮都像失忆，还会把上一轮技术长文当上下文续写）。
         _hist = []
@@ -87,6 +89,28 @@ def main(argv=None) -> int:
         ctx["memory"] = _mem
         if _dry:
             ctx["needs_tools"] = False
+        # ★ 2026-12-03：墙钟看门狗——子进程里任何环节卡住（工具/模型/网络）
+        #   都会在 max_wall 后强制结束，并给 App 一个明确的 final/done，
+        #   避免整条对话链路无限等待。
+        import os as _os
+        import threading as _th
+        import time as _time
+        _wall = float(a.max_wall or 0) or 300.0
+        def _watchdog():
+            _time.sleep(max(20.0, _wall + 5.0))
+            try:
+                emit({"type": "error", "error": "wall_timeout",
+                      "timeout_s": _wall})
+                emit({"type": "final",
+                      "text": "这次任务超过 %d 秒还没完成，已中止。"
+                              "可以把任务拆小一点再试。" % int(_wall),
+                      "executed": []})
+                emit({"type": "done", "ok": False, "status": "timeout"})
+                sys.stdout.flush()
+            except Exception:
+                pass
+            _os._exit(0)
+        _th.Thread(target=_watchdog, daemon=True).start()
         emit({"type": "start", "task": task, "backend": a.backend,
               "engine": ctx["engine"], "root": str(ROOT)})
         if _dry:
@@ -108,6 +132,15 @@ def main(argv=None) -> int:
         emit({"type": "done", "ok": bool(out.get("ok")),
               "status": "done" if out.get("ok") else "error"})
         print(json.dumps(out, ensure_ascii=False))
+        # ★ 2026-12-03：必须强制退出。dgtf_arch 内部可能有非 daemon 线程，
+        #   final/done 发出后进程不退出，App 会一直等 EOF，表现为整条链路卡死。
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except Exception:
+            pass
+        import os as _os2
+        _os2._exit(0 if out.get("ok") else 1)
         if a.json_out:
             p = Path(a.json_out)
             p.parent.mkdir(parents=True, exist_ok=True)

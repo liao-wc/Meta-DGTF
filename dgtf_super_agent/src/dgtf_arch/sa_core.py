@@ -217,10 +217,21 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     if _small:
         _tone = "casual"
         _hist = []
-    sys_p = _bsp(_tone, str(c.get("system_extra") or ""), "")
+    sys_p = _bsp(_tone, str(c.get("system_extra") or ""), "",
+                 str(c.get("reply_style") or "natural"))
     if _small:
         sys_p += ("\n用户只是在打招呼/寒暄：用一两句自然回应即可，"
                   "不要讲技术、不要汇报系统状态、不要列清单。")
+    try:
+        from . import chat_context as _cctx
+        _pb = _cctx.profile_block()
+        if _pb:
+            sys_p += "\n\n" + _pb
+        _cp = _cctx.capability_prompt(task)
+        if _cp:
+            sys_p += "\n\n" + _cp
+    except Exception:
+        pass
     _mem = _memory_block(task, c)
     # 稳定前缀：固定策略 + 记忆块在前，时间等易变内容放最后；
     # 这样 DeepSeek prefix cache 不会因为 now_line 变化而整段 miss。
@@ -1989,6 +2000,26 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    # ★ 2026-12-03：能力问题用“能力卡”确定性回答（真实 TOOLS，不靠小模型编）。
+    try:
+        from .chat_context import (is_capability_query as _icq,
+                                   capability_answer as _cap_ans)
+        if _icq(task):
+            return _direct_result("capability_card", True, _cap_ans(), [],
+                                  "ok")
+    except Exception:
+        pass
+    try:
+        from .chat_actions import simple_task_action as _sfa2
+        _fa2 = _sfa2(task)
+        if _fa2:
+            return _direct_result(
+                "chat_file_action", bool(_fa2.get("ok")),
+                str(_fa2.get("answer") or ""),
+                list(_fa2.get("evidence") or []),
+                "ok" if _fa2.get("ok") else "error")
+    except Exception:
+        pass
     _dc = _direct_capability_result(task, c, emit=emit)
     if _dc is not None:
         return _dc
