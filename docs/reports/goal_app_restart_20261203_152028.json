@@ -1,0 +1,20 @@
+{
+ "schema": "dgtf.goal.app_restart.v1",
+ "ts": "2026-12-03T15:20:28",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_app_restart",
+   "ok": true,
+   "goal_id": "g-20261203_151949-707",
+   "found_after_restart": true,
+   "done_after_restart": 1,
+   "final_status": "done",
+   "final_done": 2,
+   "text": "AR1AR2\n",
+   "child_rc": 0,
+   "note": "API steps omit done flags; DB state is authoritative; step1 done before restart verified"
+  }
+ ]
+}

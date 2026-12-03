@@ -321,6 +321,17 @@
    ]
   },
   {
+   "name": "goal_app_restart",
+   "file": "goal_app_restart_20261203_152028.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "goal_restart_resume",
    "file": "goal_restart_20261203_151515.json",
    "n": 1,
