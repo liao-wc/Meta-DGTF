@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import time
 
-from dgtf_super_agent.src.dgtf_v2_port.contracts import (
+from dgtf_engine.sa.v2_port.contracts import (
     ENTRY_ORDER, LAYER_CONTRACTS, Budget, LayerState, validate_result)
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
-from dgtf_super_agent.src.dgtf_v2_port.scheduler import (
+from dgtf_engine.sa.v2_port.memory import MemoryLake
+from dgtf_engine.sa.v2_port.scheduler import (
     ScheduleTrace, Scheduler, WorldState)
 
 from .compose import compose_answer

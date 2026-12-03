@@ -3616,7 +3616,7 @@ def eml_candidates_from_result(result: dict, ep: dict = None) -> list:
         pass
     # ⑦ [both/all 自反馈 → EML] 把闭环/张力/残余风险转成调度候选。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.self_feedback import candidates as _sf_candidates
+        from dgtf_engine.sa.v2_port.self_feedback import candidates as _sf_candidates
         for _c in _sf_candidates(r):
             _key = (str(_c.get("kind")), json.dumps(_c.get("cond") or {},
                                                     sort_keys=True),
@@ -6032,7 +6032,7 @@ def _spiral_for(config: dict, entry: str) -> dict:
         sp["amp_ratio_max_by_entry"] = _by
     # ★ [V2.2.92] opt-in：min_rounds_judgeable 开启时给目标层抬最小圈数
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.judgeable_rounds import judgeable_min_rounds
+        from dgtf_engine.sa.v2_port.judgeable_rounds import judgeable_min_rounds
         sp["min_rounds"] = judgeable_min_rounds(
             config, entry, sp.get("min_rounds"))
     except Exception:  # noqa: BLE001
@@ -6043,7 +6043,7 @@ def _spiral_for(config: dict, entry: str) -> dict:
 def _judgeable_rounds_map(config: dict, rounds) -> dict:
     """[V2.2.92] opt-in：把目标层的计划圈数抬到 judgeable target（默认关闭）。"""
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.judgeable_rounds import judgeable_rounds_plan
+        from dgtf_engine.sa.v2_port.judgeable_rounds import judgeable_rounds_plan
         out, changed = judgeable_rounds_plan(config, rounds)
         return out
     except Exception:  # noqa: BLE001
@@ -6953,7 +6953,7 @@ def _fine_check():
         return _FINE_CHECK_MOD
     _FINE_CHECK_TRIED = True
     try:
-        from dgtf_super_agent.src.dgtf_v2_port import fine_check as _fc
+        from dgtf_engine.sa.v2_port import fine_check as _fc
         _FINE_CHECK_MOD = _fc
     except Exception as e:
         logger.warning("确定性自省核不可用（auto*/local 档将退回 llm）：%s", e)
@@ -11712,7 +11712,7 @@ class DGTF:
                     and str(_acts.get("l0_v2_mode", "archive")
                             or "archive") in ("filter", "guide")
                     and candidates):
-                from dgtf_super_agent.src.dgtf_v2_port.layers_l0 import L0V2Strategy
+                from dgtf_engine.sa.v2_port.layers_l0 import L0V2Strategy
                 _strat = getattr(pool, "_l0_v2_strategy", None)
                 if _strat is None:
                     _strat = L0V2Strategy(elite_quota=8)
@@ -12848,7 +12848,7 @@ class DGTF:
     # ---------- [V2.2.3] 双判档位：llm / cache / auto ----------
     #: 判定缓存落盘路径（相对项目根；与任务约定一致）。
     _DJ_CACHE_REL = "dgtf_memory/dual_judge_cache.json"
-    _DJ_PRIOR_REL = "dgtf_super_agent/src/dgtf_v2_port/engine/dual_judge_prior.json"
+    _DJ_PRIOR_REL = "dgtf_engine/sa/v2_port/engine/dual_judge_prior.json"
     _DJ_CACHE_SCHEMA = "dgtf.dual_judge_cache.v1"
 
     def _dj_static_key(self, entry: str, anchor: str) -> str:
@@ -14370,7 +14370,7 @@ class DGTF:
         #   至少让可判定性分母存在（partial 保守），由后续判决/清算修正。
         if not out:
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.decompose_fallback import fallback_subquestions
+                from dgtf_engine.sa.v2_port.decompose_fallback import fallback_subquestions
                 out = fallback_subquestions(
                     getattr(pool, "probes", None),
                     getattr(pool, "threads", None),
@@ -14386,7 +14386,7 @@ class DGTF:
         if out and not any(str(s.get("decidability")) in ("decidable", "partial")
                            for s in out):
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.decompose_fallback import answerable_fallback
+                from dgtf_engine.sa.v2_port.decompose_fallback import answerable_fallback
                 _fb = answerable_fallback(
                     out, getattr(pool, "probes", None),
                     getattr(pool, "threads", None),
@@ -15453,7 +15453,7 @@ class DGTF:
         **不改判定逻辑**：`_quality_check` 的 flag 规则一行不动；重采样
         只在结构确实变多样（且命中率够）时采用，否则原判逐字保留，只留痕。
         """
-        from dgtf_super_agent.src.dgtf_v2_port.structural_diversity import (
+        from dgtf_engine.sa.v2_port.structural_diversity import (
             analyze_structural_diversity)
         rec = {
             "triggered": False, "reason": "", "budget": 0, "used": 0,
@@ -15866,7 +15866,7 @@ class DGTF:
             flags.append(f"ing_rephrased_direct({_ing_rr:.0%})")
         # ★ 结构诊断始终落 view：即使不命中同构，也留下 n/立场种类/论据类型。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.structural_diversity import analyze_structural_diversity
+            from dgtf_engine.sa.v2_port.structural_diversity import analyze_structural_diversity
             view.structural_diversity = analyze_structural_diversity(view.candidates)
         except Exception as _e:
             logger.warning("结构多样性检查失败（不阻断）：%s", _e)
@@ -15879,7 +15879,7 @@ class DGTF:
                     #   种类 + 模板重复率。命中时留痕，**不新增 flag、不改
                     #   下面的判定分支**（重采样已在 run 主流程做过一次）。
                     try:
-                        from dgtf_super_agent.src.dgtf_v2_port.structural_diversity import (
+                        from dgtf_engine.sa.v2_port.structural_diversity import (
                             analyze_structural_diversity)
                         view.structural_diversity = \
                             analyze_structural_diversity(view.candidates)
@@ -17969,7 +17969,7 @@ def resolve_playbook_conflicts(playbook, semantics: str = "grounded",
 def _judgeable_target(config) -> int:
     """judgeable 最小的**生效**圈数（云 8 / 本地 5）；导入失败回退配置值。"""
     try:
-        from dgtf_super_agent.src.dgtf_v2_port import judgeable_rounds as _jr
+        from dgtf_engine.sa.v2_port import judgeable_rounds as _jr
         return int(_jr.target(config))
     except Exception:
         try:
@@ -20448,7 +20448,7 @@ class MetaDGTF:
         if not plan:
             return None
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.mode_fusion import dynamic_adjust
+            from dgtf_engine.sa.v2_port.mode_fusion import dynamic_adjust
             _tok = int(getattr(self.llm, "total_tokens", 0) or 0)
             _elapsed = max(0.0, time.time() - float(getattr(self, "_t0",
                                                            time.time())))
@@ -20534,7 +20534,7 @@ class MetaDGTF:
     def _begin_visit(self, entry: str) -> None:
         """记录一次访问契约（含层级 policy）；B 通道与 _run_layer 共用。"""
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.visit_contract import make_visit_contract
+            from dgtf_engine.sa.v2_port.visit_contract import make_visit_contract
             _lsx = getattr(self, "_layer_sched", None)
             _polx = str(getattr(_lsx, "entry_policy", "") or "dialectic")
             _pol_layer = self._layer_policy(entry)
@@ -20561,7 +20561,7 @@ class MetaDGTF:
         # ★ 每次访问都有契约：本次要完成什么、该层/路线需要交出什么、
         #   满足什么算完成、允许跳到哪。契约进入 layer_scheduler.trace，供 App 审计。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.visit_contract import make_visit_contract
+            from dgtf_engine.sa.v2_port.visit_contract import make_visit_contract
             _lsx = getattr(self, "_layer_sched", None)
             _polx = str(getattr(_lsx, "entry_policy", "") or "dialectic")
             _pol_layer = self._layer_policy(entry)
@@ -21169,7 +21169,7 @@ class MetaDGTF:
             if (_mins_on and not stop_reasons
                     and len(getattr(view, "round_log", []) or []) >= 2):
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.minimal_spiral import decide_from_round_log as _mdec
+                    from dgtf_engine.sa.v2_port.minimal_spiral import decide_from_round_log as _mdec
                     _md = _mdec(view.round_log, max_rounds=rounds_n, min_gain=0.10)
                     if (_md.get("stop")
                             and int(_md.get("rounds") or 0) <= len(view.round_log)):
@@ -21366,7 +21366,7 @@ class MetaDGTF:
         if getattr(self, "_layer_sched", None) is not None:
             return self._layer_sched
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler
+            from dgtf_engine.sa.v2_port.layer_state_machine import LayerScheduler
             _raw = __import__("os").environ.get("DGTF_LAYER_SCHEDULER")
             # 默认生效；只有显式 0/off 才退回 shadow，避免“设计未应用”。
             _ls_enforce = True if _raw is None else str(_raw).strip().lower() not in (
@@ -22983,7 +22983,7 @@ class MetaDGTF:
         if (_mins_on2 and not reasons and rounds_n > 1
                 and len(_rl2 or []) >= 2):
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.minimal_spiral import decide_from_round_log as _mdec2
+                from dgtf_engine.sa.v2_port.minimal_spiral import decide_from_round_log as _mdec2
                 _md2 = _mdec2(_rl2, max_rounds=rounds_n, min_gain=0.10)
                 if _mdbg:
                     print("[MIN-DBG] decision=%s" % json.dumps(_md2, ensure_ascii=False)[:300])
@@ -23898,7 +23898,7 @@ class MetaDGTF:
     def _tool_preflight(self, question: str) -> str:
         """Tool Calls 预检：Search/Fetch 作为工具，有界两轮；返回证据文本。"""
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.multi_turn import run_tool_loop
+            from dgtf_engine.sa.v2_port.multi_turn import run_tool_loop
         except Exception:
             return ""
         _tcfg = ((self.config.get("api") or {}).get("tools") or {})
@@ -24055,7 +24055,7 @@ class MetaDGTF:
         目的：保证 settlement 分母存在（可测），不做质量宣称。
         """
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.decompose_fallback import (
+            from dgtf_engine.sa.v2_port.decompose_fallback import (
                 fallback_subquestions, question_fallback)
             z0 = self.pools.get("0") or Pool()
             fb = fallback_subquestions(
@@ -25044,12 +25044,12 @@ class MetaDGTF:
             # ★ 统一事实闭环：把已有 web_results 归一成证据，判 FactCard，
             #   与四层推理结论做比较；不联网、不重跑、不改生成。
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.evidence import (EvidenceReport,
+                from dgtf_engine.sa.v2_port.evidence import (EvidenceReport,
                                               from_search_hits,
                                               dedup_evidence, apply_budget,
                                               EvidenceBudget)
-                from dgtf_super_agent.src.dgtf_v2_port.fact_flow import build_fact_card
-                from dgtf_super_agent.src.dgtf_v2_port.consistency import (
+                from dgtf_engine.sa.v2_port.fact_flow import build_fact_card
+                from dgtf_engine.sa.v2_port.consistency import (
                     compare_retrieval_vs_reasoning)
                 if _qtype == "fact" and _wr:
                     def _local_date(_v):
@@ -25108,7 +25108,7 @@ class MetaDGTF:
                                          for e in _evs
                                          if getattr(e, "official", False))
                         if not any(_t in _blob for _t in _qtok):
-                            from dgtf_super_agent.src.dgtf_v2_port.fact_flow import FactCard as _FC
+                            from dgtf_engine.sa.v2_port.fact_flow import FactCard as _FC
                             _card = _FC(
                                 status="unknown",
                                 question=str(packed.get("question") or ""),
@@ -25252,7 +25252,7 @@ class MetaDGTF:
                     and str(_la.get("l0_v2_mode", "archive")
                             or "archive") == "archive"
                     and isinstance(_pack["views"].get("0"), dict)):
-                from dgtf_super_agent.src.dgtf_v2_port.layers_l0 import L0V2Strategy
+                from dgtf_engine.sa.v2_port.layers_l0 import L0V2Strategy
                 _z0 = _pack["views"]["0"]
                 _rod = [{"desc": str(c.get("desc") or ""),
                          "position": str(c.get("source") or "?")}
@@ -25339,7 +25339,7 @@ class MetaDGTF:
                         _allv["provenance"] = ["v1:packed"]
                     # F2 · all 元层闭合包（opt-in）
                     if bool((self.config.get("actions") or {}).get("all_v2")):
-                        from dgtf_super_agent.src.dgtf_v2_port.layers_all import assemble_closure
+                        from dgtf_engine.sa.v2_port.layers_all import assemble_closure
                         _tri = (float(self._tri_agree) / float(self._tri_total)
                                 if int(getattr(self, "_tri_total", 0) or 0) else 0.0)
                         try:
@@ -25357,7 +25357,7 @@ class MetaDGTF:
                         _pack["all_closure"] = _pkg.to_dict()
             # F3 · 1 层 AnswerSetPackage（opt-in；不依赖 all 视图）
             if bool((self.config.get("actions") or {}).get("one_v2")):
-                from dgtf_super_agent.src.dgtf_v2_port.layers_one import assemble_answer_set
+                from dgtf_engine.sa.v2_port.layers_one import assemble_answer_set
                 _onev = dict(_pack["views"].get("1") or {})
                 try:
                     _onev["sub_questions"] = list(
@@ -25369,7 +25369,7 @@ class MetaDGTF:
                 _onev["contract"] = _pack["one_contract"]
             # F4 · both 原生论证契约（opt-in）
             if bool((self.config.get("actions") or {}).get("both_v2")):
-                from dgtf_super_agent.src.dgtf_v2_port.layers_both import assemble_both_package
+                from dgtf_engine.sa.v2_port.layers_both import assemble_both_package
                 _bv = dict(_pack["views"].get("both") or {})
                 # ★ 原生契约：由 both 层自己的产物字段直接落 argument_graph，
                 #   不经 bridge 映射；字段是既有文本，不生成新句子。
@@ -25409,7 +25409,7 @@ class MetaDGTF:
                 _pack["both_argument"] = _bpkg.to_dict()
             # F5 · 0 层审计契约（opt-in；只做读数）
             if bool((self.config.get("actions") or {}).get("zero_v2")):
-                from dgtf_super_agent.src.dgtf_v2_port.layers_zero import (assemble_zero_package,
+                from dgtf_engine.sa.v2_port.layers_zero import (assemble_zero_package,
                                                  generate_zero_layer,
                                                  merge_zero_generation)
                 _zv = dict(_pack["views"].get("0") or {})
@@ -25599,7 +25599,7 @@ class MetaDGTF:
             _pack["diversity"] = {}
         # ★ 路线回答契约审计：不判断真假，只检查回答是否包含未知/张力/残余/证伪。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text, route_answer_contract
+            from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text, route_answer_contract
             _gx = ((_pack.get("layer_scheduler") or {}).get("goal") or {})
             _polx = str(_gx.get("policy") or "dialectic")
             _ansx = str((((_pack.get("quality") or {}).get("answer_summary")
@@ -25631,14 +25631,14 @@ class MetaDGTF:
         只修复表达与契约字段，不改变事实判定，也不把答案标成 verified。
         """
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text, route_answer_contract
+            from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text, route_answer_contract
             q = packed.setdefault("quality", {})
             summ = q.setdefault("answer_summary", {})
             ans = str(summ.get("answer") or "").strip()
             goal = ((packed.get("layer_scheduler") or {}).get("goal") or {})
             policy = str(goal.get("policy") or "dialectic")
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_definition import audit_answer as _aa_prof2
+                from dgtf_engine.sa.v2_port.quality_definition import audit_answer as _aa_prof2
                 audit = _aa_prof2(packed.get("task_profile") or {}, ans, policy)
             except Exception:  # noqa: BLE001
                 audit = audit_answer_text(policy, ans)
@@ -25706,7 +25706,7 @@ class MetaDGTF:
                 if q["answer_contract_missing"] else "回答契约已补齐；内容仍需外部验证")
             # ★ 整体命题修复：若答案仍没有整体命题，单独补一句，不改写全文。
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.thesis_contract import audit_thesis as _at
+                from dgtf_engine.sa.v2_port.thesis_contract import audit_thesis as _at
                 _th_before = _at(new_text, str(packed.get("question") or ""))
                 if not _th_before.get("converged"):
                     _tsys = ("你是整体命题收敛器。只输出一句话：直接回答原问题，给出一个\n"
@@ -25776,7 +25776,7 @@ class MetaDGTF:
         try:
             _oa = (_c.get("online_adapt") or {})
             if _oa.get("enabled"):
-                from dgtf_super_agent.src.dgtf_v2_port.online_adapt import OnlineAdapter
+                from dgtf_engine.sa.v2_port.online_adapt import OnlineAdapter
                 _ad = OnlineAdapter(self._eml_store() / "online_overrides.json")
                 self._online_adapter = _ad
                 self._online_applied = _ad.apply(self.config)
@@ -25807,7 +25807,7 @@ class MetaDGTF:
         self._v2_priors = {}
         try:
             if bool(_c.get("read_v2", True)):
-                from dgtf_super_agent.src.dgtf_v2_port.unified_memory import UnifiedMemory
+                from dgtf_engine.sa.v2_port.unified_memory import UnifiedMemory
                 _um = UnifiedMemory(
                     v2_events_path=self._eml_store() / "v2_events.jsonl",
                     playbook_path=self._eml_store() / "playbook.jsonl")
@@ -26129,7 +26129,7 @@ class MetaDGTF:
         # ★ 前沿融合：过程/结果混合奖励 + 按层缺口学分。
         _cred = {}
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.frontier_feedback import (process_reward,
+            from dgtf_engine.sa.v2_port.frontier_feedback import (process_reward,
                                                    credit_assignment)
             _layers_duty = {}
             for _e in ("0", "1", "both", "all"):
@@ -26564,7 +26564,7 @@ class MetaDGTF:
         try:
             _mem = self.config.get("memory") or {}
             if _mem.get("reference_prompt", True) and "self" in self.channels:
-                from dgtf_super_agent.src.dgtf_v2_port.reference_memory import ReferenceMemory
+                from dgtf_engine.sa.v2_port.reference_memory import ReferenceMemory
                 _rm = ReferenceMemory(self._eml_store() / "references.jsonl")
                 _hint = _rm.prompt_hint(int(
                     _mem.get("reference_prompt_items", 5) or 5))
@@ -26598,7 +26598,7 @@ class MetaDGTF:
             if (_ffc2.get("preflight", True)
                     and _feat2.get("fact") and _feat2.get("short")
                     and (self.config.get("web_search") or {}).get("enabled")):
-                from dgtf_super_agent.src.dgtf_v2_port.fact_flow import extract_queries as _fq
+                from dgtf_engine.sa.v2_port.fact_flow import extract_queries as _fq
                 _p1 = self.pools.get("1")
                 _qs = _fq(question)
                 if _p1 is not None and _qs and not (_p1.web_results or []):
@@ -26606,7 +26606,7 @@ class MetaDGTF:
                     _q0 = next((str(q) for q in _qs
                                 if "site:" in str(q)), str(_qs[0]))
                     # 统一外部输入：锚点文件优先，缺失时联网兜底；文件通道独立。
-                    from dgtf_super_agent.src.dgtf_v2_port.external_input import ExternalInput
+                    from dgtf_engine.sa.v2_port.external_input import ExternalInput
                     _ext = ExternalInput(
                         anchor_path=((self.config.get("external_anchor")
                                       or {}).get("path") or None),
@@ -26655,13 +26655,13 @@ class MetaDGTF:
                         # ★ 事实预检先判一次 FactCard；已确定的答案直接写进
                         #   四层 self 通道，0/1 层不得再把它当未显形/未确定。
                         try:
-                            from dgtf_super_agent.src.dgtf_v2_port.evidence import (
+                            from dgtf_engine.sa.v2_port.evidence import (
                                 from_search_hits as _fsh,
                                 dedup_evidence as _dde,
                                 apply_budget as _ab,
                                 EvidenceBudget as _EB,
                                 EvidenceReport as _ER)
-                            from dgtf_super_agent.src.dgtf_v2_port.fact_flow import (
+                            from dgtf_engine.sa.v2_port.fact_flow import (
                                 build_fact_card as _bfc)
                             from datetime import datetime as _dtm
                             from datetime import timezone as _tz
@@ -26749,7 +26749,7 @@ class MetaDGTF:
             _imgs = list(_inp.get("images") or []) + list(
                 _inp.get("file_ids") or [])
             if _imgs:
-                from dgtf_super_agent.src.dgtf_v2_port.vision_input import describe as _vdesc
+                from dgtf_engine.sa.v2_port.vision_input import describe as _vdesc
                 _vd = _vdesc(self.llm, _imgs, question)
                 if _vd:
                     self._vision_description = _vd
@@ -26773,8 +26773,8 @@ class MetaDGTF:
         # ★ Agent 知识回声：Agent 最近 Search+Fetch 的技术知识，带 URL 进四层。
         self._knowledge_hits = []
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import read_knowledge as _rk2
-            from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import knowledge_stats as _kst2
+            from dgtf_engine.sa.v2_port.agent_bridge import read_knowledge as _rk2
+            from dgtf_engine.sa.v2_port.agent_bridge import knowledge_stats as _kst2
             self._knowledge_stats = _kst2()
             _kh = _rk2(limit=3)
             if _kh:
@@ -26790,7 +26790,7 @@ class MetaDGTF:
                     self._self_text_by_entry[_e].insert(1, _hint_k)
                 self.vp("   📚 Agent知识回声：%d 条" % len(_kh))
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.reference_memory import (
+                    from dgtf_engine.sa.v2_port.reference_memory import (
                         ReferenceMemory as _RMK)
                     _rmk = _RMK(self._eml_store() / "references.jsonl")
                     for _kx in _kh:
@@ -26808,7 +26808,7 @@ class MetaDGTF:
             logger.warning("Agent知识回声失败（不阻断）：%s", _ke)
         # ★ 0 层侧面清单：日期已确定时，挖历史/改动/功能/命名/权重等侧面。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.facet_flow import plan_facets as _pf2
+            from dgtf_engine.sa.v2_port.facet_flow import plan_facets as _pf2
             self._facet_plan = _pf2(question,
                                     max_queries=int(((self.config.get(
                                         "external_input") or {}).get(
@@ -26823,7 +26823,7 @@ class MetaDGTF:
                 # 侧面证据实际入池；第三方只作 reference 并留 confidence/tier。
                 try:
                     if (self.config.get("web_search") or {}).get("enabled"):
-                        from dgtf_super_agent.src.dgtf_v2_port.facet_flow import annotate_hits as _ah2
+                        from dgtf_engine.sa.v2_port.facet_flow import annotate_hits as _ah2
                         _g2, _cl2 = build_web_search(self.config, run_id="")
                         _p1b = self.pools.get("1")
                         _fac_hits = []
@@ -26877,7 +26877,7 @@ class MetaDGTF:
             logger.warning("0层侧面清单失败（不阻断）：%s", _f2e)
         # ★ 历史回声：回到既往已答/近似问题，带 run_id 注入，不照搬。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.recall_memory import (recall_prior as _rp,
+            from dgtf_engine.sa.v2_port.recall_memory import (recall_prior as _rp,
                                                prompt_hint as _rph)
             self._recall_hits = _rp(question, outputs_dir="outputs")
             _rh = _rph(self._recall_hits)
@@ -26897,7 +26897,7 @@ class MetaDGTF:
         try:
             _v2 = ((self.config.get("scheduler") or {}).get("v2") or {})
             if _v2.get("enabled") and _v2.get("shadow", True):
-                from dgtf_super_agent.src.dgtf_v2_port.shadow import V2Shadow
+                from dgtf_engine.sa.v2_port.shadow import V2Shadow
                 self._v2_shadow = V2Shadow(
                     question, route, rounds_plan, mode, self.config,
                     eml_path=str(_v2.get("eml_path")
@@ -26911,7 +26911,7 @@ class MetaDGTF:
                 if _vmode in ("advisory", "takeover", "joint"):
                     try:
                         _pol = self._v2_shadow.propose()
-                        from dgtf_super_agent.src.dgtf_v2_port.decision_policy import (
+                        from dgtf_engine.sa.v2_port.decision_policy import (
                             DecisionPolicy, proposal_from_engine)
                         self._v2_policy = DecisionPolicy(
                             mode=_vmode, route=list(route),
@@ -27087,7 +27087,7 @@ class MetaDGTF:
                           "paused" if self._paused_rest else "done")
         if isinstance(packed, dict):
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.task_profile import infer as _tp_infer
+                from dgtf_engine.sa.v2_port.task_profile import infer as _tp_infer
                 packed["task_profile"] = _tp_infer(question)
             except Exception:  # noqa: BLE001
                 packed["task_profile"] = {"schema": "dgtf.task_profile.v1",
@@ -27098,7 +27098,7 @@ class MetaDGTF:
                 if (str(_tp0.get("scenario") or "") == "closed_choice"
                         and str(__import__("os").environ.get("DGTF_CHOICE_SOLVER", "1")).strip().lower()
                         not in ("0", "off", "false", "no", "")):
-                    from dgtf_super_agent.src.dgtf_v2_port.choice_solver import solve as _cs_solve
+                    from dgtf_engine.sa.v2_port.choice_solver import solve as _cs_solve
                     _cs = _cs_solve(question)
                     if _cs.get("ok"):
                         _as_cs = dict(packed.get("answer_summary") or {})
@@ -27241,7 +27241,7 @@ class MetaDGTF:
             _cgc = self.config.get("claim_gap") or {}
             _ws = self.config.get("web_search") or {}
             if (_cgc.get("enabled", False) and _ws.get("enabled")):
-                from dgtf_super_agent.src.dgtf_v2_port.claim_gap import (extract_claims,
+                from dgtf_engine.sa.v2_port.claim_gap import (extract_claims,
                                                run_claim_gap_loop)
                 _claims = extract_claims(packed.get("views") or {},
                                          packed.get("pools") or {})
@@ -27292,7 +27292,7 @@ class MetaDGTF:
         #     standard_ok=False ⇒ 整个过程门 False（真跑实测）。这里把子问题并入
         #     审计入参，并把审计改写过（partial/补证）的子问题回写池，两处同源。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.decidability_audit import annotate as _dann
+            from dgtf_engine.sa.v2_port.decidability_audit import annotate as _dann
             _ev1 = []
             for _p0 in (packed.get("pools") or {}).values():
                 _wr0 = (_p0.get("web_results") if isinstance(_p0, dict)
@@ -27325,7 +27325,7 @@ class MetaDGTF:
         try:
             _led = getattr(self, "_fact_ledger", None) or {}
             if _led.get("known") and _led.get("answer"):
-                from dgtf_super_agent.src.dgtf_v2_port.fact_contract import run_contract
+                from dgtf_engine.sa.v2_port.fact_contract import run_contract
                 _fc = run_contract(packed.get("views") or {}, _led)
                 packed["fact_contract"] = _fc
                 self._fact_contract_ok = bool(_fc.get("ok_all"))
@@ -27347,10 +27347,10 @@ class MetaDGTF:
             logger.warning("decision_trace 生成失败（不阻断）：%s", _dte)
         # ★ 层间依赖与过程账本：每层输入/产物/达标，形状与数据一起。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.process_ledger import build_ledger
+            from dgtf_engine.sa.v2_port.process_ledger import build_ledger
             packed["process_ledger"] = build_ledger(packed)
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.api_capabilities import summary as _apic
+                from dgtf_engine.sa.v2_port.api_capabilities import summary as _apic
                 packed["api_capabilities"] = _apic()
             except Exception:
                 pass
@@ -27365,7 +27365,7 @@ class MetaDGTF:
             _dt0 = packed.get("decision_trace") or {}
             _process_ok = bool(packed["process_ledger"].get("standard_all"))
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.traversal_standards import endpoint_standard
+                from dgtf_engine.sa.v2_port.traversal_standards import endpoint_standard
                 _pol0 = str((((packed.get("layer_scheduler") or {})
                              .get("goal") or {}).get("policy") or ""))
                 _eps, _eplayer = endpoint_standard(_pol0, packed["process_ledger"])
@@ -27455,7 +27455,7 @@ class MetaDGTF:
                                    else ((_dt0.get("reasoning") or {}).get("answer")))) or "")
             # ★ [Round 132] 展示门 + 截断门：ready 语义收紧
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_predictor import display_gate as _dg0
+                from dgtf_engine.sa.v2_port.quality_predictor import display_gate as _dg0
                 _gv0, _gr0 = _dg0(str(_dt0.get("question_type")),
                                   str(_dt0.get("answer_quality")), _ans0)
                 if _gv0 is False:
@@ -27470,14 +27470,14 @@ class MetaDGTF:
                 pass
             # ★ [Round 86] 答案卫生门：模板泄漏/危险成功标记 -> 不得 ready
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.answer_hygiene import guard as _hyg_guard
+                from dgtf_engine.sa.v2_port.answer_hygiene import guard as _hyg_guard
                 _hyg_guard(packed, str(_ans0 or ""))
             except Exception:  # noqa: BLE001
                 pass
             # ★ [输出质量] 明确要求“只给最终数字/答案”的题：保留原文，同时把
             #   结论归一为最终答案；不生成新事实，失败则原样保留。
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.answer_directness import extract as _ad_extract
+                from dgtf_engine.sa.v2_port.answer_directness import extract as _ad_extract
                 _ad0 = _ad_extract(str(packed.get("question") or ""), str(_ans0 or ""))
                 if _ad0.get("applied"):
                     packed["answer_directness"] = _ad0
@@ -27509,7 +27509,7 @@ class MetaDGTF:
             packed["answer_summary"] = _asum0
             _q0 = packed.get("quality") or {}
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_predictor import (
+                from dgtf_engine.sa.v2_port.quality_predictor import (
                     classify_flags as _cf, normalize_flags as _nf)
                 _fl0 = list(_q0.get("flags") or [])
                 _q0["flags_normalized"] = _nf(_fl0)
@@ -27533,7 +27533,7 @@ class MetaDGTF:
                 if not isinstance(_agc, dict):
                     _agc = {}
                 if bool(_agc.get("enabled", True)):
-                    from dgtf_super_agent.src.dgtf_v2_port.answer_gates import (
+                    from dgtf_engine.sa.v2_port.answer_gates import (
                         evaluate as _ag_eval,
                         should_block as _ag_block,
                         block_reason as _ag_why)
@@ -27568,7 +27568,7 @@ class MetaDGTF:
                 _asum0["answer_ready_reason"] = _rr0
             # ★ [Round 132] 验证语义拆分 + 告警分级 + 溯源指纹
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_predictor import (
+                from dgtf_engine.sa.v2_port.quality_predictor import (
                     alert_levels as _al0, verification_semantics as _vs0)
                 _vq0 = _vs0(str(_dt0.get("question_type")),
                             str(_dt0.get("answer_quality")),
@@ -27582,7 +27582,7 @@ class MetaDGTF:
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.provenance import (artifact_provenance as _ap0,
+                from dgtf_engine.sa.v2_port.provenance import (artifact_provenance as _ap0,
                                                 question_fingerprint as _qfp0)
                 packed["provenance"] = _ap0(getattr(self, "config", {}) or {},
                                                run_id=str(packed.get("id") or ""))
@@ -27598,7 +27598,7 @@ class MetaDGTF:
         try:
             _mcfg = self.config.get("memory") or {}
             if _mcfg.get("reference_persist", True):
-                from dgtf_super_agent.src.dgtf_v2_port.reference_memory import ReferenceMemory
+                from dgtf_engine.sa.v2_port.reference_memory import ReferenceMemory
                 _rpath = self._eml_store() / "references.jsonl"
                 _rm = ReferenceMemory(_rpath)
                 _nref = 0
@@ -27659,7 +27659,7 @@ class MetaDGTF:
         except Exception:
             packed["api_usage"] = {}
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.self_feedback import (collect_feedback,
+            from dgtf_engine.sa.v2_port.self_feedback import (collect_feedback,
                                                candidates as _sfc)
             if getattr(self, "_knowledge_hits", None):
                 packed["knowledge_echo"] = {
@@ -27675,13 +27675,13 @@ class MetaDGTF:
             _lf = ((self.config.get("playbook") or {})
                    .get("llm_feedback") or {})
             if _lf.get("enabled"):
-                from dgtf_super_agent.src.dgtf_v2_port.llm_feedback import propose as _llm_prop
+                from dgtf_engine.sa.v2_port.llm_feedback import propose as _llm_prop
                 _lfr = _llm_prop(self.llm, packed,
                                  max_n=int(_lf.get("max_candidates", 3) or 3))
                 packed["self_feedback"]["llm_feedback"] = _lfr
                 packed["self_feedback"]["llm_candidates"] = list(
                     _lfr.get("candidates") or [])
-            from dgtf_super_agent.src.dgtf_v2_port.channel_memory import channel_metrics
+            from dgtf_engine.sa.v2_port.channel_memory import channel_metrics
             packed["channel_memory"] = {
                 "metrics": channel_metrics(
                     packed.get("views") or {}, packed.get("pools") or {},
@@ -27695,7 +27695,7 @@ class MetaDGTF:
         try:
             import os as _os
             if str(_os.getenv("DGTF_AGENT_BRIDGE", "1")) != "0":
-                from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import enqueue as _agenq
+                from dgtf_engine.sa.v2_port.agent_bridge import enqueue as _agenq
                 _aq = _agenq(packed, run_id=str(packed.get("id") or ""))
                 packed["agent_queue"] = {
                     "added": _aq.get("added"),
@@ -28439,7 +28439,7 @@ class MetaDGTF:
         #   LLM 若仍写出「不存在/虚构」，这里做确定性降级，不能把
         #   「本地先验没认出」升级成存在性否定。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.input_sanity import neutralize_negative_claims as _nnc
+            from dgtf_engine.sa.v2_port.input_sanity import neutralize_negative_claims as _nnc
             _out = _nnc(_out)
         except Exception as _nne:
             logger.warning("否定断言规则降级失败（不阻断）：%s", _nne)
@@ -28457,7 +28457,7 @@ class MetaDGTF:
         if not isinstance(san, dict) or not san:
             return packed
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.input_sanity import reconcile as _rec
+            from dgtf_engine.sa.v2_port.input_sanity import reconcile as _rec
             _led = ((packed.get("fact_contract") or {}).get("ledger")
                     or getattr(self, "_fact_ledger", None) or {})
             packed["input_sanity"] = _rec(san, packed, _led)
@@ -28497,7 +28497,7 @@ class MetaDGTF:
             _diag = []
             self._early_solve_diagnostics = _diag
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.early_solve import evaluate as _es_eval
+            from dgtf_engine.sa.v2_port.early_solve import evaluate as _es_eval
             _pol_es = str(((self._layer_sched.goal or {}).get("policy")
                            if getattr(self, "_layer_sched", None) else "") or "dialectic")
             _allow_llm = str(_os_es.environ.get("DGTF_EARLY_SOLVE_LLM", "1")).strip().lower() not in (
@@ -28603,7 +28603,7 @@ class MetaDGTF:
             # ★ [Round 162] early_solve 答案同样在 finalize 门控之后注入；
             #   写入后必须重算 answer_gates，避免 relevance=empty 的假空答案。
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.answer_gates import evaluate as _ag_es_eval
+                from dgtf_engine.sa.v2_port.answer_gates import evaluate as _ag_es_eval
                 _ag_es = _ag_es_eval(str(packed.get("question") or ""),
                                      str(_as_es.get("answer") or ""),
                                      _q_es.get("tri_alpha"),
@@ -28626,7 +28626,7 @@ class MetaDGTF:
     def _run_v2_adapter(self, question: str, route, keep, rounds, channels,
                         order) -> dict:
         """Phase 1：V2 拥有 run/order/rounds/stop；V1 只提供单层执行。"""
-        from dgtf_super_agent.src.dgtf_v2_port.execution_plane import (V1LayerAdapter, V2ExecutionPlane,
+        from dgtf_engine.sa.v2_port.execution_plane import (V1LayerAdapter, V2ExecutionPlane,
                                              V2RunPlan)
         _plan = V2RunPlan(
             question=str(question or ""),
@@ -28722,7 +28722,7 @@ class MetaDGTF:
 
         self._layer_sched = None
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler
+            from dgtf_engine.sa.v2_port.layer_state_machine import LayerScheduler
             _ls_raw = __import__("os").environ.get("DGTF_LAYER_SCHEDULER")
             _ls_enforce = True if _ls_raw is None else str(_ls_raw).strip().lower() not in (
                 "0", "off", "false", "no")
@@ -28755,7 +28755,7 @@ class MetaDGTF:
                     self.vp("   ↪ [jump-stack] 已从 ckpt 恢复父子帧栈")
             _pp = str(__import__("os").environ.get("DGTF_POLICY_PLAN", "") or "")
             if _pp and _ls_enforce:
-                from dgtf_super_agent.src.dgtf_v2_port.state_jumps import parse_policy_plan as _pp_parse
+                from dgtf_engine.sa.v2_port.state_jumps import parse_policy_plan as _pp_parse
                 for _pp_one in _pp_parse(_pp):
                     self._layer_sched.queue_policy(
                         _pp_one, "DGTF_POLICY_PLAN")
@@ -28789,7 +28789,7 @@ class MetaDGTF:
         _ls_queue = list(dispatch["order"])
         try:
             if getattr(self, "_layer_sched", None) is not None and self._layer_sched.enforce:
-                from dgtf_super_agent.src.dgtf_v2_port.traversal_goal import start_order as _ls_start_order
+                from dgtf_engine.sa.v2_port.traversal_goal import start_order as _ls_start_order
                 _ls_order = _ls_start_order(
                     self._layer_sched.entry_policy, _ls_queue,
                     self._layer_sched.dialectic_entry)
@@ -28802,11 +28802,11 @@ class MetaDGTF:
         _jump_plan = str(__import__("os").environ.get("DGTF_JUMP_PLAN", "") or "")
         if _jump_plan:
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.state_jumps import parse_plan as _jp_parse
-                from dgtf_super_agent.src.dgtf_v2_port.state_jumps import close_plan as _jp_close
+                from dgtf_engine.sa.v2_port.state_jumps import parse_plan as _jp_parse
+                from dgtf_engine.sa.v2_port.state_jumps import close_plan as _jp_close
                 _jp_policy = (getattr(self._layer_sched, "entry_policy", "")
                               or "ascend")
-                from dgtf_super_agent.src.dgtf_v2_port.traversal_goal import start_order as _jp_start
+                from dgtf_engine.sa.v2_port.traversal_goal import start_order as _jp_start
                 _jp_so = _jp_start(
                     _jp_policy, ["0", "1", "both", "all"],
                     getattr(self._layer_sched, "dialectic_entry", "descend"))
@@ -28968,8 +28968,8 @@ class MetaDGTF:
                         if _pj.get("queued"):
                             self._layer_sched.jump_policy(
                                 _pt, str(_pj.get("why") or "policy plan"))
-                        from dgtf_super_agent.src.dgtf_v2_port.traversal_goal import POLICIES as _POL
-                        from dgtf_super_agent.src.dgtf_v2_port.traversal_goal import start_order as _pstart
+                        from dgtf_engine.sa.v2_port.traversal_goal import POLICIES as _POL
+                        from dgtf_engine.sa.v2_port.traversal_goal import start_order as _pstart
                         _pe = _POL.get(_pt) or {}
                         _pr = list(_pstart(
                             _pt, ["0", "1", "both", "all"],
@@ -29010,7 +29010,7 @@ class MetaDGTF:
                         if _ej.get("queued") and not _ej.get("applied"):
                             self._layer_sched.apply_entry_variant(
                                 _et, str(_ej.get("why") or "DGTF_ENTRY_PLAN"))
-                        from dgtf_super_agent.src.dgtf_v2_port.traversal_goal import start_order as _estart
+                        from dgtf_engine.sa.v2_port.traversal_goal import start_order as _estart
                         _er = list(_estart(
                             self._layer_sched.entry_policy,
                             ["0", "1", "both", "all"], _et).get("order") or [])
@@ -32299,7 +32299,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     if _ap_mode not in ("inline", "file"):
         _ap_mode = "file"
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.early_solve import restore_early_answer as _restore_es
+        from dgtf_engine.sa.v2_port.early_solve import restore_early_answer as _restore_es
         _restore_es(result)
     except Exception:  # noqa: BLE001
         pass
@@ -32312,7 +32312,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     # ★ [否定断言需证据 / 报告出口互斥闸] 即使保存的是旧 packed，也在落盘前
     #   用官方证据再对账一次：不能一边写「官方事实答案」，一边留「不存在/虚构」。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.input_sanity import (
+        from dgtf_engine.sa.v2_port.input_sanity import (
             negative_claims as _is_neg,
             neutralize_negative_claims as _is_nn,
             reconcile as _is_reconcile,
@@ -32338,7 +32338,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         logger.warning("保存前输入自检对账失败（不阻断）：%s", _is_e)
     # ★ [停止点答案] 无论因何停止，先尝试用当前账本生成原生可用答案。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_at_stop import synthesize as _aat_syn
+        from dgtf_engine.sa.v2_port.answer_at_stop import synthesize as _aat_syn
         # ★ 选择题求解器答案优先：repair_answer_contract 可能已改写答案；
         # 在停止点生成前恢复，避免 solver 结果被原生答案覆盖。
         _cs0 = result.get("choice_solver") or {}
@@ -32375,11 +32375,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     if (os.getenv("DGTF_STANDALONE_ANSWER", "") == "1"
             and not result.get("standalone_answer")):
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.standalone_synthesis import synthesize as _sa_syn
+            from dgtf_engine.sa.v2_port.standalone_synthesis import synthesize as _sa_syn
             _sa_mats = result.get("answer_candidates") or []
             if not _sa_mats:
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.answer_candidates import extract as _sa_ex
+                    from dgtf_engine.sa.v2_port.answer_candidates import extract as _sa_ex
                     _sa_mats = _sa_ex(result.get("question") or "",
                                       result.get("views") or {},
                                       str(((result.get("answer_summary") or {})
@@ -32393,7 +32393,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             logger.warning("外部综合失败（不阻断）：%s", _sa_e)
     # ★ [回退 A] 原生停止点答案失败时，显式使用外部综合答案并标注来源。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_at_stop import external_fallback as _aat_fb
+        from dgtf_engine.sa.v2_port.answer_at_stop import external_fallback as _aat_fb
         _aq1 = result.get("answer_summary") or {}
         if not str(_aq1.get("answer") or "").strip():
             result["answer_at_stop_fallback"] = _aat_fb(result)
@@ -32401,7 +32401,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         logger.warning("停止点外部回退失败（不阻断）：%s", _aat_fb_e)
     # ★ [分层答案/过程轨迹] 只读投影，不覆盖 answer_summary。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_hierarchy import build as _ah_build
+        from dgtf_engine.sa.v2_port.answer_hierarchy import build as _ah_build
         _ah_build(result)
     except Exception as _ah_e:  # noqa: BLE001
         logger.warning("分层答案构建失败（不阻断）：%s", _ah_e)
@@ -32424,7 +32424,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         try:
             _op_md = result.get("oracle_panel") or {}
             if not _op_md.get("selector"):
-                from dgtf_super_agent.src.dgtf_v2_port.subgoal import infer_from_pack as _ifp_md
+                from dgtf_engine.sa.v2_port.subgoal import infer_from_pack as _ifp_md
                 _op_md = {"selector": str(__import__("os").environ.get(
                     "DGTF_SELECTOR", "default_fused")),
                     "subgoal": _ifp_md(result),
@@ -32463,10 +32463,10 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _acs = []
         _ac_conf = []
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.answer_candidates import extract as _ac_extract
-            from dgtf_super_agent.src.dgtf_v2_port.answer_candidate_conflicts import detect_conflicts as _ac_conflicts
-            from dgtf_super_agent.src.dgtf_v2_port.answer_candidate_resolution import resolve as _ac_resolve
-            from dgtf_super_agent.src.dgtf_v2_port.answer_candidates import _walk as _ac_walk
+            from dgtf_engine.sa.v2_port.answer_candidates import extract as _ac_extract
+            from dgtf_engine.sa.v2_port.answer_candidate_conflicts import detect_conflicts as _ac_conflicts
+            from dgtf_engine.sa.v2_port.answer_candidate_resolution import resolve as _ac_resolve
+            from dgtf_engine.sa.v2_port.answer_candidates import _walk as _ac_walk
             _ans_pre = str(
                 ((result.get("answer_summary") or {}).get("answer"))
                 or ((_dt.get("reasoning") or {}).get("answer"))
@@ -32499,7 +32499,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         if _dt and not _dt.get("error"):
             f.write("## 结论摘要\n\n")
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.route_view import render as _route_render
+                from dgtf_engine.sa.v2_port.route_view import render as _route_render
                 _rl = _route_render(result)
                 if _rl:
                     f.write(_rl + "\n")
@@ -32542,7 +32542,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 f.write("- 过程轨迹事件：%s 条\n\n"
                         % _ah.get("trace_n"))
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text as _aat
+                from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text as _aat
                 _pmd = str(_dt.get("traversal_policy")
                            or ((_dt.get("goal") or {}).get("policy"))
                            or "dialectic")
@@ -33808,26 +33808,26 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
 
     # ★ 最终保存前再执行一次回答契约门，防止后续 quality 重算把 answer_ready 翻回 true。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text as _aat_final
+        from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text as _aat_final
         _pol_final = str(((result.get("layer_scheduler") or {}).get("goal") or {}).get("policy") or "dialectic")
         _ans_final = str(((result.get("quality") or {}).get("answer_summary") or {}).get("answer") or "")
         if _ans_final:
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_definition import audit_answer as _aa_prof
+                from dgtf_engine.sa.v2_port.quality_definition import audit_answer as _aa_prof
                 result["route_answer_audit"] = _aa_prof(
                     result.get("task_profile") or {}, _ans_final, _pol_final)
             except Exception:  # noqa: BLE001
                 result["route_answer_audit"] = _aat_final(_pol_final, _ans_final)
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.thesis_contract import audit_thesis as _at_final
+                from dgtf_engine.sa.v2_port.thesis_contract import audit_thesis as _at_final
                 result["thesis_audit"] = _at_final(
                     _ans_final, str(result.get("question") or ""))
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.spiral_contract import audit_small_spiral as _as_final
+                    from dgtf_engine.sa.v2_port.spiral_contract import audit_small_spiral as _as_final
                     result["small_spiral_audit"] = _as_final(result.get("views"))
                 except Exception:  # noqa: BLE001
                     pass
-                from dgtf_super_agent.src.dgtf_v2_port.solve_contract import decide_stop as _ds_final
+                from dgtf_engine.sa.v2_port.solve_contract import decide_stop as _ds_final
                 _qx2 = result.get("quality") or {}
                 _bud2 = result.get("budget") or {}
                 result["solve_decision"] = _ds_final(
@@ -33840,7 +33840,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 result["thesis_audit"] = {"schema": "dgtf.thesis_audit.v1",
                                           "error": "audit_failed"}
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.route_contract import validate_journey as _vj
+            from dgtf_engine.sa.v2_port.route_contract import validate_journey as _vj
             _lsx = result.get("layer_scheduler") or {}
             _gx = _lsx.get("goal") or {}
             _polx = str(_gx.get("policy") or "dialectic")
@@ -33851,13 +33851,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             _pjx = [x for x in (_lsx.get("trace") or [])
                     if isinstance(x, dict) and x.get("action") == "jump_policy"]
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.view_metadata import fill_missing_view_metadata as _fv
+                from dgtf_engine.sa.v2_port.view_metadata import fill_missing_view_metadata as _fv
                 # [层目标收口] 注入读者：重建层按离线复算值落 goal_now/verdict
                 result = _fv(result, readings=layer_goal_readings)
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.subgoal import infer_from_pack as _ifp
+                from dgtf_engine.sa.v2_port.subgoal import infer_from_pack as _ifp
                 result["oracle_panel"] = {
                     "selector": str(__import__("os").environ.get(
                         "DGTF_SELECTOR", "default_fused")),
@@ -33868,7 +33868,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.engine_bridge import enrich_oracle_panel as _eop
+                from dgtf_engine.sa.v2_port.engine_bridge import enrich_oracle_panel as _eop
                 _eop(result)
             except Exception:  # noqa: BLE001
                 pass
@@ -33900,7 +33900,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     # ★ 最终 route audit / solve_decision 已算出后，重建分层答案，避免
     #   route_answer.audit 停留在停止点答案生成前的空审计。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_hierarchy import build as _ah_final
+        from dgtf_engine.sa.v2_port.answer_hierarchy import build as _ah_final
         _ah_final(result)
     except Exception:  # noqa: BLE001
         pass
@@ -33938,7 +33938,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _dtxt = md.read_text(encoding="utf-8")
         _d = dedupe_markdown(_dtxt)
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.answer_hygiene import strip_template_leaks as _strip0
+            from dgtf_engine.sa.v2_port.answer_hygiene import strip_template_leaks as _strip0
             _d = _strip0(_d)
         except Exception:  # noqa: BLE001
             pass
@@ -33948,7 +33948,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         pass
     _polish_md_layers(md)
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.audit_stages import audit_post_output as _apo
+        from dgtf_engine.sa.v2_port.audit_stages import audit_post_output as _apo
         import json as _json_audit
         _pk = md.with_name(md.stem + ".packed.json")
         _post = _apo(md, _pk)
@@ -33957,13 +33957,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:  # noqa: BLE001
         pass
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.engine_bridge import learn_from_result as _learn
+        from dgtf_engine.sa.v2_port.engine_bridge import learn_from_result as _learn
         _learn(result)
     except Exception:  # noqa: BLE001
         pass
     # ★ v2 报告：作为主 md；旧版全文保留为 .legacy.md
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.report_v2 import render_report_v2 as _rr2
+        from dgtf_engine.sa.v2_port.report_v2 import render_report_v2 as _rr2
         _v2 = _rr2(result)
         if _v2 and _v2.strip():
             _legacy = md.with_name(md.stem + ".legacy.md")
@@ -33989,7 +33989,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     try:
         # ★ 防变量遮蔽：本函数内多处 for/解包会复用短名 d，发布前显式复位到 staging 目录
         d = _stage_dir
-        from dgtf_super_agent.src.dgtf_v2_port.publication import publish_stage_dir as _psd
+        from dgtf_engine.sa.v2_port.publication import publish_stage_dir as _psd
         _pub = _psd(d, _final_dir, md)
         if _pub.get("published"):
             md = Path(_pub.get("final_md") or md)
@@ -34015,14 +34015,14 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 _g_sign = _ev_sign.get("guardian") or {}
                 _require_pass = False
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.external_config import load as _ext_load_sign
+                    from dgtf_engine.sa.v2_port.external_config import load as _ext_load_sign
                     _require_pass = bool((_ext_load_sign().get("guardian") or {}).get("require_pass_for_signoff"))
                 except Exception:  # noqa: BLE001
                     pass
                 _g_ok = (str(_g_sign.get("status") or "") in ("pass", "partial", "fail")
                          and (not _require_pass or str(_g_sign.get("status") or "") == "pass"))
                 if _ev_sign.get("external_validation_completed") and _g_ok:
-                    from dgtf_super_agent.src.dgtf_v2_port.human_signoff import make_request as _mk_sign
+                    from dgtf_engine.sa.v2_port.human_signoff import make_request as _mk_sign
                     result["signoff_request"] = _mk_sign(result)
                 else:
                     result["signoff_request"] = {"skipped": "external_guardian_not_completed",
@@ -35280,7 +35280,7 @@ def main():
             _mode_root = str(Path(__file__).resolve().parents[2])
             if _mode_root not in sys.path:
                 sys.path.insert(0, _mode_root)
-            from dgtf_super_agent.src.dgtf_v2_port.mode_fusion import plan_for_input
+            from dgtf_engine.sa.v2_port.mode_fusion import plan_for_input
             _mopts = {}
             if args.mode != "auto":
                 _mopts["mode"] = args.mode
@@ -35555,7 +35555,7 @@ def main():
     # ★ 预算档下沉到引擎：显式 max-* 优先，否则按 tier 映射。
     if getattr(args, "budget_tier", ""):
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.engine_bridge import budget_limits as _bl
+            from dgtf_engine.sa.v2_port.engine_bridge import budget_limits as _bl
             _lim = _bl(args.budget_tier)
             if not getattr(args, "max_tokens", 0):
                 args.max_tokens = int(_lim["max_tokens"])
@@ -35567,7 +35567,7 @@ def main():
     _pre_input_audit = None
     _post_input_audit = None
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.audit_stages import audit_pre_input as _api, audit_post_input as _apoi
+        from dgtf_engine.sa.v2_port.audit_stages import audit_pre_input as _api, audit_post_input as _apoi
         _audit_payload = {"question": question, "route": route, "entry": _dispatch.get("entry"),
                           "mode": _pm, "max_tokens": getattr(args, "max_tokens", 0),
                           "max_minutes": getattr(args, "max_minutes", 0), "config": True}
@@ -35579,7 +35579,7 @@ def main():
     _engine_lock = None
     if str(__import__("os").environ.get("DGTF_OUTER_LOCK") or "") not in ("1", "true", "on"):
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.concurrency import QuestionLock as _QL
+            from dgtf_engine.sa.v2_port.concurrency import QuestionLock as _QL
             _engine_lock = _QL("outputs/_locks", question, timeout=0)
             if not _engine_lock.acquire():
                 print("❌ 同一问题已有引擎在跑（并发锁忙）")

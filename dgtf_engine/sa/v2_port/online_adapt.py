@@ -105,7 +105,7 @@ class OnlineAdapter:
             out["spiral.soft_max"] = min(24, int(out.get(
                 "spiral.soft_max", 0) or 0) + 1)
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.api_policy import decide as _apidec
+            from dgtf_engine.sa.v2_port.api_policy import decide as _apidec
             out.update(_apidec(sig) or {})
         except Exception:
             pass

@@ -14,8 +14,8 @@ from dgtf_engine.sa.native import run_native  # noqa: E402
 from dgtf_engine.sa.native import policy as native_policy  # noqa: E402
 from dgtf_engine.sa.native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: E402
-from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator  # noqa: E402
+from dgtf_engine.sa.v2_port.memory import MemoryLake  # noqa: E402
+from dgtf_engine.sa.v2_port.orchestrator import Orchestrator  # noqa: E402
 
 
 

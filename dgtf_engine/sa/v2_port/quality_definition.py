@@ -105,5 +105,5 @@ def audit_answer(profile: dict, text: str, policy: str = "dialectic") -> dict:
                 "groups": groups, "coverage": cov, "missing": missing,
                 "checked_chars": len(txt),
                 "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"}
-    from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text
+    from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text
     return audit_answer_text(policy, txt)

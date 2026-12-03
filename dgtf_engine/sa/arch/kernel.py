@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Port of dgtf_engine/dgtf_v2 as Super Agent's kernel.
 
-The ported files live in dgtf_super_agent/src/dgtf_v2_port/ and are generated
+The ported files live in dgtf_engine/sa/v2_port/ and are generated
 by scripts/port_dgtf_v2_kernel.py. This module is the thin facade the 11
 layers use, so callers don't depend on the original dgtf_engine path.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from dgtf_engine.sa.arch import contracts
 
-PKG = "dgtf_super_agent.src.dgtf_v2_port"
+PKG = "dgtf_engine.sa.v2_port"
 KEY_MODULES = (
     "contracts", "scheduler", "memory", "orchestrator", "dgtf_oracle",
     "route_selector", "output_scheduler", "audit_stages", "publication",
@@ -23,7 +23,7 @@ KEY_MODULES = (
 
 def _port_root() -> Path:
     try:
-        from dgtf_super_agent.src import dgtf_v2_port as _port
+        from dgtf_engine.sa import v2_port as _port
         return Path(_port.__file__).resolve().parent
     except Exception:
         return (Path(__file__).resolve().parents[3]
@@ -35,7 +35,7 @@ def status() -> dict:
     out = {"ok": False, "pkg": PKG, "root": str(_port_root()),
            "modules": 0, "imports": {}, "engine": "", "error": ""}
     try:
-        from dgtf_super_agent.src.dgtf_v2_port import port_info
+        from dgtf_engine.sa.v2_port import port_info
         out.update({"modules": int(port_info.MODULE_COUNT),
                     "engine": str(port_info.ENGINE_FILE)})
     except Exception as exc:  # noqa: BLE001
@@ -97,18 +97,18 @@ def pack(task: str, answer: str = "", evidence=None, meta=None) -> dict:
 
 def oracle_route(task: str, pack_data: dict = None) -> dict:
     """Use the ported DGTFOracle to choose a route family."""
-    from dgtf_super_agent.src.dgtf_v2_port.dgtf_oracle import DGTFOracle
+    from dgtf_engine.sa.v2_port.dgtf_oracle import DGTFOracle
     pack_data = pack_data or pack(task)
     return DGTFOracle().choose_fused(pack_data)
 
 
 def output_schedule(pack_data: dict, mode: str = "hybrid") -> dict:
-    from dgtf_super_agent.src.dgtf_v2_port.output_scheduler import dispatch
+    from dgtf_engine.sa.v2_port.output_scheduler import dispatch
     return dispatch(pack_data, mode=mode)
 
 
 def audit_pack(pack_data: dict) -> dict:
-    from dgtf_super_agent.src.dgtf_v2_port.audit_stages import (
+    from dgtf_engine.sa.v2_port.audit_stages import (
         audit_post_input, audit_pre_input, audit_pre_output, audit_runtime)
     reports = {
         "pre_input": audit_pre_input(pack_data),
@@ -125,14 +125,14 @@ def audit_pack(pack_data: dict) -> dict:
 
 
 def external_validate(pack_data: dict, ai=None, human=None) -> dict:
-    from dgtf_super_agent.src.dgtf_v2_port.external_validation import (
+    from dgtf_engine.sa.v2_port.external_validation import (
         auto_validate, deterministic)
     return {"deterministic": deterministic(pack_data),
             "auto": auto_validate(pack_data, ai=ai, human=human)}
 
 
 def layer_contracts() -> dict:
-    from dgtf_super_agent.src.dgtf_v2_port.contracts import LAYER_CONTRACTS
+    from dgtf_engine.sa.v2_port.contracts import LAYER_CONTRACTS
     return {str(k): v for k, v in dict(LAYER_CONTRACTS).items()}
 
 

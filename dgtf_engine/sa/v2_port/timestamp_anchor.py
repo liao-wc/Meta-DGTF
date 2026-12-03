@@ -51,7 +51,7 @@ class LANTSAProvider(TimestampProvider):
     def request(self, record_hash: str) -> dict:
         if not self.tsa_url:
             raise NotImplementedError("LAN TSA URL 未配置")
-        from dgtf_super_agent.src.dgtf_v2_port.tsa_lan import load_or_create_token
+        from dgtf_engine.sa.v2_port.tsa_lan import load_or_create_token
         import ssl as _ssl
         req = urllib.request.Request(
             self.tsa_url + "/api/timestamp",
@@ -60,12 +60,12 @@ class LANTSAProvider(TimestampProvider):
                                     "X-TSA-Token": load_or_create_token()})
         ctx = None
         if self.tsa_url.startswith("https://"):
-            from dgtf_super_agent.src.dgtf_v2_port.tsa_tls import client_context
+            from dgtf_engine.sa.v2_port.tsa_tls import client_context
             ctx = client_context()
         with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
             data = json.loads(r.read().decode("utf-8"))
         token = data.get("token") or {}
-        from dgtf_super_agent.src.dgtf_v2_port.tsa_lan import verify_token
+        from dgtf_engine.sa.v2_port.tsa_lan import verify_token
         v = verify_token(token)
         if not v.get("ok") or str(token.get("hash")) != str(record_hash):
             raise ValueError("lan_timestamp_invalid")
@@ -122,7 +122,7 @@ class RFC3161Provider(TimestampProvider):
                                             include_tsa_certificate=True,
                                             timeout=8 + attempt * 4)
                 token = stamper(raw)
-                from dgtf_super_agent.src.dgtf_v2_port.rfc3161_verify import verify_token
+                from dgtf_engine.sa.v2_port.rfc3161_verify import verify_token
                 cert_pem, ca_pem = _rfc3161_certs(self.tsa_url)
                 v = verify_token(token, raw, cert_pem=cert_pem, ca_pem=ca_pem)
                 import base64 as _b64
@@ -236,7 +236,7 @@ def verify(record_hash: str, info: dict) -> dict:
     if info.get("provider") == "rfc3161":
         try:
             token = base64.b64decode(info.get("token") or "")
-            from dgtf_super_agent.src.dgtf_v2_port.rfc3161_verify import verify_token
+            from dgtf_engine.sa.v2_port.rfc3161_verify import verify_token
             cert_pem, ca_pem = _rfc3161_certs(str(info.get("tsa_url") or ""))
             v = verify_token(token, str(record_hash).encode("utf-8"),
                              cert_pem=cert_pem, ca_pem=ca_pem)
@@ -264,7 +264,7 @@ def verify(record_hash: str, info: dict) -> dict:
     if info.get("provider") == "lan":
         try:
             token = json.loads(base64.b64decode(info.get("token") or "").decode("utf-8"))
-            from dgtf_super_agent.src.dgtf_v2_port.tsa_lan import verify_token
+            from dgtf_engine.sa.v2_port.tsa_lan import verify_token
             v = verify_token(token)
             ok = v.get("ok") and str(token.get("hash")) == str(record_hash) and (
                 not info.get("timestamp_utc") or info.get("timestamp_utc") == token.get("timestamp_utc"))

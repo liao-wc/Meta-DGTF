@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler  # noqa: E402
+from dgtf_engine.sa.v2_port.layer_state_machine import LayerScheduler  # noqa: E402
 
 STATE_KEYS = ("unknown_n", "candidates0", "amps0", "answers1", "citations1",
               "threads_both", "adjudications", "actions_all", "residual_all",

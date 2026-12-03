@@ -129,7 +129,7 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     if str(label) not in LABELS:
         raise ValueError("invalid_label")
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.users import enforcement_enabled, is_active_reviewer
+        from dgtf_engine.sa.v2_port.users import enforcement_enabled, is_active_reviewer
         if enforcement_enabled() and not is_active_reviewer(str(reviewer)):
             raise ValueError("reviewer_not_registered")
     except ValueError:
@@ -171,7 +171,7 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.timestamp_anchor import anchor as _ts_anchor, load_config as _ts_cfg
+        from dgtf_engine.sa.v2_port.timestamp_anchor import anchor as _ts_anchor, load_config as _ts_cfg
         _cfg = _ts_cfg()
         _prov = str(__import__("os").environ.get("DGTF_TSA_PROVIDER") or _cfg.get("provider") or "mock")
         _url = str(__import__("os").environ.get("DGTF_TSA_URL") or _cfg.get("tsa_url") or "")
@@ -179,7 +179,7 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     except Exception:  # noqa: BLE001
         row["trusted_timestamp"] = {"status": "failed", "trusted": False}
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.human_crypto import sign_dict_human as _sign_human, reviewer_path as _rpath
+        from dgtf_engine.sa.v2_port.human_crypto import sign_dict_human as _sign_human, reviewer_path as _rpath
         _kp = key_path or _rpath(str(reviewer), key_dir)
         row["signature"] = _sign_human(row, password, path=_kp)
     except ValueError:

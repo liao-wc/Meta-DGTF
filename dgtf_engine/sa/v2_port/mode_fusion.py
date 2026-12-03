@@ -418,7 +418,7 @@ def fused_plan(min_quality: Optional[float] = None,
     _conf = {}
     if features and not require_web:
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.quality_predictor import load_model, predict
+            from dgtf_engine.sa.v2_port.quality_predictor import load_model, predict
             _model_path = (str((Path(__file__).resolve().parents[2] / model_path))
                            if not Path(model_path).is_absolute() else model_path)
             model = load_model(_model_path)
@@ -434,7 +434,7 @@ def fused_plan(min_quality: Optional[float] = None,
                     _hi = float(MODES[k]["quality"])
                     pred[k] = round(max(_lo, min(_hi, 0.5 * v + 0.5 * _lo)), 4)
                 try:
-                    from dgtf_super_agent.src.dgtf_v2_port.quality_predictor import predict_lower
+                    from dgtf_engine.sa.v2_port.quality_predictor import predict_lower
                     for _m in ("fast", "B", "serial"):
                         _lv = predict_lower(model, features, route_n=4,
                                             rounds_avg=2.0, web=bool(require_web),

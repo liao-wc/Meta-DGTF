@@ -402,14 +402,14 @@ class FeedbackMemory:
     def _eml_enabled_fast(self) -> bool:
         """只检查 EML 模块可用性；不实例化 48MB MemoryLake。"""
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: F401
+            from dgtf_engine.sa.v2_port.memory import MemoryLake  # noqa: F401
             return True
         except Exception:
             return False
 
     def _eml(self):
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
+            from dgtf_engine.sa.v2_port.memory import MemoryLake
             path = self.root / "dgtf_memory" / "native" / "memory.jsonl"
             return MemoryLake(path)
         except Exception:
@@ -447,7 +447,7 @@ class FeedbackMemory:
              "support": [str(ep.get("run_id") or "")]},
         ]
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake as _Lake
+            from dgtf_engine.sa.v2_port.memory import MemoryLake as _Lake
             _fn = getattr(_Lake, "append_direct", None)
             if _fn is not None:
                 _fn(self.root / "dgtf_memory" / "native" / "memory.jsonl",

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_engine.sa.arch.eml_maintenance import gc_memory
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
+from dgtf_engine.sa.v2_port.memory import MemoryLake
 
 
 def _read_ids(path: Path) -> list[str]:

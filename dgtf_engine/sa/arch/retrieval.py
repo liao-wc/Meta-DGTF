@@ -90,7 +90,7 @@ def workspace_context(task: str, root=".", max_chars: int = 9000) -> str:
 
 def _local_knowledge(query: str, limit: int = 3) -> list:
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import read_knowledge
+        from dgtf_engine.sa.v2_port.agent_bridge import read_knowledge
         rows = read_knowledge(limit=300)
     except Exception:
         return []
@@ -189,7 +189,7 @@ def _lodedb_knowledge(query: str, limit: int = 3) -> list:
 
 def _refresh_http(query: str, limit: int = 3) -> list:
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import refresh_knowledge_http
+        from dgtf_engine.sa.v2_port.agent_bridge import refresh_knowledge_http
         res = refresh_knowledge_http([str(query or "")[:500]], return_stats=True,
                                      limit=max(1, int(limit or 3)))
         return list((res or {}).get("items") or [])

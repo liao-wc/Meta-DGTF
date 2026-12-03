@@ -15,7 +15,7 @@ Selection is state-based, not unconditional:
 """
 from __future__ import annotations
 
-from dgtf_super_agent.src.dgtf_v2_port.contracts import (LAYER_CONTRACTS, LayerResult,
+from dgtf_engine.sa.v2_port.contracts import (LAYER_CONTRACTS, LayerResult,
                                      LayerState, validate_result)
 from .executor import ReferenceExecutor
 

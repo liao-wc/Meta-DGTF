@@ -22,7 +22,7 @@ def enrich_oracle_panel(result: dict) -> dict:
     if not isinstance(result, dict):
         return result
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.dgtf_oracle import DGTFOracle
+        from dgtf_engine.sa.v2_port.dgtf_oracle import DGTFOracle
         o = DGTFOracle()
         ch = o.choose_fused_with_probe(result, refresh=False)
         jump = o.choose_jump(result)
@@ -41,7 +41,7 @@ def enrich_oracle_panel(result: dict) -> dict:
         result["oracle_panel"] = op
         result["oracle_decision_audit"] = ch
         result["oracle_jump_audit"] = jump
-        from dgtf_super_agent.src.dgtf_v2_port.audit_stages import audit_runtime, audit_pre_output
+        from dgtf_engine.sa.v2_port.audit_stages import audit_runtime, audit_pre_output
         _st = result.get("audit_stages") if isinstance(result.get("audit_stages"), dict) else {}
         _st.update({"runtime": audit_runtime(result),
                     "pre_output": audit_pre_output(result)})
@@ -52,7 +52,7 @@ def enrich_oracle_panel(result: dict) -> dict:
             _mode = str(os.environ.get("DGTF_OUTPUT_SCHEDULER") or "hybrid").lower()
             result["output_scheduler_mode"] = _mode
             if _mode != "off":
-                from dgtf_super_agent.src.dgtf_v2_port.output_scheduler import schedule as _osch, dispatch as _odisp
+                from dgtf_engine.sa.v2_port.output_scheduler import schedule as _osch, dispatch as _odisp
                 result["output_schedule"] = _osch(result)
                 _omode = str(os.environ.get("DGTF_OUTPUT_MODE") or "hybrid").lower()
                 result["output_mode"] = _omode
@@ -64,11 +64,11 @@ def enrich_oracle_panel(result: dict) -> dict:
         try:
             if str(os.environ.get("DGTF_SKIP_EXTERNAL", "0")).strip().lower() in ("1", "on", "yes", "true"):
                 raise RuntimeError("external_validation_skipped")
-            from dgtf_super_agent.src.dgtf_v2_port.external_pipeline import validate_at_generation as _ext_pipeline
+            from dgtf_engine.sa.v2_port.external_pipeline import validate_at_generation as _ext_pipeline
             _ext_pipeline(result)
         except Exception:  # noqa: BLE001
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.external_validation import auto_validate as _aev
+                from dgtf_engine.sa.v2_port.external_validation import auto_validate as _aev
                 result["external_validation"] = _aev(result)
             except Exception:  # noqa: BLE001
                 pass
@@ -82,7 +82,7 @@ def learn_from_result(result: dict) -> dict:
     if not isinstance(result, dict):
         return {"updated": False}
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.dgtf_oracle import DGTFOracle
+        from dgtf_engine.sa.v2_port.dgtf_oracle import DGTFOracle
         o = DGTFOracle()
         sig = str(result.get("id") or result.get("question") or "")[:200]
         p = o.state_path

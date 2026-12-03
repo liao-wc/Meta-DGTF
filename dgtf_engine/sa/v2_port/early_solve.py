@@ -16,7 +16,7 @@ def evaluate(result: dict, policy: str = "dialectic", allow_llm: bool = True,
     synth = {"ok": False, "skipped": "no_llm"}
     if not ans and allow_llm:
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.answer_at_stop import synthesize
+            from dgtf_engine.sa.v2_port.answer_at_stop import synthesize
             synth = synthesize(r)
             asum = r.get("answer_summary") if isinstance(r.get("answer_summary"), dict) else {}
             ans = str(asum.get("answer") or "").strip()
@@ -41,7 +41,7 @@ def evaluate(result: dict, policy: str = "dialectic", allow_llm: bool = True,
     if _parts:
         _audit_text = "整合后的回答：" + ans + "\n" + "\n".join(_parts)
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text
+        from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text
         audit = audit_answer_text(policy, _audit_text)
         cov = float(audit.get("coverage") or 0.0)
     except Exception as e:  # noqa: BLE001
@@ -50,7 +50,7 @@ def evaluate(result: dict, policy: str = "dialectic", allow_llm: bool = True,
     conv = False
     th = {}
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.thesis_contract import audit_thesis
+        from dgtf_engine.sa.v2_port.thesis_contract import audit_thesis
         th = audit_thesis(ans, str(r.get("question") or ""))
         conv = bool(th.get("converged"))
     except Exception:  # noqa: BLE001

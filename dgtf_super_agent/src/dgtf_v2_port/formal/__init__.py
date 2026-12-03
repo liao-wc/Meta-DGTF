@@ -1,1 +1,0 @@
-# DGTF formal core package

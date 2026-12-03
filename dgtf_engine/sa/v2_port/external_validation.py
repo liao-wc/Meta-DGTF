@@ -19,7 +19,7 @@ def deterministic(pack: dict) -> dict:
     ev = len(_d(p.get("retrieval")).get("urls") or [])
     unc = bool(_d(p.get("quality")).get("answer_ready_reason"))
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.external_config import load as _cfg_load
+        from dgtf_engine.sa.v2_port.external_config import load as _cfg_load
         rules = _cfg_load().get("rules") or {}
     except Exception:  # noqa: BLE001
         rules = {}

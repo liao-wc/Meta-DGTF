@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.dgtf_v2_port import answer_gates as port  # noqa: E402
+from dgtf_engine.sa.v2_port import answer_gates as port  # noqa: E402
 
 _eng_path = ROOT / 'dgtf_engine' / 'dgtf_v2' / 'answer_gates.py'
 _spec = importlib.util.spec_from_file_location('engine_answer_gates', _eng_path)

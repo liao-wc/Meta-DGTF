@@ -106,10 +106,10 @@ def build(result: dict) -> dict:
     _ra_audit = result.get("route_answer_audit") or {}
     if final and (not _ra_audit or float((_ra_audit or {}).get("coverage") or 0) <= 0):
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.visit_contract import audit_answer_text as _aat_h
+            from dgtf_engine.sa.v2_port.visit_contract import audit_answer_text as _aat_h
             _pol_h = str(((ls.get("goal") or {}).get("policy")) or "dialectic")
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.quality_definition import audit_answer as _aa_h
+                from dgtf_engine.sa.v2_port.quality_definition import audit_answer as _aa_h
                 _ra_audit = _aa_h(result.get("task_profile") or {}, final, _pol_h)
             except Exception:  # noqa: BLE001
                 _ra_audit = _aat_h(_pol_h, final)

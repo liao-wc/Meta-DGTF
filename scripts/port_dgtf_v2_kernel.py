@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "dgtf_engine" / "dgtf_v2"
 TARGET = ROOT / "dgtf_super_agent" / "src" / "dgtf_v2_port"
-PORT_PKG = "dgtf_super_agent.src.dgtf_v2_port"
+PORT_PKG = "dgtf_engine.sa.v2_port"
 ENGINE_NAME = "Meta-DGTF-V2.4.1.py"
 DATA_FILES = ("README.md", "NAMING.md", "history_manifest.json",
               "quality_predictor_model.json")
@@ -49,7 +49,7 @@ def _rewrite(text: str, rel: str) -> str:
     out = out.replace('_V2_CORE_ROOT = _V2_PROJECT_ROOT / "dgtf_engine"',
                       "_V2_CORE_ROOT = _V2_PROJECT_ROOT")
     out = out.replace('"dgtf_engine/dgtf_v2/engine/dual_judge_prior.json"',
-                      '"dgtf_super_agent/src/dgtf_v2_port/engine/dual_judge_prior.json"')
+                      '"dgtf_engine/sa/v2_port/engine/dual_judge_prior.json"')
     # provenance.py: look for the ported engine directory, not the original
     out = out.replace('ROOT / "dgtf_engine" / "dgtf_v2" / "engine"',
                       'Path(__file__).resolve().parent / "engine"')
@@ -139,7 +139,7 @@ def build(check: bool = False) -> dict:
     manifest = {
         "schema": "meta_dgtf.super_agent.kernel_port.v1",
         "source": "dgtf_engine/dgtf_v2",
-        "target": "dgtf_super_agent/src/dgtf_v2_port",
+        "target": "dgtf_engine/sa/v2_port",
         "ported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "module_count": len(modules),
         "data_count": len(data_rows),

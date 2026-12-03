@@ -3,7 +3,7 @@
 from __future__ import annotations
 import json, time
 from pathlib import Path
-from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import read_tasks, DEFAULT_QUEUE
+from dgtf_engine.sa.v2_port.agent_bridge import read_tasks, DEFAULT_QUEUE
 
 DEFAULT_RESULTS = "dgtf_memory/agent_results.jsonl"
 DEFAULT_PROPOSALS = "dgtf_memory/agent_repair_proposals.md"

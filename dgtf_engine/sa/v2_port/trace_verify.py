@@ -18,9 +18,9 @@ def verify_ledger(path=None) -> dict:
     bad = []
     signed_n = 0
     timestamps_n = 0
-    from dgtf_super_agent.src.dgtf_v2_port.timestamp_anchor import verify as verify_timestamp
-    from dgtf_super_agent.src.dgtf_v2_port.signoff_crypto import verify_dict
-    from dgtf_super_agent.src.dgtf_v2_port.human_crypto import verify_dict as verify_human
+    from dgtf_engine.sa.v2_port.timestamp_anchor import verify as verify_timestamp
+    from dgtf_engine.sa.v2_port.signoff_crypto import verify_dict
+    from dgtf_engine.sa.v2_port.human_crypto import verify_dict as verify_human
     for i, row in enumerate(rows):
         exp = hashlib.sha256(json.dumps(_canon(row), sort_keys=True,
                                         ensure_ascii=False).encode("utf-8")).hexdigest()

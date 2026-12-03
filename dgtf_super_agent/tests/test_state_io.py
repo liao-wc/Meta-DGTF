@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa.arch import state_io  # noqa: E402
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: E402
+from dgtf_engine.sa.v2_port.memory import MemoryLake  # noqa: E402
 
 
 def _spec(i=0):

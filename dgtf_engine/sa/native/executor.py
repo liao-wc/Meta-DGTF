@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from dgtf_super_agent.src.dgtf_v2_port.contracts import (
+from dgtf_engine.sa.v2_port.contracts import (
     LAYER_CONTRACTS, LayerResult, LayerState, validate_result)
 
 

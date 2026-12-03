@@ -172,7 +172,7 @@ def build_report(packed: dict) -> dict:
     rep["semantic_state"] = classify_semantic(packed)
     rep["layer_fidelity"] = layer_fidelity(packed)
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_hygiene import report as _hyg
+        from dgtf_engine.sa.v2_port.answer_hygiene import report as _hyg
         rep["answer_hygiene"] = _hyg(packed)
     except Exception:  # noqa: BLE001
         rep["answer_hygiene"] = {"schema": "dgtf.answer_hygiene.v0",

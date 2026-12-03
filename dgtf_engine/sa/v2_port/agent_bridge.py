@@ -240,7 +240,7 @@ def _download_paper_pdf(pdf_url: str) -> dict:
     """
     import hashlib as _h
     import os as _os
-    from dgtf_super_agent.src.dgtf_v2_port.net_policy import open_public, UnsafeURL
+    from dgtf_engine.sa.v2_port.net_policy import open_public, UnsafeURL
     if not pdf_url:
         return {}
     root = Path(__file__).resolve().parent.parent
@@ -436,7 +436,7 @@ def refresh_knowledge_http(queries, path: str = DEFAULT_KNOWLEDGE,
     """按官方/PDF论文/高置信社区排序，取可获取的最新前沿内容并写库（入库去重）。"""
     import os as _os
     import urllib.request as _ur
-    from dgtf_super_agent.src.dgtf_v2_port.net_policy import display_url_allowed
+    from dgtf_engine.sa.v2_port.net_policy import display_url_allowed
     key = _os.getenv("DGTF_API_KEY", "") or _os.getenv("DEEPSEEK_API_KEY", "")
     if not key:
         return {"items": [], "skipped_duplicates": 0} if return_stats else []

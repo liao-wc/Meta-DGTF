@@ -25,7 +25,7 @@ MANIFEST = PORT / "PORT_MANIFEST.json"
 
 
 def _load_ported(name):
-    return importlib.import_module("dgtf_super_agent.src.dgtf_v2_port." + name)
+    return importlib.import_module("dgtf_engine.sa.v2_port." + name)
 
 
 def _sample_pack():

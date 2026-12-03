@@ -315,7 +315,7 @@ def validate_at_generation(result: dict) -> dict:
         return result
     cfg = _cfg()
     # rules
-    from dgtf_super_agent.src.dgtf_v2_port.external_validation import auto_validate
+    from dgtf_engine.sa.v2_port.external_validation import auto_validate
     ai_cfg = cfg.get("ai") or {}
     dsh = {"label": "", "reason": "not_run"}
     qwen = {"label": "", "reason": "not_run"}

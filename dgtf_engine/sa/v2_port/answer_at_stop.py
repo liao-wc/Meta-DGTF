@@ -41,7 +41,7 @@ def _text(result):
         stop = ""
     parts.append("停止原因：" + stop)
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_candidates import extract as _extract
+        from dgtf_engine.sa.v2_port.answer_candidates import extract as _extract
         cands = _extract(q, result.get("views") or {}, "")
         if cands:
             parts.append("账本候选答案：\n- " + "\n- ".join(str(x)[:600] for x in cands[:8]))
@@ -70,7 +70,7 @@ def _text(result):
 def _ledger_fallback_text(result):
     """LLM 停止点答案失败时的确定性账本回退：只拼接已有候选，不生成新事实。"""
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_candidates import extract as _extract
+        from dgtf_engine.sa.v2_port.answer_candidates import extract as _extract
         cands = _extract(str(result.get("question") or ""), result.get("views") or {}, "")
         cands = [str(x).strip() for x in cands if str(x).strip()]
         if cands:
@@ -157,7 +157,7 @@ def _apply(result, text, source, contract):
         # ★ [Round 161] answer_gates 在 finalize 时可能因答案尚未生成而
         #   relevance=empty；停止点答案落盘后必须重算，避免“有答案却判空”。
         try:
-            from dgtf_super_agent.src.dgtf_v2_port.answer_gates import evaluate as _ag_eval
+            from dgtf_engine.sa.v2_port.answer_gates import evaluate as _ag_eval
             _ag = _ag_eval(str(result.get("question") or ""),
                            str(asum.get("answer") or ""),
                            q.get("tri_alpha"),

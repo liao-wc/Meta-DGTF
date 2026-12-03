@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.dgtf_v2_port import answer_gates as ag  # noqa: E402
+from dgtf_engine.sa.v2_port import answer_gates as ag  # noqa: E402
 
 
 def test_numeric_anchor_not_substring():

@@ -57,7 +57,7 @@ def render_report_v2(result: dict) -> str:
     # [输出质量] 明确要求“只给最终数字/答案”的题：结论只保留最终答案；
     # 原文仍在 packed/answer_full 中可追溯，不生成新事实。
     try:
-        from dgtf_super_agent.src.dgtf_v2_port.answer_directness import extract as _ad_report
+        from dgtf_engine.sa.v2_port.answer_directness import extract as _ad_report
         _ad_r = _ad_report(q, conclusion)
         if _ad_r.get("applied"):
             conclusion = str(_ad_r.get("direct_answer") or conclusion)

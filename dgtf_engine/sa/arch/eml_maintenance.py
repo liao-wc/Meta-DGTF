@@ -18,7 +18,7 @@ import shutil
 import time
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_v2_port.memory import memory_lock
+from dgtf_engine.sa.v2_port.memory import memory_lock
 
 
 def _read_rows(path: Path) -> list[dict]:

@@ -11,10 +11,10 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_v2_port.contracts import (
+from dgtf_engine.sa.v2_port.contracts import (
     Budget, ENTRY_ORDER, LAYER_CONTRACTS, LayerResult, validate_result)
-from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
+from dgtf_engine.sa.v2_port.layer_state_machine import LayerScheduler
+from dgtf_engine.sa.v2_port.memory import MemoryLake
 
 from .executor import LayerExecutor, ReferenceExecutor, _view_from_result
 from .compose import compose_answer

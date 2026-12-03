@@ -427,7 +427,7 @@ class LayerScheduler:
             _orj = False
         if _orj:
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.dgtf_oracle import DGTFOracle
+                from dgtf_engine.sa.v2_port.dgtf_oracle import DGTFOracle
                 _op = {"question": str(getattr(self, "question", "") or ""),
                        "pools": getattr(self, "pools", {}) or {},
                        "layer_scheduler": {"goal": self.goal or {},
@@ -464,7 +464,7 @@ class LayerScheduler:
                     entry, "目标导向：上圈有新增，重复本层（剩 %d）" % self.goal_repeat_left)
             self.goal_repeat_left = 2
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.state_jump_policy import choose_layer as _clg
+                from dgtf_engine.sa.v2_port.state_jump_policy import choose_layer as _clg
                 _gst = {"unknown": self.state.get("unknown_n", 0),
                         "answers": self.state.get("answers1", 0),
                         "tension": self.state.get("threads_both", 0),
@@ -485,7 +485,7 @@ class LayerScheduler:
             _explore = False
         if _explore:
             try:
-                from dgtf_super_agent.src.dgtf_v2_port.state_jump_policy import choose_layer as _cl
+                from dgtf_engine.sa.v2_port.state_jump_policy import choose_layer as _cl
                 _pst = {"unknown": self.state.get("unknown_n", 0),
                         "answers": self.state.get("answers1", 0),
                         "tension": self.state.get("threads_both", 0),

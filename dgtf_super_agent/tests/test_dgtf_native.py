@@ -9,11 +9,11 @@ from dgtf_engine.sa.cache import clear as clear_arch_cache
 from dgtf_engine.sa.native import run_native
 from dgtf_engine.sa.native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
-from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
-from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator
+from dgtf_engine.sa.v2_port.memory import MemoryLake
+from dgtf_engine.sa.v2_port.orchestrator import Orchestrator
 from dgtf_engine.sa.native import quality as native_quality
 from dgtf_engine.sa.native import evidence as native_evidence
-from dgtf_super_agent.src.dgtf_v2_port.contracts import (
+from dgtf_engine.sa.v2_port.contracts import (
     LayerResult, LayerState)
 
 
