@@ -305,6 +305,15 @@ def main():
                                   max(1, d74.get("n") or 1), 1),
                      "ci95": wilson(int(d74.get("pass") or 0),
                                     int(d74.get("n") or 1))})
+    grs = latest("goal_restart_*.json")
+    if grs:
+        d96 = json.loads(grs.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_restart_resume", "file": grs.name,
+                     "n": d96.get("n"), "k": d96.get("pass"),
+                     "pct": round(100 * (d96.get("pass") or 0) /
+                                  max(1, d96.get("n") or 1), 1),
+                     "ci95": wilson(int(d96.get("pass") or 0),
+                                    int(d96.get("n") or 1))})
     ges = latest("goal_external_state_*.json")
     if ges:
         d73 = json.loads(ges.read_text(encoding="utf-8"))

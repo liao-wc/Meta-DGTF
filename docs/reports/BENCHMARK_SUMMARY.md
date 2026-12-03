@@ -31,6 +31,7 @@
 | write_lock | 4 | 4 | 100.0% | 51.0-100.0% | write_lock_20261203_140758.json |
 | read_baseline | 4 | 4 | 100.0% | 51.0-100.0% | read_baseline_20261203_140016.json |
 | write_guard | 4 | 4 | 100.0% | 51.0-100.0% | write_guard_20261203_135832.json |
+| goal_restart_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_restart_20261203_151515.json |
 | goal_external_state | 1 | 1 | 100.0% | 20.7-100.0% | goal_external_state_20261203_135713.json |
 | goal_multi_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_multi_recover_20261203_135607.json |
 | goal_long5_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_long5_recover_20261203_135445.json |

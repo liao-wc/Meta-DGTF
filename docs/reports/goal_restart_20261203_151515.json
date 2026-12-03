@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.goal.restart.v1",
+ "ts": "2026-12-03T15:15:15",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_restart_resume",
+   "ok": true,
+   "goal_id": "g-20261203_151509-059",
+   "done_before_restart": 1,
+   "child": {
+    "status": "done",
+    "done": 3
+   },
+   "child_rc": 0,
+   "final_status": "done",
+   "final_done": 3,
+   "text": "STEP1STEP2\n",
+   "elapsed_s": 6.7
+  }
+ ]
+}
