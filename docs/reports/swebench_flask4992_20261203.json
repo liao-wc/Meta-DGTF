@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T09:07:06",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pallets__flask-4992",
+ "repo": "pallets/flask",
+ "version": "2.3.0.dev",
+ "base_commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+ "problem": "Config.from_file needs text: bool = True so tomllib.load can open binary files",
+ "fail_to_pass": [
+  "tests/test_config.py::test_config_from_file_toml"
+ ],
+ "offline_test": "from_file(path, tomllib.load, text=False) on runtime TOML",
+ "setup_note": "werkzeug 2.2.3/itsdangerous/jinja2 installed; flat repo layout; conftest path injection",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 5,
+ "elapsed_s": 33.3,
+ "rolled_back": false,
+ "agent_fix": "flask/config.py from_file: add text param and open 'r' if text else 'rb'",
+ "direct_after_test": true,
+ "attempts": "4 prior attempts failed on harness/test fixture issues; final clean fixture passed"
+}
