@@ -160,9 +160,27 @@ SA 侧仍是实现：dgtf_arch(11层), dgtf_native, autonomy, 工具依赖模块
 旧路径 shim：7 个（仍保留，等待 M5 删除）
 ~~~
 
-## 下一步 M4b / M5
+## M5a 已落地（本轮）
 
-- M4b：把外部引用（scripts/tests/docs）逐批切到引擎侧，统计 7 个 shim 的真实剩余引用。
-- M5a：dgtf_v2_port 删除评估（206 处引用，先扫描 import 图谱）。
-- M5b：删无引用 shim；保留的 shim 标注“仅兼容”。
-- 每步跑 40/40，发布 2.16.564。
+- clock / profiles / permission_policy 三个支撑模块迁入 dgtf_engine/sa/，旧路径改转发 shim。
+- sa_core / backend_impls 的 clock 导入、agent_console 的 profiles/permission 导入切到引擎侧。
+- 单测：test_engine_sa_mount 含三模块 identity；clock/profiles/permission 原有测试全过。
+
+## 外部引用审计结果
+
+~~~text
+chat_context / chat_actions 旧路径：0 处外部引用
+chat_style：仅历史报告文档提及
+sa_core：仅测试与历史报告
+agent_loop：44 个文件（多为 scripts 评测）
+backend_impls：28 个文件
+backend_dispatch：45 个文件
+dgtf_v2_port：201 处，主要是 tests 与历史评测，尚未动
+~~~
+
+## 下一步 M5b / M5c
+
+- M5b：批量把 scripts/tests 的旧路径切到引擎侧，删 chat_style/chat_context/chat_actions 三个无引用 shim。
+- M5c：dgtf_v2_port 只保留 tests 需要的接口，主目录删除评估。
+- 工具依赖模块（web_research/vision/desktop_uia/agent_goals）按依赖图逐个迁。
+- 每步跑 40/40，发布 2.16.565。

@@ -11,7 +11,7 @@ import json
 import time
 
 from dgtf_super_agent.src.dgtf_arch import contracts, symbolic
-from dgtf_super_agent.src.clock import now_line
+from dgtf_engine.sa.clock import now_line
 
 def _llm(ctx):
     try:

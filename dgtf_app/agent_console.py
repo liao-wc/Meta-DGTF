@@ -171,7 +171,7 @@ def load_config() -> dict:
         pass
     cfg["mode"] = "super"
     try:
-        from dgtf_super_agent.src.profiles import normalize as _prof_norm
+        from dgtf_engine.sa.profiles import normalize as _prof_norm
         cfg["profile"] = _prof_norm(cfg.get("profile"))
     except Exception:
         cfg["profile"] = str(cfg.get("profile") or "standard")
@@ -184,7 +184,7 @@ def load_config() -> dict:
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
     try:
-        from dgtf_super_agent.src.permission_policy import (
+        from dgtf_engine.sa.permission_policy import (
             preset_for_permission as _preset_for_perm)
         cfg["permission_preset"] = _preset_for_perm(cfg.get("permission"))
     except Exception:
@@ -255,7 +255,7 @@ def save_config(updates: dict) -> dict:
     updates = updates or {}
     if "profile" in updates:
         try:
-            from dgtf_super_agent.src.profiles import normalize as _prof_norm
+            from dgtf_engine.sa.profiles import normalize as _prof_norm
             cfg["profile"] = _prof_norm(updates.get("profile"))
         except Exception:
             cfg["profile"] = str(updates.get("profile") or "standard")
@@ -268,7 +268,7 @@ def save_config(updates: dict) -> dict:
         cfg["mcp_config"] = str(updates.get("mcp_config") or "")[:500]
     if "permission_preset" in updates:
         try:
-            from dgtf_super_agent.src.permission_policy import (
+            from dgtf_engine.sa.permission_policy import (
                 normalize as _perm_norm, sa_permission as _perm_sp)
             cfg["permission_preset"] = _perm_norm(updates.get("permission_preset"))
             cfg["permission"] = _perm_sp(cfg["permission_preset"])
@@ -278,7 +278,7 @@ def save_config(updates: dict) -> dict:
             "read-only", "workspace-write", "danger-full-access", "approval"):
         cfg["permission"] = updates["permission"]
     try:
-        from dgtf_super_agent.src.permission_policy import (
+        from dgtf_engine.sa.permission_policy import (
             preset_for_permission as _preset_for_perm)
         cfg["permission_preset"] = _preset_for_perm(cfg.get("permission"))
     except Exception:

@@ -658,7 +658,7 @@ class RemoteBackend(BackendPort):
                 except Exception:
                     pass
                 try:
-                    from dgtf_super_agent.src.clock import now_line as _now_line
+                    from dgtf_engine.sa.clock import now_line as _now_line
                     sys_p += (chr(10) * 2) + _now_line()
                 except Exception:
                     pass
@@ -859,7 +859,7 @@ class WorkBuddyChatBackend(BackendPort):
         sa_sys = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                   "直接回答问题，不要提及 CodeBuddy、CLI 或底层实现细节。")
         try:
-            from dgtf_super_agent.src.clock import now_line as _now_line
+            from dgtf_engine.sa.clock import now_line as _now_line
             sa_sys += (chr(10) * 2) + _now_line()
         except Exception:
             pass

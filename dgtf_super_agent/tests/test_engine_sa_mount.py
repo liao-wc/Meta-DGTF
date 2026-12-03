@@ -158,3 +158,18 @@ class TestNoLegacyImports(unittest.TestCase):
                         bad.append(str(f.relative_to(root)) + ' :: ' + pat)
         self.assertEqual(bad, [])
 
+
+class TestEngineSupportModules(unittest.TestCase):
+    def test_support_modules_moved(self):
+        from dgtf_engine.sa import clock as ec, profiles as ep
+        from dgtf_engine.sa import permission_policy as epp
+        from dgtf_super_agent.src import clock as oc
+        from dgtf_super_agent.src import profiles as op
+        from dgtf_super_agent.src import permission_policy as opp
+        self.assertIs(oc.now_line, ec.now_line)
+        self.assertIs(op.normalize, ep.normalize)
+        self.assertIs(opp.sa_permission, epp.sa_permission)
+        self.assertEqual(len(ec.now_line()) > 5, True)
+        self.assertIn('2026', ec.now_line())
+        self.assertEqual(ep.normalize('fast'), 'fast')
+
