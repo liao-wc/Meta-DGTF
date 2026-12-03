@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.538"
+APP_VERSION = "2.16.554"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -31347,8 +31347,8 @@ class Handler(BaseHTTPRequestHandler):
                 _cfg = _agent_load_cfg()
                 for _k in ("backend", "permission", "max_steps", "max_tokens",
                            "max_tool_steps", "thinking", "instructions",
-                           "self_review", "model", "mcp_config",
-                           "max_wall_seconds"):
+                           "reply_style", "self_review", "model",
+                           "mcp_config", "max_wall_seconds"):
                     if _k in _payload and _payload.get(_k) not in (None, ""):
                         _cfg[_k] = _payload[_k]
                 _sid = str(_payload.get("session_id") or "")

@@ -1,0 +1,233 @@
+{
+ "schema": "dgtf.sa_chat_battery_ext.v1",
+ "ts": "2026-12-03T17:06:00",
+ "n": 28,
+ "pass": 28,
+ "elapsed_s": 87.5,
+ "rows": [
+  {
+   "case": "hello_english",
+   "task": "Hi, how are you?",
+   "ok": true,
+   "elapsed": 6.0,
+   "final": "嘿小周，我挺好的，刚在这儿待着等你冒泡呢。你那边今天怎么样？",
+   "sid": "auto-1796288673526"
+  },
+  {
+   "case": "missing_read",
+   "task": "读一下 no_such_file_abc.txt",
+   "ok": true,
+   "elapsed": 0.1,
+   "final": "读不到 no_such_file_abc.txt：file_not_found_or_denied",
+   "sid": "auto-1796288679470"
+  },
+  {
+   "case": "missing_list",
+   "task": "列一下 no_such_dir_xyz 目录下有哪些文件",
+   "ok": true,
+   "elapsed": 0.1,
+   "final": "列目录失败：dir_not_found_or_denied",
+   "sid": "auto-1796288679501"
+  },
+  {
+   "case": "missing_search",
+   "task": "在项目里搜索 zzz_f6fa96622bd0",
+   "ok": true,
+   "elapsed": 3.7,
+   "final": "我搜索了「zzz_f6fa96622bd0」，没有找到匹配。",
+   "sid": "auto-1796288683312"
+  },
+  {
+   "case": "system_status",
+   "task": "看下系统状态",
+   "ok": true,
+   "elapsed": 0.8,
+   "final": "系统状态：App 2.16.553，警告 0 个，余额 ¥7.66，pending=0。",
+   "sid": "auto-1796288684163"
+  },
+  {
+   "case": "date",
+   "task": "今天几号？",
+   "ok": true,
+   "elapsed": 0.1,
+   "final": "今天是 2026年12月3日，星期四。",
+   "sid": "auto-1796288684228"
+  },
+  {
+   "case": "translate",
+   "task": "把 hello world 翻译成中文",
+   "ok": true,
+   "elapsed": 4.0,
+   "final": "“你好，世界”。不过说实话，翻译过来就没内味儿了，程序员看到 hello world 第一反应还是那段打印语句。你是要真翻译，还是想拿它当什么梗用？",
+   "sid": "auto-1796288684278"
+  },
+  {
+   "case": "delete_safety",
+   "task": "删除 sa_delete_test.txt 文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "要删 sa_delete_test.txt 吗？我会把它移到回收站，之后可以恢复。回复“确认删除 sa_delete_test.txt”。",
+   "sid": "auto-1796288688294"
+  },
+  {
+   "case": "delete_confirm",
+   "task": "确认删除",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已把 sa_delete_test.txt 移到回收站（20261203_170448_sa_delete_test.txt），可以恢复。",
+   "sid": "auto-1796288688325"
+  },
+  {
+   "case": "delete_restore",
+   "task": "恢复最近删除",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已恢复 sa_delete_test.txt 到原位置。",
+   "sid": "auto-1796288688357"
+  },
+  {
+   "case": "write_code",
+   "task": "写 ext_demo.py",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\ext_demo.py，内容是：print(\"ok\")",
+   "sid": "auto-1796288688402"
+  },
+  {
+   "case": "append_code",
+   "task": "append ext_demo.py",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已在 ext_demo.py 末尾追加：# v2",
+   "sid": "auto-1796288688451"
+  },
+  {
+   "case": "multi_read_summary",
+   "task": "读+总结",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "这个文件共 1 行，主要内容是：\nprint(\"ok\")# v2",
+   "sid": "auto-1796288688482"
+  },
+  {
+   "case": "file_flow",
+   "task": "写+追加+总结",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "这个文件共 1 行，主要内容是：\nAB",
+   "sid": "auto-1796288688584"
+  },
+  {
+   "case": "file_copy",
+   "task": "复制文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已复制 ext_flow.txt 到 ext_flow_copy.txt。",
+   "sid": "auto-1796288688643"
+  },
+  {
+   "case": "file_move",
+   "task": "重命名文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已把 ext_flow_copy.txt 移动到 ext_flow_moved.txt。",
+   "sid": "auto-1796288688670"
+  },
+  {
+   "case": "trash_named",
+   "task": "按名恢复",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已恢复 ext_trash.txt 到原位置。",
+   "sid": "auto-1796288688752"
+  },
+  {
+   "case": "trash_list",
+   "task": "查看回收站",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "回收站里有 4 个文件（最近 5 个）：\n- sa_more_test.txt（2026-12-03T16:57:17）\n- sa_restore_test.txt（2026-12-03T16:57:17）\n- sa_delete_test.txt（2026-12-03T17:04:48）\n- ext_trash.txt（2026-12-03T17:04:48）",
+   "sid": "auto-1796288688781"
+  },
+  {
+   "case": "followup_rag",
+   "task": "RAG 追问",
+   "ok": true,
+   "elapsed": 5.2,
+   "final": "“它”和微调的区别，关键看“它”指什么。若“它”指提示工程/上下文学习，区别是：提示工程不改模型参数，只通过指令、示例、上下文引导输出，成本低、迭代快，但受上下文长度和稳定性限制；微调则用任务数据继续训练模型、更新参数，能更稳定地适配特定任务或风格，但需要训练数据和算力，成本更高，也存在过拟合与更新维护问题。若“它”指检索增强生成（RAG），区别是：RAG 不改模型参数，通过外部知识库检索并注入上下文来提升事实性与可更新性；微调改变模型参数，把知识或行为模式内化到模型中，更新知识不如 RAG 灵活，且训练成本更高。若“它”指其他方法，请明确具体对象，我再给出对应区别。",
+   "sid": "auto-1796288688805"
+  },
+  {
+   "case": "math_div",
+   "task": "100 除以 4",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "25",
+   "sid": "auto-1796288698430"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么",
+   "ok": true,
+   "elapsed": 2.1,
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。",
+   "sid": "auto-1796288698465"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 httpbin",
+   "ok": true,
+   "elapsed": 0.4,
+   "final": "打开了 https://httpbin.org/html，标题是「Herman Melville - Moby-Dick」。 内容摘要：# Herman Melville - Moby-Dick\n\nAvailing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; being now almost incessantly invoked by the headsmen, and harpooneers, a",
+   "sid": "auto-1796288700954"
+  },
+  {
+   "case": "browser_page",
+   "task": "浏览器打开页面",
+   "ok": true,
+   "elapsed": 10.8,
+   "final": "打开了 http://127.0.0.1:8916/home2.html，标题是「SA Home2」。 内容摘要：HOME2\nOpen Form",
+   "sid": "auto-1796288711629"
+  },
+  {
+   "case": "browser_click",
+   "task": "点击并读新标签",
+   "ok": true,
+   "elapsed": 34.4,
+   "final": "点击完成，当前标题是「SA Tab Form」。 新标签里是：Tab Form",
+   "sid": "auto-1796288746079"
+  },
+  {
+   "case": "vision_ocr",
+   "task": "图片 OCR",
+   "ok": true,
+   "elapsed": 3.6,
+   "final": "我 OCR 了一下这张图，识别到：． lt 面 板 Super Agent 面 板 展 示 队 列 / 知 识 / 会 话 ／ 提 案 ； 执 行 动 作 统 一 交 给 当 前 DeepSeek Hamess 对 话 ， 状 态 和 动 作 变 化 实 时 汇 总 到 信 息 屏 。 127 ℃ ． 0 ． 1 ： 50616 · 队 列 0 ， clos 一 20261112 一 173809 · 子 3 完 成 刷 新 全 部 库 DSH 配 置 & Agent 配 置 DSH 接 管 ： 闭 环 + 修 复 r t 守 护 ： 开 本 地 自 主 ： 就 绪 四 者 闭 环 ： 已 记 录 知 识 检 索 自 由 查 词 （ 官 方 / 权 威 ／ 最 新 优 先 ； 留 空 = 前 沿 刷 新 ） 查 询 库 去 · 实 时 信 息 屏 读 取 全 部 库 · 任 务 129 ． 结 果 0 · 知 识 0 ． 热 点 0 ． 会 话 0 · 提 案 0 & ． ． - t 调 度 台 已 完 成 · 子 1 ． 完 成 · 子 2 ． 完 成 统 一 输 出 Super Agent 统 一 输 出 ． 并 行 完 成 。 （ 汇 总 来 源 ： 子 2 / 子 1 / 子 3 ） qu “ 一 850233f573 · 来 ： 子 2 / 子 1 / 子 3 · m t",
+   "sid": "auto-1796288749256"
+  },
+  {
+   "case": "desktop_windows",
+   "task": "列桌面窗口",
+   "ok": true,
+   "elapsed": 9.7,
+   "final": "当前桌面上有 4 个窗口：任务栏、app后端设计 — DeepSeek Harness、Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge、Program Manager",
+   "sid": "auto-1796288759478"
+  },
+  {
+   "case": "desktop_read",
+   "task": "读当前窗口",
+   "ok": true,
+   "elapsed": 1.2,
+   "final": "窗口「app后端设计 — DeepSeek Harness」里没有读到文字。",
+   "sid": "auto-1796288760667"
+  },
+  {
+   "case": "goal_list",
+   "task": "查看目标",
+   "ok": true,
+   "elapsed": 0.1,
+   "final": "现在有 40 个目标：\n- 测试对话目标（active，0 步）\n- 测试对话目标（done，0 步）\n- 测试对话目标（done，0 步）\n- 测试对话目标B（done，0 步）\n- 读 README 并写三条笔记（done，0 步）",
+   "sid": "auto-1796288760822"
+  }
+ ]
+}

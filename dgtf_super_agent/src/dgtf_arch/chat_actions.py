@@ -291,18 +291,21 @@ def _search_action(task: str):
         from ..agent_loop import _exec_tool
         r = _exec_tool('search_code', {'pattern': pat,
                                        'path': 'dgtf_super_agent/src',
-                                       'include': '*.py', 'max': 20})
+                                       'include': '*.py', 'max': 20,
+                                       'scan_timeout': 3.0})
         if not (r.get('matches') or []):
             r = _exec_tool('search_code', {'pattern': pat, 'path': '.',
-                                           'include': '*.py', 'max': 20})
+                                           'include': '*.py', 'max': 20,
+                                           'scan_timeout': 3.0})
         if not r.get('ok'):
             return {'ok': False, 'tool': 'search_code',
                     'answer': '搜索失败：%s' % str(r.get('error') or '')[:200],
                     'evidence': [{'type': 'search_code', 'ok': False}]}
         hits = r.get('matches') or []
         if not hits:
+            _note = '（扫描有上限）' if r.get('truncated') else ''
             return {'ok': True, 'tool': 'search_code',
-                    'answer': '我搜索了「%s」，没有找到匹配。' % pat,
+                    'answer': '我搜索了「%s」，没有找到匹配。%s' % (pat, _note),
                     'evidence': [{'type': 'search_code', 'ok': True, 'n': 0}]}
         lines = ['我在项目里搜索「%s」，找到 %d 处：' % (pat, len(hits))]
         for h in hits[:8]:
@@ -662,7 +665,23 @@ def _browser_action(task: str):
             ans += ' 页面内容：%s' % str(r.get('text'))[:300]
         return {'ok': True, 'tool': 'browser_sequence', 'answer': ans,
                 'evidence': [{'type': 'browser_sequence', 'ok': True}]}
-    r = _exec_tool_timed('browser_fetch', {'url': url, 'scroll': 1})
+    # 普通页面先用轻量 web_fetch（快 2-4s，标题更完整）；
+    # 只有需要渲染/登录/表单等才动 Selenium。
+    _need_browser = (any(k in t for k in ('浏览器', '渲染', '登录', '表单',
+                                          '页面脚本', '动态加载'))
+                     or any(h in url for h in ('127.0.0.1', 'localhost',
+                                               '[::1]')))
+    _tool_name = 'browser_fetch'
+    r = None
+    if not _need_browser:
+        r = _exec_tool_timed('web_fetch', {'url': url})
+        if r.get('ok') and str(r.get('text') or '').strip():
+            _tool_name = 'web_fetch'
+        else:
+            r = None
+    if r is None:
+        r = _exec_tool_timed('browser_fetch', {'url': url, 'scroll': 1})
+        _tool_name = 'browser_fetch'
     if not r.get('ok'):
         return {'ok': False, 'tool': 'browser_fetch',
                 'answer': '打开页面失败：%s' % str(r.get('error') or '')[:200],
@@ -670,9 +689,8 @@ def _browser_action(task: str):
     ans = '打开了 %s，标题是「%s」。' % (url, r.get('title') or '')
     if r.get('text'):
         ans += ' 内容摘要：%s' % str(r.get('text'))[:500]
-    return {'ok': True, 'tool': 'browser_fetch', 'answer': ans,
-            'evidence': [{'type': 'browser_fetch', 'ok': True,
-                          'url': url}]}
+    return {'ok': True, 'tool': _tool_name, 'answer': ans,
+            'evidence': [{'type': _tool_name, 'ok': True, 'url': url}]}
 
 
 def _vision_action(task: str):
