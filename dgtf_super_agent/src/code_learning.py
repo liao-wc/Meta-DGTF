@@ -30,7 +30,7 @@ CORE_MODULES = [
     "dgtf_super_agent/src/self_kernel.py",
     "dgtf_engine/sa/self_iteration.py",
     "dgtf_engine/sa/learning_agenda.py",
-    "dgtf_super_agent/src/host_profile.py",
+    "dgtf_engine/sa/host_profile.py",
     "dgtf_app/server.py",
     "dgtf_app/super_agent_governor.py",
 ]

@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import team_tasks as tt  # noqa: E402
+from dgtf_engine.sa import team_tasks as tt  # noqa: E402
 
 
 def test_reap_stale_pending_and_claimed(tmp_path):

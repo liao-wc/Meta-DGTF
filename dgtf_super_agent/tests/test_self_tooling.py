@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import self_tooling as st
+from dgtf_engine.sa import self_tooling as st
 
 
 class TestSelfTooling(unittest.TestCase):

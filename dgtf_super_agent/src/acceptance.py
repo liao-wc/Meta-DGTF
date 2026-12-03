@@ -64,7 +64,7 @@ def report(root=None) -> dict:
 
     workflow = {}
     try:
-        from .workflow_job_store import (
+        from dgtf_engine.sa.workflow_job_store import (
             list_recent as _wf_list, reconcile as _wf_reconcile)
         stale = _wf_reconcile(600, root=base)
         workflow = {"stale": stale, "recent": _wf_list(5, root=base)}
@@ -80,7 +80,7 @@ def report(root=None) -> dict:
 
     team = {}
     try:
-        from .team_tasks import ls as _tt_ls, ready as _tt_ready
+        from dgtf_engine.sa.team_tasks import ls as _tt_ls, ready as _tt_ready
         team = {"list": _tt_ls(base, limit=10),
                 "ready": _tt_ready(base)[:10]}
     except Exception:

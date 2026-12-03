@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.583"
+APP_VERSION = "2.16.584"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1837,7 +1837,7 @@ def _autopilot_team_reap():
     """周期清算长期无进展的团队任务，防止 stale 任务污染守护健康。"""
     import time as _t_tr
     try:
-        from dgtf_super_agent.src import team_tasks as _tt_tr
+        from dgtf_engine.sa import team_tasks as _tt_tr
         out = _tt_tr.reap_stale(None, max_age_s=1800.0)
         _AUTOPILOT["last_team_reap"] = _t_tr.time()
         return out
@@ -23480,13 +23480,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._serve_static("chatbot.html")
         if p == "/api/deepseek/status":
             try:
-                from dgtf_super_agent.src import deepseek_official as _ds_st
+                from dgtf_engine.sa import deepseek_official as _ds_st
                 return self._json(_ds_st.status())
             except Exception as _exc_ds:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ds)[:300]}, 500)
         if p == "/api/deepseek/tools":
             try:
-                from dgtf_super_agent.src import deepseek_official as _ds_tl
+                from dgtf_engine.sa import deepseek_official as _ds_tl
                 return self._json({"ok": True, "tools": _ds_tl.tools_schema(),
                                    "server_tools": [
                                        {"type": "deepseek_web_search", "label": "联网搜索"},
@@ -23495,7 +23495,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_dst)[:300]}, 500)
         if p == "/api/deepseek/search":
             try:
-                from dgtf_super_agent.src import deepseek_official as _ds_se
+                from dgtf_engine.sa import deepseek_official as _ds_se
                 _q = str((q.get("q") or q.get("query") or [""])[0])
                 _c = int((q.get("count") or ["10"])[0])
                 return self._json(_ds_se.search(_q, count=_c,
@@ -23504,7 +23504,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_dse)[:300]}, 500)
         if p == "/api/deepseek/fetch":
             try:
-                from dgtf_super_agent.src import deepseek_official as _ds_fe
+                from dgtf_engine.sa import deepseek_official as _ds_fe
                 return self._json(_ds_fe.fetch(str((q.get("url") or [""])[0])))
             except Exception as _exc_dsf:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dsf)[:300]}, 500)
@@ -23627,10 +23627,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_dyp)[:300]}, 500)
         if p == "/api/self/sa_mcp":
             try:
-                from dgtf_super_agent.src import sa_mcp_server as _sams
+                from dgtf_engine.sa import sa_mcp_server as _sams
                 return self._json({"ok": True, "name": "meta-dgtf-sa",
                                    "entry": "scripts/sa_mcp_server.py",
-                                   "module": "dgtf_super_agent.src.sa_mcp_server",
+                                   "module": "dgtf_engine.sa.sa_mcp_server",
                                    "tools": [t.get("name") for t in _sams.TOOLS],
                                    "dsh_profile": "~/.dsh/profiles/desktop/cordis.patch.yml"})
             except Exception as _exc_sams:  # noqa: BLE001
@@ -23692,13 +23692,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_fr)[:300]}, 500)
         if p == "/api/self/tooling":
             try:
-                from dgtf_super_agent.src import self_tooling as _st_tool
+                from dgtf_engine.sa import self_tooling as _st_tool
                 return self._json(_st_tool.status())
             except Exception as _exc_tool:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_tool)[:300]}, 500)
         if p == "/api/self/software":
             try:
-                from dgtf_super_agent.src import software_manager as _sw
+                from dgtf_engine.sa import software_manager as _sw
                 return self._json(_sw.status())
             except Exception as _exc_sw:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sw)[:300]}, 500)
@@ -23706,7 +23706,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import os as _os_hb
                 from dgtf_engine.sa import self_feedback as _sfb_hb
-                from dgtf_super_agent.src import deepseek_sa as _dsa_hb
+                from dgtf_engine.sa import deepseek_sa as _dsa_hb
                 from dgtf_engine.sa import local_vision as _lv_hb
                 from dgtf_engine.sa import learning_agenda as _la_hb
                 try:
@@ -23755,7 +23755,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
         if p == "/api/self/official":
             try:
-                from dgtf_super_agent.src import deepseek_sa as _dsa_st
+                from dgtf_engine.sa import deepseek_sa as _dsa_st
                 return self._json(_dsa_st.status())
             except Exception as _exc_os:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_os)[:300]}, 500)
@@ -23869,7 +23869,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ls)[:300]}, 500)
         if p == "/api/self/host":
             try:
-                from dgtf_super_agent.src import host_profile as _hp
+                from dgtf_engine.sa import host_profile as _hp
                 _p = _hp.load()
                 return self._json({"ok": True, "summary": _p.get("summary")
                                    or _hp.summary(_p),
@@ -25074,7 +25074,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/workflow_jobs":
             try:
-                from dgtf_super_agent.src.workflow_job_store import (
+                from dgtf_engine.sa.workflow_job_store import (
                     list_recent as _wf_jobs_list,
                     reconcile as _wf_jobs_reconcile)
                 _limit = int((q.get("limit") or ["20"])[0] or 20)
@@ -25121,7 +25121,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/team_tasks":
             try:
-                from dgtf_super_agent.src.team_tasks import (
+                from dgtf_engine.sa.team_tasks import (
                     ls as _tt_ls, ready as _tt_ready)
                 _st = str((q.get("status") or [""])[0] or "")
                 _owner = str((q.get("owner") or [""])[0] or "")
@@ -25325,7 +25325,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_skills":
             try:
-                from dgtf_super_agent.src.skill_library import summary as _sk_sum
+                from dgtf_engine.sa.skill_library import summary as _sk_sum
                 _root_sk = Path(__file__).resolve().parent.parent
                 return self._json(_swr_cached(
                     "sa_skills", 60.0, lambda: _sk_sum(_root_sk)))
@@ -25446,7 +25446,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa.proposals import (
                     list_proposals as _lp2, list_actions as _la2)
                 from dgtf_super_agent.src.sa_eml import summary as _sas2
-                from dgtf_super_agent.src.skill_library import (
+                from dgtf_engine.sa.skill_library import (
                     summary as _sk_sum2)
                 from dgtf_super_agent.src.worker_audit import (
                     workers_status as _ws2)
@@ -28947,7 +28947,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard():
                 return
             try:
-                from dgtf_super_agent.src import host_profile as _hp
+                from dgtf_engine.sa import host_profile as _hp
                 from dgtf_super_agent.src import self_kernel as _skh
                 _res = _hp.refresh(record=True)
                 _skh.refresh_state()
@@ -28976,7 +28976,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 _d = self._read_json() or {}
-                from dgtf_super_agent.src import deepseek_official as _ds
+                from dgtf_engine.sa import deepseek_official as _ds
                 _msgs = list(_d.get("messages") or [])
                 _model = str(_d.get("model") or _ds.DEFAULT_MODEL)
                 _thinking = bool(_d.get("thinking", True))
@@ -29021,7 +29021,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 _d = self._read_json() or {}
-                from dgtf_super_agent.src import deepseek_official as _ds_ex
+                from dgtf_engine.sa import deepseek_official as _ds_ex
                 return self._json(_ds_ex.run_tool(str(_d.get("name") or ""),
                                                   _d.get("args") or {}))
             except Exception as _exc_dx:  # noqa: BLE001
@@ -29063,7 +29063,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_off
                     if _re_off.search(r"(官方大脑|DeepSeek\s*官方|用官方能力|官方API|官方视觉)", _text):
-                        from dgtf_super_agent.src import deepseek_sa as _dsa
+                        from dgtf_engine.sa import deepseek_sa as _dsa
                         if _re_off.search(r"(屏幕|视觉|看看)", _text):
                             _orr = _dsa.screen_answer(_text)
                         else:
@@ -29224,7 +29224,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_samcp
                     if _re_samcp.search(r"(自己的MCP|SA MCP|sa_mcp|DGTF MCP)", _text, _re_samcp.I):
-                        from dgtf_super_agent.src import sa_mcp_server as _sams2
+                        from dgtf_engine.sa import sa_mcp_server as _sams2
                         _sa_mcp_msg = {"handled": True,
                                        "answer": "SA MCP 已就绪：%s 个工具（%s）；入口 scripts/sa_mcp_server.py"
                                        % (len(_sams2.TOOLS), ", ".join(t.get("name") for t in _sams2.TOOLS[:7]))}
@@ -29345,14 +29345,14 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_tool
                     if _re_tool.search(r"(缺什么工具|自动补依赖|检查依赖|补齐依赖)", _text):
-                        from dgtf_super_agent.src import self_tooling as _st_dep
+                        from dgtf_engine.sa import self_tooling as _st_dep
                         _dr = _st_dep.ensure_required(True)
                         _tooling_msg = {"handled": True,
                                         "answer": "依赖检查：安装 %s；剩余缺失 %s"
                                         % ([x.get("kind") for x in _dr.get("installed") or []],
                                            _dr.get("after_missing") or [])}
                     elif _re_tool.search(r"(用工具做任务|工具练习|用\s*jq|用\s*tabulate|工具实测)", _text):
-                        from dgtf_super_agent.src import self_tooling as _st_c
+                        from dgtf_engine.sa import self_tooling as _st_c
                         _tr = _st_c.tick(force=True)
                         _ex = _tr.get("exercise") or {}
                         _tooling_msg = {"handled": True,
@@ -29367,12 +29367,12 @@ class Handler(BaseHTTPRequestHandler):
                     import re as _re_sw
                     _low = _text.lower()
                     if _re_sw.search(r"(检查网络|联网检查|网络通不通|能上网吗|测试网络)", _low):
-                        from dgtf_super_agent.src import software_manager as _sm_c
+                        from dgtf_engine.sa import software_manager as _sm_c
                         _swr = _sm_c.network()
                         _software_msg = {"handled": True,
                                          "answer": "网络检查：%s" % ("全部可达" if _swr.get("ok") else "有失败")}
                     elif _re_sw.search(r"(安装|装)(python|依赖|包|工具)", _low):
-                        from dgtf_super_agent.src import software_manager as _sm_c
+                        from dgtf_engine.sa import software_manager as _sm_c
                         _specs = [x for x in _re_sw.findall(r"[A-Za-z][A-Za-z0-9_.\-]{1,60}", _text)
                                   if x.lower() not in {"python", "ai", "sa", "api"}][:8]
                         if _specs:
@@ -29381,7 +29381,7 @@ class Handler(BaseHTTPRequestHandler):
                                              "answer": "安装 Python 依赖 %s：%s"
                                              % (", ".join(_specs), "成功" if _swr.get("ok") else "失败")}
                     elif _re_sw.search(r"(搜索|查找).{0,8}(软件|工具)", _low):
-                        from dgtf_super_agent.src import software_manager as _sm_c
+                        from dgtf_engine.sa import software_manager as _sm_c
                         _q = _re_sw.sub(r"(搜索|查找).{0,8}(软件|工具)", "", _text).strip() or _text
                         _swr = _sm_c.winget_search(_q[:80])
                         _software_msg = {"handled": True,
@@ -29397,7 +29397,7 @@ class Handler(BaseHTTPRequestHandler):
                     _code_msg = {"handled": False}
                 if not _scope_msg.get("handled") and not _code_msg.get("handled"):
                     try:
-                        from dgtf_super_agent.src import host_profile as _hpl
+                        from dgtf_engine.sa import host_profile as _hpl
                         _learned = _hpl.maybe_learn(_text)
                     except Exception:
                         _learned = {"handled": False}
@@ -29462,7 +29462,7 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         # SA 自身大脑：优先用 DeepSeek 官方能力（思考/工具/联网/视觉）
                         try:
-                            from dgtf_super_agent.src import deepseek_sa as _dsa2
+                            from dgtf_engine.sa import deepseek_sa as _dsa2
                             _oa = _dsa2.answer(_text)
                             if _oa.get("ok") and _oa.get("reply"):
                                 _reply = str(_oa.get("reply"))
@@ -29523,7 +29523,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa.mcp_client import MCPClient as _MC
                 _root_mcp = Path(__file__).resolve().parent.parent
                 _c_mcp = _MC("sa", [sys.executable, "-m",
-                                     "dgtf_super_agent.src.sa_mcp_server"],
+                                     "dgtf_engine.sa.sa_mcp_server"],
                              cwd=str(_root_mcp), timeout=90,
                              env={"PYTHONIOENCODING": "utf-8"})
                 try:
@@ -29629,7 +29629,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_tooling as _st_tool2
+                from dgtf_engine.sa import self_tooling as _st_tool2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "run").lower()
                 if _a == "inventory":
@@ -29646,7 +29646,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import software_manager as _sw2
+                from dgtf_engine.sa import software_manager as _sw2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
                 if _a == "status":
@@ -31806,7 +31806,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/team_tasks":
             try:
-                from dgtf_super_agent.src import team_tasks as _tt
+                from dgtf_engine.sa import team_tasks as _tt
                 _payload = self._read_json() or {}
                 _act = str(_payload.get("action") or "list").strip().lower()
                 _tid = str(_payload.get("task_id") or _payload.get("id") or "")
@@ -35307,7 +35307,7 @@ def main() -> int:
                 pass
             # ★ 第三十八轮：技能库/自学习摘要（30ms / 15ms，无缓存时每请求重算）预热。
             try:
-                from dgtf_super_agent.src.skill_library import summary as _sk_pre
+                from dgtf_engine.sa.skill_library import summary as _sk_pre
                 _root_pre2 = Path(__file__).resolve().parent.parent
                 _swr_cached("sa_skills", 60.0, lambda: _sk_pre(_root_pre2))
             except Exception:  # noqa: BLE001

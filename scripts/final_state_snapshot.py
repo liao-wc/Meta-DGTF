@@ -43,7 +43,7 @@ except Exception as exc:  # noqa: BLE001
     out["audit"] = {"ok": False, "error": str(exc)[:200]}
 
 try:
-    from dgtf_super_agent.src.sa_mcp_server import TOOLS
+    from dgtf_engine.sa.sa_mcp_server import TOOLS
     from dgtf_engine.sa.sa_desktop_mcp import _register
     out["mcp"] = {"sa_tools": len(TOOLS),
                   "desktop_tools": len(_register() or [])}

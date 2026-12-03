@@ -344,7 +344,7 @@ def _plan(stage_idx: int = 0) -> dict:
 
 
 def _probe_hardware() -> dict:
-    from dgtf_super_agent.src import host_profile
+    from dgtf_engine.sa import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     plat = f.get("platform") or {}
@@ -360,7 +360,7 @@ def _probe_hardware() -> dict:
 
 
 def _probe_software() -> dict:
-    from dgtf_super_agent.src import host_profile
+    from dgtf_engine.sa import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     apps = f.get("apps") or []
@@ -372,7 +372,7 @@ def _probe_software() -> dict:
 
 
 def _probe_dev() -> dict:
-    from dgtf_super_agent.src import host_profile
+    from dgtf_engine.sa import host_profile
     d = host_profile._dev_tools()  # read-only
     return {"facts": {"python": d.get("python"), "git": d.get("git"),
                       "node": d.get("node"), "npm": d.get("npm")},
@@ -526,7 +526,7 @@ def _probe_code() -> dict:
 
 
 def _probe_apps_catalog() -> dict:
-    from dgtf_super_agent.src import host_profile
+    from dgtf_engine.sa import host_profile
     p = host_profile.collect()
     apps = (p.get("facts") or {}).get("apps") or []
     cat = [{"name": a.get("name"), "version": a.get("version"),
@@ -611,7 +611,7 @@ def _probe_services_detail() -> dict:
 
 
 def _probe_hardware_detail() -> dict:
-    from dgtf_super_agent.src import host_profile
+    from dgtf_engine.sa import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     plat = f.get("platform") or {}
@@ -782,7 +782,7 @@ def _probe_memory() -> dict:
 
 
 def _probe_mcp() -> dict:
-    from dgtf_super_agent.src import sa_mcp_server
+    from dgtf_engine.sa import sa_mcp_server
     from dgtf_engine.sa import browser_mcp
     import json as _json
     from pathlib import Path as _P
@@ -802,7 +802,7 @@ def _probe_mcp() -> dict:
         "browser": bool(browser_mcp.available().get("ok")),
         "workbuddy": wb_has,
         "dsh_entry": dsh_has,
-    }, "evidence": ["dgtf_super_agent/src/sa_mcp_server.py",
+    }, "evidence": ["dgtf_engine/sa/sa_mcp_server.py",
                     str(wb), str(dsh)],
         "summary": "已复查 MCP：SA %d tools / Browser %s / WorkBuddy %s / DSH %s"
                    % (len(tools), bool(browser_mcp.available().get("ok")), wb_has, dsh_has)}
@@ -836,7 +836,8 @@ def _probe_ops() -> dict:
 
 
 def _probe_self() -> dict:
-    from dgtf_engine.sa import self_narrative, self_feedback, watchdog
+    from dgtf_engine.sa import self_narrative, self_feedback
+    from dgtf_super_agent.src import watchdog
     import json as _json
     from pathlib import Path as _P
     n = self_narrative.build(write=False)

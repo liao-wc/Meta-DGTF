@@ -67,7 +67,7 @@ def _note(topic: str, summary: str, evidence=None) -> None:
 
 
 def _host() -> dict:
-    from . import host_profile
+    from dgtf_engine.sa import host_profile
     r = host_profile.refresh(record=True)
     return {"summary": "本机盘点：" + str(r.get("summary") or "")[:700],
             "evidence": [r.get("path")], "learned": "本机基线/变化"}

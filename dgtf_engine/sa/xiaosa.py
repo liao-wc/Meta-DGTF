@@ -224,7 +224,7 @@ def capabilities() -> list:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src.deepseek_official import available as _official_available
+        from dgtf_engine.sa.deepseek_official import available as _official_available
     except Exception:
         def _official_available():
             return False
@@ -493,7 +493,7 @@ def refresh_state() -> dict:
         except Exception:
             data.setdefault("learning", {})
     try:
-        from dgtf_super_agent.src import host_profile as _host
+        from dgtf_engine.sa import host_profile as _host
         _hp = _host.load()
         data["host"] = {"summary": _hp.get("summary")
                         or _host.summary(_hp),
@@ -791,7 +791,7 @@ def answer_query(text: str) -> dict:
                 "answer": _ans_hy,
                 "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
     try:
-        from dgtf_super_agent.src import host_profile as _host_ans
+        from dgtf_engine.sa import host_profile as _host_ans
         _h = _host_ans.answer(t)
         if _h.get("handled"):
             return {"handled": True, "kind": "host",

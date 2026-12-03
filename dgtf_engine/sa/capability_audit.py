@@ -118,7 +118,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["content:gate"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import sa_mcp_server
+        from dgtf_engine.sa import sa_mcp_server
         checks["sa_mcp_tools"] = {"ok": True, "count": len(sa_mcp_server.TOOLS),
                                   "resources": len(sa_mcp_server.RESOURCES),
                                   "prompts": len(sa_mcp_server.PROMPTS)}

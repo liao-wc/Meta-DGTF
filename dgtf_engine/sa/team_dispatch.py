@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import team_tasks as tt  # noqa: E402
+from dgtf_engine.sa import team_tasks as tt  # noqa: E402
 
 MANIFEST = ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json'
 HISTORY = ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_history.jsonl'

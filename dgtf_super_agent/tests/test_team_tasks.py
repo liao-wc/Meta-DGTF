@@ -3,7 +3,7 @@ import tempfile
 import threading
 import unittest
 
-from dgtf_super_agent.src import team_tasks as tt
+from dgtf_engine.sa import team_tasks as tt
 
 
 class TestTeamTasks(unittest.TestCase):

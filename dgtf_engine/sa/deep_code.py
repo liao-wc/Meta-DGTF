@@ -30,7 +30,7 @@ MODULES = {
     "self_kernel": "dgtf_super_agent/src/xiaosa.py",
     "self_iteration": "dgtf_engine/sa/self_iteration.py",
     "learning_agenda": "dgtf_super_agent/src/learning_agenda.py",
-    "host_profile": "dgtf_super_agent/src/host_profile.py",
+    "host_profile": "dgtf_engine/sa/host_profile.py",
     "server": "dgtf_app/server.py",
     "governor": "dgtf_app/super_agent_governor.py",
 }

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src import deepseek_official as ds
-from dgtf_super_agent.src import deepseek_sa as sa
+from dgtf_engine.sa import deepseek_official as ds
+from dgtf_engine.sa import deepseek_sa as sa
 
 
 class TestOfficialClientContract(unittest.TestCase):

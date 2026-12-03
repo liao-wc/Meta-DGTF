@@ -14,7 +14,7 @@ import re
 import time
 from pathlib import Path
 
-from . import deepseek_official as ds
+from dgtf_engine.sa import deepseek_official as ds
 
 ROOT = Path(__file__).resolve().parents[2]
 MEMORY_PATH = ROOT / "dgtf_memory" / "self" / "memory_summary.json"

@@ -706,7 +706,7 @@ def main():
         except Exception:
             _ctx_category = "general"
         try:
-            from dgtf_super_agent.src.skill_library import retrieve as _skill_get
+            from dgtf_engine.sa.skill_library import retrieve as _skill_get
             _skills = _skill_get(ROOT, row.get("goal"), 2)
             if _skills:
                 _sk = _skills[0]
@@ -920,7 +920,7 @@ def main():
                 _sl_record(ROOT, _cur)
                 _sa_observe(ROOT, _cur)
                 try:
-                    from dgtf_super_agent.src.skill_library import record as _skill_record2
+                    from dgtf_engine.sa.skill_library import record as _skill_record2
                     _skill_record2(ROOT, _cur)
                 except Exception:
                     pass

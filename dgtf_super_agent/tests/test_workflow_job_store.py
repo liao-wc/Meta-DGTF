@@ -5,7 +5,7 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.workflow_job_store import (
+from dgtf_engine.sa.workflow_job_store import (
     append, clear, clear_live, heartbeat, is_live, job_store_path,
     list_recent, reconcile)
 

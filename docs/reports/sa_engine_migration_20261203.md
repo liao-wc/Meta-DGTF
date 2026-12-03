@@ -527,8 +527,28 @@ SA 侧仍是实现：约 60 个顶层模块（deepseek_official / sa_mcp_server 
   host_profile / self_tooling / 各种 douyin_* 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6q
+## M6q 已落地（本轮）
 
-- 继续批量迁中大模块（deepseek_official / sa_mcp_server / host_profile / self_tooling 等）。
+- 批量迁 10 个模块：deepseek_official / sa_mcp_server / host_profile / self_tooling /
+  deepseek_sa / team_tasks / software_manager / skill_library / autonomous_runner /
+  workflow_job_store。
+- 全仓引用切换 26 个文件；旧文件删除。
+- 再次修混合导入 1 处（learning_agenda → watchdog 回 SA 导入）。
+- 单测：69 passed；重启后 health=[]，pending=0，余额 ¥4.59。
+- 本轮为省余额未跑 40/40 全量对话（上轮 40/40），下轮补。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous
+  + 约 96 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 50 个顶层模块（sa_mcp_server 周边、douyin_*、
+  next_actions/self_cycle 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6r
+
+- 继续批量迁剩余模块（douyin_* / next_actions / self_cycle / mission 周边等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.584。
+- 补齐 40/40 全量回归，发布 2.16.585。

@@ -19,7 +19,7 @@ def _call():
     payload = (chr(10).join(json.dumps(m, ensure_ascii=False) for m in msgs)
                + chr(10)).encode('utf-8')
     proc = subprocess.Popen(
-        [sys.executable, '-m', 'dgtf_super_agent.src.sa_mcp_server'],
+        [sys.executable, '-m', 'dgtf_engine.sa.sa_mcp_server'],
         cwd=str(ROOT), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE)
     out, err = proc.communicate(payload, timeout=30)

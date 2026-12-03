@@ -34,7 +34,7 @@ FLOWS = {
         "files": ["dgtf_super_agent/src/self_kernel.py",
                   "dgtf_super_agent/src/self_messages.py",
                   "dgtf_super_agent/src/self_voice.py",
-                  "dgtf_super_agent/src/host_profile.py"],
+                  "dgtf_engine/sa/host_profile.py"],
         "question": "状态/记忆/消息/本机档案如何形成可回答的自我？"},
     "iteration_flow": {
         "title": "受控自我迭代闭环",

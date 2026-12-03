@@ -76,7 +76,7 @@ def repair(error: str, command: str = "", auto_install: bool = True) -> dict:
         pkg = d.get("package") or mod
         if not auto_install:
             return {**result, "error": "auto_install_disabled"}
-        from . import software_manager
+        from dgtf_engine.sa import software_manager
         r = software_manager.pip_install([pkg], timeout=300)
         result["installed"].append({"kind": "pip", "package": pkg,
                                     "ok": r.get("ok"), "target": r.get("target")})
@@ -96,7 +96,7 @@ def repair(error: str, command: str = "", auto_install: bool = True) -> dict:
                     "hint": "可以用 winget search 找软件包后人工确认"}
         if not auto_install:
             return {**result, "error": "auto_install_disabled"}
-        from . import software_manager
+        from dgtf_engine.sa import software_manager
         r = software_manager.winget_install(wid, scope="user")
         result["installed"].append({"kind": "winget", "id": wid,
                                     "ok": r.get("ok")})
@@ -113,7 +113,7 @@ def repair(error: str, command: str = "", auto_install: bool = True) -> dict:
         result["executable"] = exe or ""
         result["ok"] = bool(r.get("ok") and result["verified"])
     elif kind == "network":
-        from . import software_manager
+        from dgtf_engine.sa import software_manager
         r = software_manager.network()
         result["network"] = r
         result["ok"] = bool(r.get("ok"))

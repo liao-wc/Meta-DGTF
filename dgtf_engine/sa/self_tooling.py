@@ -82,7 +82,7 @@ def dependency_status() -> dict:
         if not ok:
             missing.append(pkg)
     try:
-        from . import software_manager as _sm
+        from dgtf_engine.sa import software_manager as _sm
         env = _sm.env()
     except Exception:
         env = {}
@@ -106,7 +106,7 @@ def ensure_required(auto_install: bool = True) -> dict:
     py = [x for x in missing if x in REQUIRED_PY.values()]
     if py:
         try:
-            from . import software_manager as _sm
+            from dgtf_engine.sa import software_manager as _sm
             res = _sm.pip_install(py, timeout=300)
             installed.append({"kind": "pip", "specs": py, "ok": res.get("ok"),
                               "checks": res.get("checks")})
@@ -115,7 +115,7 @@ def ensure_required(auto_install: bool = True) -> dict:
                               "error": str(exc)[:200]})
     if "jq" in missing:
         try:
-            from . import software_manager as _sm
+            from dgtf_engine.sa import software_manager as _sm
             res = _sm.winget_install("jqlang.jq", scope="user")
             installed.append({"kind": "winget", "id": "jqlang.jq", "ok": res.get("ok"),
                               "output": (res.get("output") or "")[-500:]})
@@ -170,7 +170,7 @@ def exercise() -> dict:
     # 2) tabulate: render SA capability table locally
     try:
         from tabulate import tabulate
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         caps = self_kernel.capabilities()
         rows = [(c.get("id"), "yes" if c.get("available") else "no")
                 for c in caps[:8]]
@@ -228,7 +228,7 @@ def exercise() -> dict:
     # record the successful tool trajectory as a skill and as long-term facts
     learning = {}
     try:
-        from . import skill_lifecycle as _skl
+        from dgtf_super_agent.src import skill_lifecycle as _skl
         from dgtf_engine.sa import learning_agenda as _la
         _skill = _skl.propose(
             "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
@@ -273,7 +273,7 @@ def tick(force: bool = False) -> dict:
     repair_attempts = []
     if not ex.get("ok"):
         try:
-            from .failure_repair import repair as _repair
+            from dgtf_super_agent.src.failure_repair import repair as _repair
             for c in ex.get("checks") or []:
                 if c.get("ok"):
                     continue
@@ -292,7 +292,7 @@ def tick(force: bool = False) -> dict:
               "updated": time.strftime("%Y-%m-%dT%H:%M:%S")})
     _save(d)
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "tooling_practice",
                                     "ok": ex.get("ok"),
                                     "checks": [(c.get("name"), c.get("ok"))

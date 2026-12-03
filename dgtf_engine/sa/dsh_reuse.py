@@ -510,7 +510,7 @@ def inventory(root=None) -> dict:
     dsh = snap.get("dsh") or {}
     profile = snap.get("profile") or {}
     try:
-        from dgtf_super_agent.src.skill_library import summary as _skill_sum
+        from dgtf_engine.sa.skill_library import summary as _skill_sum
         sa_skills = _skill_sum(root or ROOT)
     except Exception:
         sa_skills = {"n": 0, "skills": []}

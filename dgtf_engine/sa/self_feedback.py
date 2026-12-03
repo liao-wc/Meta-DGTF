@@ -91,7 +91,7 @@ def _remediate(question: str) -> dict:
     domain = _domain_for(question)
     try:
         if domain == "hardware":
-            from dgtf_super_agent.src import host_profile
+            from dgtf_engine.sa import host_profile
             r = host_profile.refresh(record=True)
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}
@@ -170,7 +170,7 @@ def practice() -> dict:
                                   "ok": bool((_typing or {}).get("ok")),
                                   "readback": str((_typing or {}).get("readback") or "")[:80]})
         try:
-            from dgtf_super_agent.src import self_tooling
+            from dgtf_engine.sa import self_tooling
             _tool = self_tooling.tick(force=True)
             out["tooling"] = _tool.get("exercise") or _tool
             out["checks"].append({"name": "local_tool_task",
