@@ -77,3 +77,28 @@ health=[]，pending=0，余额≥1
 
 - SA config 里仍有 thinking=off（成本门禁），引擎 thinking=enabled 只在状态接口展示；M1b 再决定是否继承。
 - SA config 路径是 dgtf_memory/agent_console/config.json，里面历史字段较多；M4 收敛时一并清理。
+## M2 已落地（本轮）
+
+- 新增 dgtf_engine/sa/tasks.py：submit / wait / get / list_tasks / verify / status / sa_link。
+- EngineBackend 改为走该桥：deep 任务统一 engine_runner.start_task，产物走 outputs_index。
+- backend_dispatch：need=research 或显式“用引擎/引擎跑”任务，引擎排到链首。
+- GET /api/engine/sa 增加 tasks 段（任务数、运行中、最后任务、产物总数、产物目录）。
+
+## M2 验证（mock 零成本）
+
+~~~text
+task_id       20261203_180012_b9eda1
+status        done
+output_name   20261203_180018_SA 引擎桥接验证：mock 任务.md
+sa_link       session_id=sa-m2-verify
+outputs_index 命中同一条产物记录
+~~~
+
+- 验证后已清理 mock 产物与 runs 痕迹，未污染 outputs。
+- 单测：test_engine_sa_mount.py 7 passed（新增任务桥 submit/wait/list）。
+
+## 下一步 M3
+
+- 把 chat_context / chat_actions / sa_core 迁入 dgtf_engine/sa/，旧路径保留 shim。
+- 先迁纯逻辑（chat_context），再迁动作层（chat_actions），最后迁编排入口（sa_core）。
+- 每迁一个都跑 40/40，确认旧 import 仍工作。

@@ -478,6 +478,14 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             chain = [x for x in (_local_front + chain) if not (
                 x in _seen or _seen.add(x))]
             reasons.append("本地动手任务：本地执行器优先，DSH 兜底")
+    # ★ M2：研究型/显式引擎任务优先 Meta-DGTF 引擎（任务与产物统一走引擎）。
+    _need_name = str((ctx or {}).get("need") or "")
+    _engine_ask = any(k in str(task or "") for k in
+                      ("用引擎", "引擎跑", "跑引擎", "引擎研究"))
+    if "engine" in chain and (_need_name == "research" or _engine_ask):
+        if chain[0] != "engine":
+            chain = ["engine"] + [x for x in chain if x != "engine"]
+            reasons.append("M2：研究/引擎任务 → Meta-DGTF 引擎优先")
     _ownership = _ownership_map(registry)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))

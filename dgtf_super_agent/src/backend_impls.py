@@ -378,50 +378,54 @@ class EngineBackend(BackendPort):
         c = dict(ctx or {})
         import time as _t
         try:
-            from dgtf_app import engine_runner as er
+            from dgtf_engine.sa import tasks as _sa_tasks
         except Exception as exc:  # noqa: BLE001
-            return BackendResult(False, note="引擎导入失败：%s" % str(exc)[:120])
+            return BackendResult(False, note="引擎任务桥导入失败：%s"
+                                 % str(exc)[:120])
         try:
-            tid = er.start_task(
-                str(task or ""),
-                {"session_id": str(c.get("session_id") or "")})
+            _sub = _sa_tasks.submit(str(task or ""),
+                                    {"session_id": str(c.get("session_id")
+                                                     or "")})
         except Exception as exc:  # noqa: BLE001
-            return BackendResult(False, note="引擎启动失败：%s" % str(exc)[:120])
+            return BackendResult(False, note="引擎启动失败：%s"
+                                 % str(exc)[:120])
+        tid = str(_sub.get("task_id") or "")
         if emit:
             emit({"type": "tool_call", "phase": "engine", "tool": "engine_start",
                   "args": {"task_id": tid}})
-        # 轮询等待（引擎本身是队列式，必须等）
         import os as _os
         wait_s = float(c.get("task_timeout_s") or 0) or float(
             _os.getenv("DGTF_ENGINE_WAIT_S", "300") or 300)
         t0 = _t.time()
         last = ""
+        row = {}
         while _t.time() - t0 < wait_s:
-            row = er.get_task(tid) or {}
+            row = _sa_tasks.get(tid) or {}
             st = str(row.get("status") or "")
             if st and st != last:
                 last = st
                 if emit:
                     emit({"type": "progress", "phase": "engine", "status": st})
             if st in ("done", "error", "cancelled", "paused"):
-                ans = ""
-                try:
-                    ans = str((row.get("answer") or row.get("summary")
-                               or row.get("question") or ""))[:4000]
-                except Exception:  # noqa: BLE001
-                    ans = ""
-                if st == "done":
-                    return BackendResult(True, answer=ans or "引擎已完成",
-                                         note="engine:%s" % tid,
-                                         meta={"engine_task_id": str(tid),
-                                               "engine_output": str(
-                                                   row.get("output_name") or ""),
-                                               "engine_status": st})
-                return BackendResult(False, note="引擎%s:%s" % (st, tid),
-                                     meta={"engine_task_id": str(tid),
-                                           "engine_status": st})
+                break
             _t.sleep(2.0)
-        return BackendResult(False, note="引擎超时未完成:%s" % tid)
+        st = str(row.get("status") or "timeout")
+        if st == "done":
+            ans = str((row.get("answer") or row.get("summary")
+                       or row.get("question") or ""))[:4000]
+            return BackendResult(True, answer=ans or "引擎已完成",
+                                 note="engine:%s" % tid,
+                                 meta={"engine_task_id": tid,
+                                       "engine_output": str(row.get("output_name")
+                                                            or ""),
+                                       "engine_status": st,
+                                       "engine_session_id": str(
+                                           row.get("session_id") or "")})
+        if st == "timeout":
+            return BackendResult(False, note="引擎超时未完成:%s" % tid)
+        return BackendResult(False, note="引擎%s:%s" % (st, tid),
+                             meta={"engine_task_id": tid,
+                                   "engine_status": st})
 
 
 class MissionBackend(BackendPort):

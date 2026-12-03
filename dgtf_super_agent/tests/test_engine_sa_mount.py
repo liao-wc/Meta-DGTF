@@ -59,3 +59,25 @@ class TestEngineConfigBridge(unittest.TestCase):
         self.assertTrue(cfg['allow_web'])
         self.assertTrue(cfg['engine_params_applied'])
 
+
+class TestEngineTasksBridge(unittest.TestCase):
+    def test_submit_wait_list_with_fake_runner(self):
+        import sys
+        import types
+        from pathlib import Path as _P
+        from unittest import mock
+        fake = types.SimpleNamespace(
+            find_engine=lambda: _P(__file__),
+            start_task=lambda q, o: 't1',
+            get_task=lambda tid: {'id': 't1', 'status': 'done',
+                                  'output_name': '', 'session_id': 's'},
+            list_tasks=lambda: [{'id': 't1', 'status': 'done'}])
+        with mock.patch.dict(sys.modules,
+                             {'dgtf_app.engine_runner': fake}):
+            from dgtf_engine.sa import tasks as T
+            r = T.submit('x', session_id='s')
+            self.assertEqual(r['task_id'], 't1')
+            self.assertTrue(T.available())
+            self.assertEqual(T.wait('t1', timeout=2)['status'], 'done')
+            self.assertEqual(T.list_tasks(1)[0]['id'], 't1')
+

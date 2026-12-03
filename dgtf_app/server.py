@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.557"
+APP_VERSION = "2.16.558"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25901,6 +25901,11 @@ class Handler(BaseHTTPRequestHandler):
                                       "allow_web": _cfg.get("allow_web"),
                                       "thinking": _cfg.get("thinking")}
                 _st["applied_defaults"] = _ecd()
+                try:
+                    from dgtf_engine.sa import tasks as _sa_tasks
+                    _st["tasks"] = _sa_tasks.status()
+                except Exception as _exc_t:
+                    _st["tasks"] = {"ok": False, "error": str(_exc_t)[:200]}
                 return self._json(_st)
             except Exception as _exc_sa:
                 return self._json({"ok": False,
