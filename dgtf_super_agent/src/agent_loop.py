@@ -1178,7 +1178,7 @@ def _numeric_evidence(answer, subtasks):
 def _coord_map(text):
     import re as _re
     out = {}
-    pat = (r"([A-Za-z][A-Za-z0-9 _-]{0,60}|[\u4e00-\u9fa5]{2,30})"
+    pat = (r"([A-Za-z][A-Za-z0-9 _\-!]{0,60}|[\u4e00-\u9fa5]{2,30})"
            r"\s*(?:的)?\s*(?:中心|坐标|位置)?\s*"
            r"(?:是|为|:|：|is|at|=)?\s*"
            r"\(([-0-9.]+)\s*[,，]\s*([-0-9.]+)\)")
@@ -1195,6 +1195,9 @@ def _coord_map(text):
                                         "图片", "截图"):
             _parts = _parts[1:]
         key = " ".join(_parts) if _parts else key
+        key = key.replace("_", " ").replace("-", " ")
+        key = _re.sub(r"[^a-z0-9\u4e00-\u9fa5 ]", " ", key)
+        key = " ".join(key.split())
         if key:
             out[key] = (x, y)
     return out
