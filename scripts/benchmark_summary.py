@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    trl = latest("text_relocate_*.json")
+    if trl:
+        d36 = json.loads(trl.read_text(encoding="utf-8"))
+        rows.append({"name": "text_relocate", "file": trl.name,
+                     "n": d36.get("n"), "k": d36.get("pass"),
+                     "pct": round(100 * (d36.get("pass") or 0) /
+                                  max(1, d36.get("n") or 1), 1),
+                     "ci95": wilson(int(d36.get("pass") or 0),
+                                    int(d36.get("n") or 1))})
     pcl = latest("probe_click_loop_*.json")
     if pcl:
         d35 = json.loads(pcl.read_text(encoding="utf-8"))

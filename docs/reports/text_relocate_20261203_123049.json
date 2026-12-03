@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.text_relocate.v1",
+ "ts": "2026-12-03T12:30:49",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "text_relocate",
+   "ok": true,
+   "elapsed_s": 10.5,
+   "probes": [
+    {
+     "selector": "text:Remove",
+     "tag": "button",
+     "text": "Remove",
+     "rect": {
+      "x": 8,
+      "y": 92.875,
+      "width": 66,
+      "height": 21
+     },
+     "displayed": true,
+     "enabled": true
+    },
+    {
+     "selector": "#btn-remove",
+     "tag": "button",
+     "text": "Added",
+     "rect": {
+      "x": 8,
+      "y": 92.875,
+      "width": 55,
+      "height": 21
+     },
+     "displayed": true,
+     "enabled": true
+    }
+   ],
+   "probe_errors": [],
+   "error": null
+  }
+ ]
+}

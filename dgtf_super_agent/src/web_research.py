@@ -595,6 +595,25 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         except Exception as exc:
                             find_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
+                    if found is None and st.get("text_contains"):
+                        _tc = str(st.get("text_contains") or "").replace('"', "'")
+                        for _tag in ("button", "a", "*"):
+                            try:
+                                _cands = drv.find_elements(
+                                    By.XPATH,
+                                    '//%s[contains(normalize-space(.), "%s")]'
+                                    % (_tag, _tc))
+                            except Exception:
+                                _cands = []
+                            for _c in _cands:
+                                try:
+                                    if _c.is_displayed():
+                                        found = _c
+                                        break
+                                except Exception:
+                                    continue
+                            if found is not None:
+                                break
                     if found is None:
                         return {"ok": False, "error": "click_not_found",
                                 "selectors": sels, "detail": find_err,
@@ -647,6 +666,28 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         except Exception as exc:
                             last_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
+                    if found is None and st.get("text_contains"):
+                        _tc = str(st.get("text_contains") or "")
+                        _tc = _tc.replace('"', "'")
+                        for _tag in ("button", "a", "*"):
+                            try:
+                                _cands = drv.find_elements(
+                                    By.XPATH,
+                                    '//%s[contains(normalize-space(.), "%s")]'
+                                    % (_tag, _tc))
+                            except Exception:
+                                _cands = []
+                            _hit = None
+                            for _c in _cands:
+                                try:
+                                    if _c.is_displayed():
+                                        _hit = _c
+                                        break
+                                except Exception:
+                                    continue
+                            if _hit is not None:
+                                found = ("text:" + _tc, _hit)
+                                break
                     if found is None:
                         if st.get("optional"):
                             probe_errors.append({"selectors": sels,

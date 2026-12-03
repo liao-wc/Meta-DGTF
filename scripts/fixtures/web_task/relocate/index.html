@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Relocate</title></head>
+<body>
+<h1>Dynamic button</h1>
+<button id="btn">Add to cart</button>
+<div id="status">pending</div>
+<script>
+var btn = document.getElementById('btn');
+btn.addEventListener('click', function(){
+  if (btn.id === 'btn') {
+    btn.id = 'btn-remove';
+    btn.textContent = 'Remove';
+    document.getElementById('status').textContent = 'added';
+  } else {
+    btn.textContent = 'Added';
+    document.getElementById('status').textContent = 'removed';
+  }
+});
+</script>
+</body></html>
