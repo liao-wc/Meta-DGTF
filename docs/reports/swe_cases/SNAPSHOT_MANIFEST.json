@@ -1,0 +1,136 @@
+{
+ "schema": "dgtf.swe_cases.snapshot.v1",
+ "ts": "2026-12-03T15:21:38",
+ "cases": 20,
+ "copied": 28,
+ "rows": [
+  {
+   "case": "swe_flask4045_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_flask4045_case\\test_swe_flask4045_real.py"
+   ]
+  },
+  {
+   "case": "swe_flask5063_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_flask5063_case\\test_swe_flask5063_real.py"
+   ]
+  },
+  {
+   "case": "swe_flask_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_flask_case\\test_swe_flask4992_real.py"
+   ]
+  },
+  {
+   "case": "swe_pylint5859_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pylint5859_case\\test_swe_pylint5859_real.py"
+   ]
+  },
+  {
+   "case": "swe_pylint6506_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pylint6506_case\\test_swe_pylint6506_real.py"
+   ]
+  },
+  {
+   "case": "swe_pylint7080_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pylint7080_case\\test_swe_pylint7080_real.py"
+   ]
+  },
+  {
+   "case": "swe_pylint7228_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pylint7228_case\\test_swe_pylint7228_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest11143_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest11143_case\\test_swe_pytest11143_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest11148_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest11148_case\\test_swe_pytest11148_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest7168_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest7168_case\\probe_saferepr.py",
+    "docs\\reports\\swe_cases\\swe_pytest7168_case\\test_swe_pytest7168_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest7373_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest7373_case\\test_dyn1.py",
+    "docs\\reports\\swe_cases\\swe_pytest7373_case\\test_dyn2.py",
+    "docs\\reports\\swe_cases\\swe_pytest7373_case\\test_skip1.py",
+    "docs\\reports\\swe_cases\\swe_pytest7373_case\\test_skip2.py",
+    "docs\\reports\\swe_cases\\swe_pytest7373_case\\test_swe_pytest7373_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest8365_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest8365_case\\test_swe_pytest8365_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest8906_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest8906_case\\test_swe_pytest8906_real.py"
+   ]
+  },
+  {
+   "case": "swe_pytest9359_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_pytest9359_case\\test_swe_pytest9359_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests1963_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests1963_case\\probe_1963.py",
+    "docs\\reports\\swe_cases\\swe_requests1963_case\\test_swe_requests1963_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests2148_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests2148_case\\test_swe_requests2148_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests2317_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests2317_case\\probe_2317.py",
+    "docs\\reports\\swe_cases\\swe_requests2317_case\\test_swe_requests2317_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests2674_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests2674_case\\test_swe_requests2674_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests3362_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests3362_case\\probe_3362.py",
+    "docs\\reports\\swe_cases\\swe_requests3362_case\\test_swe_requests3362_real.py"
+   ]
+  },
+  {
+   "case": "swe_requests863_case",
+   "files": [
+    "docs\\reports\\swe_cases\\swe_requests863_case\\test_swe_requests863_real.py"
+   ]
+  }
+ ]
+}
