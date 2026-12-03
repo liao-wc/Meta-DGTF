@@ -454,8 +454,26 @@ SA 侧仍是实现：dsh_reuse / deep_code / workflow_engine / project_memory /
   learning_agenda 等剩余顶层模块；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6m
+## M6m 已落地（本轮）
 
-- 批量迁剩余中等模块（dsh_reuse / deep_code / workflow_engine / project_memory / learning_agenda）。
+- 批量迁 10 个小模块：headless / retry / time_context / tool_audit /
+  workflow_engine / jobs / job_registry / session_projection / history / retention。
+- 迁移器修正 `from . import X as Y` 的包级语义（按被导入名分流引擎/SA 包）。
+- 全仓引用切换 17 个文件；旧文件删除。
+- 单测：69 passed（workflow/job/retention/session/time/tool_audit/engine/chat/backend）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch(52) / native(12) / autonomy(23) / chat_orchestrator / autonomous
+  + 约 60 个 SA 小模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 90 个顶层模块（dsh_reuse / deep_code / learning_agenda /
+  project_memory / xiaosa 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6n
+
+- 继续批量迁中等模块（memory_search / project_memory / self_feedback / evolution 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.580。
+- 40/40 回归后发布 2.16.581。

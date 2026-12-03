@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src.session_projection import (
+from dgtf_engine.sa.session_projection import (
     build_payload, compact_history, project_history)
 
 

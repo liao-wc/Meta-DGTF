@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src import history as H  # noqa: E402
+from dgtf_engine.sa import history as H  # noqa: E402
 
 
 def test_history_roundtrip():

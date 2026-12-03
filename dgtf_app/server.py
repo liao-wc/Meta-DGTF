@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.579"
+APP_VERSION = "2.16.580"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6850,7 +6850,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     pass
             if _lt and _lt.get("ok"):
                 try:
-                    from dgtf_super_agent.src import tool_audit as _ta_ok
+                    from dgtf_engine.sa import tool_audit as _ta_ok
                     _ta_ok.append(local_sid, text, _lt)
                 except Exception:
                     pass
@@ -6895,7 +6895,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 return
             if _lt is not None and not _lt.get("ok"):
                 try:
-                    from dgtf_super_agent.src import tool_audit as _ta_err
+                    from dgtf_engine.sa import tool_audit as _ta_err
                     _ta_err.append(local_sid, text, _lt)
                 except Exception:
                     pass
@@ -9479,7 +9479,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     _sid = str(payload.get("session_id") or payload.get("local_session_id")
                or payload.get("sessionId") or "current")
     try:
-        from dgtf_super_agent.src import history as _sa_hist
+        from dgtf_engine.sa import history as _sa_hist
         if bool(payload.get("reset_history")):
             _sa_hist.clear(_sid)
         else:
@@ -25040,7 +25040,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/session_projection":
             try:
                 from agent_console import load_session as _load_sess
-                from dgtf_super_agent.src.session_projection import (
+                from dgtf_engine.sa.session_projection import (
                     project_history as _sess_proj)
                 _sid = str((q.get("session_id") or [""])[0] or "")
                 _hist = _load_sess(_sid) if _sid else []
@@ -25104,7 +25104,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)[:300]}, 500)
         if p == "/api/super_agent/retention":
             try:
-                from dgtf_super_agent.src.retention import state as _ret_state
+                from dgtf_engine.sa.retention import state as _ret_state
                 return self._json(_ret_state())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -25175,7 +25175,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/jobs":
             try:
-                from dgtf_super_agent.src.job_registry import (
+                from dgtf_engine.sa.job_registry import (
                     list_jobs as _jobs_list, get as _jobs_get)
                 _jid = str((q.get("job_id") or [""])[0] or "")
                 if _jid:
@@ -26713,7 +26713,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_cfg)}, 500)
         if p == "/api/agent/tool_audit":
             try:
-                from dgtf_super_agent.src import tool_audit as _ta_api
+                from dgtf_engine.sa import tool_audit as _ta_api
                 from urllib.parse import parse_qs as _pq
                 _lim = 50
                 try:
@@ -30913,7 +30913,7 @@ class Handler(BaseHTTPRequestHandler):
                                  or _payload_ur.get("sessionId")
                                  or "current")
                     try:
-                        from dgtf_super_agent.src import history as _sa_hist
+                        from dgtf_engine.sa import history as _sa_hist
                     except Exception:
                         _sa_hist = None
                     if _sa_hist is not None:
@@ -31765,7 +31765,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/jobs":
             try:
-                from dgtf_super_agent.src import job_registry as _jr
+                from dgtf_engine.sa import job_registry as _jr
                 _payload = self._read_json() or {}
                 _act = str(_payload.get("action") or "create").strip().lower()
                 _jid = str(_payload.get("job_id") or _payload.get("id") or "")
@@ -31790,7 +31790,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/session/compact":
             try:
                 from agent_console import load_session as _load_hist
-                from dgtf_super_agent.src.session_projection import (
+                from dgtf_engine.sa.session_projection import (
                     build_payload as _build_hist)
                 _payload = self._read_json() or {}
                 _sid = str(_payload.get("session_id") or "")
@@ -31844,7 +31844,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/retention":
             try:
-                from dgtf_super_agent.src.retention import sweep as _ret_sweep
+                from dgtf_engine.sa.retention import sweep as _ret_sweep
                 _payload = self._read_json() or {}
                 return self._json(_ret_sweep(
                     spill_max_files=int(_payload.get("spill_max_files") or 200),
@@ -34841,7 +34841,7 @@ def main() -> int:
     _APP_HTTPS = bool(args.https)
     _APP_PORT = int(args.port)
     try:
-        from dgtf_super_agent.src.retention import sweep as _ret_sweep
+        from dgtf_engine.sa.retention import sweep as _ret_sweep
         _ret = _ret_sweep()
         if _ret.get("removed") or _ret.get("approvals_removed"):
             print("[retention] 清理 spill=%s 审批=%s"

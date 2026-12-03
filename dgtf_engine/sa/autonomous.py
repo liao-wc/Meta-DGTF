@@ -26,14 +26,14 @@ from pathlib import Path
 from dgtf_super_agent.src.context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
                              context_pressure, prune_messages)
 from dgtf_engine.sa import profiles as _profiles
-from dgtf_super_agent.src import workflow_engine as _wf
+from dgtf_engine.sa import workflow_engine as _wf
 from dgtf_super_agent.src import workflow_job_store as _wf_store
-from dgtf_super_agent.src import time_context as _time_ctx
+from dgtf_engine.sa import time_context as _time_ctx
 from dgtf_super_agent.src import spill as _spill
 from dgtf_super_agent.src import agent_instructions as _agent_instr
 from dgtf_super_agent.src import subagent_store as _sub_store
 from dgtf_super_agent.src import team_tasks as _team_tasks
-from dgtf_super_agent.src import job_registry as _job_registry
+from dgtf_engine.sa import job_registry as _job_registry
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
     "0": "观察与展开",

@@ -629,7 +629,7 @@ def main() -> int:
     print(("PASS " if _p_ok else "FAIL ") + "project_overview %.2fs %s/%s" % (
         _rp.get("elapsed", 0), _rp.get("executor"), _rp.get("backend")), flush=True)
 
-    _rco = ask_retry(sid, '列出 dgtf_super_agent/src/tool_audit.py 的函数和类结构。')
+    _rco = ask_retry(sid, '列出 dgtf_engine/sa/tool_audit.py 的函数和类结构。')
     _co_ok = bool(_rco.get("ok") and "def " in str(_rco.get("final") or ""))
     rows.append({"case": "code_outline", "pass": _co_ok,
                  "expect": "ast outline", **(_rco or {})})

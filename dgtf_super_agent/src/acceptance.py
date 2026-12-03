@@ -48,7 +48,7 @@ def report(root=None) -> dict:
 
     retention = {}
     try:
-        from .retention import state as _ret_state
+        from dgtf_engine.sa.retention import state as _ret_state
         retention = _ret_state(base)
         checks.append({"name": "retention",
                        "ok": retention.get("spill", {}).get("files", 0) <= 200})
@@ -88,7 +88,7 @@ def report(root=None) -> dict:
 
     jobs = {}
     try:
-        from .job_registry import list_jobs as _jobs_list
+        from dgtf_engine.sa.job_registry import list_jobs as _jobs_list
         jobs = _jobs_list(limit=30)
     except Exception:
         pass

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from dgtf_super_agent.src.context_budget import estimate_tokens
-from dgtf_super_agent.src.session_projection import project_history
+from dgtf_engine.sa.session_projection import project_history
 
 
 def meter_history(history) -> dict:

@@ -2,7 +2,7 @@
 import tempfile
 import unittest
 
-from dgtf_super_agent.src import job_registry as jr
+from dgtf_engine.sa import job_registry as jr
 
 
 class TestJobRegistry(unittest.TestCase):

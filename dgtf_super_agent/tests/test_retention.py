@@ -5,7 +5,7 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.retention import (
+from dgtf_engine.sa.retention import (
     APPROVAL_REL, LIVE_REL, SPILL_REL, state, sweep)
 
 

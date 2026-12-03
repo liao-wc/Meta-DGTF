@@ -942,7 +942,7 @@ def list_agent_skills() -> list:
 
 def build_history_payload(history: list) -> dict:
     try:
-        from dgtf_super_agent.src.session_projection import build_payload
+        from dgtf_engine.sa.session_projection import build_payload
         return build_payload(history, keep_recent=8)
     except Exception:
         pass

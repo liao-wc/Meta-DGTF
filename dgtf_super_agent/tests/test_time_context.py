@@ -2,7 +2,7 @@
 import datetime as dt
 import unittest
 
-from dgtf_super_agent.src.time_context import context, line, prompt_block
+from dgtf_engine.sa.time_context import context, line, prompt_block
 
 
 class TestTimeContext(unittest.TestCase):

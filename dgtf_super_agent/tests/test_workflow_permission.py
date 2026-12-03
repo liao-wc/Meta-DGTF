@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src.workflow_engine import WorkflowError, run_pipeline
+from dgtf_engine.sa.workflow_engine import WorkflowError, run_pipeline
 
 
 class TestWorkflowPermission(unittest.TestCase):
