@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T12:01:10",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-11148",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "2f7415cfbc4b6ca62f9013f1abd27136f46b9653",
+ "problem": "doctest-modules + importlib mode double-imports module; import_path should return sys.modules[module_name]",
+ "fail_to_pass": [
+  "testing/acceptance_test.py::test_doctest_and_normal_imports_with_importlib"
+ ],
+ "offline_test": "subprocess pytest on pmxbot project with --doctest-modules --import-mode importlib; expect 1 passed",
+ "setup_note": "generated _pytest/_version.py; PYTHONPATH repo/src; disable plugin autoload",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 5,
+ "elapsed_s": 56.6,
+ "rolled_back": false,
+ "agent_fix": "_pytest/pathlib.py import_path: return sys.modules[module_name] in importlib mode",
+ "direct_after_test": true
+}

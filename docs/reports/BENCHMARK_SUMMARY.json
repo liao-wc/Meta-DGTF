@@ -92,11 +92,11 @@
   {
    "name": "swebench_real_lite",
    "file": "swebench_real_summary_20261203.json",
-   "n": 10,
-   "k": 10,
+   "n": 11,
+   "k": 11,
    "pct": 100.0,
    "ci95": [
-    72.2,
+    74.1,
     100.0
    ]
   },
