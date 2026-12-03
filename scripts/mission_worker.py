@@ -243,7 +243,7 @@ def main():
         _load_v2main_env()
     except Exception:
         pass
-    from dgtf_super_agent.src.mission import (claim_next, add_step, update,
+    from dgtf_engine.sa.mission import (claim_next, add_step, update,
                                               finish, list_missions)
 
     _slot = max(0, int(getattr(a, "slot", 0) or 0))
@@ -793,7 +793,7 @@ def main():
                        current_step=_idx + 1, error="",
                        heartbeat=time.time(), owner_pid=os.getpid())
                 try:
-                    from dgtf_super_agent.src.mission import higher_priority_queued
+                    from dgtf_engine.sa.mission import higher_priority_queued
                     _hp = higher_priority_queued(
                         ROOT, int(row.get("priority") or 0))
                 except Exception:
@@ -912,7 +912,7 @@ def main():
             else:
                 finish(ROOT, mid, "failed", error=err)
         try:
-            from dgtf_super_agent.src.mission import get as _m_get
+            from dgtf_engine.sa.mission import get as _m_get
             from dgtf_engine.sa.self_learning import record as _sl_record
             from dgtf_super_agent.src.sa_eml import observe as _sa_observe
             _cur = _m_get(ROOT, mid) or {}

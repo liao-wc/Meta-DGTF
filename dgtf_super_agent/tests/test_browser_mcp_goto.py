@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 from unittest import mock
-from dgtf_super_agent.src import browser_mcp as bm
+from dgtf_engine.sa import browser_mcp as bm
 
 
 class TestBrowserGotoFallback(unittest.TestCase):

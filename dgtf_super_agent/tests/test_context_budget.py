@@ -2,7 +2,7 @@
 import unittest
 from types import SimpleNamespace
 
-from dgtf_super_agent.src.context_budget import (
+from dgtf_engine.sa.context_budget import (
     adaptive_tool_char_budget, compacted_tool_stats, context_pressure,
     estimate_tokens, load_policy, prune_messages, prune_text)
 from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import team_dispatch as td  # noqa: E402
+from dgtf_engine.sa import team_dispatch as td  # noqa: E402
 
 
 def test_count_files_worker(tmp_path):

@@ -116,7 +116,7 @@ def _hybrid() -> dict:
 
 def _skills() -> dict:
     try:
-        from dgtf_super_agent.src import workbuddy_skills as ws
+        from dgtf_engine.sa import workbuddy_skills as ws
         return {"ok": True, "n_tools": len(ws.TOOLS),
                 "available": ws.available(),
                 "publish_requires_confirm": [

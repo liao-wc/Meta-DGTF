@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import browser_mcp as bm  # noqa: E402
+from dgtf_engine.sa import browser_mcp as bm  # noqa: E402
 
 
 def test_page_keypress_normalizes(monkeypatch):

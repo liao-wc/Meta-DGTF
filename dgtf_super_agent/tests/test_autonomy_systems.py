@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa.retry import is_retryable, retry_call
-from dgtf_super_agent.src.task_queue import TaskQueue
+from dgtf_engine.sa.task_queue import TaskQueue
 from dgtf_engine.sa.llm import OpenAICompatibleClient
 
 

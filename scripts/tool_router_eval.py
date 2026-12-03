@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import team_dispatch as td  # noqa: E402
+from dgtf_engine.sa import team_dispatch as td  # noqa: E402
 
 OUT = ROOT / 'docs' / 'reports' / 'tool_router_eval_latest.json'
 CASES = [

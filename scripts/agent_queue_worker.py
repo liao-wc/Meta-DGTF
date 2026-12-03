@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.task_queue import TaskQueue  # noqa: E402
+from dgtf_engine.sa.task_queue import TaskQueue  # noqa: E402
 
 RUNNER = ROOT / "dgtf_super_agent" / "src" / "autonomous_runner.py"
 QUEUE = ROOT / "dgtf_memory" / "super_agent_queue.json"

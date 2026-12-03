@@ -509,7 +509,7 @@ def test_daily_time_and_proactive_score(tmp_path, monkeypatch):
     assert d["daily_brief_at"] == "09:30"
     proj = tmp_path / "projects" / "score-demo"
     (proj / "docs").mkdir(parents=True)
-    from dgtf_super_agent.src import project_memory as pm
+    from dgtf_engine.sa import project_memory as pm
     pp = pm.proactive_scan(tmp_path)
     if pp.get("proposals"):
         scores = [x.get("score") for x in pp["proposals"]]

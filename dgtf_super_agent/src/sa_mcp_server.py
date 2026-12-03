@@ -235,7 +235,7 @@ def _gate(path: str) -> dict:
 
 def _douyin() -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return {"ok": True, "mcp": browser_mcp.status(),
                 "creator_tab": browser_mcp.creator_tab()}
     except Exception as exc:  # noqa: BLE001
@@ -262,7 +262,7 @@ def _remember(domain: str, facts: dict, evidence=None) -> dict:
 
 def _audit() -> dict:
     try:
-        from . import capability_audit
+        from dgtf_engine.sa import capability_audit
         return capability_audit.audit()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -294,7 +294,7 @@ def _douyin_open() -> dict:
 
 def _memory_graph() -> dict:
     try:
-        from . import memory_graph
+        from dgtf_engine.sa import memory_graph
         return memory_graph.build()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -341,7 +341,7 @@ def _memory_search(query: str) -> dict:
 
 def _self_narrative() -> dict:
     try:
-        from . import self_narrative
+        from dgtf_engine.sa import self_narrative
         return self_narrative.build()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -373,7 +373,7 @@ def _journal(limit=50) -> dict:
 
 def _browser_dom() -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.creator_dom()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -381,7 +381,7 @@ def _browser_dom() -> dict:
 
 def _browser_click(node_id: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.creator_click(str(node_id))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -389,7 +389,7 @@ def _browser_click(node_id: str) -> dict:
 
 def _browser_click_text(text: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         if hasattr(browser_mcp, "page_click_text"):
             return browser_mcp.page_click_text(str(text))
         return browser_mcp.creator_click_text(str(text))
@@ -399,7 +399,7 @@ def _browser_click_text(text: str) -> dict:
 
 def _browser_type(text: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.creator_type(str(text))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -407,7 +407,7 @@ def _browser_type(text: str) -> dict:
 
 def _sa_browser_goto(url: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.goto(str(url))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -431,7 +431,7 @@ def _browser_page_wait(snapshot_fn, tries: int = 6, delay: float = 0.8) -> dict:
 
 def _browser_select_current() -> None:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         browser_mcp._session_call("tabs_get", {"browser_id": 1,
                                                "tab_id": browser_mcp._tab(None)})
     except Exception:  # noqa: BLE001
@@ -441,7 +441,7 @@ def _browser_select_current() -> None:
 def _sa_browser_page() -> dict:
     try:
         _browser_select_current()
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return _browser_page_wait(lambda: browser_mcp.dom())
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -449,7 +449,7 @@ def _sa_browser_page() -> dict:
 
 def _sa_browser_page_click(node_id: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.click(str(node_id))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -457,7 +457,7 @@ def _sa_browser_page_click(node_id: str) -> dict:
 
 def _sa_browser_page_type(text: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.type_text(str(text))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -465,7 +465,7 @@ def _sa_browser_page_type(text: str) -> dict:
 
 def _sa_browser_page_keypress(keys) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.page_keypress(keys)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -473,7 +473,7 @@ def _sa_browser_page_keypress(keys) -> dict:
 
 def _sa_browser_url() -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.url()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -481,7 +481,7 @@ def _sa_browser_url() -> dict:
 
 def _sa_browser_tabs() -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.tabs()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -489,7 +489,7 @@ def _sa_browser_tabs() -> dict:
 
 def _sa_browser_new_tab(url: str) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.new_tab(str(url))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -497,7 +497,7 @@ def _sa_browser_new_tab(url: str) -> dict:
 
 def _sa_browser_close_tab(tab_id: int) -> dict:
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.close_tab(int(tab_id))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -507,7 +507,7 @@ def _sa_browser_screenshot(path: str) -> dict:
     try:
         if not str(path or "").strip():
             return {"ok": False, "error": "path_required"}
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         return browser_mcp.screenshot(str(path))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

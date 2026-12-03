@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.581"
+APP_VERSION = "2.16.582"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22111,7 +22111,7 @@ def _goal_stop():
     _sa_goal_save(goal)
     stopped = 0
     try:
-        from dgtf_super_agent.src.mission import (
+        from dgtf_engine.sa.mission import (
             list_missions as _lm6, update as _mu6)
         root = Path(__file__).resolve().parent.parent
         for m in _lm6(root, 100):
@@ -22269,7 +22269,7 @@ def _goal_execute_once(force=False):
     root = Path(__file__).resolve().parent.parent
     rec = _goal_budget_now(_goal_run_state_load())
     try:
-        from dgtf_super_agent.src.mission import list_missions as _lm_close
+        from dgtf_engine.sa.mission import list_missions as _lm_close
         _goal_close_plan(_lm_close(Path(__file__).resolve().parent.parent, 50))
     except Exception:
         pass
@@ -22285,7 +22285,7 @@ def _goal_execute_once(force=False):
         _goal_run_state_save(rec)
         return None
     try:
-        from dgtf_super_agent.src.mission import (
+        from dgtf_engine.sa.mission import (
             list_missions as _lm4, create as _mc4)
         _rows4 = _lm4(root, 50)
         try:
@@ -22332,7 +22332,7 @@ def _goal_execute_once(force=False):
                     m["error"] = "owner_dead_requeued"
                     m["updated"] = _t.time()
                     _save4 = __import__(
-                        "dgtf_super_agent.src.mission",
+                        "dgtf_engine.sa.mission",
                         fromlist=["_save"])._save
                     _save4(root, m)
                     try:
@@ -22400,7 +22400,7 @@ def _startup_self_check_mission():
     if float(rec.get("last_at") or 0) + 600 > _t.time():
         return None
     try:
-        from dgtf_super_agent.src.mission import (
+        from dgtf_engine.sa.mission import (
             list_missions as _lm3, create as _mc3)
         if any(m.get("status") in ("queued", "running")
                for m in _lm3(root, 30)):
@@ -22429,8 +22429,8 @@ def _supervisor_loop():
         try:
             from agent_console import (ensure_queue_worker as _eq,
                                        ensure_mission_worker as _em)
-            from dgtf_super_agent.src.task_queue import TaskQueue as _TQ
-            from dgtf_super_agent.src.mission import list_missions as _lm
+            from dgtf_engine.sa.task_queue import TaskQueue as _TQ
+            from dgtf_engine.sa.mission import list_missions as _lm
             from dgtf_super_agent.src.worker_audit import cleanup_stale as _wc
             _root = Path(__file__).resolve().parent.parent
             _q = _TQ(_root / "dgtf_memory" / "super_agent_queue.json")
@@ -23562,7 +23562,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_dpo)[:300]}, 500)
         if p == "/api/self/memory_graph":
             try:
-                from dgtf_super_agent.src import memory_graph as _mg
+                from dgtf_engine.sa import memory_graph as _mg
                 return self._json(_mg.build())
             except Exception as _exc_mg:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_mg)[:300]}, 500)
@@ -23581,7 +23581,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ms)[:300]}, 500)
         if p == "/api/self/narrative":
             try:
-                from dgtf_super_agent.src import self_narrative as _sn
+                from dgtf_engine.sa import self_narrative as _sn
                 return self._json(_sn.build())
             except Exception as _exc_sn:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sn)[:300]}, 500)
@@ -23615,7 +23615,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_na)[:300]}, 500)
         if p == "/api/self/capability_audit":
             try:
-                from dgtf_super_agent.src import capability_audit as _ca
+                from dgtf_engine.sa import capability_audit as _ca
                 return self._json(_ca.audit())
             except Exception as _exc_ca:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ca)[:300]}, 500)
@@ -23637,7 +23637,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_sams)[:300]}, 500)
         if p == "/api/self/browser_mcp":
             try:
-                from dgtf_super_agent.src import browser_mcp as _bmcp
+                from dgtf_engine.sa import browser_mcp as _bmcp
                 return self._json(_bmcp.status())
             except Exception as _exc_bmcp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_bmcp)[:300]}, 500)
@@ -24565,7 +24565,7 @@ class Handler(BaseHTTPRequestHandler):
                 for _mn in ("dgtf_engine.sa.chat_orchestrator",
                             "dgtf_super_agent.src.ecosystem",
                             "dgtf_engine.sa.web_research",
-                            "dgtf_super_agent.src.project_memory"):
+                            "dgtf_engine.sa.project_memory"):
                     try:
                         _m = importlib.import_module(_mn)
                         importlib.reload(_m)
@@ -25411,7 +25411,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal/execution":
             try:
-                from dgtf_super_agent.src.mission import (
+                from dgtf_engine.sa.mission import (
                     list_missions as _lm5)
                 _root5 = Path(__file__).resolve().parent.parent
                 _rows5 = [m for m in _lm5(_root5, 100)
@@ -25442,7 +25442,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/self_check":
             try:
                 _root = Path(__file__).resolve().parent.parent
-                from dgtf_super_agent.src.mission import list_missions as _lm2
+                from dgtf_engine.sa.mission import list_missions as _lm2
                 from dgtf_engine.sa.proposals import (
                     list_proposals as _lp2, list_actions as _la2)
                 from dgtf_super_agent.src.sa_eml import summary as _sas2
@@ -25517,7 +25517,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/missions":
             _legacy_touch("missions")
             try:
-                from dgtf_super_agent.src.mission import list_missions as _m_list
+                from dgtf_engine.sa.mission import list_missions as _m_list
                 _ms = _fast_cached(
                     "missions_list", 5.0,
                     lambda: _m_list(Path(__file__).resolve().parent.parent))
@@ -25536,7 +25536,7 @@ class Handler(BaseHTTPRequestHandler):
         _m_mission = re.match(r"^/api/agent/missions/([^/]+)$", p)
         if _m_mission:
             try:
-                from dgtf_super_agent.src.mission import get as _m_get
+                from dgtf_engine.sa.mission import get as _m_get
                 _row = _m_get(Path(__file__).resolve().parent.parent,
                               unquote(_m_mission.group(1)))
                 return self._json({"ok": bool(_row), "mission": _row})
@@ -25690,7 +25690,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/queue":
             _legacy_touch("queue")
             try:
-                from dgtf_super_agent.src.task_queue import TaskQueue
+                from dgtf_engine.sa.task_queue import TaskQueue
                 _q = TaskQueue(Path(__file__).resolve().parent.parent
                                / "dgtf_memory" / "super_agent_queue.json")
                 _stats = _q.stats()
@@ -26130,7 +26130,7 @@ class Handler(BaseHTTPRequestHandler):
                 # SA mission 也是 App 内执行活动：不能只盯 runner 任务。
                 _sa_run = False
                 try:
-                    from dgtf_super_agent.src.mission import (
+                    from dgtf_engine.sa.mission import (
                         list_missions as _lm_act)
                     _ms_act = _lm_act(Path(__file__).resolve().parent.parent, 100)
                     _sa_run = any(str(m.get("status") or "") in (
@@ -26936,7 +26936,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_ap)}, 500)
         if p == "/api/self/workbuddy_skills":
             try:
-                from dgtf_super_agent.src import workbuddy_skills as _ws
+                from dgtf_engine.sa import workbuddy_skills as _ws
                 return self._json(_ws.status())
             except Exception as _exc_ws:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -29114,7 +29114,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_mg
                     if _re_mg.search(r"(记忆图谱|知识图谱|memory graph)", _text, _re_mg.I):
-                        from dgtf_super_agent.src import memory_graph as _mg2
+                        from dgtf_engine.sa import memory_graph as _mg2
                         _mgr = _mg2.build()
                         _memgraph_msg = {"handled": True,
                                          "answer": "记忆图谱：%s 条事实，%s 个域，%s 个证据文件，%s 节点 / %s 边。"
@@ -29152,7 +29152,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_narr
                     if _re_narr.search(r"(你是谁|自我介绍|自我叙事|自画像|self narrative)", _text, _re_narr.I):
-                        from dgtf_super_agent.src import self_narrative as _sn2
+                        from dgtf_engine.sa import self_narrative as _sn2
                         _nr2 = _sn2.build()
                         _narrative_msg = {"handled": True, "answer": (_nr2.get("text") or "")[:1500]}
                 except Exception:
@@ -29200,7 +29200,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_audit
                     if _re_audit.search(r"(能力审计|缺什么补什么|能力清单|capability audit)", _text, _re_audit.I):
-                        from dgtf_super_agent.src import capability_audit as _ca2
+                        from dgtf_engine.sa import capability_audit as _ca2
                         _ar = _ca2.brief()
                         _audit_msg = {"handled": True,
                                       "answer": "能力审计：%s/%s，得分 %s；缺口：%s"
@@ -29234,7 +29234,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_mcp
                     if _re_mcp.search(r"(MCP|浏览器工具|Browser MCP|网页控制)", _text, _re_mcp.I):
-                        from dgtf_super_agent.src import browser_mcp as _bm2
+                        from dgtf_engine.sa import browser_mcp as _bm2
                         _ms = _bm2.status()
                         _mcp_msg = {"handled": True,
                                     "answer": "Browser MCP：%s；浏览器 %s；工具 %s"
@@ -31606,7 +31606,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/self_improve":
             try:
                 from dgtf_engine.sa.critique import improvement_goal as _imp
-                from dgtf_super_agent.src.mission import create as _m_create
+                from dgtf_engine.sa.mission import create as _m_create
                 from agent_console import ensure_mission_worker as _em
                 _g = _imp(Path(__file__).resolve().parent.parent)
                 _replay = not bool(_g)
@@ -31641,7 +31641,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
             try:
-                from dgtf_super_agent.src.mission import create as _m_create
+                from dgtf_engine.sa.mission import create as _m_create
                 from agent_console import ensure_mission_worker as _ensure_m
                 _p = self._read_json() or {}
                 _row = _m_create(
@@ -31659,7 +31659,7 @@ class Handler(BaseHTTPRequestHandler):
         _m_mission_action = re.match(r"^/api/agent/missions/([^/]+)/(cancel|retry)$", p)
         if _m_mission_action:
             try:
-                from dgtf_super_agent.src.mission import update as _m_update
+                from dgtf_engine.sa.mission import update as _m_update
                 _mid = unquote(_m_mission_action.group(1))
                 _act = _m_mission_action.group(2)
                 _row = _m_update(
@@ -31716,7 +31716,7 @@ class Handler(BaseHTTPRequestHandler):
         _m_retry = re.match(r"^/api/agent/missions/([^/]+)/retry$", p)
         if _m_retry:
             try:
-                from dgtf_super_agent.src.mission import get as _m_get, create as _m_create
+                from dgtf_engine.sa.mission import get as _m_get, create as _m_create
                 from agent_console import ensure_mission_worker as _em
                 _root = Path(__file__).resolve().parent.parent
                 _old = _m_get(_root, unquote(_m_retry.group(1))) or {}
@@ -31870,7 +31870,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue/recover":
             try:
-                from dgtf_super_agent.src.task_queue import TaskQueue
+                from dgtf_engine.sa.task_queue import TaskQueue
                 _q = TaskQueue(Path(__file__).resolve().parent.parent
                                / "dgtf_memory" / "super_agent_queue.json")
                 return self._json({"ok": True, "recovered": _q.recover_stale()})
@@ -31878,7 +31878,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/api/agent/queue", "/api/agent/queue/cancel", "/api/agent/queue/retry"):
             try:
-                from dgtf_super_agent.src.task_queue import TaskQueue
+                from dgtf_engine.sa.task_queue import TaskQueue
                 _q = TaskQueue(Path(__file__).resolve().parent.parent
                                / "dgtf_memory" / "super_agent_queue.json")
                 _payload = self._read_json() or {}

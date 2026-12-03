@@ -7,7 +7,7 @@ import tempfile
 import time
 import unittest
 
-from dgtf_super_agent.src import mission
+from dgtf_engine.sa import mission
 
 
 GOAL = "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果"

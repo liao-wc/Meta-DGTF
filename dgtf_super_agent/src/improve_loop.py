@@ -33,7 +33,7 @@ def maybe_queue(root, mission=None):
     if float(marker.get("last_at") or 0) + 300 > now:
         return {"ok": True, "queued": False, "reason": "cooldown"}
     try:
-        from .mission import list_missions
+        from dgtf_engine.sa.mission import list_missions
         if any(m.get("status") in ("queued", "running")
                and (m.get("config") or {}).get("source") == "critique"
                for m in list_missions(root, 50)):
@@ -59,7 +59,7 @@ def maybe_queue(root, mission=None):
             and now - float(marker.get("last_at") or 0) < 1800):
         return {"ok": True, "queued": False, "reason": "same_failure"}
     try:
-        from .mission import create
+        from dgtf_engine.sa.mission import create
         row = create(root, goal, max_attempts=1, permission="read-only",
                      max_wall=180,
                      config={"source": "critique", "adaptive_retry": False,

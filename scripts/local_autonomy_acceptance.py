@@ -15,7 +15,7 @@ SHOT = ROOT / "docs" / "live_local_autonomy_acceptance_20261112.png"
 
 
 def _wait_mission(mid, timeout=90):
-    from dgtf_super_agent.src.mission import get as mission_get
+    from dgtf_engine.sa.mission import get as mission_get
     deadline = time.time() + timeout
     last = {}
     while time.time() < deadline:

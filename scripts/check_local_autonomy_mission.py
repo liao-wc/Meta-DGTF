@@ -19,7 +19,7 @@ def main():
     row = ac.local_autonomy_mission(
         "本地自主化验收：检查当前 App 与 DSH 守护状态，记录本地执行结果。")
     mid = str(row.get("id") or "")
-    from dgtf_super_agent.src.mission import get as mission_get
+    from dgtf_engine.sa.mission import get as mission_get
 
     deadline = time.time() + 120
     last = {}

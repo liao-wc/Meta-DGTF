@@ -833,7 +833,7 @@ def _probe_ops() -> dict:
 
 
 def _probe_self() -> dict:
-    from . import self_narrative, self_feedback, watchdog
+    from dgtf_engine.sa import self_narrative, self_feedback, watchdog
     import json as _json
     from pathlib import Path as _P
     n = self_narrative.build(write=False)

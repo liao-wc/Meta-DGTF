@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import mission
+from dgtf_engine.sa import mission
 
 FULL_CONFIG = {
     "source": "full_autonomy",

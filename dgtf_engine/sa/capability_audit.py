@@ -108,7 +108,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["ffmpeg:cli"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import douyin_quality
+        from dgtf_super_agent.src import douyin_quality
         for name, path in (("day2_real", "docs/reports/douyin_day2_real_video_20261124.mp4"),
                            ("day3_real", "docs/reports/douyin_day3_real_video_20261124.mp4")):
             g = douyin_quality.gate(str(ROOT / path))
@@ -118,7 +118,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["content:gate"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import sa_mcp_server
+        from dgtf_super_agent.src import sa_mcp_server
         checks["sa_mcp_tools"] = {"ok": True, "count": len(sa_mcp_server.TOOLS),
                                   "resources": len(sa_mcp_server.RESOURCES),
                                   "prompts": len(sa_mcp_server.PROMPTS)}
@@ -138,19 +138,19 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["mcp:dsh_entry"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import watchdog
+        from dgtf_super_agent.src import watchdog
         _ws = watchdog.status()
         checks["watchdog:online"] = {"ok": bool(_ws.get("online")),
                                      "health": bool(_ws.get("health"))}
     except Exception as exc:  # noqa: BLE001
         checks["watchdog:online"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         checks["browser_mcp"] = browser_mcp.available()
     except Exception as exc:  # noqa: BLE001
         checks["browser_mcp"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import douyin_publisher
+        from dgtf_super_agent.src import douyin_publisher
         st = douyin_publisher.state("capability_audit_publisher")
         if not st.get("ok") and any(k in str(st.get("error") or "")
                                     for k in ("window", "capture", "not found")):

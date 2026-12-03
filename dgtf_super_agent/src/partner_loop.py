@@ -52,7 +52,7 @@ def tick(root=None):
                                    "error": "%s: %s" % (type(exc).__name__,
                                                         str(exc)[:160])}
     try:
-        from dgtf_super_agent.src import project_memory as pm
+        from dgtf_engine.sa import project_memory as pm
         p = pm.portfolio(root)
         out["portfolio"] = {"overall": p.get("overall"), "count": p.get("count")}
     except Exception:

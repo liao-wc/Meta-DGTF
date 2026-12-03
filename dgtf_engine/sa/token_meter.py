@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from dgtf_super_agent.src.context_budget import estimate_tokens
+from dgtf_engine.sa.context_budget import estimate_tokens
 from dgtf_engine.sa.session_projection import project_history
 
 

@@ -155,7 +155,7 @@ REUSE_MATRIX = [
         "title": "Team Task DAG → SA 团队任务板",
         "dsh_packages": ["dsh-agent-team", "dsh-tool-agent-team"],
         "sa_target": ["dgtf_engine/sa/arch/team_engine.py",
-                      "dgtf_super_agent/src/task_queue.py"],
+                      "dgtf_engine/sa/task_queue.py"],
         "landed": ["team_tasks.py: create/list/claim/complete/block + CAS revision",
                    "blocked_by 依赖与 owner 隔离",
                    "GET/POST /api/super_agent/team_tasks",
@@ -516,7 +516,7 @@ def inventory(root=None) -> dict:
         sa_skills = {"n": 0, "skills": []}
     imported = _imported_skills()
     try:
-        from dgtf_super_agent.src.context_budget import load_policy as _load_ctx
+        from dgtf_engine.sa.context_budget import load_policy as _load_ctx
         sa_context_policy = _load_ctx()
     except Exception:
         sa_context_policy = {}

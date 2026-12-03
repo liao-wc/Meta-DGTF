@@ -82,7 +82,7 @@ def workbuddy_tools() -> list:
             "0", "false", "off", "no", ""):
         return []
     try:
-        from dgtf_super_agent.src import workbuddy_skills as _ws
+        from dgtf_engine.sa import workbuddy_skills as _ws
         return _ws.openai_tools()
     except Exception:  # noqa: BLE001
         return []
@@ -165,7 +165,7 @@ def validate_tool_call(name: str, args: dict) -> dict:
                                        "argv": argv, "label": "白名单命令"}}
     if name.startswith("wb_"):
         try:
-            from dgtf_super_agent.src import workbuddy_skills as _ws
+            from dgtf_engine.sa import workbuddy_skills as _ws
         except Exception:  # noqa: BLE001
             return {"ok": False, "error": "workbuddy_skills_unavailable"}
         tool = next((t for t in _ws.TOOLS if t["name"] == name), None)
@@ -240,7 +240,7 @@ def plan_with_llm(task: str, llm, *, max_actions: int = 4,
     for a in actions:
         if str(a.get("name") or "").startswith("wb_") and execute_commands:
             try:
-                from dgtf_super_agent.src import workbuddy_skills as _ws
+                from dgtf_engine.sa import workbuddy_skills as _ws
                 results.append(_ws.execute(str(a["name"]), **dict(a.get("args") or {})))
             except Exception as exc:  # noqa: BLE001
                 results.append({"ok": False, "error": "workbuddy_skill:" + str(exc)[:200]})

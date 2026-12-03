@@ -7991,7 +7991,7 @@ def _autonomy_dashboard_task(text):
     except Exception:
         _ppj = {}
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         _port = _pm.portfolio(root)
         _tpl = _pm.template_index(root)
     except Exception:
@@ -8766,7 +8766,7 @@ def _project_memory_task(text):
     q = re.sub(r"^(?:项目记忆检索|项目记忆|project\s*memory)[：:\s]*", "",
                t, flags=re.I).strip()
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         r = _pm.query_projects(_root(), q, limit=10)
     except Exception as exc:
         return {"ok": False, "backend": "local_memory",
@@ -8788,7 +8788,7 @@ def _proactive_scan_task(text):
     if not re.search(r"主动巡检|主动提案|proactive\s*(scan|proposal)", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         r = _pm.proactive_scan(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_proactive",
@@ -8809,7 +8809,7 @@ def _portfolio_task(text):
     if not re.search(r"项目组合|组合健康|portfolio", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         d = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",
@@ -8830,7 +8830,7 @@ def _template_index_task(text):
     if not re.search(r"模板复用|模板索引|template\s*(reuse|index)", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         d = _pm.template_index(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_templates",
@@ -8850,7 +8850,7 @@ def _sa_daily_brief_task(text):
     if not re.search(r"SA\s*日报|今日简报|daily\s*brief|每日简报", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         pm = _pm.portfolio(_root())
         pp = _pm.proactive_scan(_root())
         ti = _pm.template_index(_root())
@@ -8953,7 +8953,7 @@ def _portfolio_history_task(text):
     if not re.search(r"组合趋势|组合历史|portfolio\s*(history|trend)", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         d = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",
@@ -8983,7 +8983,7 @@ def _template_scaffold_task(text):
     mc = re.search(r"--with\s+([A-Za-z0-9_,-]+)", t)
     comps = [x for x in (mc.group(1).split(",") if mc else []) if x]
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         r = _pm.scaffold_from_template(_root(), name, kind, comps)
     except Exception as exc:
         return {"ok": False, "backend": "local_templates",
@@ -9212,7 +9212,7 @@ def _trend_repair_task(text):
     if not re.search(r"趋势修复|异常修复|trend\s*repair", t, re.I):
         return None
     try:
-        from dgtf_super_agent.src import project_memory as _pm
+        from dgtf_engine.sa import project_memory as _pm
         port = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",

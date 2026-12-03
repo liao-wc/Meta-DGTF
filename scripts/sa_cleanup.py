@@ -17,7 +17,7 @@ def main() -> int:
            "removed_files": [], "killed_drivers": []}
     # 1) test-owned Edge tabs only (example.com / Example Domain)
     try:
-        from dgtf_super_agent.src import browser_mcp
+        from dgtf_engine.sa import browser_mcp
         rows = (browser_mcp.tabs() or {}).get("result") or []
         for t in rows:
             url = str(t.get("url") or "")

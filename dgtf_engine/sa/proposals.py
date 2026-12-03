@@ -95,7 +95,7 @@ def backfill_signatures(root):
         if not mid:
             continue
         try:
-            from dgtf_super_agent.src.mission import get
+            from dgtf_engine.sa.mission import get
             m = get(root, mid)
             if m:
                 row["signature"] = _signature(m)

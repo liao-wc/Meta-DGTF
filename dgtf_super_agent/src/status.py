@@ -41,7 +41,7 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["dgtf"] = {"ok": False, "error": str(exc)}
     try:
-        from .task_queue import TaskQueue
+        from dgtf_engine.sa.task_queue import TaskQueue
         q = TaskQueue(root / "dgtf_memory" / "super_agent_queue.json")
         out["queue"] = q.stats()
     except Exception as exc:  # noqa: BLE001

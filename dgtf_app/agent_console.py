@@ -2456,7 +2456,7 @@ def local_autonomy_status():
 
 def local_autonomy_mission(goal="", max_wall=120):
     """把一条本地自主任务放入持久队列，由 mission_worker 自动领取执行。"""
-    from dgtf_super_agent.src.mission import create as _mission_create
+    from dgtf_engine.sa.mission import create as _mission_create
     text = str(goal or "").strip() or (
         "本地自主化验收：检查 guard 与任务队列状态，记录本地执行结果。")
     row = _mission_create(
@@ -2474,7 +2474,7 @@ def local_autonomy_mission(goal="", max_wall=120):
 
 def local_autonomy_mission_summary(limit=50):
     try:
-        from dgtf_super_agent.src.mission import list_missions as _lm
+        from dgtf_engine.sa.mission import list_missions as _lm
         rows = [m for m in _lm(ROOT, limit)
                 if str((m.get("config") or {}).get("source") or "")
                 == "local_autonomy"]

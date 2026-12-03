@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import team_dispatch as td  # noqa: E402
+from dgtf_engine.sa import team_dispatch as td  # noqa: E402
 
 OUT = ROOT / 'docs' / 'reports' / 'plan_execute_latest.json'
 ALLOWED = ('count_files', 'run_script', 'memory_search', 'http_json')

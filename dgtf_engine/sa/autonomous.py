@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from dgtf_super_agent.src.context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
+from dgtf_engine.sa.context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
                              context_pressure, prune_messages)
 from dgtf_engine.sa import profiles as _profiles
 from dgtf_engine.sa import workflow_engine as _wf

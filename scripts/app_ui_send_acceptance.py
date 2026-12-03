@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import browser_mcp  # noqa: E402
+from dgtf_engine.sa import browser_mcp  # noqa: E402
 
 BASE = "https://127.0.0.1:8765"
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(

@@ -535,13 +535,13 @@ def _exec_tool(name, args):
             from dgtf_engine.sa import web_research as wr
             return wr.fetch_page(str(args.get("url") or ""), max_chars=4000)
         if name == "project_memory":
-            from dgtf_super_agent.src import project_memory as pm
+            from dgtf_engine.sa import project_memory as pm
             return pm.query_projects(ROOT, str(args.get("query") or ""))
         if name == "proactive_scan":
-            from dgtf_super_agent.src import project_memory as pm
+            from dgtf_engine.sa import project_memory as pm
             return pm.proactive_scan(ROOT)
         if name == "portfolio":
-            from dgtf_super_agent.src import project_memory as pm
+            from dgtf_engine.sa import project_memory as pm
             return pm.portfolio(ROOT)
         if name == "release_status":
             d = ROOT / "dgtf_memory" / "autonomy"
@@ -557,7 +557,7 @@ def _exec_tool(name, args):
             from dgtf_engine.sa import chat_orchestrator as co
             return co._sa_daily_brief_task("SA 日报")
         if name == "template_index":
-            from dgtf_super_agent.src import project_memory as pm
+            from dgtf_engine.sa import project_memory as pm
             return pm.template_index(ROOT)
         if name == "release_policy_history":
             from dgtf_engine.sa import chat_orchestrator as co

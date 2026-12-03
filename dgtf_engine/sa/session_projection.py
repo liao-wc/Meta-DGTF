@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from dgtf_super_agent.src.context_budget import estimate_tokens
+from dgtf_engine.sa.context_budget import estimate_tokens
 
 
 def _text(v) -> str:
