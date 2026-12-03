@@ -8720,3 +8720,13 @@ html body .app-logo:hover{
 .sa-more>summary:before{content:"▸ ";color:var(--t3)}
 .sa-more[open]>summary:before{content:"▾ "}
 .sa-more[open]>summary{margin-bottom:6px}
+
+/* 小SA 重新设计：卡片分组 */
+.sa-mission-head-tools{margin-left:auto;display:inline-flex;gap:4px;align-items:center}
+.sa-mission .sa-card{border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.02)}
+.sa-mission .sa-card-h{font-size:11px;font-weight:700;color:var(--t1);margin-bottom:6px;letter-spacing:.02em}
+.sa-mission .sa-card-h .muted{font-weight:400;font-size:10px}
+.sa-mission .sa-goal-input{flex:1 1 100%;min-width:0}
+.sa-mission .sa-num{width:72px;flex:0 0 auto}
+.sa-mission .sa-mission-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.sa-mission .sa-strip{margin:2px 0 4px}

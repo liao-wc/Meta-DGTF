@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.596-self">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.596-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.596-self">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.597-self">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.597-self">
+<link rel="stylesheet" href="/static/style.css?v=2.16.597-self">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -459,116 +459,118 @@
         <div class="sa-sec-h sa-mission-head">小SA
           <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
           <span class="muted" id="sa-mission-meta">未开始</span>
-          <button id="sa-self-jump" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">自我状态</button>
-          <button id="sa-chat-jump" class="ghost" style="font-size:10px;padding:1px 6px">发给我的消息</button>
-          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新</button>
+          <span class="sa-mission-head-tools">
+            <button id="sa-self-jump" class="ghost" data-tip="跳到自我状态">自我状态</button>
+            <button id="sa-chat-jump" class="ghost" data-tip="跳到 SA 发给我的消息">发给我的消息</button>
+            <button id="sa-mission-refresh" class="ghost" data-tip="刷新小SA状态">刷新</button>
+          </span>
         </div>
-        <div id="sa-autonomy-strip" class="muted" style="font-size:10px;margin:2px 0 6px">自治闭环：读取中…</div>
-        <div class="sa-mission-row">
-          <input id="sa-mission-goal" class="pill" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
-          <label class="muted" style="font-size:10.5px">步数</label>
-          <select id="sa-mission-steps" class="pill" style="width:66px;flex:0 0 auto">
-            <option value="1">1</option>
-            <option value="3" selected>3</option>
-            <option value="5">5</option>
-            <option value="8">8</option>
-          </select>
-          <label class="muted" style="font-size:10.5px">Round 上限</label>
-          <input id="sa-mission-rounds" type="number" min="1" max="10000" value="256"
-                 class="pill" style="width:70px;flex:0 0 auto" data-tip="Goal Round 上限，达到后自动 blocked/round_limit">
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-dry"> 演练
-          </label>
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px"
-                 data-tip="Plan Mode：只读、只输出计划，不写工作区">
-            <input type="checkbox" id="sa-mission-plan"> 只出计划
-          </label>
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px"
-                 data-tip="开启后写文件/命令等危险工具需先人工批准">
-            <input type="checkbox" id="sa-mission-approval"> 危险工具确认
-          </label>
-          <button id="sa-mission-start" class="ghost primary">开始</button>
-          <button id="sa-mission-pause" class="ghost">暂停</button>
-          <button id="sa-mission-resume" class="ghost">恢复</button>
-          <button id="sa-mission-stop" class="ghost">停止</button>
-          <button id="sa-mission-approve-plan" class="ghost" style="display:none" data-tip="把只出计划的结果作为已批准计划，启动一次执行">用此计划执行</button>
-          <button id="sa-mission-reject-plan" class="ghost" style="display:none" data-tip="拒绝当前计划，不启动执行">拒绝计划</button>
-        </div>
-        <div class="sa-mission-row" id="sa-mission-presets" data-tip="本地确定性动作：只填参数，点开始才执行">
-          <span class="muted" style="font-size:10.5px">快动作</span>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="status">状态</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="window">窗口</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="process">进程</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="disk">磁盘</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="system">CPU/内存</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="file">文件</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="web">网页</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="latest">最新报告</button>
-          <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="shot">截屏</button>
-          <button id="sa-local-answer" class="ghost" type="button" data-tip="用本地模型快速回答目标框里的问题（不调云端）">本地快答</button>
-        </div>
-        <div id="sa-local-answer-out" class="sa-mission-log" style="display:none"></div>
-        <div class="sa-mission-row">
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-recurring"> 长期
-          </label>
-          <label class="muted" style="font-size:10.5px">间隔</label>
-          <input id="sa-mission-interval" type="number" min="0" max="1440" value="30" class="pill" style="width:70px;flex:0 0 auto">
-          <span class="muted" style="font-size:10.5px">分钟 · 每日上限</span>
-          <input id="sa-mission-cap" type="number" min="0" max="999" value="0" class="pill" style="width:70px;flex:0 0 auto">
-          <span class="muted" style="font-size:10.5px">0=不限</span>
-        </div>
-        <div class="sa-mission-row">
-          <label class="muted" style="font-size:10.5px">权限</label>
-          <select id="sa-mission-perm" class="pill" style="width:132px;flex:0 0 auto" data-tip="只读=投本地只读任务；读写=走工具层改工作区，需勾选确认">
-            <option value="read-only" selected>只读</option>
-            <option value="workspace-write">读写工作区</option>
-          </select>
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-allow-write"> 确认写
-          </label>
-        </div>
-        <div class="sa-mission-row">
-          <select id="sa-mission-tpl" class="pill" style="width:180px;flex:0 0 auto" data-tip="动作模板：载入后可先预览再执行">
-            <option value="">模板…</option>
-          </select>
-          <button id="sa-mission-tpl-load" class="ghost">载入</button>
-          <input id="sa-mission-tpl-name" class="pill" style="width:130px;flex:0 0 auto" placeholder="模板名">
-          <button id="sa-mission-tpl-save" class="ghost">存为模板</button>
-          <button id="sa-mission-tpl-delete" class="ghost" data-tip="删除当前选中的自定义模板（内置模板不可删）">删除模板</button>
-          <button id="sa-mission-tpl-preview" class="ghost" data-tip="按当前目标与模板动作做一次只读预览">预览模板</button>
-        </div>
-        <div class="sa-mission-row">
-          <button id="sa-mission-edit-goal" class="ghost" data-tip="修改当前任务的目标或 Round 上限">改目标</button>
-          <span class="muted" id="sa-mission-extra-out" style="font-size:10.5px"></span>
-        </div>
-        <div class="sa-mission-actions">
-          <textarea id="sa-mission-actions" class="pill" rows="3"
-            placeholder='动作清单（JSON，可留空）：[{"op":"write_file","path":"tmp/a.txt","content":"hi"}]'
-            data-tip="结构化动作：write_file / append_file / mkdir / edit_file / copy_file / delete_file / run_cmd。run_cmd 只放行验证类命令（py_compile、只读 git、node --check 等），默认 30s 超时、输出截 8KB、工作目录固定在仓库根。留空则按目标走只读任务。"></textarea>
+        <div id="sa-autonomy-strip" class="muted sa-strip">自治闭环：读取中…</div>
+
+        <section class="sa-card" data-sa-card="launch">
+          <div class="sa-card-h">① 任务主控 <span class="muted">目标 / 预算 / 权限 / 执行</span></div>
           <div class="sa-mission-row">
-            <button id="sa-mission-preview" class="ghost">预览</button>
-            <span class="muted" id="sa-mission-preview-out" style="font-size:10.5px"></span>
+            <input id="sa-mission-goal" class="pill sa-goal-input" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
           </div>
-        </div>
-        <div class="sa-mission-list" id="sa-mission-list"></div>
-        <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
-        <div class="sa-mission-row" id="sa-plan-recovery" style="font-size:10.5px;color:var(--t3)">待批计划：载入中…</div>
+          <div class="sa-mission-row">
+            <label class="muted">步数 <select id="sa-mission-steps" class="pill sa-num">
+              <option value="1">1</option><option value="3" selected>3</option>
+              <option value="5">5</option><option value="8">8</option>
+            </select></label>
+            <label class="muted">Round 上限 <input id="sa-mission-rounds" type="number" min="1" max="10000" value="256" class="pill sa-num" data-tip="Goal Round 上限，达到后自动 blocked/round_limit"></label>
+            <label class="muted">权限 <select id="sa-mission-perm" class="pill" style="width:132px" data-tip="只读=投本地只读任务；读写=走工具层改工作区，需勾选确认">
+              <option value="read-only" selected>只读</option>
+              <option value="workspace-write">读写工作区</option>
+            </select></label>
+            <label class="muted"><input type="checkbox" id="sa-mission-allow-write"> 确认写</label>
+            <label class="muted"><input type="checkbox" id="sa-mission-dry"> 演练</label>
+            <label class="muted" data-tip="Plan Mode：只读、只输出计划，不写工作区"><input type="checkbox" id="sa-mission-plan"> 只出计划</label>
+            <label class="muted" data-tip="开启后写文件/命令等危险工具需先人工批准"><input type="checkbox" id="sa-mission-approval"> 危险工具确认</label>
+          </div>
+          <div class="sa-mission-row">
+            <button id="sa-mission-start" class="ghost primary">开始</button>
+            <button id="sa-mission-pause" class="ghost">暂停</button>
+            <button id="sa-mission-resume" class="ghost">恢复</button>
+            <button id="sa-mission-stop" class="ghost">停止</button>
+            <button id="sa-mission-edit-goal" class="ghost" data-tip="修改当前任务的目标或 Round 上限">改目标</button>
+            <button id="sa-mission-approve-plan" class="ghost" style="display:none" data-tip="把只出计划的结果作为已批准计划，启动一次执行">用此计划执行</button>
+            <button id="sa-mission-reject-plan" class="ghost" style="display:none" data-tip="拒绝当前计划，不启动执行">拒绝计划</button>
+            <span class="muted" id="sa-mission-extra-out"></span>
+          </div>
+          <div class="sa-mission-row">
+            <label class="muted"><input type="checkbox" id="sa-mission-recurring"> 长期</label>
+            <label class="muted">间隔 <input id="sa-mission-interval" type="number" min="0" max="1440" value="30" class="pill sa-num"> 分钟</label>
+            <label class="muted">每日上限 <input id="sa-mission-cap" type="number" min="0" max="999" value="0" class="pill sa-num">（0=不限）</label>
+          </div>
+        </section>
+
+        <section class="sa-card" data-sa-card="presets">
+          <div class="sa-card-h">② 快动作 <span class="muted">本地确定性动作，只填参数，点开始才执行</span></div>
+          <div class="sa-mission-row" id="sa-mission-presets">
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="status">状态</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="window">窗口</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="process">进程</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="disk">磁盘</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="system">CPU/内存</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="file">文件</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="web">网页</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="latest">最新报告</button>
+            <button class="ghost sa-mission-preset" type="button" data-sa-mission-preset="shot">截屏</button>
+            <button id="sa-local-answer" class="ghost" type="button" data-tip="用本地模型快速回答目标框里的问题（不调云端）">本地快答</button>
+          </div>
+          <div id="sa-local-answer-out" class="sa-mission-log" style="display:none"></div>
+        </section>
+
+        <section class="sa-card" data-sa-card="actions">
+          <div class="sa-card-h">③ 动作与模板 <span class="muted">结构化动作 JSON / 模板管理</span></div>
+          <div class="sa-mission-row">
+            <select id="sa-mission-tpl" class="pill" style="width:190px" data-tip="动作模板：载入后可先预览再执行"></select>
+            <button id="sa-mission-tpl-load" class="ghost">载入</button>
+            <input id="sa-mission-tpl-name" class="pill" style="width:130px" placeholder="模板名">
+            <button id="sa-mission-tpl-save" class="ghost">存为模板</button>
+            <button id="sa-mission-tpl-delete" class="ghost" data-tip="删除当前选中的自定义模板（内置模板不可删）">删除模板</button>
+            <button id="sa-mission-tpl-preview" class="ghost" data-tip="按当前目标与模板动作做一次只读预览">预览模板</button>
+          </div>
+          <div class="sa-mission-actions">
+            <textarea id="sa-mission-actions" class="pill" rows="3"
+              placeholder='动作清单（JSON，可留空）：[{"op":"write_file","path":"tmp/a.txt","content":"hi"}]'
+              data-tip="结构化动作：write_file / append_file / mkdir / edit_file / copy_file / delete_file / run_cmd。run_cmd 只放行验证类命令（py_compile、只读 git、node --check 等），默认 30s 超时、输出截 8KB、工作目录固定在仓库根。留空则按目标走只读任务。"></textarea>
+            <div class="sa-mission-row">
+              <button id="sa-mission-preview" class="ghost">预览</button>
+              <span class="muted" id="sa-mission-preview-out"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="sa-card" data-sa-card="current">
+          <div class="sa-card-h">④ 当前任务与计划 <span class="muted">待批计划 / 任务列表 / 运行日志</span></div>
+          <div class="sa-mission-row" id="sa-plan-recovery">待批计划：载入中…</div>
+          <div class="sa-mission-list" id="sa-mission-list"></div>
+          <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
+        </section>
 
         <details class="sa-more" id="sa-more-exec" open>
-          <summary>执行记录 / 本地自治任务</summary>
+          <summary>⑤ 执行记录 / 本地任务</summary>
           <div class="sa-mission-row">
             <button id="sa-exec-refresh" class="ghost">刷新执行记录</button>
+            <span class="muted" id="sa-local-health">本地后端：读取中…</span>
+            <button id="sa-local-health-refresh" class="ghost">刷新健康</button>
+            <button id="sa-local-reconcile" class="ghost" data-tip="对账并恢复本地会话（有副作用，需确认）">对账恢复</button>
+            <button id="sa-local-selftest" class="ghost" data-tip="运行本地自治工具自检（会执行只读工具）">本地自检</button>
+          </div>
+          <div class="sa-mission-row">
             <input id="sa-local-mission-goal" class="pill" placeholder="本地自治任务目标（只读执行）" style="min-width:220px">
             <button id="sa-local-mission-run" class="ghost primary">本地自治执行</button>
-            <span class="muted" id="sa-local-mission-out" style="font-size:10.5px"></span>
+            <span class="muted" id="sa-local-mission-out"></span>
           </div>
           <div id="sa-exec-list" class="sa-mission-list"><span class="muted">读取执行记录中…</span></div>
           <pre id="sa-exec-detail" class="sa-mission-log" style="display:none"></pre>
         </details>
 
+        <div id="sa-self-anchor"></div>
+
         <details class="sa-more" id="sa-more-self">
-          <summary>自我能力总览（/api/self/*）</summary>
+          <summary>⑥ 自我能力总览（/api/self/*）</summary>
           <div class="sa-mission-row">
             <button id="sa-self-cap-refresh" class="ghost">刷新能力</button>
             <span class="muted" id="sa-self-cap-state" style="font-size:10.5px">展开后自动加载</span>
@@ -577,7 +579,7 @@
         </details>
 
         <details class="sa-more" id="sa-more-autonomy">
-          <summary>自治循环（Autonomy Loop）</summary>
+          <summary>⑦ 自治循环（Autonomy Loop）</summary>
           <section class="sa-sec" id="sa-autonomy-sec">
             <div class="sa-inline" style="flex-wrap:wrap;gap:6px">
               <span class="muted" id="sa-autonomy-state" style="font-size:10.5px">状态：读取中…</span>
@@ -1449,7 +1451,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.596-self"></script>
+<script src="/static/app.js?v=2.16.597-self"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

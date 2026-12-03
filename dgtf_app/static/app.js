@@ -6795,8 +6795,8 @@ function layoutSaConfigPage() {
     const selfSec = document.getElementById('sa-self-sec');
     if (selfSec) {
       selfSec.classList.add('sa-self-in-mission');
-      const _afterExec = document.getElementById('sa-more-exec');
-      if (_afterExec) mission.insertBefore(selfSec, _afterExec);
+      const _selfAnchor = document.getElementById('sa-self-anchor');
+      if (_selfAnchor) mission.insertBefore(selfSec, _selfAnchor);
       else mission.appendChild(selfSec);
     }
   }
@@ -24981,9 +24981,18 @@ document.addEventListener('click', function (e) {
           + String(e.message || e).slice(0, 50) + '）' };
       }
     }));
+    try {
+      const c = await api('/api/sa/self/continuity');
+      const cc = (c && c.continuity) || {};
+      const lm = cc.last_mission || {};
+      rows.push({ ok: true, line: '· 连续性：journal#' + (cc.last_journal_seq || 0)
+        + ' · 最近任务 ' + (lm.status || '-') });
+    } catch (e) {
+      rows.push({ ok: false, line: '· 连续性：不可用' });
+    }
     const okN = rows.filter(function (r) { return r.ok; }).length;
     box.innerHTML = rows.map(function (r) { return r.line; }).join('<br>');
-    if (st) st.textContent = '可用 ' + okN + '/' + CAPS.length;
+    if (st) st.textContent = '可用 ' + okN + '/' + (CAPS.length + 1);
   }
   const moreSelf = q('#sa-more-self');
   if (moreSelf) moreSelf.addEventListener('toggle', function () { if (moreSelf.open) loadCaps(); });
@@ -25003,4 +25012,56 @@ document.addEventListener('click', function (e) {
   });
   /* 模板列表：初次加载 */
   if (q('#sa-mission-tpl')) loadTpl();
+})();
+
+
+/* 小SA：本地后端健康 / 对账 / 自检 */
+(function initSaLocalExtras() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  const show = function (obj) {
+    const d = q('#sa-exec-detail');
+    if (!d) return;
+    d.style.display = 'block';
+    d.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2).slice(0, 4000);
+  };
+  async function refreshHealth() {
+    const el = q('#sa-local-health');
+    if (!el) return;
+    try {
+      const r = await api('/api/agent/local/health');
+      let label = '不可用';
+      if (r && r.by_design) label = '按设计不启用';
+      else if (r && r.ok) label = '正常';
+      el.textContent = '本地后端：' + label;
+      try { el.title = String((r && r.reason) || ''); } catch (_) {}
+    } catch (e) {
+      el.textContent = '本地后端：不可用（' + String(e.message || e).slice(0, 36) + '）';
+    }
+  }
+  const hb = q('#sa-local-health-refresh');
+  if (hb) hb.addEventListener('click', refreshHealth);
+  const rc = q('#sa-local-reconcile');
+  if (rc) rc.addEventListener('click', async function () {
+    if (!confirm('对账并恢复本地会话？可能修正本地任务状态。')) return;
+    try {
+      show(await api('/api/agent/local/reconcile',
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
+    } catch (e) { show('对账失败：' + e.message); }
+    refreshHealth();
+  });
+  const st = q('#sa-local-selftest');
+  if (st) st.addEventListener('click', async function () {
+    const g = q('#sa-mission-goal');
+    const task = prompt('自检任务（留空=默认）',
+      ((g && g.value || '').trim()) || '本地工具自检');
+    if (task === null) return;
+    try {
+      show(await api('/api/agent/local/selftest', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: task, timeout: 45 })
+      }));
+    } catch (e) { show('自检失败：' + e.message); }
+  });
+  refreshHealth();
 })();
