@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.goal.approval.v1",
+ "ts": "2026-12-03T11:50:10",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_approval_resume",
+   "ok": true,
+   "goal_id": "g-20261203_115008-281",
+   "awaiting": true,
+   "approved": true,
+   "final_status": "done",
+   "artifact": "APPROVED_OK",
+   "elapsed_s": 2.6,
+   "run1": {
+    "error": "awaiting_approval",
+    "status": "awaiting_approval"
+   },
+   "run2": {
+    "ok": true,
+    "detail": "goal_loop_completed",
+    "error": null
+   }
+  }
+ ]
+}

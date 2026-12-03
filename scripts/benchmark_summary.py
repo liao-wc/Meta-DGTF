@@ -125,6 +125,15 @@ def main():
                                   max(1, d13.get("n") or 1), 1),
                      "ci95": wilson(int(d13.get("pass") or 0),
                                     int(d13.get("n") or 1))})
+    ga = latest("goal_approval_*.json")
+    if ga:
+        d24 = json.loads(ga.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_approval_resume", "file": ga.name,
+                     "n": d24.get("n"), "k": d24.get("pass"),
+                     "pct": round(100 * (d24.get("pass") or 0) /
+                                  max(1, d24.get("n") or 1), 1),
+                     "ci95": wilson(int(d24.get("pass") or 0),
+                                    int(d24.get("n") or 1))})
     gl = latest("goal_long_*.json")
     if gl:
         d23 = json.loads(gl.read_text(encoding="utf-8"))
