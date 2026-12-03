@@ -145,6 +145,17 @@
    ]
   },
   {
+   "name": "far_bbox_target",
+   "file": "far_bbox_target_20261203_132443.json",
+   "n": 5,
+   "k": 5,
+   "pct": 100.0,
+   "ci95": [
+    56.6,
+    100.0
+   ]
+  },
+  {
    "name": "bbox_target_bind",
    "file": "bbox_target_bind_20261203_132303.json",
    "n": 5,

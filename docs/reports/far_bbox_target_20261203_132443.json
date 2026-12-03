@@ -1,0 +1,81 @@
+{
+ "schema": "dgtf.far_bbox_target.v1",
+ "ts": "2026-12-03T13:24:43",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "定位到 “Submit”\nbbox: x=116,y=208,width=93,height=23",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {
+    "submit": [
+     116.0,
+     208.0,
+     93.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "定位到 “Submit”\nbbox: x=376,y=208,width=85,height=23",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "bbox_mismatch:submit"
+   ],
+   "final_map": {
+    "submit": [
+     376.0,
+     208.0,
+     85.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "定位到 “Cancel”\nbbox: x=376,y=208,width=85,height=23",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {
+    "cancel": [
+     376.0,
+     208.0,
+     85.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "定位到 “Delete”\nbbox: x=1,y=2,width=3,height=4",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:delete"
+   ],
+   "final_map": {
+    "delete": [
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ]
+   }
+  },
+  {
+   "answer": "没有 bbox",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {}
+  }
+ ]
+}

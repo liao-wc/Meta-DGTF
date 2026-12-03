@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    fbt = latest("far_bbox_target_*.json")
+    if fbt:
+        d58 = json.loads(fbt.read_text(encoding="utf-8"))
+        rows.append({"name": "far_bbox_target", "file": fbt.name,
+                     "n": d58.get("n"), "k": d58.get("pass"),
+                     "pct": round(100 * (d58.get("pass") or 0) /
+                                  max(1, d58.get("n") or 1), 1),
+                     "ci95": wilson(int(d58.get("pass") or 0),
+                                    int(d58.get("n") or 1))})
     bxt = latest("bbox_target_bind_*.json")
     if bxt:
         d57 = json.loads(bxt.read_text(encoding="utf-8"))
