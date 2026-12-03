@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    mar = latest("multi_agent_retry_*.json")
+    if mar:
+        d49 = json.loads(mar.read_text(encoding="utf-8"))
+        rows.append({"name": "multi_agent_retry", "file": mar.name,
+                     "n": d49.get("n"), "k": d49.get("pass"),
+                     "pct": round(100 * (d49.get("pass") or 0) /
+                                  max(1, d49.get("n") or 1), 1),
+                     "ci95": wilson(int(d49.get("pass") or 0),
+                                    int(d49.get("n") or 1))})
     ma4 = latest("multi_agent_4sub_*.json")
     if ma4:
         d48 = json.loads(ma4.read_text(encoding="utf-8"))

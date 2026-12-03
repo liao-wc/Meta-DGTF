@@ -1159,17 +1159,42 @@ def multi_agent_run(question, max_subtasks=3):
         item = {"task": st, "ok": bool(r.get("ok")),
                 "answer": str(r.get("answer") or r.get("error") or "")[:2000],
                 "critic_ok": None, "retried": False}
-        # critic agent: verify the subtask answer actually addresses it
+        # critic agent: deterministic evidence precheck + LLM review
+        _pre_ok = True
+        _pre_why = ""
         try:
-            crit_prompt = (
-                "你是审查 agent。判断下面的子任务结果是否真正回答了子任务，"
-                "不要看答案长度，只看是否有证据/结论。只输出 JSON："
-                "{\"ok\":true|false,\"critique\":\"一句话\"}。\n"
-                "子任务：" + st + "\n结果：" + item["answer"][:1500])
-            cv = json.loads(_llm([{"role": "user", "content": crit_prompt}]))
-            item["critic_ok"] = bool(cv.get("ok"))
+            import re as _re
+            _req_files = _re.findall(
+                r"[A-Za-z0-9_./\\-]+\.(?:png|jpg|jpeg|gif|webp)",
+                st)
+            _ans_low = item["answer"].lower()
+            _miss = [f for f in _req_files if f.lower() not in _ans_low]
+            if _miss:
+                _pre_ok = False
+                _pre_why = ("answer missing required file(s): "
+                            + ", ".join(_miss[:3]))
+        except Exception:
+            pass
+        try:
+            if not _pre_ok:
+                item["critic_ok"] = False
+                _critique = _pre_why
+                _audit("multi_critic_precheck", _rid, q,
+                       tool="critic", step=len(results) + 1,
+                       result={"ok": False, "why": _pre_why[:200]})
+            else:
+                crit_prompt = (
+                    "你是审查 agent。判断下面的子任务结果是否真正回答了子任务，"
+                    "不要看答案长度，只看证据/结论。必须核对结果是否使用了子任务"
+                    "指定的文件、对象与目标；若结果替换成其它文件/对象、或编造坐标/数据，"
+                    "一律判 ok=false。只输出 JSON："
+                    "{\"ok\":true|false,\"critique\":\"一句话\"}。\n"
+                    "子任务：" + st + "\n结果：" + item["answer"][:1500])
+                cv = json.loads(_llm([{"role": "user", "content": crit_prompt}]))
+                item["critic_ok"] = bool(cv.get("ok"))
+                _critique = str(cv.get("critique") or "")
             if not item["critic_ok"]:
-                r2 = run(st + "\n审查意见：" + str(cv.get("critique") or "")[:300],
+                r2 = run(st + "\n审查意见：" + _critique[:300],
                          max_steps=4, deadline_s=120)
                 total_steps += len(r2.get("steps") or [])
                 item["answer"] = str(r2.get("answer") or
