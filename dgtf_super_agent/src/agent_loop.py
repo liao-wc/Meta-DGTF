@@ -1233,14 +1233,24 @@ def _exec_write_file(args):
                 _retry = int(args.get("lock_retry") or 0)
             except Exception:
                 _retry = 0
+            _retry = max(0, min(_retry, 50))
             if _retry > 0:
                 try:
-                    _time.sleep(float(
-                        args.get("lock_retry_wait_s") or 0.05))
+                    _attempt = int(args.get("lock_retry_attempt") or 0)
+                except Exception:
+                    _attempt = 0
+                try:
+                    _base = float(args.get("lock_retry_wait_s") or 0.05)
+                except Exception:
+                    _base = 0.05
+                _wait = min(2.0, _base * (2 ** min(_attempt, 6)))
+                try:
+                    _time.sleep(_wait)
                 except Exception:
                     pass
                 _args2 = dict(args)
                 _args2["lock_retry"] = _retry - 1
+                _args2["lock_retry_attempt"] = _attempt + 1
                 return _exec_write_file(_args2)
             return {"ok": False, "error": "write_locked",
                     "lock": str(lock), "age_s": round(_age, 1),

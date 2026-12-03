@@ -197,6 +197,15 @@ def main():
                                   max(1, d82.get("n") or 1), 1),
                      "ci95": wilson(int(d82.get("pass") or 0),
                                     int(d82.get("n") or 1))})
+    wbk = latest("write_backoff_*.json")
+    if wbk:
+        d92 = json.loads(wbk.read_text(encoding="utf-8"))
+        rows.append({"name": "write_backoff", "file": wbk.name,
+                     "n": d92.get("n"), "k": d92.get("pass"),
+                     "pct": round(100 * (d92.get("pass") or 0) /
+                                  max(1, d92.get("n") or 1), 1),
+                     "ci95": wilson(int(d92.get("pass") or 0),
+                                    int(d92.get("n") or 1))})
     wrt = latest("write_retry_*.json")
     if wrt:
         d91 = json.loads(wrt.read_text(encoding="utf-8"))
