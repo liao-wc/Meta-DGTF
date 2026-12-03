@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import (
+from dgtf_engine.sa.dynamic_orchestrator import (
     DynamicOrchestrator)
 
 

@@ -244,7 +244,7 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
     if not text:
         raise ValueError("task_required")
     if str(backend or "super_agent") != "dsh":
-        from .isolated_worker import run_isolated
+        from dgtf_super_agent.src.isolated_worker import run_isolated
         return run_isolated(text, _root(), timeout=timeout,
                             permission=permission)
     try:

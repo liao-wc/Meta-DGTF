@@ -117,7 +117,7 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
     _ctx = dict(c or {})
     _pref = {}
     try:
-        from dgtf_super_agent.src.dgtf_arch.feedback_memory import FeedbackMemory as _FM
+        from dgtf_engine.sa.feedback_memory import FeedbackMemory as _FM
         _exclude = ("remote",) if exclude_remote else ()
         _pref = _FM(c.get("root") or ".").prefer_backend(
             task, str(c.get("capability_class") or ""), exclude=_exclude)
@@ -182,7 +182,7 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
 
 def _memory_block(task: str, c: dict) -> str:
     try:
-        from dgtf_super_agent.src.dgtf_arch.feedback_memory import FeedbackMemory
+        from dgtf_engine.sa.feedback_memory import FeedbackMemory
         try:
             _max = int(c.get("memory_max_chars") or 1600)
         except (TypeError, ValueError):
@@ -195,7 +195,7 @@ def _memory_block(task: str, c: dict) -> str:
 
 def _memory_recall(task: str, c: dict) -> list:
     try:
-        from dgtf_super_agent.src.dgtf_arch.feedback_memory import FeedbackMemory
+        from dgtf_engine.sa.feedback_memory import FeedbackMemory
         return FeedbackMemory(c.get("root") or ".").recall(task, k=3)
     except Exception:
         return []
@@ -419,7 +419,7 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     chosen at runtime by DynamicOrchestrator. No fixed list-order execution."""
     from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
     from dgtf_super_agent.src.dgtf_native.tool_ops import NativeToolExecutor
-    from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import DynamicOrchestrator
+    from dgtf_engine.sa.dynamic_orchestrator import DynamicOrchestrator
     t0 = time.time()
     plan = dict(exec_plan.get("orchestration") or {})
     nodes = [dict(x) for x in (plan.get("nodes") or [])]
@@ -2127,7 +2127,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     c["capability_class"] = cap
     # 11 层控制面固定；引擎内部由模型在运行时选择编排形状。
     try:
-        from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import DynamicOrchestrator
+        from dgtf_engine.sa.dynamic_orchestrator import DynamicOrchestrator
         _orch_llm = None if c.get("dry_run") else llm
         _controller = DynamicOrchestrator(_orch_llm,
                                           str(c.get("root") or "."))

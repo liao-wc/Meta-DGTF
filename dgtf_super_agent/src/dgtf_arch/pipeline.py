@@ -198,7 +198,7 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
 
     # 自反馈 RL + 记忆层：记录真实 run 的编排动作、质量、延迟结果。
     try:
-        from .feedback_memory import FeedbackMemory
+        from dgtf_engine.sa.feedback_memory import FeedbackMemory
         _fb = FeedbackMemory(root).record_arch(arch, ctx=ctx)
         if _fb:
             arch["feedback_memory"] = {

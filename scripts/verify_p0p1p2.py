@@ -21,7 +21,7 @@ def check(name: str, ok, detail=""):
 
 
 def main() -> int:
-    from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+    from dgtf_engine.sa.feedback_memory import (
         FeedbackMemory)
     from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
     from dgtf_engine.sa.cache_policy import cache_report

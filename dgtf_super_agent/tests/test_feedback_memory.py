@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import (
+from dgtf_engine.sa.dynamic_orchestrator import (
     DynamicOrchestrator)
-from dgtf_super_agent.src.dgtf_arch.feedback_memory import FeedbackMemory
+from dgtf_engine.sa.feedback_memory import FeedbackMemory
 
 
 def _arch(task="读取 README 并总结", mode="native", status="pass",

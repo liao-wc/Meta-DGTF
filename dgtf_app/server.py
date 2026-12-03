@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.571"
+APP_VERSION = "2.16.572"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -27962,7 +27962,7 @@ class Handler(BaseHTTPRequestHandler):
                 _fb_hit = _SA_FB_CACHE.get(_fb_key)
                 if _fb_hit and _fb_now - _fb_hit[0] < 5.0:
                     return self._json(_fb_hit[1])
-                from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+                from dgtf_engine.sa.feedback_memory import (
                     FeedbackMemory as _FBM)
                 _root_fb = Path(__file__).resolve().parent.parent
                 _fb = _FBM(_root_fb)
@@ -32155,7 +32155,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _fbd = self._read_json() or {}
                 _root_fb = Path(__file__).resolve().parent.parent
-                from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+                from dgtf_engine.sa.feedback_memory import (
                     FeedbackMemory as _FBM)
                 _fb = _FBM(_root_fb)
                 _rating = float(_fbd.get("rating"))

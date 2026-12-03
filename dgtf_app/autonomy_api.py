@@ -35,7 +35,7 @@ def status() -> dict:
     except Exception as exc:  # noqa: BLE001
         sen = {"error": str(exc)[:300], "anomalies": []}
     try:
-        from dgtf_super_agent.src.dgtf_arch.orchestration_stats import snapshot as _ost
+        from dgtf_engine.sa.orchestration_stats import snapshot as _ost
         _stats = _ost(ROOT)
     except Exception:
         _stats = {}

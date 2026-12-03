@@ -309,9 +309,29 @@ SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、executor_port�
 dgtf_v2_port：仍被 kernel_engine / eml / feedback_memory 运行时依赖
 ~~~
 
-## 下一步 M6e
+## M6e 已落地（本轮）
 
-- 继续迁依赖（feedback_memory / action_governor / dynamic_orchestrator / executor_port）。
-- dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
+- 迁入引擎：feedback_memory / dynamic_orchestrator / orchestration_stats。
+- 全仓引用切换 10 个文件；旧文件删除。
+- 新增“引擎侧相对导入扫描”，修掉 4 处迁移后失效的相对导入：
+  alarm→action_governor / dsh_client→isolated_worker /
+  permission_policy→dsh_reuse / feedback_memory→dgtf_v2_port.memory。
+- 单测：152 + 30 passed（chat/engine/pipeline/sa_core/native/feedback/dynamic）。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 40 个模块（含 feedback_memory / dynamic_orchestrator / orchestration_stats）
+旧路径 shim：0 个
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、executor_port、
+  action_governor、chat_orchestrator、autonomous 等
+dgtf_v2_port：仍被 kernel_engine / eml 运行时依赖（feedback_memory 已改绝对引用）
+~~~
+
+## 下一步 M6f
+
+- 迁 action_governor（114KB，依赖 11 层模块，需先做依赖图）。
+- executor_port（64KB）迁移评估。
+- dgtf_native 与 dgtf_arch 11 层迁移/降级方案。
 - autonomy 迁移；kernel_engine 去 dgtf_v2_port。
-- 每步跑 40/40，发布 2.16.572。
+- 每步跑 40/40，发布 2.16.573。
