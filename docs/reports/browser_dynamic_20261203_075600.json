@@ -1,0 +1,21 @@
+{
+ "schema": "dgtf.browser_dynamic.v1",
+ "ts": "2026-12-03T07:56:00",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "dynamic_filter_async",
+   "ok": true,
+   "elapsed_s": 11.6,
+   "done": [
+    "type",
+    "wait",
+    "click",
+    "wait"
+   ],
+   "text": "Dynamic Task\nBeta\nLoad\nLOADED:42",
+   "error": null
+  }
+ ]
+}

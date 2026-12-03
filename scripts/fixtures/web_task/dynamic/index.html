@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Dynamic</title></head>
+<body>
+<h1>Dynamic Task</h1>
+<input id="q" placeholder="filter">
+<ul id="items">
+  <li>Alpha</li><li>Beta</li><li>Gamma</li>
+</ul>
+<button id="load">Load</button>
+<div id="status">idle</div>
+<script>
+document.getElementById('q').addEventListener('input', function(){
+  var q = this.value.toLowerCase();
+  document.querySelectorAll('#items li').forEach(function(li){
+    li.style.display = li.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+  });
+});
+document.getElementById('load').addEventListener('click', function(){
+  document.getElementById('status').textContent = 'loading';
+  setTimeout(function(){
+    fetch('data.json').then(function(r){return r.json();}).then(function(d){
+      document.getElementById('status').textContent = 'LOADED:' + d.value;
+    });
+  }, 700);
+});
+</script>
+</body></html>

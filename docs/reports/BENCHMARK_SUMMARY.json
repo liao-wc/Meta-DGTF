@@ -46,6 +46,17 @@
    ]
   },
   {
+   "name": "browser_dynamic",
+   "file": "browser_dynamic_20261203_075600.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_task_local",
    "file": "browser_task_20261203_075340.json",
    "n": 1,
@@ -91,13 +102,13 @@
   },
   {
    "name": "simpleqa_full_adaptive",
-   "file": "simpleqa_full_20261203_063335.json",
-   "n": 262,
-   "k": 108,
-   "pct": 41.2,
+   "file": "simpleqa_full_20261203_080411.json",
+   "n": 382,
+   "k": 162,
+   "pct": 42.4,
    "ci95": [
-    35.4,
-    47.3
+    37.6,
+    47.4
    ]
   },
   {

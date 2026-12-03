@@ -80,6 +80,15 @@ def main():
                                   max(1, d8.get("n") or 1), 1),
                      "ci95": wilson(int(d8.get("pass") or 0),
                                     int(d8.get("n") or 1))})
+    bd = latest("browser_dynamic_*.json")
+    if bd:
+        d9 = json.loads(bd.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_dynamic", "file": bd.name,
+                     "n": d9.get("n"), "k": d9.get("pass"),
+                     "pct": round(100 * (d9.get("pass") or 0) /
+                                  max(1, d9.get("n") or 1), 1),
+                     "ci95": wilson(int(d9.get("pass") or 0),
+                                    int(d9.get("n") or 1))})
     bt = latest("browser_task_*.json")
     if bt:
         d7 = json.loads(bt.read_text(encoding="utf-8"))
