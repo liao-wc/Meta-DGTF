@@ -1,11 +1,11 @@
 {
  "schema": "dgtf.swebench.real_summary.v1",
- "ts": "2026-12-03T14:47:59",
+ "ts": "2026-12-03T14:53:25",
  "dataset": "SWE-bench_Lite (princeton-nlp)",
  "repo_filter": "requests + flask + pytest + pylint",
  "repos": 4,
- "n": 17,
- "pass": 17,
+ "n": 18,
+ "pass": 18,
  "pct": 100.0,
  "instances": [
   "psf__requests-3362",
@@ -24,7 +24,8 @@
   "pytest-dev__pytest-8365",
   "pytest-dev__pytest-7373",
   "pytest-dev__pytest-7168",
-  "pylint-dev__pylint-5859"
+  "pylint-dev__pylint-5859",
+  "pylint-dev__pylint-6506"
  ],
  "caveat": "offline-derived tests + Python3.13 shims; not official harness"
 }

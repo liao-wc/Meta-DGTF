@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T14:53:25",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pylint-dev__pylint-6506",
+ "repo": "pylint-dev/pylint",
+ "base_commit": "0a4204fd7555cfedd43f43017c94d24ef48244a5",
+ "problem": "unknown option should error via argparse (SystemExit, usage) not custom exception",
+ "fail_to_pass": [
+  "tests/config/test_config.py::test_unknown_option_name"
+ ],
+ "offline_test": "Run([mod,'--unknown-option=yes']) raises SystemExit; stderr has usage + Unrecognized option",
+ "setup_note": "pylint repo; astroid2.11.7 + toml/isort/colorama/platformdirs/mccabe/dill/tomlkit",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 13,
+ "elapsed_s": 117.5,
+ "rolled_back": false,
+ "agent_fix": "config_initialization.py: linter._arg_parser.error(...) instead of custom exception",
+ "direct_after_test": true
+}
