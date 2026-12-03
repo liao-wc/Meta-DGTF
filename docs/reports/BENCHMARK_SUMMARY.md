@@ -10,7 +10,7 @@
 | browser_auth | 1 | 1 | 100.0% | 20.7-100.0% | browser_auth_20261203_081442.json |
 | browser_multipage | 1 | 1 | 100.0% | 20.7-100.0% | browser_multipage_20261203_075447.json |
 | browser_dynamic | 1 | 1 | 100.0% | 20.7-100.0% | browser_dynamic_20261203_075600.json |
-| swebench_real_lite | 8 | 8 | 100.0% | 67.6-100.0% | swebench_real_summary_20261203.json |
+| swebench_real_lite | 9 | 9 | 100.0% | 70.1-100.0% | swebench_real_summary_20261203.json |
 | multi_agent_critic | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_eval_20261203_113527.json |
 | browser_probe_real | 1 | 1 | 100.0% | 20.7-100.0% | browser_probe_real_20261203_113905.json |
 | browser_probe | 2 | 2 | 100.0% | 34.2-100.0% | browser_probe_20261203_113321.json |

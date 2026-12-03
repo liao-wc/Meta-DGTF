@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T11:41:21",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-2148",
+ "repo": "psf/requests",
+ "base_commit": "fe693c492242ae532211e0c173324f09ca8cf227",
+ "problem": "socket.error leaks from Response.iter_content raw stream; should wrap as requests ConnectionError",
+ "fail_to_pass": [
+  "tests/test_requests.py::RequestsTestCase::test_HTTP_200_OK_GET_WITH_PARAMS"
+ ],
+ "offline_test": "mock raw.stream raising socket.error; assert requests.exceptions.ConnectionError",
+ "setup_note": "Python 3.13 collections shim",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 10,
+ "elapsed_s": 43.3,
+ "rolled_back": false,
+ "agent_fix": "models.py: import socket/ConnectionError; except socket.error -> ConnectionError",
+ "direct_after_test": true
+}
