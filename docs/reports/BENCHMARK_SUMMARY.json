@@ -332,6 +332,17 @@
    ]
   },
   {
+   "name": "browser_multitab",
+   "file": "browser_multitab_20261203_134848.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_cookie_profile",
    "file": "browser_cookie_profile_20261203_114609.json",
    "n": 1,

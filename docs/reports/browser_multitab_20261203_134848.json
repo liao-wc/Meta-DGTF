@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.browser_multitab.v1",
+ "ts": "2026-12-03T13:48:48",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "multi_tab_detail",
+   "ok": true,
+   "elapsed_s": 13.5,
+   "probe_text": "DETAIL:SA_TAB",
+   "done": [
+    "open_tab",
+    "switch_tab",
+    "wait",
+    "probe",
+    "close_tab",
+    "wait"
+   ],
+   "final_text": "Home\nWELCOME:\nOpen Details",
+   "tabs": 1,
+   "error": null
+  }
+ ]
+}

@@ -314,6 +314,15 @@ def main():
                                   max(1, d22.get("n") or 1), 1),
                      "ci95": wilson(int(d22.get("pass") or 0),
                                     int(d22.get("n") or 1))})
+    bmt = latest("browser_multitab_*.json")
+    if bmt:
+        d69 = json.loads(bmt.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_multitab", "file": bmt.name,
+                     "n": d69.get("n"), "k": d69.get("pass"),
+                     "pct": round(100 * (d69.get("pass") or 0) /
+                                  max(1, d69.get("n") or 1), 1),
+                     "ci95": wilson(int(d69.get("pass") or 0),
+                                    int(d69.get("n") or 1))})
     bcp = latest("browser_cookie_profile_*.json")
     if bcp:
         d21 = json.loads(bcp.read_text(encoding="utf-8"))

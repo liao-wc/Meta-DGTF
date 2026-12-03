@@ -6,16 +6,16 @@
 
 ## 当前能力
 
-- P4：grounding 验证失败→扩大修复→OCR 回退
-- P4：验证入证据链 + 裁剪自校验
-- P5：bbox/坐标/标签证据绑定
+- P3：多标签页 open/switch/probe/close
+- P3：真实站点登录/购物车/探测/视觉
+- P4：grounding 验证/修复入证据链
 - P2：真实 SWE-bench 14/14 + Django 迁移 1/1
 - 工具 49
 - App 2.16.525，health=[]，pending=0，余额 ¥16.88
 
 ## 下一步
 
-- P4：多次/自适应 bbox 修复
+- P3：真实站点多标签
 - P2：更多真实 issue / 第四仓库
 - P5：长任务
 - P1：按用户要求不做全量
