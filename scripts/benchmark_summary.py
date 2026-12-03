@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    nlc = latest("numeric_label_composite_*.json")
+    if nlc:
+        d54 = json.loads(nlc.read_text(encoding="utf-8"))
+        rows.append({"name": "numeric_label_composite", "file": nlc.name,
+                     "n": d54.get("n"), "k": d54.get("pass"),
+                     "pct": round(100 * (d54.get("pass") or 0) /
+                                  max(1, d54.get("n") or 1), 1),
+                     "ci95": wilson(int(d54.get("pass") or 0),
+                                    int(d54.get("n") or 1))})
     ntb = latest("numeric_target_bind_*.json")
     if ntb:
         d53 = json.loads(ntb.read_text(encoding="utf-8"))
