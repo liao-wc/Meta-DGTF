@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T09:23:50",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pallets__flask-5063",
+ "repo": "pallets/flask",
+ "base_commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+ "problem": "flask routes should show Host column and support --sort domain",
+ "fail_to_pass": [
+  "tests/test_cli.py::TestRoutes::test_subdomain",
+  "tests/test_cli.py::TestRoutes::test_host"
+ ],
+ "offline_test": "app.test_cli_runner().invoke(FlaskGroup, ['routes']) -> Host in output",
+ "setup_note": "blinker installed; flat repo; conftest path injection",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 9,
+ "elapsed_s": 41.0,
+ "rolled_back": false,
+ "agent_fix": "flask/cli.py routes: add Host column, domain sort",
+ "direct_after_test": true
+}
