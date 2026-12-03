@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    eb = latest("evidence_bind_*.json")
+    if eb:
+        d51 = json.loads(eb.read_text(encoding="utf-8"))
+        rows.append({"name": "evidence_bind", "file": eb.name,
+                     "n": d51.get("n"), "k": d51.get("pass"),
+                     "pct": round(100 * (d51.get("pass") or 0) /
+                                  max(1, d51.get("n") or 1), 1),
+                     "ci95": wilson(int(d51.get("pass") or 0),
+                                    int(d51.get("n") or 1))})
     mapc = latest("multi_agent_postcheck_*.json")
     if mapc:
         d50 = json.loads(mapc.read_text(encoding="utf-8"))

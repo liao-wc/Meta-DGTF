@@ -15,7 +15,8 @@
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
 | goal_long_3steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long_20261203_114859.json |
-| multi_agent_postcheck | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_postcheck_20261203_130112.json |
+| evidence_bind | 5 | 5 | 100.0% | 56.6-100.0% | evidence_bind_20261203_130258.json |
+| multi_agent_postcheck | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_postcheck_20261203_130313.json |
 | multi_agent_retry | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_retry_20261203_125902.json |
 | multi_agent_4sub | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_4sub_20261203_125659.json |
 | multi_agent_critic | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_eval_20261203_113527.json |

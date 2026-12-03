@@ -1133,6 +1133,30 @@ def _verify_answer(question, answer, obs):
 
 
 
+def _evidence_bind(task, answer, check_targets=True):
+    """Bind claimed evidence to required file(s), quoted target(s) and units."""
+    import re as _re
+    task = str(task or "")
+    answer = str(answer or "")
+    low = answer.lower()
+    errors = []
+    files = _re.findall(
+        r"[A-Za-z0-9_./\\-]+\.(?:png|jpg|jpeg|gif|webp)", task)
+    for f in files:
+        if f.lower() not in low:
+            errors.append("missing_file:" + f)
+    if check_targets:
+        targets = _re.findall(r"[“\"「']([^”\"」']{1,30})[”\"」']", task)
+        for t in targets:
+            t = t.strip()
+            if t and t.lower() not in low:
+                errors.append("missing_target:" + t)
+    if _re.search(r"(像素|px|pixel)", task, _re.I) and not _re.search(
+            r"(像素|px|pixel)", answer, _re.I):
+        errors.append("missing_unit")
+    return {"ok": not errors, "errors": errors}
+
+
 def multi_agent_run(question, max_subtasks=3):
     q = str(question or "").strip()
     if not q:
@@ -1221,10 +1245,15 @@ def multi_agent_run(question, max_subtasks=3):
             if (_global_req and _uses_bbox and
                     not any(f.lower() in _ans2 for f in _global_req)):
                 _miss2 = ["global:" + _global_req[0]]
+            _bind = _evidence_bind(st, item["answer"],
+                                   check_targets=False)
+            if not _bind.get("ok"):
+                _miss2 = list(_miss2) + ["bind:" + e for e in
+                                         (_bind.get("errors") or [])]
             item["evidence_ok"] = not _miss2
             if _miss2:
-                item["evidence_error"] = ("missing required file(s) after "
-                                          "retry: " + ", ".join(_miss2[:3]))
+                item["evidence_error"] = ("missing required evidence after "
+                                          "retry: " + ", ".join(_miss2[:4]))
                 _audit("multi_postcheck", _rid, q, tool="critic",
                        step=len(results) + 1,
                        result={"ok": False,

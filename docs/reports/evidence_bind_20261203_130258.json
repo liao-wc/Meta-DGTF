@@ -1,0 +1,60 @@
+{
+ "schema": "dgtf.evidence_bind.v1",
+ "ts": "2026-12-03T13:02:58",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "case": 0,
+   "task": "定位 buttons.png 的 “Submit”，坐标以像素表示",
+   "answer": "buttons.png Submit center (162.5,219.5) px",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "case": 1,
+   "task": "定位 buttons.png 的 “Submit”，坐标以像素表示",
+   "answer": "buttons.png Cancel center (418.5,219.5) px",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "missing_target:Submit"
+   ]
+  },
+  {
+   "case": 2,
+   "task": "定位 buttons.png 的 “Submit”，坐标以像素表示",
+   "answer": "buttons.png Submit center (162.5,219.5)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "missing_unit"
+   ]
+  },
+  {
+   "case": 3,
+   "task": "定位 missing_xyz_404.png 的 “Submit”，坐标以像素表示",
+   "answer": "buttons.png Submit center (162.5,219.5) px",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "missing_file:missing_xyz_404.png"
+   ]
+  },
+  {
+   "case": 4,
+   "task": "定位 missing_xyz_404.png 的 “Submit”，坐标以像素表示",
+   "answer": "missing_xyz_404.png 中的 “Submit” 不存在，无法给出像素坐标",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  }
+ ]
+}
