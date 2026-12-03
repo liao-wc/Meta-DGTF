@@ -1,0 +1,173 @@
+{
+ "schema": "dgtf.eval.artifact_manifest.v1",
+ "ts": "2026-12-03T15:10:27",
+ "n": 20,
+ "replayable": 17,
+ "missing": [
+  "psf__requests-1963",
+  "psf__requests-2317",
+  "psf__requests-3362"
+ ],
+ "rows": [
+  {
+   "instance_id": "pallets__flask-4045",
+   "repo": "pallets/flask",
+   "evidence": "swebench_flask4045_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_flask4045_case\\test_swe_flask4045_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pallets__flask-4992",
+   "repo": "pallets/flask",
+   "evidence": "swebench_flask4992_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_flask_case\\test_swe_flask4992_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pallets__flask-5063",
+   "repo": "pallets/flask",
+   "evidence": "swebench_flask5063_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_flask5063_case\\test_swe_flask5063_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pylint-dev__pylint-5859",
+   "repo": "pylint-dev/pylint",
+   "evidence": "swebench_pylint5859_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pylint5859_case\\test_swe_pylint5859_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pylint-dev__pylint-6506",
+   "repo": "pylint-dev/pylint",
+   "evidence": "swebench_pylint6506_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pylint6506_case\\test_swe_pylint6506_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pylint-dev__pylint-7080",
+   "repo": "pylint-dev/pylint",
+   "evidence": "swebench_pylint7080_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pylint7080_case\\test_swe_pylint7080_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pylint-dev__pylint-7228",
+   "repo": "pylint-dev/pylint",
+   "evidence": "swebench_pylint7228_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pylint7228_case\\test_swe_pylint7228_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-11143",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest11143_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest11143_case\\test_swe_pytest11143_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-11148",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest11148_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest11148_case\\test_swe_pytest11148_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-7168",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest7168_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest7168_case\\test_swe_pytest7168_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-7373",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest7373_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest7373_case\\test_dyn1.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-8365",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest8365_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest8365_case\\test_swe_pytest8365_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-8906",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest8906_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest8906_case\\test_swe_pytest8906_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "pytest-dev__pytest-9359",
+   "repo": "pytest-dev/pytest",
+   "evidence": "swebench_pytest9359_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_pytest9359_case\\test_swe_pytest9359_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-1963",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests1963_20261203.json",
+   "case_file": null,
+   "replayable": false,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-2148",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests2148_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_requests2148_case\\test_swe_requests2148_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-2317",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests2317_20261203.json",
+   "case_file": null,
+   "replayable": false,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-2674",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests2674_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_requests2674_case\\test_swe_requests2674_real.py",
+   "replayable": true,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-3362",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests3362_20261203.json",
+   "case_file": null,
+   "replayable": false,
+   "after_ok": true
+  },
+  {
+   "instance_id": "psf__requests-863",
+   "repo": "psf/requests",
+   "evidence": "swebench_requests863_20261203.json",
+   "case_file": "dgtf_memory\\evals\\work\\swe_requests863_case\\test_swe_requests863_real.py",
+   "replayable": true,
+   "after_ok": true
+  }
+ ]
+}
