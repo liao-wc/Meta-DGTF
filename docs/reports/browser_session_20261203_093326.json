@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.browser_session.v1",
+ "ts": "2026-12-03T09:33:26",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "login_newtab_profile_restart",
+   "ok": true,
+   "elapsed_s": 27.8,
+   "phase1_text": "Details\nDETAIL:SA_AGENT",
+   "phase2_text": "Home\nWELCOME:SA_AGENT\nOpen Details",
+   "phase1_error": null,
+   "phase2_error": null
+  }
+ ]
+}
