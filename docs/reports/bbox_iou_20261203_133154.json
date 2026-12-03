@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.bbox_iou.v1",
+ "ts": "2026-12-03T13:31:54",
+ "n": 2,
+ "pass": 2,
+ "mean_iou": 1.0,
+ "elapsed_s": 0.4,
+ "rows": [
+  {
+   "target": "Submit",
+   "ok": true,
+   "iou": 1.0,
+   "gt": [
+    116.0,
+    208.0,
+    93.0,
+    23.0
+   ],
+   "pred": [
+    116.0,
+    208.0,
+    93.0,
+    23.0
+   ],
+   "provider": "ocr_anchor",
+   "error": null
+  },
+  {
+   "target": "Cancel",
+   "ok": true,
+   "iou": 1.0,
+   "gt": [
+    376.0,
+    208.0,
+    85.0,
+    23.0
+   ],
+   "pred": [
+    376.0,
+    208.0,
+    85.0,
+    23.0
+   ],
+   "provider": "ocr_anchor",
+   "error": null
+  }
+ ]
+}

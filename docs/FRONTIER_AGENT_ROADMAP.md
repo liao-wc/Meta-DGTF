@@ -6,8 +6,8 @@
 
 ## 当前能力
 
-- P5：bbox 像素级校验（vision_verify_bbox）
-- P5：文本 bbox/坐标/标签证据绑定
+- P5：bbox IoU 评测（当前同源，非独立）
+- P5：bbox 像素校验 + 文本证据绑定
 - P4：视觉门控 + DOM 回退
 - P2：真实 SWE-bench 14/14 + Django 迁移 1/1
 - 工具 49
@@ -15,7 +15,7 @@
 
 ## 下一步
 
-- P5：bbox IoU/精度
+- P5：独立 GT / 人工标注 bbox
 - P4：真实模糊/遮挡回退
 - P2：更多真实 issue / 第四仓库
 - P1：按用户要求不做全量

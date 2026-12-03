@@ -629,6 +629,17 @@
    ]
   },
   {
+   "name": "bbox_iou",
+   "file": "bbox_iou_20261203_133154.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "vision_verify_bbox",
    "file": "vision_verify_bbox_20261203_133014.json",
    "n": 5,
