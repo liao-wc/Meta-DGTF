@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.490"
+APP_VERSION = "2.16.491"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24320,8 +24320,19 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(_ag.next_goal())
                 if _ga == "audit":
                     if (_gq.get("verify") or [""])[0] == "1":
-                        return self._json({"ok": True,
-                                           "verify": _ag.verify_audit()})
+                        _v = _ag.verify_audit()
+                        if (_gq.get("format") or [""])[0].lower() == "md":
+                            _vl = ["# Audit chain verification", "",
+                                   "- ok: %s" % _v.get("ok"),
+                                   "- checked: %s" % _v.get("checked"),
+                                   "- legacy: %s" % _v.get("legacy"),
+                                   "- broken: %s" % len(_v.get("broken") or [])]
+                            for _b in (_v.get("broken") or [])[:20]:
+                                _vl.append("- line %s: %s" % (_b.get("line"), _b.get("error")))
+                            return self._json({"ok": True, "format": "md",
+                                               "verify": _v,
+                                               "content": "\n".join(_vl)})
+                        return self._json({"ok": True, "verify": _v})
                     _rows = _ag.list_audit(int((_gq.get("limit") or ["100"])[0]),
                                        goal_id=(_gq.get("goal_id") or [""])[0],
                                        event=(_gq.get("event") or [""])[0])
@@ -24428,7 +24439,7 @@ class Handler(BaseHTTPRequestHandler):
                          "<button onclick=\"audit()\">Agent审计</button> "
                          "<button onclick=\"rstats()\">路由统计</button> "
                          "<button onclick=\"tools()\">工具清单</button> "
-                         "<button onclick=\"gaudit()\">目标审批</button> <button onclick=\"downloadAudit('md')\">下载MD</button> <button onclick=\"downloadAudit('csv')\">下载CSV</button>"
+                         "<button onclick=\"gaudit()\">目标审批</button> <button onclick=\"downloadAudit('md')\">下载MD</button> <button onclick=\"downloadAudit('csv')\">下载CSV</button> <button onclick=\"verifyAudit()\">校验链</button>"
                          "<pre id=\"relout\"></pre>"
                          "<pre id=\"diffout\" style=\"white-space:pre-wrap;font-size:12px;border-top:1px solid #334155;margin-top:8px\"></pre>"
                          "<pre id=\"projout\"></pre></div>"
@@ -24457,7 +24468,7 @@ class Handler(BaseHTTPRequestHandler):
                          "function audit(){fetch('/api/agent/loop/audit'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function rstats(){fetch('/api/sa/autonomy/routing_stats'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
                          "function tools(){fetch('/api/agent/loop/tools'+location.search).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=d.answer||JSON.stringify(d,null,2)})}"
-                         "function gaudit(){fetch('/api/agent/goals?action=audit&limit=20'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})};function downloadAudit(fmt){fetch('/api/agent/goals?action=audit&format='+fmt+'&limit=100'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{var blob=new Blob([d.content||''],{type:fmt==='md'?'text/markdown':'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='goal_audit.'+fmt;document.body.appendChild(a);a.click();a.remove();document.getElementById('projout').textContent='downloaded '+fmt+' count='+d.count})}</script>"
+                         "function gaudit(){fetch('/api/agent/goals?action=audit&limit=20'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})};function downloadAudit(fmt){fetch('/api/agent/goals?action=audit&format='+fmt+'&limit=100'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{var blob=new Blob([d.content||''],{type:fmt==='md'?'text/markdown':'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='goal_audit.'+fmt;document.body.appendChild(a);a.click();a.remove();document.getElementById('projout').textContent='downloaded '+fmt+' count='+d.count})};function verifyAudit(){fetch('/api/agent/goals?action=audit&verify=1'+location.search.replace('?','&')).then(x=>x.json()).then(d=>{document.getElementById('projout').textContent=JSON.stringify(d,null,2)})}</script>"
                          "<div id=\"snaps\"></div>"
                          "<h2>发布通知</h2><div id=\"notifs\"></div>"
                          "<script>fetch('/api/sa/autonomy/dashboard'+location.search).then(r=>r.json()).then(d=>{const box=document.getElementById('notifs');for(const n of (d.release_notifications||[])){const e=document.createElement('div');e.className='card';const data=n.data||{};e.textContent=n.kind+' '+(data.target||'')+' '+(data.error||'');if(data.snapshot){const b=document.createElement('button');b.textContent='回滚到此快照';b.onclick=()=>relRollbackSnap(data.snapshot);e.appendChild(b)}box.appendChild(e)}}).catch(()=>{})</script>"
