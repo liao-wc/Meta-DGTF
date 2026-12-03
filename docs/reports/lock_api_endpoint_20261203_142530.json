@@ -1,0 +1,26 @@
+{
+ "schema": "dgtf.lock_api_endpoint.v1",
+ "ts": "2026-12-03T14:25:30",
+ "n": 3,
+ "pass": 3,
+ "rows": [
+  {
+   "case": "status_dead_lock",
+   "ok": true,
+   "exists": true,
+   "owner_pid": 999999,
+   "owner_alive": false
+  },
+  {
+   "case": "clean_force",
+   "ok": true,
+   "cleaned": true,
+   "owner_pid": 999999
+  },
+  {
+   "case": "after_clean_missing",
+   "ok": true,
+   "exists": false
+  }
+ ]
+}

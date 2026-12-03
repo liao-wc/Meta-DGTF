@@ -152,7 +152,16 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
-    lak = latest("lock_api_*.json")
+    lae = latest("lock_api_endpoint_*.json")
+    if lae:
+        d83 = json.loads(lae.read_text(encoding="utf-8"))
+        rows.append({"name": "lock_api_endpoint", "file": lae.name,
+                     "n": d83.get("n"), "k": d83.get("pass"),
+                     "pct": round(100 * (d83.get("pass") or 0) /
+                                  max(1, d83.get("n") or 1), 1),
+                     "ci95": wilson(int(d83.get("pass") or 0),
+                                    int(d83.get("n") or 1))})
+    lak = latest("lock_api_2*.json")
     if lak:
         d82 = json.loads(lak.read_text(encoding="utf-8"))
         rows.append({"name": "lock_api", "file": lak.name,

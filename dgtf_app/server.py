@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.534"
+APP_VERSION = "2.16.535"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24298,6 +24298,22 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _epe:
                 return self._json({"ok": False, "error": str(_epe)[:300]}, 500)
 
+        if p == "/api/agent/locks":
+            from urllib.parse import parse_qs as _pq_lk
+            _lq = _pq_lk(urlparse(self.path).query)
+            _la = (_lq.get("action") or ["status"])[0]
+            _lp = (_lq.get("path") or [""])[0]
+            try:
+                from dgtf_super_agent.src import agent_loop as _al
+                if _la == "clean":
+                    _force = (_lq.get("force") or [""])[0] in (
+                        "1", "true", "yes", "on")
+                    return self._json(_al._exec_lock_clean(
+                        {"path": _lp, "force": _force}))
+                return self._json(_al._exec_lock_status({"path": _lp}))
+            except Exception as _le:
+                return self._json({"ok": False,
+                                   "error": str(_le)[:200]}, 500)
         if p == "/api/agent/goals":
             from urllib.parse import parse_qs as _pq_goal
             _gq = _pq_goal(urlparse(self.path).query)

@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "lock_api_endpoint",
+   "file": "lock_api_endpoint_20261203_142530.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "lock_api",
    "file": "lock_api_20261203_142236.json",
    "n": 5,
