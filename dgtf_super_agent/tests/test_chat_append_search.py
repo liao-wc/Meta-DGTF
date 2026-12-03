@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import chat_actions as ca
+from dgtf_engine.sa import chat_actions as ca
 
 WORK = Path(__file__).resolve().parents[2] / 'dgtf_memory' / 'evals' / 'work'
 NAME = 'sa_chat_append_test.txt'

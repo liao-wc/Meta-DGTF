@@ -178,9 +178,28 @@ backend_dispatch：45 个文件
 dgtf_v2_port：201 处，主要是 tests 与历史评测，尚未动
 ~~~
 
-## 下一步 M5b / M5c
+## M5b 已落地（本轮）
 
-- M5b：批量把 scripts/tests 的旧路径切到引擎侧，删 chat_style/chat_context/chat_actions 三个无引用 shim。
-- M5c：dgtf_v2_port 只保留 tests 需要的接口，主目录删除评估。
-- 工具依赖模块（web_research/vision/desktop_uia/agent_goals）按依赖图逐个迁。
-- 每步跑 40/40，发布 2.16.565。
+- 4 个引用旧 chat_* shim 的测试文件切到 dgtf_engine.sa.*。
+- 删除 3 个 shim：dgtf_arch/chat_style.py、chat_context.py、chat_actions.py。
+- TestNoLegacyImports 增加旧 chat 路径扫描；git grep 确认 .py 内无残留（只剩测试里的守护 pattern 字面量）。
+- 单测：67 passed + 32 subtests。
+
+## dgtf_v2_port 运行时引用（删除前置）
+
+~~~text
+dgtf_super_agent/src/dgtf_arch/kernel.py：kernel_engine 直接 import dgtf_v2_port
+dgtf_super_agent/src/dgtf_arch/eml_maintenance.py：memory_lock
+dgtf_super_agent/src/dgtf_arch/feedback_memory.py：MemoryLake
+其余 201 处主要是 tests/历史评测
+~~~
+
+结论：v2_port 仍是 kernel_engine 的运行时依赖，不能直接删；需要先把 kernel_engine 切到官方
+dgtf_engine/dgtf_v2/engine 或标记 legacy，再删移植副本。
+
+## 下一步 M5c
+
+- 外部脚本/测试批量切引擎侧后，删 sa_core / agent_loop / backend_impls / backend_dispatch / clock / profiles / permission_policy 剩余 shim。
+- kernel_engine 去 dgtf_v2_port 依赖方案评估（切官方 V2.4.5 或保留 legacy 标记）。
+- 工具依赖模块（web_research/vision/desktop_uia/agent_goals）逐个迁。
+- 每步跑 40/40，发布 2.16.566。
