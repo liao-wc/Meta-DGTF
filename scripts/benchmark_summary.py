@@ -152,6 +152,15 @@ def main():
                                   max(1, d18.get("n") or 1), 1),
                      "ci95": wilson(int(d18.get("pass") or 0),
                                     int(d18.get("n") or 1))})
+    brc = latest("browser_real_cart_*.json")
+    if brc:
+        d26 = json.loads(brc.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_real_cart", "file": brc.name,
+                     "n": d26.get("n"), "k": d26.get("pass"),
+                     "pct": round(100 * (d26.get("pass") or 0) /
+                                  max(1, d26.get("n") or 1), 1),
+                     "ci95": wilson(int(d26.get("pass") or 0),
+                                    int(d26.get("n") or 1))})
     brl = latest("browser_real_login_*.json")
     if brl:
         d25 = json.loads(brl.read_text(encoding="utf-8"))

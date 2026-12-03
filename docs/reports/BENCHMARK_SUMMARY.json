@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "browser_real_cart",
+   "file": "browser_real_cart_20261203_115834.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_real_login",
    "file": "browser_real_login_20261203_115414.json",
    "n": 3,
