@@ -1,0 +1,16 @@
+{
+ "schema": "dgtf.browser_real_site.v1",
+ "ts": "2026-12-03T08:36:06",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "httpbin_form_submit",
+   "ok": true,
+   "elapsed_s": 13.2,
+   "url": "https://httpbin.org/post",
+   "error": null,
+   "snippet": "ion/signed-exchange;v=b3;q=0.7\",\n    \"Accept-Encoding\": \"gzip, deflate, br, zstd\",\n    \"Accept-Language\": \"zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6\",\n    \"Cache-Control\": \"max-age=0\",\n    \"Content-Length\": \"87\",\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Host\": \"httpbin.org\",\n    \"Origin\": \"https://httpbin.org\",\n    \"Priority\": \"u=0, i\",\n    \"Referer\": \"https://httpbin.org/forms/post\",\n    \"Sec-Ch-Ua\": \"\\\"Chromium\\\";v=\\\"158\\\", \\\"Not.A/Brand\\\";v=\\\"24\\\", \\\"Microsoft Edge\\\";v=\\\"158\\\"\",\n    \"Sec-Ch-Ua-Mobile\": \"?0\",\n    \"Sec-Ch-Ua-Platform\": \"\\\"Windows\\\"\",\n    \"Sec-Fetch-Dest\": \"document\",\n    \"Sec-Fetch-Mode\": \"navigate\",\n    \"Sec-Fetch-Site\": \"same-origin\",\n    \"Sec-Fetch-User\": \"?1\",\n    \"Upgrade-Insecure-Requests\": \"1\",\n    \"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"117.181.42.195\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"comments\": \"real-site-test\",\n    \"custemail\": \"sa@example.com\",\n    \"custname\": \"SA_AGENT\",\n    \"custtel\": \"\",\n    \"delivery\": \"\"\n  },\n  \"json\": null\n}\n"
+  }
+ ]
+}

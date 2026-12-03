@@ -35,6 +35,17 @@
    ]
   },
   {
+   "name": "browser_real_site",
+   "file": "browser_real_site_20261203_083606.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_profile",
    "file": "browser_profile_20261203_081650.json",
    "n": 1,
