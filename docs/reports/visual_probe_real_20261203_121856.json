@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.visual_probe_real.v1",
+ "ts": "2026-12-03T12:18:56",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "real_visual_probe_button",
+   "ok": true,
+   "elapsed_s": 17.0,
+   "probe": {
+    "ok": true,
+    "tag": "button",
+    "text": "Submit order",
+    "rect": {
+     "x": 8,
+     "y": 653.6875,
+     "width": 92,
+     "height": 21
+    },
+    "screenshot_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\probe_crops\\probe_20261203_121845_422077_bbecd3c4.png",
+    "crop_width": 92,
+    "crop_height": 21,
+    "screenshot_error": null
+   },
+   "vision": {
+    "text": "Submit order",
+    "provider": "llama_mtmd"
+   }
+  }
+ ]
+}
