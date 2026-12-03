@@ -1,0 +1,71 @@
+{
+ "schema": "dgtf.vision_verify_bbox.v1",
+ "ts": "2026-12-03T13:30:14",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 35.9,
+ "rows": [
+  {
+   "case": "submit_match",
+   "ok": true,
+   "expect": true,
+   "result_ok": true,
+   "match": true,
+   "text": "Yes.",
+   "crop_size": [
+    93,
+    23
+   ],
+   "error": null
+  },
+  {
+   "case": "submit_not_cancel",
+   "ok": true,
+   "expect": false,
+   "result_ok": true,
+   "match": false,
+   "text": "No.",
+   "crop_size": [
+    93,
+    23
+   ],
+   "error": null
+  },
+  {
+   "case": "cancel_match",
+   "ok": true,
+   "expect": true,
+   "result_ok": true,
+   "match": true,
+   "text": "Yes.",
+   "crop_size": [
+    85,
+    23
+   ],
+   "error": null
+  },
+  {
+   "case": "empty_region",
+   "ok": true,
+   "expect": false,
+   "result_ok": true,
+   "match": false,
+   "text": "No.",
+   "crop_size": [
+    20,
+    20
+   ],
+   "error": null
+  },
+  {
+   "case": "out_of_bounds",
+   "ok": true,
+   "expect": null,
+   "result_ok": false,
+   "match": null,
+   "text": "None",
+   "crop_size": null,
+   "error": "bbox_out_of_bounds"
+  }
+ ]
+}

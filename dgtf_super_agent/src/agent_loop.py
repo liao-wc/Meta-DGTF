@@ -194,6 +194,7 @@ TOOLS = {
     "desktop_ocr": "截取活动窗口并 OCR（桌面视觉），参数 {}",
     "vision_describe": "图像理解/OCR 兜底，参数 {path,prompt}",
     "vision_ground": "图像文字 grounding 返回 bbox，参数 {path,text}",
+    "vision_verify_bbox": "裁剪 bbox 区域并本地 VLM 验证目标，参数 {path,bbox,target}",
     "desktop_uia_read": "读取窗口 UIA 文本，参数 {window}",
     "desktop_uia_type": "向窗口发送键盘输入，参数 {text,window,dry_run}",
     "desktop_uia_click": "按控件名点击窗口按钮，参数 {name,window,dry_run}",
@@ -554,6 +555,11 @@ def _exec_tool(name, args):
             from dgtf_super_agent.src import vision as _vi
             return _vi.describe_image(str(args.get("path") or ""),
                                       str(args.get("prompt") or "描述图片"))
+        if name == "vision_verify_bbox":
+            from dgtf_super_agent.src import vision as _vision
+            return _vision.verify_bbox(str(args.get("path") or ""),
+                                       args.get("bbox"),
+                                       str(args.get("target") or ""))
         if name == "vision_ground":
             from dgtf_super_agent.src import vision as _vi
             return _vi.ground_image(str(args.get("path") or ""),
@@ -691,7 +697,7 @@ READ_ONLY_TOOLS = {
     "release_snapshots", "system_status", "eval_status", "agent_sessions",
     "read_file", "search_code", "list_files", "repo_status",
     "recall_episodes", "goal_list", "goal_next", "desktop_ocr",
-    "vision_describe", "vision_ground", "desktop_uia_read",
+    "vision_describe", "vision_ground", "vision_verify_bbox", "desktop_uia_read",
     "browser_click", "browser_type", "browser_sequence", "browser_probe", "screenshot_ocr",
     "browser_ocr_click",
 }

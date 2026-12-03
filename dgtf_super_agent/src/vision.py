@@ -404,3 +404,51 @@ def ground_image(path, target, prefer_ocr=True, refine=False):
     return {"ok": False, "error": "target_not_found",
             "provider": "ocr_fallback", "lines": [l["text"] for l in
                                                   (o.get("lines") or [])][:30]}
+
+
+def verify_bbox(image_path, bbox, target):
+    """Crop a bbox and ask the local VLM whether it shows the target."""
+    import re as _re
+    from PIL import Image
+    try:
+        if isinstance(bbox, str):
+            parts = [float(v) for v in _re.split(r"[,，\s]+", bbox.strip())
+                     if v][:4]
+        else:
+            parts = [float(v) for v in list(bbox)[:4]]
+        x, y, w, h = parts
+    except Exception:
+        return {"ok": False, "error": "bad_bbox"}
+    if w <= 0 or h <= 0:
+        return {"ok": False, "error": "bad_bbox"}
+    try:
+        im = Image.open(str(image_path)).convert("RGB")
+    except Exception as exc:
+        return {"ok": False, "error": "image_open_failed",
+                "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    x2 = min(im.width, int(x + w))
+    y2 = min(im.height, int(y + h))
+    if x >= im.width or y >= im.height or x2 <= x or y2 <= y:
+        return {"ok": False, "error": "bbox_out_of_bounds",
+                "image_size": [im.width, im.height], "bbox": [x, y, w, h]}
+    crop = im.crop((int(x), int(y), x2, y2))
+    try:
+        import time as _time
+        outdir = (Path(__file__).resolve().parents[2] / "dgtf_memory" /
+                  "evals" / "work" / "bbox_verify")
+        outdir.mkdir(parents=True, exist_ok=True)
+        fp = outdir / ("bbox_%s_%s.png" % (_time.strftime("%Y%m%d_%H%M%S"),
+                                           abs(hash((str(image_path), x, y, w, h))) % 100000))
+        crop.save(fp, "PNG")
+    except Exception as exc:
+        return {"ok": False, "error": "crop_save_failed",
+                "detail": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    r = describe_image(str(fp), "Does this cropped image show or contain: %s ? "
+                                "Answer yes or no." % str(target or ""))
+    text = str(r.get("text") or "")
+    low = text.strip().lower()
+    yes = low.startswith("yes") or " yes" in low[:20]
+    return {"ok": True, "match": bool(yes), "target": str(target or ""),
+            "bbox": [x, y, w, h], "crop_path": str(fp),
+            "crop_size": [crop.width, crop.height], "text": text[:300],
+            "provider": r.get("provider")}
