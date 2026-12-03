@@ -770,6 +770,36 @@ return Array.prototype.slice.call(
                                      "height": rect.get("height")},
                             "displayed": bool(el.is_displayed()),
                             "enabled": bool(el.is_enabled())})
+                        if st.get("screenshot"):
+                            try:
+                                import io as _io
+                                from PIL import Image as _PILImage
+                                from datetime import datetime as _dt
+                                import hashlib as _hl
+                                from pathlib import Path as _Path
+                                _png = drv.get_screenshot_as_png()
+                                _im = _PILImage.open(
+                                    _io.BytesIO(_png)).convert("RGB")
+                                _x = max(0, int(rect.get("x") or 0))
+                                _y = max(0, int(rect.get("y") or 0))
+                                _w = max(1, int(rect.get("width") or 1))
+                                _h = max(1, int(rect.get("height") or 1))
+                                _crop = _im.crop((_x, _y, min(_im.width, _x + _w),
+                                                  min(_im.height, _y + _h)))
+                                _tag = _hl.md5((u + sel).encode("utf-8")).hexdigest()[:8]
+                                _outdir = (_Path(__file__).resolve().parents[2] /
+                                           "dgtf_memory" / "evals" / "work" /
+                                           "probe_crops")
+                                _outdir.mkdir(parents=True, exist_ok=True)
+                                _fp = _outdir / ("probe_" + _dt.now().strftime(
+                                    "%Y%m%d_%H%M%S_%f") + "_" + _tag + ".png")
+                                _crop.save(_fp, "PNG")
+                                probes[-1]["screenshot_path"] = str(_fp)
+                                probes[-1]["crop_width"] = _crop.width
+                                probes[-1]["crop_height"] = _crop.height
+                            except Exception as _se:
+                                probes[-1]["screenshot_error"] = "%s: %s" % (
+                                    type(_se).__name__, str(_se)[:200])
                 elif act == "back":
                     drv.back()
                     time.sleep(1.0)

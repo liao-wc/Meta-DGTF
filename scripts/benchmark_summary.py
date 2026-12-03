@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    cv = latest("context_visual_*.json")
+    if cv:
+        d41 = json.loads(cv.read_text(encoding="utf-8"))
+        rows.append({"name": "context_visual", "file": cv.name,
+                     "n": d41.get("n"), "k": d41.get("pass"),
+                     "pct": round(100 * (d41.get("pass") or 0) /
+                                  max(1, d41.get("n") or 1), 1),
+                     "ci95": wilson(int(d41.get("pass") or 0),
+                                    int(d41.get("n") or 1))})
     ctx = latest("context_select_*.json")
     if ctx:
         d40 = json.loads(ctx.read_text(encoding="utf-8"))

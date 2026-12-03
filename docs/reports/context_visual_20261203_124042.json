@@ -1,0 +1,33 @@
+{
+ "schema": "dgtf.context_visual.v1",
+ "ts": "2026-12-03T12:40:42",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "context_visual_probe",
+   "ok": true,
+   "elapsed_s": 22.6,
+   "probe": {
+    "selector": "context:Sauce Labs Bike Light:Add to cart",
+    "id": "add-to-cart-sauce-labs-bike-light",
+    "text": "Add to cart",
+    "rect": {
+     "x": 954.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "screenshot_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\probe_crops\\probe_20261203_124029_916404_0d9fba3c.png",
+    "crop_width": 160,
+    "crop_height": 34,
+    "screenshot_error": null
+   },
+   "vision": {
+    "text": "Add to cart",
+    "provider": "llama_mtmd"
+   },
+   "error": null
+  }
+ ]
+}

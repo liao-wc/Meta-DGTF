@@ -21,6 +21,7 @@
 | browser_auth_real | 2 | 2 | 100.0% | 34.2-100.0% | browser_auth_real_20261203_114744.json |
 | browser_cookie_profile | 1 | 1 | 100.0% | 20.7-100.0% | browser_cookie_profile_20261203_114609.json |
 | visual_probe | 1 | 1 | 100.0% | 20.7-100.0% | visual_probe_20261203_121719.json |
+| context_visual | 1 | 1 | 100.0% | 20.7-100.0% | context_visual_20261203_124042.json |
 | context_select | 1 | 1 | 100.0% | 20.7-100.0% | context_select_20261203_123845.json |
 | text_ambiguous_real | 1 | 1 | 100.0% | 20.7-100.0% | text_ambiguous_real_20261203_123542.json |
 | text_ambiguous | 1 | 1 | 100.0% | 20.7-100.0% | text_ambiguous_20261203_123406.json |
