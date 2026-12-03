@@ -961,6 +961,40 @@ def _ledger_set(p):
         pass
 
 
+def _pid_alive(pid):
+    try:
+        pid = int(pid)
+    except Exception:
+        return None
+    if pid <= 0:
+        return None
+    try:
+        import psutil
+        return bool(psutil.pid_exists(pid))
+    except Exception:
+        pass
+    try:
+        import os as _os
+        if _os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            code = ctypes.c_ulong()
+            ctypes.windll.kernel32.GetExitCodeProcess(
+                h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return code.value == 259
+        _os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    except Exception:
+        return None
+
+
 def _exec_write_file(args):
     p = _safe_work_path(args.get("path"))
     if p is None:
@@ -978,24 +1012,44 @@ def _exec_write_file(args):
     lock = p.with_name(p.name + ".agent.lock")
     created = False
     recovered = False
-    try:
+    owner_dead = False
+
+    def _take_lock():
         _fd = _os.open(str(lock), _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
+        _os.write(_fd, ("%d %.3f" % (_os.getpid(), _time.time())).encode())
         _os.close(_fd)
+
+    try:
+        _take_lock()
         created = True
     except FileExistsError:
         try:
             _age = _time.time() - lock.stat().st_mtime
         except Exception:
             _age = 0
-        if _age > lock_timeout_s:
+        _opid = 0
+        try:
+            _parts = lock.read_text(encoding="utf-8",
+                                    errors="ignore").split()
+            _opid = int(_parts[0]) if _parts else 0
+        except Exception:
+            _opid = 0
+        _alive = None
+        if _opid and _opid != _os.getpid():
+            _alive = _pid_alive(_opid)
+        _reclaim = False
+        if _opid and _opid != _os.getpid() and _alive is False:
+            _reclaim = True
+            owner_dead = True
+        elif _age > lock_timeout_s and _alive is not True:
+            _reclaim = True
+        if _reclaim:
             try:
                 lock.unlink()
             except Exception:
                 pass
             try:
-                _fd = _os.open(str(lock),
-                               _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
-                _os.close(_fd)
+                _take_lock()
                 created = True
                 recovered = True
             except Exception:
@@ -1004,7 +1058,8 @@ def _exec_write_file(args):
         else:
             return {"ok": False, "error": "write_locked",
                     "lock": str(lock), "age_s": round(_age, 1),
-                    "timeout_s": lock_timeout_s}
+                    "timeout_s": lock_timeout_s, "owner_pid": _opid,
+                    "owner_alive": _alive}
     except Exception:
         pass
     try:
@@ -1023,7 +1078,8 @@ def _exec_write_file(args):
             rel = str(p)
         return {"ok": True, "path": rel,
                 "bytes": len(content.encode("utf-8")),
-                "stale_lock_recovered": recovered}
+                "stale_lock_recovered": recovered,
+                "owner_dead_recovered": owner_dead}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
     finally:

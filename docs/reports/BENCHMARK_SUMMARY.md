@@ -14,6 +14,7 @@
 | goal_partial_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_partial_20261203_121556.json |
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
+| write_pidlock | 3 | 3 | 100.0% | 43.8-100.0% | write_pidlock_20261203_141808.json |
 | write_timeout | 3 | 3 | 100.0% | 43.8-100.0% | write_timeout_20261203_141534.json |
 | write_stale | 4 | 4 | 100.0% | 51.0-100.0% | write_stale_20261203_141352.json |
 | write_lock | 4 | 4 | 100.0% | 51.0-100.0% | write_lock_20261203_140758.json |

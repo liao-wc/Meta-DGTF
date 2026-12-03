@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    wpl = latest("write_pidlock_*.json")
+    if wpl:
+        d80 = json.loads(wpl.read_text(encoding="utf-8"))
+        rows.append({"name": "write_pidlock", "file": wpl.name,
+                     "n": d80.get("n"), "k": d80.get("pass"),
+                     "pct": round(100 * (d80.get("pass") or 0) /
+                                  max(1, d80.get("n") or 1), 1),
+                     "ci95": wilson(int(d80.get("pass") or 0),
+                                    int(d80.get("n") or 1))})
     wto = latest("write_timeout_*.json")
     if wto:
         d79 = json.loads(wto.read_text(encoding="utf-8"))
