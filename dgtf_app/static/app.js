@@ -3565,6 +3565,8 @@ function switchSaVizTab(name) {
     } else renderSaVizEvidence(saVizGlobalData.dash);
   }
   if (tab === 'resources') loadSaVizDelivery(false);
+  if (tab === 'run') { try { startSaRunPolling(); } catch (_) {} }
+
   try { syncSaVizToolbar(tab); } catch (_) {}
 }
 function renderSaVizEvidence(dash) {
@@ -6666,13 +6668,15 @@ function layoutSaConfigPage() {
   const cfgBox = $('#dgtf-agent-config-box');
   if (!cfgBox || cfgBox.dataset.layouted === '1') return;
   const host = cfgBox.parentElement || cfgBox;
+  const vizSlot = $('#sa-viz-observe-slot');
   let hidden = $('#sa-ops-hidden');
-  if (!hidden) {
+  if (!hidden && !vizSlot) {
     hidden = document.createElement('div');
     hidden.id = 'sa-ops-hidden';
     hidden.style.display = 'none';
     host.appendChild(hidden);
   }
+  const _opsHost = vizSlot || hidden;
 
   /* ① DSH 接管开关（真配置：/api/agent/config 的 dsh_takeover）。
         从「DSH 动作」区搬进「DSH 配置」区，紧跟「由 DSH 接管 Super Agent」；
@@ -6722,7 +6726,7 @@ function layoutSaConfigPage() {
       const el = document.getElementById(id);
       if (el) obsSec.appendChild(el);
     });
-    hidden.appendChild(obsSec);
+    _opsHost.appendChild(obsSec);
     mem.remove();
   }
 
@@ -6777,7 +6781,7 @@ function layoutSaConfigPage() {
 
   /* ⑤ 非配置区块统一收进隐藏区（含自主任务块、后端状态、DSH 健康横幅）。 */
   Array.prototype.slice.call(cfgBox.querySelectorAll(':scope > .sa-sec')).forEach(function (sec) {
-    if (SA_CONFIG_SECTION_IDS.indexOf(sec.id) === -1) hidden.appendChild(sec);
+    if (SA_CONFIG_SECTION_IDS.indexOf(sec.id) === -1) _opsHost.appendChild(sec);
   });
   const mission = $('#sa-mission-sec');
   const agentGrid = document.querySelector('#view-agent .agent-grid.scroll')
@@ -6803,9 +6807,9 @@ function layoutSaConfigPage() {
     agentGrid.appendChild(viz);
   }
   const bstat = $('#sa-backend-status');
-  if (bstat) hidden.appendChild(bstat);
+  if (bstat) _opsHost.appendChild(bstat);
   const health = $('#dsh-health-banner');
-  if (health) hidden.appendChild(health);
+  if (health) _opsHost.appendChild(health);
 
   /* ⑥ 配置组按「连接 → 执行 → 本地 → 指令 → DSH → 记忆」排序。 */
   SA_CONFIG_SECTION_IDS.forEach(function (id) {
@@ -6835,12 +6839,6 @@ function loadSaConfigPage() {
 }
 
 function initDgtfAgentConfig() {
-  const _srOpen = $('#sa-run-open');
-  if (_srOpen) _srOpen.addEventListener('click', function () { openSheet('sa-run'); });
-  const _srRef = $('#sa-run-refresh');
-  if (_srRef) _srRef.addEventListener('click', function () { startSaRunPolling(); });
-  const _srClose = $('#sa-run-close');
-  if (_srClose) _srClose.addEventListener('click', function () { closeSheet(); });
   const _saBack = $('#sa-history-back');
   if (_saBack) _saBack.addEventListener('click', function () { returnFromHistory('sa'); });
   const _dshBack = $('#dsh-history-back');
@@ -14711,7 +14709,6 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
-  'sa-run': 'SA 运行',
   'view-agent-mission': '小SA',
   'sa-viz': 'SA可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
@@ -14821,11 +14818,6 @@ function openSheet(key) {
     try { loadSaDeliveries(); } catch (_) {}
     try { loadLongTasks(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
-  }
-
-  if (key === 'sa-run') {
-    try { if (typeof startSaRunPolling === 'function') startSaRunPolling(); } catch (_) {}
-    try { if (typeof loadLongTasks === 'function') loadLongTasks(); } catch (_) {}
   }
 
   if (!sheet) return;
@@ -24744,8 +24736,8 @@ function _saHistSearchRemote(q, showTest) {
 setTimeout(function(){ try { saLoadAsrStatus(); } catch (_) {} }, 1200);
 
 
-/* ★ SA 运行页：调度台/统一总控/本地任务/长任务（只读观测）。
-   这些区块原先被移入 display:none 的 #sa-ops-hidden；现在独立成页，按需轮询。 */
+/* ★ SA 可视化「运行观测」分区：调度台/统一总控/本地任务/长任务。
+   只在该分区可见时轮询；打开可视化或切到该分区时启动。 */
 let _saRunTimer = null;
 function startSaRunPolling() {
   try { if (typeof pollSuperAgentUnified === 'function') pollSuperAgentUnified(); } catch (_) {}
@@ -24754,10 +24746,32 @@ function startSaRunPolling() {
   if (!_saRunTimer) {
     _saRunTimer = setInterval(function () {
       if (document.visibilityState === 'hidden') return;
-      var pg = document.querySelector('#sa-run');
-      if (!pg || !pg.classList.contains('active')) return;
+      var host = document.getElementById('sa-viz');
+      if (!host || !host.offsetParent) return;
+      var g = host.querySelector('.sa-sec[data-viz-group="run"]');
+      if (!g || g.classList.contains('sa-viz-group-hidden') || !g.offsetParent) return;
       try { pollSuperAgentUnified(); } catch (_) {}
       try { loadLocalJobs(); } catch (_) {}
     }, 3000);
   }
 }
+
+
+/* SA 可视化「工具与页面」：验收台 / 旧版工作台 新窗口打开（带 token）。 */
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-sa-open-page]') : null;
+  if (!t) return;
+  e.preventDefault();
+  var tok = '';
+  try { tok = new URLSearchParams(location.search).get('t') || ''; } catch (_) {}
+  var map = {
+    chatbot: '/chatbot',
+    longtask: '/long_task.html',
+    accept: '/static/_accept.html',
+    v1: '/static/index.v1.html'
+  };
+  var url = map[t.getAttribute('data-sa-open-page')] || '';
+  if (!url) return;
+  if (tok) url += (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + encodeURIComponent(tok);
+  window.open(url, '_blank');
+});
