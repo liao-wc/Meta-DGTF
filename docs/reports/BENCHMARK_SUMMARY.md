@@ -11,6 +11,7 @@
 | browser_multipage | 1 | 1 | 100.0% | 20.7-100.0% | browser_multipage_20261203_075447.json |
 | browser_dynamic | 1 | 1 | 100.0% | 20.7-100.0% | browser_dynamic_20261203_075600.json |
 | swebench_real_lite | 7 | 7 | 100.0% | 64.6-100.0% | swebench_real_summary_20261203.json |
+| multi_agent_critic | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_eval_20261203_113527.json |
 | browser_probe | 2 | 2 | 100.0% | 34.2-100.0% | browser_probe_20261203_113321.json |
 | browser_nav | 1 | 1 | 100.0% | 20.7-100.0% | browser_nav_20261203_093849.json |
 | browser_session | 1 | 1 | 100.0% | 20.7-100.0% | browser_session_20261203_093326.json |

@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.multi_agent.eval.v1",
+ "ts": "2026-12-03T11:35:27",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "multi_agent_vision_grounding",
+   "ok": true,
+   "elapsed_s": 7.8,
+   "subtask_count": 2,
+   "step_count": 2,
+   "answer": "在 dgtf_memory/evals/vision_tasks/buttons.png 中，Submit 的 bbox 中心坐标为 (162.5, 219.5)，Cancel 的 bbox 中心坐标为 (418.5, 219.5)。",
+   "subtasks": [
+    {
+     "task": "用 vision_ground 定位 dgtf_memory/evals/vision_tasks/buttons.png 中的 Submit，报告其 bbox 中心坐标",
+     "ok": true,
+     "critic_ok": true,
+     "retried": false,
+     "answer": "已在 dgtf_memory/evals/vision_tasks/buttons.png 中定位到 “Submit”：\n\n- bbox: x=116.0, y=208.0, width=93.0, height=23.0\n- 中心坐标: (162.5, 219.5)\n\n（provider: ocr_anchor）"
+    },
+    {
+     "task": "用 vision_ground 定位 dgtf_memory/evals/vision_tasks/buttons.png 中的 Cancel，报告其 bbox 中心坐标",
+     "ok": true,
+     "critic_ok": true,
+     "retried": false,
+     "answer": "已在 dgtf_memory/evals/vision_tasks/buttons.png 中定位到 “Cancel”：\n\n- bbox: x=376.0, y=208.0, width=85.0, height=23.0\n- 中心坐标: (418.5, 219.5)\n\n（provider: ocr_anchor）"
+    }
+   ]
+  }
+ ]
+}

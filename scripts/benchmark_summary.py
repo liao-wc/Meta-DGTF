@@ -125,6 +125,15 @@ def main():
                                   max(1, d13.get("n") or 1), 1),
                      "ci95": wilson(int(d13.get("pass") or 0),
                                     int(d13.get("n") or 1))})
+    mae = latest("multi_agent_eval_*.json")
+    if mae:
+        d18 = json.loads(mae.read_text(encoding="utf-8"))
+        rows.append({"name": "multi_agent_critic", "file": mae.name,
+                     "n": d18.get("n"), "k": d18.get("pass"),
+                     "pct": round(100 * (d18.get("pass") or 0) /
+                                  max(1, d18.get("n") or 1), 1),
+                     "ci95": wilson(int(d18.get("pass") or 0),
+                                    int(d18.get("n") or 1))})
     bpr = latest("browser_probe_*.json")
     if bpr:
         d17 = json.loads(bpr.read_text(encoding="utf-8"))

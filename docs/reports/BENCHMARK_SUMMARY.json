@@ -101,6 +101,17 @@
    ]
   },
   {
+   "name": "multi_agent_critic",
+   "file": "multi_agent_eval_20261203_113527.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_probe",
    "file": "browser_probe_20261203_113321.json",
    "n": 2,

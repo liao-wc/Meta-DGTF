@@ -1149,8 +1149,32 @@ def multi_agent_run(question, max_subtasks=3):
     for st in subtasks:
         r = run(st, max_steps=4, deadline_s=120)
         total_steps += len(r.get("steps") or [])
-        results.append({"task": st, "ok": bool(r.get("ok")),
-                        "answer": str(r.get("answer") or r.get("error") or "")[:2000]})
+        item = {"task": st, "ok": bool(r.get("ok")),
+                "answer": str(r.get("answer") or r.get("error") or "")[:2000],
+                "critic_ok": None, "retried": False}
+        # critic agent: verify the subtask answer actually addresses it
+        try:
+            crit_prompt = (
+                "你是审查 agent。判断下面的子任务结果是否真正回答了子任务，"
+                "不要看答案长度，只看是否有证据/结论。只输出 JSON："
+                "{\"ok\":true|false,\"critique\":\"一句话\"}。\n"
+                "子任务：" + st + "\n结果：" + item["answer"][:1500])
+            cv = json.loads(_llm([{"role": "user", "content": crit_prompt}]))
+            item["critic_ok"] = bool(cv.get("ok"))
+            if not item["critic_ok"]:
+                r2 = run(st + "\n审查意见：" + str(cv.get("critique") or "")[:300],
+                         max_steps=4, deadline_s=120)
+                total_steps += len(r2.get("steps") or [])
+                item["answer"] = str(r2.get("answer") or
+                                     item["answer"])[:2000]
+                item["ok"] = bool(r2.get("ok"))
+                item["retried"] = True
+                _audit("multi_retry", _rid, q, tool="executor",
+                       step=len(results) + 1,
+                       result={"ok": bool(r2.get("ok"))})
+        except Exception:
+            pass
+        results.append(item)
         _audit("multi_subtask", _rid, q, tool="executor", step=len(results),
                result={"ok": bool(r.get("ok"))})
     verify_prompt = (
