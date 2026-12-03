@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T14:47:59",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pylint-dev__pylint-5859",
+ "repo": "pylint-dev/pylint",
+ "base_commit": "182cc539b8154c0710fcea7e522267e42eba8899",
+ "problem": "fixme regex word-boundary fails for non-alphanumeric codetags",
+ "fail_to_pass": [
+  "tests/checkers/unittest_misc.py::test_non_alphanumeric_codetag"
+ ],
+ "offline_test": "EncodingChecker with notes=['???']; '#???' must emit fixme",
+ "setup_note": "pylint 2.13-dev; astroid2.11.7 + toml/isort/colorama/platformdirs/mccabe/dill",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 5,
+ "elapsed_s": 69.0,
+ "rolled_back": false,
+ "agent_fix": "misc.py: replace \\b with (?=:|\\s|$) lookahead",
+ "direct_after_test": true
+}
