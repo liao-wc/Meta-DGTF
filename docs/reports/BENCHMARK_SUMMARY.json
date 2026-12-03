@@ -618,6 +618,17 @@
    ]
   },
   {
+   "name": "django_migration15",
+   "file": "django_migration15_20261203_140644.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "django_migration",
    "file": "django_migration_20261203_114352.json",
    "n": 1,

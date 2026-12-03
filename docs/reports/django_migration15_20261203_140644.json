@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.django_migration15.v1",
+ "ts": "2026-12-03T14:06:44",
+ "repo": "django/django v5.0.14",
+ "files": 15,
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "django_migrate_15files",
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 16,
+   "elapsed_s": 84.4,
+   "answer": "迁移完成，目标测试通过（1 passed）。\n\n执行内容：\n1. 新建 django/utils/newutil.py，定义 new_join(a, b) = str(a) + '/' + str(b)。\n2. 更新 django/utils 下 15 个文件的 import：`from .legacyutil import legacy_join` → `from .newutil import new_join`（dates、deconstruct、deprecation、duration、encoding、functional、hashable、html、http、termcolors、text、timezone、tree、version、xmlutils）。\n3. 批量替换 15 个文件中的调用：`return legacy_join(a, b)` → `return new_jo"
+  }
+ ]
+}

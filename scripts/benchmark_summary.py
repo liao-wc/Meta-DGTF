@@ -548,6 +548,15 @@ def main():
                                   max(1, d7.get("n") or 1), 1),
                      "ci95": wilson(int(d7.get("pass") or 0),
                                     int(d7.get("n") or 1))})
+    dm15 = latest("django_migration15_*.json")
+    if dm15:
+        d76 = json.loads(dm15.read_text(encoding="utf-8"))
+        rows.append({"name": "django_migration15", "file": dm15.name,
+                     "n": d76.get("n"), "k": d76.get("pass"),
+                     "pct": round(100 * (d76.get("pass") or 0) /
+                                  max(1, d76.get("n") or 1), 1),
+                     "ci95": wilson(int(d76.get("pass") or 0),
+                                    int(d76.get("n") or 1))})
     dm = latest("django_migration_*.json")
     if dm:
         d20 = json.loads(dm.read_text(encoding="utf-8"))
