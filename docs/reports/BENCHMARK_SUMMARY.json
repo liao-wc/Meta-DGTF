@@ -101,6 +101,17 @@
    ]
   },
   {
+   "name": "browser_probe",
+   "file": "browser_probe_20261203_113321.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "browser_nav",
    "file": "browser_nav_20261203_093849.json",
    "n": 1,

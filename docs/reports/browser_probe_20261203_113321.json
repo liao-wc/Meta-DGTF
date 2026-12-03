@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.browser_probe.v1",
+ "ts": "2026-12-03T11:33:21",
+ "n": 2,
+ "pass": 2,
+ "ok": true,
+ "elapsed_s": 12.0,
+ "rows": [
+  {
+   "selector": "#submit",
+   "ok": true,
+   "tag": "button",
+   "text": "Login",
+   "rect": {
+    "x": 369.1875,
+    "y": 92.875,
+    "width": 49,
+    "height": 21
+   },
+   "displayed": true,
+   "enabled": true,
+   "attrs": {
+    "id": "submit",
+    "type": "submit"
+   },
+   "error": null
+  },
+  {
+   "selector": "#user",
+   "ok": true,
+   "tag": "input",
+   "text": "",
+   "rect": {
+    "x": 8,
+    "y": 92.875,
+    "width": 177,
+    "height": 21
+   },
+   "displayed": true,
+   "enabled": true,
+   "attrs": {
+    "id": "user",
+    "type": "text",
+    "placeholder": "user"
+   },
+   "error": null
+  }
+ ]
+}

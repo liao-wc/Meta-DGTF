@@ -125,6 +125,15 @@ def main():
                                   max(1, d13.get("n") or 1), 1),
                      "ci95": wilson(int(d13.get("pass") or 0),
                                     int(d13.get("n") or 1))})
+    bpr = latest("browser_probe_*.json")
+    if bpr:
+        d17 = json.loads(bpr.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_probe", "file": bpr.name,
+                     "n": d17.get("n"), "k": d17.get("pass"),
+                     "pct": round(100 * (d17.get("pass") or 0) /
+                                  max(1, d17.get("n") or 1), 1),
+                     "ci95": wilson(int(d17.get("pass") or 0),
+                                    int(d17.get("n") or 1))})
     bnv = latest("browser_nav_*.json")
     if bnv:
         d15 = json.loads(bnv.read_text(encoding="utf-8"))
