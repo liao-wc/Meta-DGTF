@@ -1,18 +1,14 @@
 # -*- coding: utf-8 -*-
 import json
-import tempfile
-import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from concurrent.futures import ThreadPoolExecutor
 
 import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa.retry import is_retryable, retry_call
-from dgtf_engine.sa.task_queue import TaskQueue
 from dgtf_engine.sa.llm import OpenAICompatibleClient
 
 
@@ -51,30 +47,6 @@ class TestAutonomySystems(unittest.TestCase):
         self.assertEqual(len(msg.tool_calls), 1)
         self.assertEqual(msg.tool_calls[0].function.name, "read_file")
 
-    def test_queue_claim_atomic(self):
-        path = Path(tempfile.mkdtemp()) / "q.json"
-        q = TaskQueue(path)
-        for i in range(5):
-            q.enqueue("并发任务 %d" % i)
-        with ThreadPoolExecutor(max_workers=5) as ex:
-            rows = list(ex.map(lambda _: TaskQueue(path).claim(), range(5)))
-        ids = [r["id"] for r in rows if r]
-        self.assertEqual(len(ids), 5)
-        self.assertEqual(len(set(ids)), 5)
-        tasks = json.loads(path.read_text(encoding="utf-8"))["tasks"]
-        self.assertEqual(sum(1 for x in tasks if x.get("status") == "running"), 5)
-
-    def test_queue_recover(self):
-        path = Path(tempfile.mkdtemp()) / "q.json"
-        q = TaskQueue(path)
-        row = q.enqueue("恢复", max_attempts=2)
-        q.claim()
-        tasks = json.loads(path.read_text(encoding="utf-8"))["tasks"]
-        for t in tasks:
-            t["started"] = time.time() - 3600
-        q._save(tasks)
-        self.assertEqual(len(q.recover_stale(60)), 1)
-        self.assertEqual(q.get(row["id"])["status"], "queued")
 
 
 if __name__ == "__main__":

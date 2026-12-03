@@ -155,7 +155,7 @@ REUSE_MATRIX = [
         "title": "Team Task DAG → SA 团队任务板",
         "dsh_packages": ["dsh-agent-team", "dsh-tool-agent-team"],
         "sa_target": ["dgtf_engine/sa/arch/team_engine.py",
-                      "dgtf_engine/sa/task_queue.py"],
+                      ],
         "landed": ["team_tasks.py: create/list/claim/complete/block + CAS revision",
                    "blocked_by 依赖与 owner 隔离",
                    "GET/POST /api/super_agent/team_tasks",

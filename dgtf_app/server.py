@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.590"
+APP_VERSION = "2.16.591"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22427,15 +22427,10 @@ def _supervisor_loop():
     import time as _t
     while True:
         try:
-            from agent_console import (ensure_queue_worker as _eq,
-                                       ensure_mission_worker as _em)
-            from dgtf_engine.sa.task_queue import TaskQueue as _TQ
+            from agent_console import ensure_mission_worker as _em
             from dgtf_engine.sa.mission import list_missions as _lm
             from dgtf_engine.sa.worker_audit import cleanup_stale as _wc
             _root = Path(__file__).resolve().parent.parent
-            _q = _TQ(_root / "dgtf_memory" / "super_agent_queue.json")
-            if int(_q.stats().get("queued") or 0) > 0:
-                _eq()
             try:
                 _wc(_root)
             except Exception:
@@ -25690,19 +25685,22 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/queue":
             _legacy_touch("queue")
             try:
-                from dgtf_engine.sa.task_queue import TaskQueue
-                _q = TaskQueue(Path(__file__).resolve().parent.parent
-                               / "dgtf_memory" / "super_agent_queue.json")
-                _stats = _q.stats()
-                _worker = None
-                if int(_stats.get("queued") or 0) > 0:
-                    try:
-                        from agent_console import ensure_queue_worker as _ensure_worker
-                        _worker = _ensure_worker()
-                    except Exception as _we:
-                        _worker = {"ok": False, "error": str(_we)}
-                return self._json({"ok": True, "tasks": _q.list(),
-                                   "stats": _stats, "worker": _worker})
+                import engine_runner as _er
+                _tasks = _er.list_tasks()
+                _stats = {
+                    "queued": sum(1 for t in _tasks
+                                  if t.get("status") == "queued"),
+                    "running": sum(1 for t in _tasks
+                                   if t.get("status") == "running"),
+                    "done": sum(1 for t in _tasks
+                                if t.get("status") == "done"),
+                    "error": sum(1 for t in _tasks
+                                 if t.get("status") == "error"),
+                    "total": len(_tasks),
+                }
+                return self._json({"ok": True, "tasks": _tasks,
+                                   "stats": _stats, "worker": None,
+                                   "queue": "engine_runner"})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/health":
@@ -31870,35 +31868,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue/recover":
             try:
-                from dgtf_engine.sa.task_queue import TaskQueue
-                _q = TaskQueue(Path(__file__).resolve().parent.parent
-                               / "dgtf_memory" / "super_agent_queue.json")
-                return self._json({"ok": True, "recovered": _q.recover_stale()})
+                import engine_runner as _er
+                _rows = _er.recover_orphans() or []
+                return self._json({"ok": True, "recovered": len(_rows)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/api/agent/queue", "/api/agent/queue/cancel", "/api/agent/queue/retry"):
             try:
-                from dgtf_engine.sa.task_queue import TaskQueue
-                _q = TaskQueue(Path(__file__).resolve().parent.parent
-                               / "dgtf_memory" / "super_agent_queue.json")
+                import engine_runner as _er
                 _payload = self._read_json() or {}
                 if p == "/api/agent/queue":
-                    _row = _q.enqueue(
-                        _payload.get("task") or "",
-                        priority=_payload.get("priority") or 0,
-                        max_attempts=_payload.get("max_attempts") or 2,
-                        config=_payload.get("config") or {})
-                    try:
-                        from agent_console import ensure_queue_worker as _ensure_worker
-                        _wr = _ensure_worker()
-                    except Exception as _we:
-                        _wr = {"ok": False, "error": str(_we)}
-                    return self._json({"ok": True, "task": _row,
-                                       "worker": _wr})
+                    _task = str(_payload.get("task") or "").strip()
+                    if not _task:
+                        return self._json({"ok": False,
+                                           "error": "task_required"}, 400)
+                    _opts = dict(_payload.get("config") or {})
+                    if _payload.get("priority"):
+                        _opts.setdefault("priority", _payload.get("priority"))
+                    _tid = _er.start_task(_task, _opts)
+                    return self._json({"ok": True,
+                                       "task": {"id": _tid, "task": _task},
+                                       "queue": "engine_runner"})
                 _tid = str(_payload.get("task_id") or "")
                 if p.endswith("/cancel"):
-                    return self._json({"ok": True, "task": _q.cancel(_tid)})
-                return self._json({"ok": True, "task": _q.retry(_tid)})
+                    return self._json({"ok": True,
+                                       "cancelled": _er.cancel_task(_tid)})
+                _old = _er.get_task(_tid) or {}
+                _q = str(_old.get("question") or "").strip()
+                if not _q:
+                    return self._json({"ok": False,
+                                       "error": "task_not_found"}, 404)
+                _new = _er.start_task(_q, dict(_old.get("opts") or {}))
+                return self._json({"ok": True, "task": {"id": _new}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/run":

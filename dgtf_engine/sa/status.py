@@ -41,9 +41,15 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["dgtf"] = {"ok": False, "error": str(exc)}
     try:
-        from dgtf_engine.sa.task_queue import TaskQueue
-        q = TaskQueue(root / "dgtf_memory" / "super_agent_queue.json")
-        out["queue"] = q.stats()
+        from dgtf_app import engine_runner as _er
+        _tasks = _er.list_tasks()
+        out["queue"] = {
+            "engine_runner": True,
+            "queued": sum(1 for t in _tasks if t.get("status") == "queued"),
+            "running": sum(1 for t in _tasks if t.get("status") == "running"),
+            "done": sum(1 for t in _tasks if t.get("status") == "done"),
+            "total": len(_tasks),
+        }
     except Exception as exc:  # noqa: BLE001
         out["queue"] = {"error": str(exc)}
     try:

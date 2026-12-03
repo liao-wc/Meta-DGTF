@@ -669,8 +669,27 @@ dgtf_super_agent：tests/ 保留；旧路径包全部删除
 - 产物索引：dgtf_app/outputs_index.py 单实现，/api/engine/sa 返回 outputs=3728。
 - health=[]、pending=0、余额 ≥1 由每轮验证。
 
-## 下一步 M6x
+## M6x 已落地（本轮）
 
-- 统一任务队列：App 旧 /api/agent/queue 端点改走 engine_runner，删除 SA task_queue 使用。
-- 参数单源核对：确认 params 读取器共用同一合并逻辑（或收敛到一个）。
-- 40/40 回归后发布 2.16.591。
+- App /api/agent/queue（GET/POST/cancel/retry/recover）全部改走 engine_runner。
+- supervisor 不再启动旧 queue worker；ensure_queue_worker 改为兼容占位。
+- status.py / project_health.py 队列指标改读 engine_runner 任务表（旧文件仅兜底）。
+- 删除 dgtf_engine/sa/task_queue.py、scripts/agent_queue_worker.py、scripts/queue_claim_bench.py。
+- 测试改为 patch engine_runner.list_tasks；单测 67 passed。
+- 端点验证：GET → queue=engine_runner、recover → ok、空 task POST → 400。
+
+## 验收核对进展
+
+~~~text
+旧 dgtf_super_agent：src 仅 __init__.py/README/.gitignore（实现清空、shim 删除）
+对话回归：40/40（每轮验证）
+参数单源：dgtf_config.yaml + dgtf_config.user.yaml；读取器 dgtf_app/params.py 与 engine/sa/params.py
+任务队列：engine_runner 唯一（旧 SA 队列已删除）
+产物索引：dgtf_app/outputs_index.py 唯一
+~~~
+
+## 下一步 M6y
+
+- 参数读取器收敛评估（两个读取器是否共用同一合并逻辑）。
+- 最终验收证据汇总（health/pending/balance/提交记录）。
+- 40/40 回归后发布 2.16.592。

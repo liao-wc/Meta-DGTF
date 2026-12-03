@@ -290,15 +290,22 @@ def _missions(root: Path) -> dict:
 
 
 def _queue(root: Path) -> dict:
-    """Super Agent 任务队列：积压/最老 queued 年龄（跨项目覆盖）。"""
-    p = root / "dgtf_memory" / "super_agent_queue.json"
+    """任务队列健康：唯一队列 engine_runner（内存任务表）；旧文件仅兼容兜底。"""
+    tasks = None
     try:
-        data = json.loads(p.read_text(encoding="utf-8",
-                                      errors="replace"))
-        tasks = list(data.get("tasks") or []) if isinstance(data, dict) else []
+        from dgtf_app import engine_runner as _er
+        tasks = list(_er.list_tasks())
     except Exception:  # noqa: BLE001
-        return {"available": False, "queued": 0, "running": 0,
-                "done": 0, "error": 0, "oldest_queued_s": None}
+        tasks = None
+    if tasks is None:
+        p = root / "dgtf_memory" / "super_agent_queue.json"
+        try:
+            data = json.loads(p.read_text(encoding="utf-8",
+                                          errors="replace"))
+            tasks = list(data.get("tasks") or []) if isinstance(data, dict) else []
+        except Exception:  # noqa: BLE001
+            return {"available": False, "queued": 0, "running": 0,
+                    "done": 0, "error": 0, "oldest_queued_s": None}
     counts = {"queued": 0, "running": 0, "done": 0, "error": 0}
     now = time.time()
     oldest = 0.0
@@ -308,7 +315,8 @@ def _queue(root: Path) -> dict:
             counts[st] += 1
         if st == "queued":
             try:
-                oldest = max(oldest, now - float(row.get("created") or now))
+                _created = row.get("created_at") or row.get("created") or now
+                oldest = max(oldest, now - float(_created))
             except Exception:  # noqa: BLE001
                 pass
     return {"available": True, **counts,

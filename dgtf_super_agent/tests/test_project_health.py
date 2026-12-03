@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from dgtf_engine.sa.autonomy import project_health as ph
 
@@ -338,13 +339,13 @@ class TestProjectHealth(unittest.TestCase):
     def test_queue_stall_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
-            (m / "super_agent_queue.json").write_text(json.dumps(
-                {"tasks": [{"id": "q-1", "status": "queued",
-                            "created": time.time() - 1200}]},
-                ensure_ascii=False), encoding="utf-8")
-            d = ph.snapshot(td, {"app": {"ok": True},
-                                 "dsh": {"ok": True},
-                                 "architecture": {"ok": True}}, force=True)
+            _fake = [{"id": "q-1", "status": "queued",
+                      "created_at": time.time() - 1200}]
+            with patch("dgtf_app.engine_runner.list_tasks",
+                       return_value=_fake):
+                d = ph.snapshot(td, {"app": {"ok": True},
+                                     "dsh": {"ok": True},
+                                     "architecture": {"ok": True}}, force=True)
         self.assertIn("queue_stalled",
                       {a.get("kind") for a in d["anomalies"]})
         self.assertEqual(d["components"]["queue"]["queued"], 1)

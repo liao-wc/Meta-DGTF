@@ -1948,58 +1948,8 @@ def ensure_mission_worker(slot=0) -> dict:
 
 
 def ensure_queue_worker() -> dict:
-    """Start the queue worker once if it is not already alive."""
-    import os
-    import subprocess
-    import sys
-    root = ROOT
-    script = root / "scripts" / "agent_queue_worker.py"
-    pid_file = root / "dgtf_memory" / "super_agent_worker.pid"
-    version_file = root / "dgtf_memory" / "super_agent_worker.version"
-    expected_ver = str(script.stat().st_mtime_ns)
-    try:
-        if pid_file.is_file():
-            pid = int(pid_file.read_text(encoding="utf-8").strip() or 0)
-            if pid:
-                try:
-                    os.kill(pid, 0)
-                    _ver = ""
-                    try:
-                        _ver = version_file.read_text(encoding="utf-8").strip()
-                    except Exception:
-                        pass
-                    if _ver == expected_ver:
-                        return {"ok": True, "running": True, "pid": pid}
-                    try:
-                        os.kill(pid, 9)
-                    except Exception:
-                        pass
-                except Exception:
-                    pass
-    except Exception:
-        pass
-    log = root / "dgtf_memory" / "super_agent_worker.log"
-    try:
-        kw = {}
-        if sys.platform.startswith("win"):
-            kw["creationflags"] = 0x08000000
-            _si = subprocess.STARTUPINFO()
-            _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            _si.wShowWindow = subprocess.SW_HIDE
-            kw["startupinfo"] = _si
-        proc = subprocess.Popen(
-            [sys.executable, str(script), "--interval", "1.5"],
-            cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,
-            **kw)
-        pid_file.write_text(str(proc.pid), encoding="utf-8")
-        try:
-            version_file.write_text(expected_ver, encoding="utf-8")
-        except Exception:
-            pass
-        return {"ok": True, "running": True, "pid": proc.pid, "started": True}
-    except Exception as exc:
-        return {"ok": False, "error": str(exc)}
-
+    """兼容占位：任务队列已统一到 engine_runner，不再启动独立 worker。"""
+    return {"ok": True, "deprecated": True, "queue": "engine_runner"}
 
 def _advanced_param_bridge() -> dict:
     """Read selected advanced params for Super Agent, without exposing secrets."""
