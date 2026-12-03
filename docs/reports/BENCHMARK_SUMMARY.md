@@ -41,6 +41,7 @@
 | django_migration | 1 | 1 | 100.0% | 20.7-100.0% | django_migration_20261203_114352.json |
 | second_repo_refactor | 2 | 2 | 100.0% | 34.2-100.0% | second_repo_refactor_20261203_092655.json |
 | multi_file_refactor | 13 | 13 | 100.0% | 77.2-100.0% | multi_file_refactor_20261203_081318.json |
+| vision_verify | 3 | 3 | 100.0% | 43.8-100.0% | vision_verify_20261203_124240.json |
 | vision_relational | 3 | 3 | 100.0% | 43.8-100.0% | vision_relational_20261203_112816.json |
 | vision_tasks_local | 10 | 10 | 100.0% | 72.2-100.0% | vision_tasks_20261203_093153.json |
 | simpleqa_full_adaptive | 682 | 285 | 41.8% | 38.1-45.5% | simpleqa_full_20261203_092127.json |

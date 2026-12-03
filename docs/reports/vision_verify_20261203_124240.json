@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.vision_verify.v1",
+ "ts": "2026-12-03T12:42:40",
+ "n": 3,
+ "pass": 3,
+ "rows": [
+  {
+   "case": "submit_yes",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 9.9,
+   "provider": "llama_mtmd"
+  },
+  {
+   "case": "submit_no",
+   "ok": true,
+   "expect_yes": false,
+   "text": "No.",
+   "elapsed_s": 9.7,
+   "provider": "llama_mtmd"
+  },
+  {
+   "case": "cancel_yes",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 9.3,
+   "provider": "llama_mtmd"
+  }
+ ]
+}
