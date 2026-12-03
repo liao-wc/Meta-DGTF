@@ -270,9 +270,28 @@ SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、
 dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
 ~~~
 
-## 下一步 M6c
+## M6c 已落地（本轮）
 
-- 继续迁剩余工具依赖（web_research / computer_use / executor_port 等）。
+- 迁入引擎：web_research / computer_use / cost_optimizer / cost_dashboard / hybrid_exec。
+- 全仓引用批量切换 48 个文件；旧文件删除（无 shim）。
+- 单测：143 + 6 passed（chat/backend/sa_core/cost/hybrid/desktop/UIA/vision/browser）。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 31 个模块：chat_* / sa_core / agent_loop / backend_* / clock /
+  profiles / permission_policy / agent_goals / official_tools / remote_balance /
+  web_search / llm / vision / desktop_uia / web_research / computer_use /
+  cost_optimizer / cost_dashboard / hybrid_exec / params / tasks / bridge
+旧路径 shim：0 个
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、
+  剩余依赖（executor_port / hybrid_chain / dsh_* / feedback_memory / 11 层模块）
+dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
+~~~
+
+## 下一步 M6d
+
+- 继续迁剩余依赖（executor_port / hybrid_chain / dsh_client 等）。
 - dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
 - autonomy 迁移；kernel_engine 去 dgtf_v2_port。
-- 每步跑 40/40，发布 2.16.570。
+- 每步跑 40/40，发布 2.16.571。
