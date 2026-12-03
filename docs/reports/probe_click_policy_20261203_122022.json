@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.probe_click_policy.v1",
+ "ts": "2026-12-03T12:20:22",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 25.7,
+ "rows": [
+  {
+   "case": "probe_verify_click",
+   "ok": true,
+   "probe_ok": true,
+   "probe_text": "Submit order",
+   "verified": true,
+   "clicked": true
+  },
+  {
+   "case": "probe_fail_abort",
+   "ok": true,
+   "probe_ok": false,
+   "error": "NoSuchElementException: Message: no such element: Unable to locate element: {\"method\":\"css selector\",\"selector\":\"#no-such-button-xyz\"}\n  (Session info: MicrosoftEdge=158.0.4370.45); For documentation on this error, please vi"
+  }
+ ]
+}

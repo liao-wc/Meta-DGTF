@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "probe_click_policy",
+   "file": "probe_click_policy_20261203_122022.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "visual_probe_real",
    "file": "visual_probe_real_20261203_121856.json",
    "n": 1,

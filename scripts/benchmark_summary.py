@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    pcp = latest("probe_click_policy_*.json")
+    if pcp:
+        d31 = json.loads(pcp.read_text(encoding="utf-8"))
+        rows.append({"name": "probe_click_policy", "file": pcp.name,
+                     "n": d31.get("n"), "k": d31.get("pass"),
+                     "pct": round(100 * (d31.get("pass") or 0) /
+                                  max(1, d31.get("n") or 1), 1),
+                     "ci95": wilson(int(d31.get("pass") or 0),
+                                    int(d31.get("n") or 1))})
     vpr = latest("visual_probe_real_*.json")
     if vpr:
         d30 = json.loads(vpr.read_text(encoding="utf-8"))
