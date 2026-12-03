@@ -127,17 +127,24 @@ outputs_index 命中同一条产物记录
 - 调用方切换：dgtf_arch/pipeline.py、autonomy/runner.py 直接 import dgtf_engine.sa.sa_core。
 - 单测：63 passed + 32 subtests（含 run_core/_cloud_answer_result identity）。
 
+## M3c 已落地（本轮）
+
+- agent_loop 整体迁入 dgtf_engine/sa/agent_loop.py（51 工具/工具超时/写账本/有界搜索/搜索剪枝）。
+- 旧路径 dgtf_super_agent/src/agent_loop.py 改为 PEP 562 转发 shim（公开+私有属性全转发）。
+- 引擎 chat_actions / chat_context 改为 import dgtf_engine.sa.agent_loop。
+- 单测：64 passed + 32 subtests（TOOLS/_exec_tool/WORK_ROOT 转发 identity，list_files 真实调用）。
+
 ## 迁移现状
 
 ~~~text
-引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, params, tasks, bridge
-SA 侧仍是实现：agent_loop, backend_impls, backend_dispatch, dgtf_arch(11层), autonomy
-旧路径 shim：chat_style, chat_context, chat_actions, sa_core
+引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, agent_loop, params, tasks, bridge
+SA 侧仍是实现：backend_impls, backend_dispatch, dgtf_arch(11层), autonomy, dgtf_native, tools 依赖
+旧路径 shim：chat_style, chat_context, chat_actions, sa_core, agent_loop
 ~~~
 
-## 下一步 M3c
+## 下一步 M3d
 
-- 迁移 agent_loop（51 工具 + 超时/写账本/搜索）到 dgtf_engine/sa/agent_loop.py，旧路径 shim。
-- agent_loop 依赖 web_research/vision/desktop_uia/agent_goals 等 SA 内部，用绝对导入先转发。
-- 迁移后 chat 主链（入口→动作→编排 / 工具）全部在引擎侧。
-- 每步跑 40/40，发布 2.16.561。
+- 迁移 backend_impls / backend_dispatch 到 dgtf_engine/sa/（后端路由与远程后端）。
+- backend_dispatch 依赖 intent/persona 判断，先抽到引擎侧再迁。
+- 之后 M4：/api/agent/* 收敛为引擎任务 API 投影，删 shim，最后处理 dgtf_v2_port。
+- 每步跑 40/40，发布 2.16.562。

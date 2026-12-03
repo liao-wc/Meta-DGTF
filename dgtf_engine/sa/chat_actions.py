@@ -30,7 +30,7 @@ def _clean_path(name):
 
 
 def _read_text(name):
-    from dgtf_super_agent.src.agent_loop import _exec_tool
+    from dgtf_engine.sa.agent_loop import _exec_tool
     for cand in (name, 'dgtf_memory/evals/work/' + name):
         r = _exec_tool('read_file', {'path': cand})
         if r.get('ok'):
@@ -53,7 +53,7 @@ def simple_file_action(task: str):
             content = content[:-1].rstrip()
         if not name or not content or len(content) > 2000:
             return None
-        from dgtf_super_agent.src.agent_loop import _exec_tool
+        from dgtf_engine.sa.agent_loop import _exec_tool
         r = _exec_tool('write_file', {'path': name, 'content': content,
                                       'force': True})
         if not r.get('ok'):
@@ -72,7 +72,7 @@ def simple_file_action(task: str):
         if acontent.endswith(('。', '.')) and len(acontent) > 1:
             acontent = acontent[:-1].rstrip()
         if aname and acontent and len(acontent) <= 2000:
-            from dgtf_super_agent.src.agent_loop import _exec_tool
+            from dgtf_engine.sa.agent_loop import _exec_tool
             ar = _exec_tool('append_file', {'path': aname,
                                             'content': acontent + '\n'})
             if ar.get('ok'):
@@ -174,7 +174,7 @@ def _status_action(task: str):
         return None
     kind = m.group(1)
     try:
-        from dgtf_super_agent.src.agent_loop import _exec_tool
+        from dgtf_engine.sa.agent_loop import _exec_tool
         if kind in ('系统', 'App', '应用'):
             r = _exec_tool('system_status', {})
             label = '系统'
@@ -229,7 +229,7 @@ def _list_action(task: str):
         if _dm and _dm.group(1) not in _KNOWN_DIRS:
             target = _dm.group(1)
     try:
-        from dgtf_super_agent.src.agent_loop import _exec_tool
+        from dgtf_engine.sa.agent_loop import _exec_tool
         r = _exec_tool('list_files', {'path': target, 'max': 60})
         if not r.get('ok'):
             return {'ok': False, 'tool': 'list_files',
@@ -288,7 +288,7 @@ def _search_action(task: str):
     if pat in ('这个模块', '模块', '文件', '代码', '一下', '项目'):
         return None
     try:
-        from dgtf_super_agent.src.agent_loop import _exec_tool
+        from dgtf_engine.sa.agent_loop import _exec_tool
         r = _exec_tool('search_code', {'pattern': pat,
                                        'path': 'dgtf_super_agent/src',
                                        'include': '*.py', 'max': 20,
@@ -418,7 +418,7 @@ TRASH_MANIFEST = TRASH_DIR / "manifest.jsonl"
 
 
 def _work_file(name):
-    from dgtf_super_agent.src.agent_loop import WORK_ROOT
+    from dgtf_engine.sa.agent_loop import WORK_ROOT
     try:
         p = (WORK_ROOT / str(name)).resolve()
         root = WORK_ROOT.resolve()
@@ -585,7 +585,7 @@ def _desktop_action(task: str):
                 hint = ''
         if not hint:
             return None
-        from dgtf_super_agent.src.agent_loop import _exec_tool_timed
+        from dgtf_engine.sa.agent_loop import _exec_tool_timed
         r = _exec_tool_timed('desktop_uia_read', {'window': hint})
         if not r.get('ok'):
             return {'ok': False, 'tool': 'desktop_uia_read',
@@ -634,7 +634,7 @@ def _browser_action(task: str):
     if not m or not any(k in t for k in _BROWSER_HINTS):
         return None
     url = m.group(0).rstrip(').,，。')
-    from dgtf_super_agent.src.agent_loop import _exec_tool_timed
+    from dgtf_engine.sa.agent_loop import _exec_tool_timed
     if '点击' in t or '输入' in t:
         steps = []
         mt = _TYPE_RE.search(t)
@@ -728,7 +728,7 @@ def _vision_action(task: str):
                 'answer': 'OCR 失败：%s' % str(r.get('error') or '')[:200],
                 'evidence': [{'type': 'vision_ocr', 'ok': False}]}
     prompt = '用一两句话描述这张图片'
-    from dgtf_super_agent.src.agent_loop import _exec_tool_timed
+    from dgtf_engine.sa.agent_loop import _exec_tool_timed
     r = _exec_tool_timed('vision_describe', {'path': str(p),
                                             'prompt': prompt})
     txt = ''

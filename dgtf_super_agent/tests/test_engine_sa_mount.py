@@ -106,3 +106,15 @@ class TestEngineSaCore(unittest.TestCase):
         self.assertIs(os.run_core, es.run_core)
         self.assertIs(os._cloud_answer_result, es._cloud_answer_result)
 
+
+class TestEngineAgentLoop(unittest.TestCase):
+    def test_agent_loop_forwarder(self):
+        from dgtf_engine.sa import agent_loop as ea
+        from dgtf_super_agent.src import agent_loop as oa
+        self.assertIs(oa.TOOLS, ea.TOOLS)
+        self.assertIs(oa._exec_tool, ea._exec_tool)
+        self.assertEqual(oa.WORK_ROOT, ea.WORK_ROOT)
+        r = ea._exec_tool('list_files', {'path': 'dgtf_app', 'max': 3})
+        self.assertTrue(r.get('ok'), r)
+        self.assertEqual(len(ea.TOOLS), 51)
+

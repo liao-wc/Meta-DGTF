@@ -101,7 +101,7 @@ _CATS = (
 def capabilities_block() -> str:
     '从真实 TOOLS 生成能力摘要；工具缺失的类别不出现。'
     try:
-        from dgtf_super_agent.src.agent_loop import TOOLS as _TOOLS
+        from dgtf_engine.sa.agent_loop import TOOLS as _TOOLS
     except Exception:
         return ''
     names = set(_TOOLS or {})
@@ -171,7 +171,7 @@ _EXAMPLES = {
 def capability_answer() -> str:
     """把真实工具集说成人话；不调 LLM，避免吹牛。"""
     try:
-        from dgtf_super_agent.src.agent_loop import TOOLS as _TOOLS
+        from dgtf_engine.sa.agent_loop import TOOLS as _TOOLS
     except Exception:
         _TOOLS = {}
     names = set(_TOOLS or {})
