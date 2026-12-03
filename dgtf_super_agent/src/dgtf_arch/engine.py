@@ -124,7 +124,7 @@ def _run_agent_loop(registry, exec_plan: dict, ctx: dict, emit=None) -> dict:
                           or "workspace-write"),
         "allow_web": bool(c.get("allow_web", True)),
         "memory": _history_memory(req.get("history")),
-        "instructions": philosophy.system_rules() + (chr(10) * 2) + __import__("dgtf_super_agent.src.clock", fromlist=["now_line"]).now_line(),
+        "instructions": philosophy.system_rules() + (chr(10) * 2) + __import__("dgtf_engine.sa.clock", fromlist=["now_line"]).now_line(),
         "route": list(exec_plan.get("route") or ()),
         "target_route": list(exec_plan.get("route") or ()),
     }

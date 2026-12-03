@@ -197,9 +197,28 @@ dgtf_super_agent/src/dgtf_arch/feedback_memory.py：MemoryLake
 结论：v2_port 仍是 kernel_engine 的运行时依赖，不能直接删；需要先把 kernel_engine 切到官方
 dgtf_engine/dgtf_v2/engine 或标记 legacy，再删移植副本。
 
-## 下一步 M5c
+## M5c 已落地（本轮）
 
-- 外部脚本/测试批量切引擎侧后，删 sa_core / agent_loop / backend_impls / backend_dispatch / clock / profiles / permission_policy 剩余 shim。
-- kernel_engine 去 dgtf_v2_port 依赖方案评估（切官方 V2.4.5 或保留 legacy 标记）。
-- 工具依赖模块（web_research/vision/desktop_uia/agent_goals）逐个迁。
-- 每步跑 40/40，发布 2.16.566。
+- 切换引用：test_clock / test_profiles / test_permission_policy / dgtf_native(tool_ops,executor) /
+  dgtf_arch/engine / autonomous.py / dgtf_app/server.py 全部改 dgtf_engine.sa.*
+- 删除 3 个 shim：src/clock.py、src/profiles.py、src/permission_policy.py。
+- 守护测试补充 clock/profiles/permission_policy 旧路径扫描。
+- 单测：80 passed + 32 subtests。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 15 个模块：chat_* / sa_core / agent_loop / backend_* /
+  clock / profiles / permission_policy / params / tasks / bridge
+已删除 shim 6 个：chat_style / chat_context / chat_actions / clock / profiles / permission_policy
+剩余 shim 4 个：sa_core / agent_loop / backend_impls / backend_dispatch
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、工具依赖模块
+~~~
+
+## 下一步 M5d
+
+- 外部引用统计：sa_core / agent_loop / backend_impls / backend_dispatch 剩余 shim 的真实调用点。
+- 低风险优先：把 tests 与 scripts 批量切引擎侧，再删 shim。
+- kernel_engine 去 dgtf_v2_port 方案（切官方 V2.4.5 或 legacy 标记）。
+- 工具依赖模块迁移评估。
+- 每步跑 40/40，发布 2.16.567。

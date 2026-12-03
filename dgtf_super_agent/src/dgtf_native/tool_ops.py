@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from ..clock import now_line
+from dgtf_engine.sa.clock import now_line
 from ..dgtf_arch.cache import AnswerCache
 
 _TOOL_CACHE = AnswerCache(ttl_s=300.0, max_items=500)

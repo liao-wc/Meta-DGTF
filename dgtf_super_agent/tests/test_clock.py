@@ -2,7 +2,7 @@
 import datetime
 import unittest
 
-from dgtf_super_agent.src.clock import now_line, today
+from dgtf_engine.sa.clock import now_line, today
 
 
 class TestClock(unittest.TestCase):

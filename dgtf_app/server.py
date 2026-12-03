@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.563"
+APP_VERSION = "2.16.566"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24971,7 +24971,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/diagnostics/live":
             try:
                 from agent_console import load_config as _dyn_cfg
-                from dgtf_super_agent.src.profiles import (
+                from dgtf_engine.sa.profiles import (
                     normalize as _dyn_norm,
                     recommendations as _dyn_rec)
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
@@ -25015,7 +25015,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/profiles":
             try:
                 from agent_console import load_config as _agent_load_config
-                from dgtf_super_agent.src.profiles import (
+                from dgtf_engine.sa.profiles import (
                     all_profiles as _prof_all, normalize as _prof_norm)
                 _cfg = _agent_load_config()
                 return self._json({"ok": True, "active": _prof_norm(_cfg.get("profile")),
@@ -25025,7 +25025,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/permissions":
             try:
                 from agent_console import load_config as _agent_load_config
-                from dgtf_super_agent.src.permission_policy import (
+                from dgtf_engine.sa.permission_policy import (
                     all_presets as _perm_all, preset_for_permission as _perm_for,
                     from_dsh as _perm_dsh)
                 _cfg = _agent_load_config()
@@ -27925,7 +27925,7 @@ class Handler(BaseHTTPRequestHandler):
                                or _acfg_ar.get("permission") or "")
                 if not _perm_ar:
                     try:
-                        from dgtf_super_agent.src.profiles import (
+                        from dgtf_engine.sa.profiles import (
                             recommendations as _prof_rec_ar)
                         _perm_ar = str(_prof_rec_ar(
                             _acfg_ar.get("profile") or "standard").get(
@@ -30689,7 +30689,7 @@ class Handler(BaseHTTPRequestHandler):
                         _perm_ctrl = str(_acfg_ctrl.get("permission") or "")
                     if not _perm_ctrl:
                         try:
-                            from dgtf_super_agent.src.profiles import (
+                            from dgtf_engine.sa.profiles import (
                                 recommendations as _prof_rec)
                             _perm_ctrl = str(
                                 _prof_rec(_acfg_ctrl.get("profile")
@@ -30843,7 +30843,7 @@ class Handler(BaseHTTPRequestHandler):
                                  / "dgtf_memory" / "agent_console" / "config.json")
                         _cfg = json.loads(_pcfg.read_text(encoding="utf-8"))
                         try:
-                            from dgtf_super_agent.src.profiles import (
+                            from dgtf_engine.sa.profiles import (
                                 normalize as _pnorm,
                                 recommendations as _prec)
                             _dprof = _pnorm(_cfg.get("profile"))
@@ -32122,7 +32122,7 @@ class Handler(BaseHTTPRequestHandler):
                                or _acfg_ar.get("permission") or "")
                 if not _perm_ar:
                     try:
-                        from dgtf_super_agent.src.profiles import (
+                        from dgtf_engine.sa.profiles import (
                             recommendations as _prof_rec_ar)
                         _perm_ar = str(_prof_rec_ar(
                             _acfg_ar.get("profile") or "standard").get(

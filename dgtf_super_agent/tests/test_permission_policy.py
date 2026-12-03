@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src.permission_policy import (
+from dgtf_engine.sa.permission_policy import (
     all_presets, from_dsh, get, normalize, preset_for_permission,
     requires_allow_write, sa_permission)
 

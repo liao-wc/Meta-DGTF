@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.profiles import (
+from dgtf_engine.sa.profiles import (
     DEFAULT_PROFILE, active, all_profiles, filter_tool_specs, get,
     normalize, recommendations)
 from dgtf_super_agent.src.dsh_reuse import inventory

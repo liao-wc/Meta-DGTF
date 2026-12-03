@@ -25,7 +25,7 @@ from pathlib import Path
 
 from .context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
                              context_pressure, prune_messages)
-from . import profiles as _profiles
+from dgtf_engine.sa import profiles as _profiles
 from . import workflow_engine as _wf
 from . import workflow_job_store as _wf_store
 from . import time_context as _time_ctx

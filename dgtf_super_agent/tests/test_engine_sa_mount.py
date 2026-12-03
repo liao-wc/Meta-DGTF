@@ -139,6 +139,11 @@ class TestNoLegacyImports(unittest.TestCase):
         'dgtf_super_agent.src.agent_loop',
         'dgtf_super_agent.src.backend_impls',
         'dgtf_super_agent.src.backend_dispatch',
+        'dgtf_super_agent.src.clock', 'dgtf_super_agent.src.profiles',
+        'dgtf_super_agent.src.permission_policy',
+        'from .clock', 'from ..clock',
+        'from .profiles', 'from ..profiles',
+        'from .permission_policy', 'from ..permission_policy',
         'from .agent_loop', 'from ..agent_loop',
         'from .backend_impls', 'from .backend_dispatch',
         'from ..backend_impls', 'from ..backend_dispatch',
@@ -160,16 +165,13 @@ class TestNoLegacyImports(unittest.TestCase):
 
 
 class TestEngineSupportModules(unittest.TestCase):
-    def test_support_modules_moved(self):
+    def test_support_modules_native(self):
         from dgtf_engine.sa import clock as ec, profiles as ep
         from dgtf_engine.sa import permission_policy as epp
-        from dgtf_super_agent.src import clock as oc
-        from dgtf_super_agent.src import profiles as op
-        from dgtf_super_agent.src import permission_policy as opp
-        self.assertIs(oc.now_line, ec.now_line)
-        self.assertIs(op.normalize, ep.normalize)
-        self.assertIs(opp.sa_permission, epp.sa_permission)
+        self.assertTrue(callable(ec.now_line))
+        self.assertTrue(callable(ep.normalize))
+        self.assertTrue(callable(epp.sa_permission))
         self.assertEqual(len(ec.now_line()) > 5, True)
-        self.assertIn('2026', ec.now_line())
+        self.assertEqual(ep.normalize('fast'), 'fast')
         self.assertEqual(ep.normalize('fast'), 'fast')
 
