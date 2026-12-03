@@ -557,6 +557,15 @@ def main():
                                   max(1, d43.get("n") or 1), 1),
                      "ci95": wilson(int(d43.get("pass") or 0),
                                     int(d43.get("n") or 1))})
+    gvf = latest("ground_verify_*.json")
+    if gvf:
+        d65 = json.loads(gvf.read_text(encoding="utf-8"))
+        rows.append({"name": "ground_verify", "file": gvf.name,
+                     "n": d65.get("n"), "k": d65.get("pass"),
+                     "pct": round(100 * (d65.get("pass") or 0) /
+                                  max(1, d65.get("n") or 1), 1),
+                     "ci95": wilson(int(d65.get("pass") or 0),
+                                    int(d65.get("n") or 1))})
     pbx = latest("parse_bbox_*.json")
     if pbx:
         d64 = json.loads(pbx.read_text(encoding="utf-8"))

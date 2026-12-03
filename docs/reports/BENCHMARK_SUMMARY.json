@@ -629,6 +629,17 @@
    ]
   },
   {
+   "name": "ground_verify",
+   "file": "ground_verify_20261203_134054.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "parse_bbox",
    "file": "parse_bbox_20261203_133851.json",
    "n": 4,

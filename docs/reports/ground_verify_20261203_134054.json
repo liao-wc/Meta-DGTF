@@ -1,0 +1,33 @@
+{
+ "schema": "dgtf.ground_verify.v1",
+ "ts": "2026-12-03T13:40:54",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 24.3,
+ "rows": [
+  {
+   "case": "submit_bbox",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "empty_bbox",
+   "ok": true,
+   "expect": false,
+   "got": false
+  },
+  {
+   "case": "cancel_bbox",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "oob_bbox",
+   "ok": true,
+   "expect": false,
+   "got": false
+  }
+ ]
+}

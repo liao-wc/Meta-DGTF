@@ -372,6 +372,38 @@ def _ocr_ground(path, target):
     return None
 
 
+def _verify_ground_crop(path, target, bbox):
+    """Crop a grounding bbox and ask the local VLM whether the target is in it."""
+    try:
+        import tempfile
+        from PIL import Image
+        im = Image.open(str(path)).convert("RGB")
+        x = int(bbox.get("x", 0))
+        y = int(bbox.get("y", 0))
+        w = max(1, int(bbox.get("width", 1)))
+        h = max(1, int(bbox.get("height", 1)))
+        x2 = min(im.width, x + w)
+        y2 = min(im.height, y + h)
+        if x >= im.width or y >= im.height or x2 <= x or y2 <= y:
+            return False
+        crop = im.crop((max(0, x), max(0, y), x2, y2))
+        tmp = Path(tempfile.gettempdir()) / "dgtf_ground_verify.png"
+        crop.save(tmp, "PNG")
+        try:
+            r = describe_image(
+                str(tmp), "Does this cropped image show or contain: %s ? "
+                          "Answer yes or no." % str(target or ""))
+        finally:
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
+        text = str(r.get("text") or "").strip().lower()
+        return bool(text.startswith("yes") or " yes" in text[:20])
+    except Exception:
+        return False
+
+
 def ground_image(path, target, prefer_ocr=True, refine=False):
     if prefer_ocr:
         fast = _ocr_ground(path, target)
@@ -430,6 +462,17 @@ def ground_image(path, target, prefer_ocr=True, refine=False):
             parsed = _parse_bbox(r.get("text"))
             out = {"ok": True, "provider": "vlm", "raw": r.get("text")}
             if parsed:
+                try:
+                    parsed["verified"] = _verify_ground_crop(
+                        path, target, parsed["bbox"])
+                except Exception:
+                    parsed["verified"] = None
+                if parsed.get("verified") is False:
+                    o = ocr_image(path)
+                    hit = _ocr_match(o, target) if o.get("ok") else None
+                    if hit:
+                        hit["retry"] = "vlm_verify_failed_ocr"
+                        return hit
                 out.update(parsed)
             return out
     o = ocr_image(path)
