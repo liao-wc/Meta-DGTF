@@ -936,6 +936,16 @@ def set_enabled(enabled: bool) -> dict:
     return status()
 
 
+def set_interval(seconds) -> dict:
+    d = _state()
+    try:
+        d["interval_s"] = max(30.0, float(seconds or INTERVAL))
+    except (TypeError, ValueError):
+        d["interval_s"] = float(INTERVAL)
+    _save_state(d)
+    return status()
+
+
 def run_once(force: bool = False) -> dict:
     d = _state()
     if not d.get("enabled", True):
@@ -1041,5 +1051,5 @@ def tick_if_due() -> dict:
                                                    str(exc)[:300])}
 
 
-__all__ = ["status", "run_once", "tick_if_due", "set_enabled", "set_scope",
+__all__ = ["status", "run_once", "tick_if_due", "set_enabled", "set_interval", "set_scope",
            "maybe_scope", "maybe_learn", "get_scope", "get_facts", "DOMAINS"]

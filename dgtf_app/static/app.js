@@ -6652,7 +6652,8 @@ function bindDgtfAgentSessions() {
    ═════════════════════════════════════════════════════════════════════ */
 const SA_CONFIG_SECTION_IDS = [
   'sa-backend-model-sec', 'sa-exec-sec', 'sa-local-config-sec',
-  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec'
+  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec',
+  'sa-runtime-sec'
 ];
 
 function _saMakeSection(id, title, hint) {
@@ -25242,4 +25243,120 @@ document.addEventListener('click', function (e) {
     const sec = q('#sa-mission-sec');
     if (sec && sec.offsetParent && document.visibilityState !== 'hidden') load();
   }, 20000);
+})();
+
+
+/* SA 配置页：自主运行配置同步 */
+(function initSaRuntimeConfig() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  const msg = function (t) {
+    const el = q('#sa-runtime-msg');
+    if (el) el.textContent = String(t || '');
+  };
+  const status = function (t) {
+    const el = q('#sa-runtime-status');
+    if (el) el.textContent = String(t || '');
+  };
+  function setv(id, v) {
+    const el = q(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = (v == null ? '' : v);
+  }
+  function num(id, dflt) {
+    const el = q(id);
+    const n = el ? Number(el.value) : NaN;
+    return isFinite(n) ? n : dflt;
+  }
+  function render(d) {
+    d = d || {};
+    const m = d.master || {};
+    const l = d.learning || {};
+    const ap = d.autopilot || {};
+    const pol = d.policy || {};
+    setv('#sa-runtime-master', !!m.enabled);
+    loadedMaster = !!m.enabled;
+    const parts = m.parts || {};
+    const ms = q('#sa-runtime-master-state');
+    if (ms) {
+      ms.textContent = '自主 ' + (m.enabled ? '开' : '关')
+        + ' · 自治循环 ' + ((parts.autonomy || {}).running ? '运行' : '停')
+        + ' · 守护自检 ' + ((parts.autopilot || {}).enabled ? '开' : '关')
+        + ' · 学习 ' + ((parts.learning || {}).enabled ? '开' : '关');
+    }
+    setv('#sa-runtime-learning-enabled', l.enabled ? '1' : '0');
+    setv('#sa-runtime-learning-interval', Math.round(l.interval_s || 180));
+    setv('#sa-runtime-autopilot-enabled', ap.enabled ? '1' : '0');
+    setv('#sa-runtime-autopilot-interval', Math.round(ap.interval || 120));
+    setv('#sa-runtime-knowledge-every', ap.knowledge_every || 0);
+    setv('#sa-runtime-learn-every', ap.learn_every || 0);
+    setv('#sa-runtime-hot-every', ap.hot_every || 0);
+    setv('#sa-runtime-self-cycle-every', ap.self_cycle_every || 0);
+    setv('#sa-runtime-daily-brief-at', pol.daily_brief_at || '00:00');
+    setv('#sa-runtime-auto-execute', !!pol.auto_execute_low_risk);
+    setv('#sa-runtime-loop-steps', pol.loop_steps || 100000);
+    setv('#sa-runtime-loop-interval', Math.round(pol.loop_interval || 30));
+    setv('#sa-runtime-loop-review', !!pol.loop_review);
+    setv('#sa-runtime-loop-self-modify', !!pol.loop_self_modify);
+  }
+  async function load() {
+    status('读取中…');
+    try {
+      const d = await api('/api/sa/config');
+      render(d);
+      status('已加载');
+    } catch (e) {
+      status('读取失败：' + String(e.message || e).slice(0, 80));
+    }
+  }
+  let loadedMaster = null;
+  function payload() {
+    const _m = !!(q('#sa-runtime-master') || {}).checked;
+    const out = {
+      master: _m,
+      learning: {
+        enabled: (q('#sa-runtime-learning-enabled') || {}).value === '1',
+        interval_s: num('#sa-runtime-learning-interval', 180)
+      },
+      autopilot: {
+        enabled: (q('#sa-runtime-autopilot-enabled') || {}).value === '1',
+        interval: num('#sa-runtime-autopilot-interval', 120),
+        knowledge_every: num('#sa-runtime-knowledge-every', 0),
+        learn_every: num('#sa-runtime-learn-every', 0),
+        hot_every: num('#sa-runtime-hot-every', 0),
+        self_cycle_every: num('#sa-runtime-self-cycle-every', 0)
+      },
+      policy: {
+        daily_brief_at: (q('#sa-runtime-daily-brief-at') || {}).value || '00:00',
+        auto_execute_low_risk: !!(q('#sa-runtime-auto-execute') || {}).checked,
+        loop_steps: num('#sa-runtime-loop-steps', 100000),
+        loop_interval: num('#sa-runtime-loop-interval', 30),
+        loop_review: !!(q('#sa-runtime-loop-review') || {}).checked,
+        loop_self_modify: !!(q('#sa-runtime-loop-self-modify') || {}).checked
+      }
+    };
+    if (loadedMaster !== null && _m === loadedMaster) delete out.master;
+    return out;
+  }
+  async function save() {
+    status('保存中…');
+    try {
+      const d = await api('/api/sa/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload())
+      });
+      render(d);
+      status((d && d.ok !== false ? '已保存' : '部分失败')
+        + (d && d.changes && d.changes.length ? '：' + d.changes.join(' / ') : '')
+        + (d && d.errors && d.errors.length ? ' · 错误：' + d.errors.join('；') : ''));
+    } catch (e) {
+      status('保存失败：' + String(e.message || e).slice(0, 100));
+    }
+  }
+  const r = q('#sa-runtime-refresh');
+  if (r) r.addEventListener('click', load);
+  const sv = q('#sa-runtime-save');
+  if (sv) sv.addEventListener('click', save);
+  if (q('#sa-runtime-master')) load();
 })();

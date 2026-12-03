@@ -196,3 +196,32 @@ failure=358 字、report=1866 字，window.__errs=0。
 - 6 个重复入口 offsetParent=false（已隐藏）；window.__errs=0。
 
 发布状态：余额 ¥0.55 < 守卫阈值 ¥1，2.16.600 暂未发布（充值后补发）。
+
+## SA 可配置选项同步到配置页（2026-12-04 凌晨）
+
+配置页新增「SA 自主运行配置」区块（sa-runtime-sec），把此前散落在
+小SA 卡片、自治面板、接口与 JSON 里的运行配置集中到 SA 配置页：
+
+- SA 自主总开关（等价于小SA 标题栏开关）
+- 自主学习：启用 / 间隔秒
+- 守护自检：启用 / 自检间隔 / 知识检索间隔 / 学习轮间隔 /
+  热门话题间隔 / 自我周期
+- 日报：生成时间 HH:MM
+- 自动执行低风险提案
+- 自治循环默认：步数 / 间隔 / 需复核 / 允许自我修改
+
+后端新增聚合接口：
+  GET  /api/sa/config → master / learning / feedback / autopilot / policy
+  POST /api/sa/config → 局部更新（learning → learning_agenda；
+  autopilot → agent_autopilot.json 并按需启停；policy →
+  autonomy_policy.json；master → 总开关）
+master 开启自治循环时按 policy 里的 loop_steps/interval/review/
+self_modify 启动。
+
+验证（真实浏览器）：
+- 配置页区块可见，父容器 dgtf-agent-config-box（未被隐藏布局挪走）；
+- 加载值：master=true、学习间隔 180、自检间隔 120、日报 00:00、
+  自动执行低风险=true；
+- 点击保存 → 「已保存：learning / autopilot / policy」，errs=0。
+
+发布状态：余额低于 ¥1 守卫阈值，2.16.601 暂未发布（充值后补发）。

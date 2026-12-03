@@ -2465,6 +2465,162 @@ def _sa_autonomy_master_state():
     }
 
 
+def _sa_runtime_policy():
+    import json as _json
+    p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "autonomy_policy.json"
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _sa_runtime_policy_save(d):
+    import json as _json
+    p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "autonomy_policy.json"
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".json.tmp")
+        tmp.write_text(_json.dumps(d, ensure_ascii=False, indent=1) + "\n",
+                       encoding="utf-8")
+        tmp.replace(p)
+        return True
+    except Exception:
+        return False
+
+
+def _sa_runtime_config_state():
+    from dgtf_engine.sa import learning_agenda as _la
+    try:
+        learn = _la.status()
+    except Exception:
+        learn = {}
+    try:
+        from dgtf_app.agent_console import load_config as _load_ac
+        ac = _load_ac()
+    except Exception:
+        ac = {}
+    ap = _autopilot_cfg_load()
+    pol = _sa_runtime_policy()
+    master = _sa_autonomy_master_state()
+    return {
+        "ok": True,
+        "master": master,
+        "learning": {
+            "enabled": bool(learn.get("enabled", True)),
+            "interval_s": float(learn.get("interval_s") or 180),
+            "runs": int(learn.get("runs") or 0),
+            "day_runs": int(learn.get("day_runs") or 0),
+            "last_run_iso": learn.get("last_run_iso") or "",
+            "stage": learn.get("stage") or {},
+        },
+        "feedback": {
+            "self_feedback": bool(ac.get("self_feedback", True)),
+            "feedback_rl_explore": bool(ac.get("feedback_rl_explore")),
+        },
+        "autopilot": {
+            "enabled": bool(ap.get("enabled")),
+            "running": bool(_autopilot_status().get("thread_running")),
+            "interval": float(ap.get("interval") or 120),
+            "knowledge_every": int(ap.get("knowledge_every") or 0),
+            "learn_every": int(ap.get("learn_every") or 21600),
+            "hot_every": int(ap.get("hot_every") or 21600),
+            "self_cycle_every": int(ap.get("self_cycle_every") or 1800),
+        },
+        "policy": {
+            "daily_brief_at": str(pol.get("daily_brief_at") or "00:00"),
+            "auto_execute_low_risk": bool(pol.get("auto_execute_low_risk")),
+            "loop_steps": int(pol.get("loop_steps") or 100000),
+            "loop_interval": float(pol.get("loop_interval") or 30),
+            "loop_review": bool(pol.get("loop_review")),
+            "loop_self_modify": bool(pol.get("loop_self_modify")),
+        },
+    }
+
+
+def _sa_runtime_config_set(payload):
+    import json as _json
+    import re as _re
+    payload = payload if isinstance(payload, dict) else {}
+    changes, errors = [], []
+    if "master" in payload:
+        try:
+            _sa_autonomy_master_set(bool(payload.get("master")))
+            changes.append("master:" + ("on" if payload.get("master") else "off"))
+        except Exception as exc:
+            errors.append("master: " + str(exc)[:160])
+    learn = payload.get("learning") or {}
+    if isinstance(learn, dict) and ("enabled" in learn or "interval_s" in learn):
+        try:
+            from dgtf_engine.sa import learning_agenda as _la
+            if "enabled" in learn:
+                _la.set_enabled(bool(learn.get("enabled")))
+            if "interval_s" in learn:
+                _la.set_interval(learn.get("interval_s"))
+            changes.append("learning")
+        except Exception as exc:
+            errors.append("learning: " + str(exc)[:160])
+    fb = payload.get("feedback") or {}
+    if isinstance(fb, dict) and fb:
+        try:
+            from dgtf_app.agent_console import save_config as _save_ac
+            _save_ac({k: fb[k] for k in ("self_feedback", "feedback_rl_explore")
+                      if k in fb})
+            changes.append("feedback")
+        except Exception as exc:
+            errors.append("feedback: " + str(exc)[:160])
+    ap = payload.get("autopilot") or {}
+    if isinstance(ap, dict) and ap:
+        try:
+            cfg = _autopilot_cfg_load()
+            for k in ("interval", "knowledge_every", "learn_every", "hot_every",
+                      "self_cycle_every"):
+                if k in ap:
+                    cfg[k] = float(ap[k]) if k == "interval" else int(ap[k])
+            if "enabled" in ap:
+                cfg["enabled"] = bool(ap["enabled"])
+            _autopilot_cfg_save(cfg)
+            if cfg.get("enabled") and not _autopilot_status().get("thread_running"):
+                _autopilot_start(interval=cfg.get("interval"),
+                                 knowledge_every=cfg.get("knowledge_every"))
+            elif (not cfg.get("enabled")
+                  and _autopilot_status().get("thread_running")):
+                _autopilot_stop()
+            changes.append("autopilot")
+        except Exception as exc:
+            errors.append("autopilot: " + str(exc)[:160])
+    pol_new = payload.get("policy") or {}
+    if isinstance(pol_new, dict) and pol_new:
+        try:
+            pol = _sa_runtime_policy()
+            if "daily_brief_at" in pol_new:
+                _at = str(pol_new.get("daily_brief_at") or "").strip()
+                if _re.match(r"^\d{1,2}:\d{2}$", _at):
+                    hh, mm = [int(x) for x in _at.split(":")]
+                    pol["daily_brief_at"] = "%02d:%02d" % (
+                        max(0, min(23, hh)), max(0, min(59, mm)))
+            for k in ("auto_execute_low_risk", "loop_review", "loop_self_modify"):
+                if k in pol_new:
+                    pol[k] = bool(pol_new[k])
+            if "loop_steps" in pol_new:
+                pol["loop_steps"] = max(1, int(pol_new.get("loop_steps") or 100000))
+            if "loop_interval" in pol_new:
+                pol["loop_interval"] = max(5.0, float(
+                    pol_new.get("loop_interval") or 30))
+            pol["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            if _sa_runtime_policy_save(pol):
+                changes.append("policy")
+            else:
+                errors.append("policy: write failed")
+        except Exception as exc:
+            errors.append("policy: " + str(exc)[:160])
+    out = _sa_runtime_config_state()
+    out["changes"] = changes
+    out["errors"] = errors
+    out["ok"] = not errors
+    return out
+
+
 def _sa_autonomy_master_set(enabled):
     enabled = bool(enabled)
     out = {"ok": True, "enabled": enabled, "actions": [], "errors": []}
@@ -2478,7 +2634,13 @@ def _sa_autonomy_master_set(enabled):
         from dgtf_app import autonomy_api as _aa
         if enabled:
             _aa.post("resume")
-            _aa.post("start")
+            _pol = _sa_runtime_policy()
+            _aa.post("start", {
+                "steps": int(_pol.get("loop_steps") or 100000),
+                "interval": float(_pol.get("loop_interval") or 30),
+                "review": bool(_pol.get("loop_review")),
+                "self_modify": bool(_pol.get("loop_self_modify")),
+            })
         else:
             _aa.post("stop")
         out["actions"].append("autonomy:" + ("on" if enabled else "off"))
@@ -24181,6 +24343,12 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/autonomy/master":
             return self._json(_sa_autonomy_master_state())
 
+        if p == "/api/sa/config":
+            try:
+                return self._json(_sa_runtime_config_state())
+            except Exception as _sce:
+                return self._json({"ok": False, "error": str(_sce)[:300]}, 500)
+
         if p == "/api/sa/self/learning_detail":
             try:
                 from dgtf_engine.sa import learning_detail as _ld
@@ -32243,6 +32411,15 @@ class Handler(BaseHTTPRequestHandler):
                 _m = self._read_json() or {}
                 return self._json(_sa_autonomy_master_set(
                     bool(_m.get("enabled"))))
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(exc)[:300]}, 500)
+        if p == "/api/sa/config":
+            try:
+                if not self._guard():
+                    return
+                return self._json(_sa_runtime_config_set(
+                    self._read_json() or {}))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(exc)[:300]}, 500)

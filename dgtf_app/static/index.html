@@ -7,7 +7,7 @@
 <title>Meta-DGTF · 个人工作台</title>
 <link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
 <link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.600-ui">
+<link rel="stylesheet" href="/static/style.css?v=2.16.601-ui">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -832,6 +832,40 @@
           <div id="dgtf-agent-eml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-saeml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
+        <section class="sa-sec" id="sa-runtime-sec">
+          <div class="sa-sec-h">SA 自主运行配置 <span class="muted" id="sa-runtime-msg"></span></div>
+          <div class="sa-grid">
+            <label class="sa-field sa-span2"><span>SA 自主总开关</span>
+              <div class="sa-inline">
+                <label class="sa-check"><input type="checkbox" id="sa-runtime-master"> 开启自主行为</label>
+                <span class="muted" id="sa-runtime-master-state" style="font-size:10.5px"></span>
+              </div>
+            </label>
+            <label class="sa-field"><span>自主学习</span>
+              <select id="sa-runtime-learning-enabled" class="pill"><option value="1">开</option><option value="0">关</option></select>
+            </label>
+            <label class="sa-field"><span>学习间隔（秒）</span><input id="sa-runtime-learning-interval" class="pill" type="number" min="30" step="30"></label>
+            <label class="sa-field"><span>守护自检</span>
+              <select id="sa-runtime-autopilot-enabled" class="pill"><option value="1">开</option><option value="0">关</option></select>
+            </label>
+            <label class="sa-field"><span>自检间隔（秒）</span><input id="sa-runtime-autopilot-interval" class="pill" type="number" min="15" step="15"></label>
+            <label class="sa-field"><span>知识检索间隔（秒，0=关）</span><input id="sa-runtime-knowledge-every" class="pill" type="number" min="0" step="600"></label>
+            <label class="sa-field"><span>学习轮间隔（秒）</span><input id="sa-runtime-learn-every" class="pill" type="number" min="0" step="600"></label>
+            <label class="sa-field"><span>热门话题间隔（秒）</span><input id="sa-runtime-hot-every" class="pill" type="number" min="0" step="600"></label>
+            <label class="sa-field"><span>自我周期（秒）</span><input id="sa-runtime-self-cycle-every" class="pill" type="number" min="300" step="300"></label>
+            <label class="sa-field"><span>日报时间（HH:MM）</span><input id="sa-runtime-daily-brief-at" class="pill" type="time"></label>
+            <label class="sa-check"><input type="checkbox" id="sa-runtime-auto-execute"> 自动执行低风险提案</label>
+            <label class="sa-field"><span>自治循环步数</span><input id="sa-runtime-loop-steps" class="pill" type="number" min="1" step="100"></label>
+            <label class="sa-field"><span>自治循环间隔（秒）</span><input id="sa-runtime-loop-interval" class="pill" type="number" min="5" step="5"></label>
+            <label class="sa-check"><input type="checkbox" id="sa-runtime-loop-review"> 自治循环需复核</label>
+            <label class="sa-check"><input type="checkbox" id="sa-runtime-loop-self-modify"> 允许自治循环自我修改</label>
+            <div class="sa-span2 sa-inline">
+              <button id="sa-runtime-refresh" class="ghost">刷新</button>
+              <button id="sa-runtime-save" class="ghost primary">保存 SA 运行配置</button>
+              <span class="muted" id="sa-runtime-status" style="font-size:10.5px"></span>
+            </div>
+          </div>
+        </section>
       </div>
       </div>
     </section>
@@ -1480,7 +1514,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.600-ui"></script>
+<script src="/static/app.js?v=2.16.601-ui"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

@@ -1,11 +1,16 @@
 {
- "ok": true,
+ "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1796307142.2300327,
+ "ts": 1796314435.2993157,
  "n": 65,
- "fails": [],
+ "fails": [
+  "静态缓存版本一致: 2.16.598-self,2.16.600-ui",
+  "App 版本一致性: ,\n   \"ok\": true,\n   \"detail\": \"2.16.598\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.598\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n  ",
+  "UI 自动化回归: e,\n   \"detail\": \"7\"\n  },\n  {\n   \"name\": \"Agent 就绪灯不为灰\",\n   \"ok\": true,\n   \"detail\": \"dot ok\"\n  },\n  {\n   \"name\": \"DSH 历史按钮已移除\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"",
+  "V2 auto-apply dry-run: URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+ ],
  "warnings": [
-  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+  "SA 延迟守卫:  in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Pyth"
  ],
  "checks": [
   {
@@ -16,27 +21,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 18ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 860ms"
+   "detail": "code=200 3573ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 28281ms"
+   "detail": "code=200 2272ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 41ms"
+   "detail": "code=200 51ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -46,52 +51,52 @@
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 90ms"
+   "detail": "code=200 169ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 77ms"
+   "detail": "code=200 134ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 39ms"
+   "detail": "code=200 62ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 200ms"
+   "detail": "code=200 279ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 63ms"
+   "detail": "code=200 54ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 38ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 68ms"
+   "detail": "code=200 479ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 50ms"
   },
   {
    "name": "静态缓存版本一致",
-   "ok": true,
-   "detail": "2.16.592-self"
+   "ok": false,
+   "detail": "2.16.598-self,2.16.600-ui"
   },
   {
    "name": "GET /static/index.html",
@@ -261,17 +266,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"06fb9bbfc5baa82ae8c1f64e564752059d8c0678b7cac379cdca9bcac8597673\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112518,\n   \"error\": \"\",\n   \"sha256\": \"ec7e2b0944fca44f92beebcc43c21be743002d9cd16277e239a4807ed1358bc5\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 280706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 110278,\n   \"error\": \"\",\n   \"sha256\": \"93d6254da9ca49e9adfa142ab934fe5448060dbc"
   },
   {
    "name": "App 版本一致性",
-   "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.592\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.592\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.592\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "ok": false,
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.598\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.598\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.598\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=7.95s"
+   "detail": "startup=7.18s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -281,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1177024B/29.3ms"
+   "detail": "app.js=1200348B/80.5ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -310,13 +315,13 @@
   },
   {
    "name": "UI 自动化回归",
-   "ok": true,
-   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
+   "ok": false,
+   "detail": "e,\n   \"detail\": \"7\"\n  },\n  {\n   \"name\": \"Agent 就绪灯不为灰\",\n   \"ok\": true,\n   \"detail\": \"dot ok\"\n  },\n  {\n   \"name\": \"DSH 历史按钮已移除\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"初始未强制进入 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"初始恢复当前会话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n "
   },
   {
    "name": "SA 延迟守卫",
-   "ok": true,
-   "detail": "uard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 31, \"coverage_ms\": 30, \"action_ms\": 169}, \"rows\": [{\"i\": 0, \"health_ms\": 79, \"coverage_ms\": 24, \"action_ms\": 105, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1, \"heal"
+   "ok": false,
+   "detail": " in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\urllib\\request.py\", line 466, in _call_chain\n    result = func(*args)\n  File \"C:\\Users\\18432\\AppData\\Local\\Pro"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -330,8 +335,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": true,
-   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+   "ok": false,
+   "detail": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   }
  ]
 }

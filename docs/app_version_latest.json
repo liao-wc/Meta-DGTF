@@ -1,8 +1,9 @@
 {
- "ok": true,
+ "ok": false,
  "version": "2.16.598",
  "cache_tags": [
-  "2.16.598-self"
+  "2.16.598-self",
+  "2.16.600-ui"
  ],
  "checks": [
   {
@@ -12,8 +13,8 @@
   },
   {
    "name": "静态查询串同版本",
-   "ok": true,
-   "detail": "['2.16.598-self']"
+   "ok": false,
+   "detail": "['2.16.598-self', '2.16.600-ui']"
   },
   {
    "name": "根 README 当前版本",
