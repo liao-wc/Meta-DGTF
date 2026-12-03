@@ -215,7 +215,16 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
-    tam = latest("text_ambiguous_*.json")
+    tar = latest("text_ambiguous_real_*.json")
+    if tar:
+        d39 = json.loads(tar.read_text(encoding="utf-8"))
+        rows.append({"name": "text_ambiguous_real", "file": tar.name,
+                     "n": d39.get("n"), "k": d39.get("pass"),
+                     "pct": round(100 * (d39.get("pass") or 0) /
+                                  max(1, d39.get("n") or 1), 1),
+                     "ci95": wilson(int(d39.get("pass") or 0),
+                                    int(d39.get("n") or 1))})
+    tam = latest("text_ambiguous_2*.json")
     if tam:
         d38 = json.loads(tam.read_text(encoding="utf-8"))
         rows.append({"name": "text_ambiguous", "file": tam.name,

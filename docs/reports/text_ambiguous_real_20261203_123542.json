@@ -1,0 +1,62 @@
+{
+ "schema": "dgtf.text_ambiguous_real.v1",
+ "ts": "2026-12-03T12:35:42",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "real_duplicate_text_index",
+   "ok": true,
+   "elapsed_s": 16.6,
+   "before": {
+    "selector": "text:Add to cart",
+    "tag": "button",
+    "id": "add-to-cart-sauce-labs-bike-light",
+    "match_count": 6,
+    "match_index": 1,
+    "text": "Add to cart",
+    "rect": {
+     "x": 954.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "after_remove": {
+    "selector": "text:Remove",
+    "tag": "button",
+    "id": "remove-sauce-labs-bike-light",
+    "match_count": 1,
+    "match_index": 0,
+    "text": "Remove",
+    "rect": {
+     "x": 954.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "remaining": {
+    "selector": "text:Add to cart",
+    "tag": "button",
+    "id": "add-to-cart-sauce-labs-backpack",
+    "match_count": 5,
+    "match_index": 0,
+    "text": "Add to cart",
+    "rect": {
+     "x": 399.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "error": null
+  }
+ ]
+}
