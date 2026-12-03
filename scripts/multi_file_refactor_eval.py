@@ -62,7 +62,7 @@ def seed_rename(repo):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     cases = []
 
     repo = prep("repo_multifile_new")

@@ -33,7 +33,7 @@ def main() -> int:
     _clear()
     from dgtf_app import local_only as lo
     from dgtf_app import llm_credentials as lc
-    from dgtf_super_agent.src import backend_impls
+    from dgtf_engine.sa import backend_impls
 
     # A. 默认三车道
     check(lo.local_only() is False, "default_not_local_only")

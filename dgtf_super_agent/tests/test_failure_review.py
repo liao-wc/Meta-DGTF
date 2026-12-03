@@ -576,7 +576,7 @@ def test_today_execute_push_repair_and_template_delivery(tmp_path, monkeypatch):
             "BASELINE_APPROVED.json").is_file()
 
 def test_agent_loop_task(monkeypatch):
-    from dgtf_super_agent.src import agent_loop
+    from dgtf_engine.sa import agent_loop
     monkeypatch.setattr(agent_loop, "run", lambda q, max_steps=5, session_id="", verify=False: {
         "ok": True, "answer": "组合分 89.9", "steps": [{"tool": "portfolio"}],
         "step_count": 1})
@@ -587,7 +587,7 @@ def test_agent_loop_task(monkeypatch):
 
 def test_agent_long_task_checkpoint_and_resume(tmp_path, monkeypatch):
     import json
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "TASK_DIR", tmp_path / "tasks")
     monkeypatch.setattr(al, "_llm", lambda messages: json.dumps({
         "action": "final", "answer": "short answer"}))
@@ -608,7 +608,7 @@ def test_agent_long_task_checkpoint_and_resume(tmp_path, monkeypatch):
 
 def test_agent_tool_error_recovery(monkeypatch):
     import json
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     calls = {"n": 0}
     def fake_llm(messages):
         calls["n"] += 1
@@ -627,7 +627,7 @@ def test_agent_tool_error_recovery(monkeypatch):
 
 def test_agent_unknown_tool_recovery(monkeypatch):
     import json
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     calls = {"n": 0}
     def fake_llm(messages):
         calls["n"] += 1
@@ -643,7 +643,7 @@ def test_agent_unknown_tool_recovery(monkeypatch):
 
 def test_agent_loop_deadline(monkeypatch):
     import time as _t
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     def slow_llm(messages):
         _t.sleep(0.2)
         return '{"action":"tool","tool":"portfolio","args":{}}'
@@ -654,7 +654,7 @@ def test_agent_loop_deadline(monkeypatch):
 
 def test_agent_verify_answer_correction(monkeypatch, tmp_path):
     import json
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "AUDIT_DIR", tmp_path / "agent_loop")
     monkeypatch.setattr(al, "AUDIT", tmp_path / "agent_loop" / "audit.jsonl")
     calls = {"n": 0}
@@ -670,20 +670,20 @@ def test_agent_verify_answer_correction(monkeypatch, tmp_path):
     assert calls["n"] == 2
 
 def test_agent_safety_denies_unsafe_local_task():
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     r = al._exec_tool("local_safe_task", {"command": "自发布请求 2.16.999"})
     assert r.get("ok") is False
     assert r.get("error") == "unsafe_local_task_denied"
 
 
 def test_agent_audit_redacts_secrets():
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     out = al._safe_args({"token": "abc123", "query": "hello"})
     assert out["token"] == "***"
     assert out["query"] == "hello"
 
 def test_agent_write_test_sandbox(monkeypatch, tmp_path):
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
     w1 = al._exec_write_file({"path": "demo/calc.py",
                               "content": "def add(a, b):\n    return a + b\n"})
@@ -696,7 +696,7 @@ def test_agent_write_test_sandbox(monkeypatch, tmp_path):
     assert bad.get("ok") is False
 
 def test_agent_replace_in_file(monkeypatch, tmp_path):
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
     w = al._exec_write_file({"path": "demo.py",
                              "content": "def f(x):\n    return x + 1\n"})
@@ -719,7 +719,7 @@ def test_goal_verify_step():
 
 def test_goal_verify_artifacts(monkeypatch, tmp_path):
     from dgtf_super_agent.src import agent_goals as ag
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     monkeypatch.setattr(al, "WORK_ROOT", tmp_path)
     (tmp_path / "calc.py").write_text("def add(a, b):\n    return a + b\n",
                                       encoding="utf-8")

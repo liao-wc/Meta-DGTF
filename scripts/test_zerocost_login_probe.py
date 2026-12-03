@@ -39,7 +39,7 @@ def _mk_jwt(exp: int) -> str:
 
 class TestZeroCostLoginProbe(unittest.TestCase):
     def setUp(self):
-        import dgtf_super_agent.src.backend_impls as bi
+        import dgtf_engine.sa.backend_impls as bi
         self.bi = bi
         self._saved = dict(bi._WB_LOGIN)
 

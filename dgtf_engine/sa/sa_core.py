@@ -85,7 +85,7 @@ def _capability_insufficient(task: str, answer: str, tools: int = 0,
     if any(x in low for x in _REFUSAL_MARKERS):
         return True
     try:
-        from dgtf_super_agent.src import backend_dispatch as _bd
+        from dgtf_engine.sa import backend_dispatch as _bd
         if _bd.needs_tools(str(task or ""), dict(c or {})) and int(tools or 0) <= 0:
             return True
     except Exception:
@@ -113,7 +113,7 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
     reg = _backend_registry(c)
     if reg is None:
         return {}
-    from dgtf_super_agent.src import backend_dispatch as bd
+    from dgtf_engine.sa import backend_dispatch as bd
     _ctx = dict(c or {})
     _pref = {}
     try:
@@ -2017,15 +2017,27 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                                   "ok")
     except Exception:
         pass
+    # 确定性对话动作只对项目内置工作区生效；外部/临时 root 走原有路径，
+    # 避免 chat_actions 把文件写到 WORK_ROOT 而忽略调用方给的 root。
+    _chat_root_ok = True
     try:
-        from dgtf_engine.sa.chat_actions import simple_task_action as _sfa2
-        _fa2 = _sfa2(task)
-        if _fa2:
-            return _direct_result(
-                "chat_file_action", bool(_fa2.get("ok")),
-                str(_fa2.get("answer") or ""),
-                list(_fa2.get("evidence") or []),
-                "ok" if _fa2.get("ok") else "error")
+        from pathlib import Path as _Pa
+        _root_ctx = str(c.get("root") or "").strip()
+        _proj = _Pa(__file__).resolve().parents[2]
+        if _root_ctx:
+            _chat_root_ok = (_Pa(_root_ctx).resolve() == _proj)
+    except Exception:
+        _chat_root_ok = True
+    try:
+        if _chat_root_ok:
+            from dgtf_engine.sa.chat_actions import simple_task_action as _sfa2
+            _fa2 = _sfa2(task)
+            if _fa2:
+                return _direct_result(
+                    "chat_file_action", bool(_fa2.get("ok")),
+                    str(_fa2.get("answer") or ""),
+                    list(_fa2.get("evidence") or []),
+                    "ok" if _fa2.get("ok") else "error")
     except Exception:
         pass
     _dc = _direct_capability_result(task, c, emit=emit)

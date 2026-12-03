@@ -279,7 +279,7 @@ def call_llm(prompt: str, model: str = MODEL,
         except Exception as exc:
             return {"ok": False, "elapsed_s": round(time.time() - t0, 1),
                     "error": "local_llm:" + str(exc)[:300]}
-    from dgtf_super_agent.src.backend_impls import WorkBuddyChatBackend
+    from dgtf_engine.sa.backend_impls import WorkBuddyChatBackend
     b = WorkBuddyChatBackend(model=model, timeout_s=PER_CALL_TIMEOUT)
     ok, env = b.available({})
     if not ok:

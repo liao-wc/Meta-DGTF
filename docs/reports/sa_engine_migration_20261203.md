@@ -215,10 +215,29 @@ dgtf_engine/dgtf_v2/engine 或标记 legacy，再删移植副本。
 SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、工具依赖模块
 ~~~
 
-## 下一步 M5d
+## M5d 已落地（本轮）
 
-- 外部引用统计：sa_core / agent_loop / backend_impls / backend_dispatch 剩余 shim 的真实调用点。
-- 低风险优先：把 tests 与 scripts 批量切引擎侧，再删 shim。
-- kernel_engine 去 dgtf_v2_port 方案（切官方 V2.4.5 或 legacy 标记）。
-- 工具依赖模块迁移评估。
-- 每步跑 40/40，发布 2.16.567。
+- 全仓 .py 引用批量切到 dgtf_engine.sa.*（tests/scripts/server/dgtf_arch 等）。
+- 删除最后 4 个核心 shim：sa_core / agent_loop / backend_impls / backend_dispatch。
+- 累计删除 shim 10 个，旧路径 shim 已清零。
+- 修守护测试：PATTERNS 保持“旧路径”，引擎路径不再被误伤。
+- sa_core 的确定性 chat 动作限定项目根：外部/临时 root 走原有逻辑，避免写错工作区。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 19 个模块：chat_* / sa_core / agent_loop / backend_* /
+  clock / profiles / permission_policy / params / tasks / bridge
+旧路径 shim：0 个（全部删除）
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、工具依赖模块
+  （web_research / vision / desktop_uia / agent_goals …）
+dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
+~~~
+
+## 下一步 M6
+
+- M6a：工具依赖模块迁移（先 agent_goals，再 web_research/desktop_uia/vision）。
+- M6b：dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
+- M6c：autonomy 迁移；kernel_engine 去 dgtf_v2_port。
+- 目标形态：dgtf_super_agent/ 只剩兼容转发或彻底删除。
+- 每步跑 40/40，发布 2.16.568。

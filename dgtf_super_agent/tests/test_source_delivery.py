@@ -14,7 +14,7 @@ from dgtf_super_agent.src.dgtf_arch.oracle import (
     _is_explain_question)
 from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
-from dgtf_super_agent.src.dgtf_arch.sa_core import (
+from dgtf_engine.sa.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
     _validate_plan_steps,
     _parse_nl_long_steps,
@@ -103,7 +103,7 @@ class TestSourceDelivery(unittest.TestCase):
 
 
     def test_multi_file_fenced_blocks(self):
-        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+        from dgtf_engine.sa.sa_core import (
             _extract_source_delivery_files)
         _bt = chr(96) * 3
         _nl = chr(10)
@@ -276,7 +276,7 @@ class TestSourceDelivery(unittest.TestCase):
 
 
     def test_long_task_cancel_marker(self):
-        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+        from dgtf_engine.sa.sa_core import (
             _long_cancel_path, clear_long_cancel)
         td = self._repo()
         rid = "lt-cancel-test"

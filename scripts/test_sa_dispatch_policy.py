@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.backend_dispatch import needs_tools, plan, write_intent  # noqa: E402
-from dgtf_super_agent.src.backend_impls import build_registry  # noqa: E402
+from dgtf_engine.sa.backend_dispatch import needs_tools, plan, write_intent  # noqa: E402
+from dgtf_engine.sa.backend_impls import build_registry  # noqa: E402
 
 REG = build_registry({})
 

@@ -28,7 +28,7 @@ def main(argv=None) -> int:
         return 0
     from dgtf_app import llm_credentials as lc
     lc.apply_env()
-    from dgtf_super_agent.src import backend_dispatch as bd
+    from dgtf_engine.sa import backend_dispatch as bd
     from dgtf_super_agent.src import dgtf_arch
 
     class B(bd.BackendPort):

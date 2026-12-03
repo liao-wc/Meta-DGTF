@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src import backend_dispatch as bd  # noqa: E402
+from dgtf_engine.sa import backend_dispatch as bd  # noqa: E402
 from dgtf_super_agent.tests import chat_golden_support as golden  # noqa: E402
 
 
@@ -167,7 +167,7 @@ def bench(n_chat: int = 30, n_plan: int = 200, app_n: int = 5) -> dict:
         "artifact_files": _summ(files_n, 1),
         "artifact_bytes": _summ(artifact_bytes, 0),
         "cold_import_dgtf_arch_ms": _cold_import_ms("dgtf_super_agent.src.dgtf_arch"),
-        "cold_import_backend_impls_ms": _cold_import_ms("dgtf_super_agent.src.backend_impls"),
+        "cold_import_backend_impls_ms": _cold_import_ms("dgtf_engine.sa.backend_impls"),
         "app_dry_run_ms": _app_dry_ms(app_n),
     }
 

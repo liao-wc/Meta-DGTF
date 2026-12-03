@@ -4,7 +4,7 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import dgtf_arch
 from dgtf_super_agent.src.dgtf_arch.coordination import (build_profile,
                                                          build_plan,

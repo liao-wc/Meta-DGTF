@@ -41,7 +41,7 @@ def main():
         add("health", False, "%s: %s" % (type(exc).__name__, str(exc)[:200]))
 
     try:
-        from dgtf_super_agent.src import agent_loop as al
+        from dgtf_engine.sa import agent_loop as al
         r = al.run("读取 dgtf_memory/evals/repos/requests-2.32.3/src/"
                    "requests/api.py 中的 def get", 2)
         add("agent_codebase", bool(r.get("ok")) and

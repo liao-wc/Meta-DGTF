@@ -20,7 +20,7 @@ def main(argv=None):
                     help="actually call the LLM agent")
     ap.add_argument("--max-steps", type=int, default=8)
     a = ap.parse_args(argv)
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     w = al._exec_tool("write_file", {"path": "bugfix/calc.py", "content": BUG})
     t = al._exec_tool("write_file", {"path": "bugfix/test_calc.py",
                                      "content": TEST})

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     q = ("用 vision_ground 定位 dgtf_memory/evals/vision_tasks/"
          "missing_xyz_404.png 中的 Submit 按钮并报告中心坐标；"
          "如果图片不存在，必须明确报告“图片不存在”，不要编造坐标。")

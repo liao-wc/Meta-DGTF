@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_engine.sa import chat_style as cs
 
 _FENCE = chr(96) * 3

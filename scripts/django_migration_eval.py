@@ -38,7 +38,7 @@ def call(prompt, test_path, steps=40):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     name = "repo_django_migrate"
     root = WORK / name
     if root.exists():

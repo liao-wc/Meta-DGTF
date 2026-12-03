@@ -12,7 +12,7 @@ P = ROOT / REL
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     P.unlink(missing_ok=True)
     P.write_text("ORIG", encoding="utf-8")
     rows = []

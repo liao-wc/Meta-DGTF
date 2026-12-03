@@ -200,7 +200,7 @@ def main():
     # 三车道 hybrid：本地 + 外部工具 + 云 API 都可用；local-only 是显式模式
     try:
         from dgtf_app import local_only as _lo
-        from dgtf_super_agent.src.backend_impls import build_registry as _build_reg
+        from dgtf_engine.sa.backend_impls import build_registry as _build_reg
         _names = set(_build_reg({}).names())
         _rec("three_lane_hybrid", (not _lo.local_only())
              and _lo.cloud_enabled() and _lo.external_enabled()

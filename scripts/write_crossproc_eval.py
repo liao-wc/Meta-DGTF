@@ -22,7 +22,7 @@ def clean():
 def child_write(content):
     code = ("import sys,json;"
             "sys.path.insert(0, r'%s');"
-            "from dgtf_super_agent.src import agent_loop as al;"
+            "from dgtf_engine.sa import agent_loop as al;"
             "print(json.dumps(al._exec_tool('write_file',"
             "{'path': r'%s', 'content': %r})))" % (ROOT, REL, content))
     return subprocess.Popen([PY, "-c", code], cwd=str(ROOT),
@@ -69,7 +69,7 @@ def main():
         holder.kill()
         holder.wait(timeout=10)
         sys.path.insert(0, str(ROOT))
-        from dgtf_super_agent.src import agent_loop as al
+        from dgtf_engine.sa import agent_loop as al
         r = al._exec_tool("write_file", {"path": REL, "content": "RECOVERED"})
         ok2 = (bool(r.get("ok")) and
                bool(r.get("owner_dead_recovered")) and

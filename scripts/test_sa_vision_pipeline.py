@@ -45,8 +45,8 @@ def test_front_send_images():
 
 def test_dispatch_vision_route():
     """带图时链里不能出现不支持视觉的后端。"""
-    from dgtf_super_agent.src.backend_dispatch import plan
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_dispatch import plan
+    from dgtf_engine.sa.backend_impls import build_registry
     reg = build_registry({})
     p = plan("这张图是什么", {"images": [{"b64": "x"}]}, reg)
     unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}

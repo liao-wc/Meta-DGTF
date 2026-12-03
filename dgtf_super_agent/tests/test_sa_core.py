@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from dgtf_super_agent.src.dgtf_arch import sa_core
+from dgtf_engine.sa import sa_core
 from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
 
 
@@ -31,7 +31,7 @@ class TestSACore(unittest.TestCase):
              mock.patch.object(sa_core, "_native_run") as nr:
             out = sa_core.run_core(
                 {"capability_class": "answer",
-                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                 "request": {"task": "用一句话解释缓存是什么"}, "budget": {}},
                 {"autonomy": "full"})
         self.assertEqual(out["name"], "sa_core")
         self.assertTrue(out["ok"])
@@ -118,14 +118,14 @@ class OptionalBackend:
         return True, ""
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src.backend_dispatch import BackendResult
+        from dgtf_engine.sa.backend_dispatch import BackendResult
         self.calls += 1
         return BackendResult(self.ok, answer=self.answer, note="stub")
 
 
 class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
     def _registry(self, backend):
-        from dgtf_super_agent.src.backend_dispatch import BackendRegistry
+        from dgtf_engine.sa.backend_dispatch import BackendRegistry
         reg = BackendRegistry()
         reg.register(backend)
         return reg
@@ -222,7 +222,7 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
                                return_value=None):
             out = sa_core.run_core(
                 {"capability_class": "answer",
-                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                 "request": {"task": "用一句话解释缓存是什么"}, "budget": {}},
                 {"backend_registry": reg})
         self.assertEqual(out["answer"], "2026-11-18")
         self.assertEqual(backend.calls, 0)

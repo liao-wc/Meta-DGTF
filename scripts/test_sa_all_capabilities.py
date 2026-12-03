@@ -61,8 +61,8 @@ def test_official_tools_registered():
 
 
 def test_budget_modes():
-    from dgtf_super_agent.src.backend_dispatch import plan
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_dispatch import plan
+    from dgtf_engine.sa.backend_impls import build_registry
     r = build_registry({})
     # 显式 balanced：锁默认质量优先规则；local_first 由 .env 配置，
     # 属于用户预算策略，另测。
@@ -81,14 +81,14 @@ def test_budget_modes():
     if "remote" not in unavailable:
         assert d[0] == "remote", "remote 可用却未排第一：%s" % d[:2]
     # frugal：首位必须是免费档（cost=0）
-    from dgtf_super_agent.src.backend_dispatch import _cost
+    from dgtf_engine.sa.backend_dispatch import _cost
     first = r.get(f[0])
     assert _cost(first) == 0, "frugal 首位不是免费后端：%s(cost=%s)" % (f[0], _cost(first))
 
 
 def test_vision_route_still_hard():
-    from dgtf_super_agent.src.backend_dispatch import plan
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_dispatch import plan
+    from dgtf_engine.sa.backend_impls import build_registry
     p = plan("这是什么", {"images": [{"b64": "x"}]}, build_registry({}))
     unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
     if "remote" in unavailable:
@@ -101,8 +101,8 @@ def test_vision_route_still_hard():
 
 
 def test_reason_has_budget():
-    from dgtf_super_agent.src.backend_dispatch import plan
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_dispatch import plan
+    from dgtf_engine.sa.backend_impls import build_registry
     p = plan("你好", {"budget_mode": "premium"}, build_registry({}))
     assert any("预算模式：premium" in x for x in p["reasons"]), p["reasons"]
 

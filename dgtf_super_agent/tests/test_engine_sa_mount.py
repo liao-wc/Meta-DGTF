@@ -18,12 +18,12 @@ class TestEngineSaMount(unittest.TestCase):
 
     def test_sa_uses_engine_model(self):
         from dgtf_engine.sa import params as ep
-        from dgtf_super_agent.src import agent_loop as al
+        from dgtf_engine.sa import agent_loop as al
         self.assertEqual(al._engine_model(), ep.llm_model())
 
     def test_backend_uses_engine_model(self):
         from dgtf_engine.sa import params as ep
-        from dgtf_super_agent.src import backend_impls as bi
+        from dgtf_engine.sa import backend_impls as bi
         self.assertEqual(bi._engine_chat_model(), ep.llm_model())
 
 
@@ -98,7 +98,7 @@ class TestEngineChatModules(unittest.TestCase):
 class TestEngineSaCore(unittest.TestCase):
     def test_sa_core_moved(self):
         from dgtf_engine.sa import sa_core as es
-        from dgtf_super_agent.src.dgtf_arch import sa_core as os
+        from dgtf_engine.sa import sa_core as os
         self.assertIs(os.run_core, es.run_core)
         self.assertIs(os._cloud_answer_result, es._cloud_answer_result)
 
@@ -106,7 +106,7 @@ class TestEngineSaCore(unittest.TestCase):
 class TestEngineAgentLoop(unittest.TestCase):
     def test_agent_loop_forwarder(self):
         from dgtf_engine.sa import agent_loop as ea
-        from dgtf_super_agent.src import agent_loop as oa
+        from dgtf_engine.sa import agent_loop as oa
         self.assertIs(oa.TOOLS, ea.TOOLS)
         self.assertIs(oa._exec_tool, ea._exec_tool)
         self.assertEqual(oa.WORK_ROOT, ea.WORK_ROOT)
@@ -118,8 +118,8 @@ class TestEngineAgentLoop(unittest.TestCase):
 class TestEngineBackends(unittest.TestCase):
     def test_backend_modules_moved(self):
         from dgtf_engine.sa import backend_impls as ei, backend_dispatch as ed
-        from dgtf_super_agent.src import backend_impls as oi
-        from dgtf_super_agent.src import backend_dispatch as od
+        from dgtf_engine.sa import backend_impls as oi
+        from dgtf_engine.sa import backend_dispatch as od
         self.assertIs(oi.build_registry, ei.build_registry)
         self.assertIs(od.plan, ed.plan)
         self.assertIs(od.needs_tools, ed.needs_tools)

@@ -35,7 +35,7 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
 
     def test_cli_entry_falls_back_to_lite_mjs(self):
         """bin/codebuddy 的 dist 依赖缺失时必须回退到可用入口。"""
-        from dgtf_super_agent.src import backend_impls as bi
+        from dgtf_engine.sa import backend_impls as bi
         entry = bi.codebuddy_entry()
         self.assertTrue(entry.is_file(), "CLI 入口必须存在")
         # 当前安装状态下应落到能跑的 lite bundle
@@ -50,7 +50,7 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
         脚本输出仍不能当判据；调度层只看 probe_wb_login 的缓存结构。
         真跑「只回复 OK」已废弃——它是计费调用，见 test_zerocost_login_probe。
         """
-        from dgtf_super_agent.src.backend_impls import (WorkBuddyChatBackend,
+        from dgtf_engine.sa.backend_impls import (WorkBuddyChatBackend,
                                                         wb_login_state)
         # 不真跑 CLI：只确认判据入口存在且返回结构与缓存一致
         self.assertTrue(hasattr(WorkBuddyChatBackend, "_call"))
@@ -67,7 +67,7 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
         因此桌面端能对话不代表 workbuddy_chat/tools 可用，调度层必须按
         CLI 自己的探测结果判断，不能凭"桌面端已登录"放行。
         """
-        import dgtf_super_agent.src.backend_impls as bi
+        import dgtf_engine.sa.backend_impls as bi
         old = dict(bi._WB_LOGIN)
         try:
             bi._WB_LOGIN.update({"at": 1.0, "ok": False,

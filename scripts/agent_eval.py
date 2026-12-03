@@ -58,7 +58,7 @@ def run_router(prompt):
 
 
 def run_loop(prompt):
-    from dgtf_super_agent.src import agent_loop
+    from dgtf_engine.sa import agent_loop
     return agent_loop.run(prompt, max_steps=6)
 
 

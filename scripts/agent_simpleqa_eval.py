@@ -133,7 +133,7 @@ def main(argv=None):
     ap.add_argument("--judge", action="store_true")
     a = ap.parse_args(argv)
     rows = _load_rows()[a.offset:a.offset + a.limit]
-    from dgtf_super_agent.src import agent_loop
+    from dgtf_engine.sa import agent_loop
     out = []
     t0 = time.time()
     for i, r in enumerate(rows, 1):

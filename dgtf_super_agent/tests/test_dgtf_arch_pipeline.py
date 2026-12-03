@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import dgtf_arch
 from dgtf_super_agent.src.dgtf_arch import publication
 
@@ -73,7 +73,7 @@ class TestPipeline(unittest.TestCase):
 
     def test_dry_run_uses_dry_engine(self):
         r = bd.BackendRegistry()
-        from dgtf_super_agent.src.backend_impls import DryBackend
+        from dgtf_engine.sa.backend_impls import DryBackend
         r.register(DryBackend())
         out = dgtf_arch.run("你好", ctx={"run_id": "sa-p4", "dry_run": True},
                             registry=r, root=self.root)

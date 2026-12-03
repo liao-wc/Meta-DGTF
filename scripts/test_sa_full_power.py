@@ -89,7 +89,7 @@ def test_executor_forwards_emit_and_search():
 
 def test_timeline_renders_executor_events():
     """执行器事件必须有可读中文映射，不能只显示裸类型名。"""
-    from dgtf_super_agent.src.backend_dispatch import timeline
+    from dgtf_engine.sa.backend_dispatch import timeline
     evs = [{"type": "start", "task": "读文件"},
            {"type": "phase", "phase": "0", "status": "start", "title": "探究"},
            {"type": "tool_call", "tool": "read_file", "args": {"path": "a.py"}},

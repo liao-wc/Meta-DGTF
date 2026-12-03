@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.backend_dispatch import BackendResult  # noqa: E402
+from dgtf_engine.sa.backend_dispatch import BackendResult  # noqa: E402
 from dgtf_super_agent.src.planned_actions_backend import (  # noqa: E402
     PlannedActionsBackend, parse_actions)
 

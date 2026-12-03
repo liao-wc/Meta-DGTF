@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 
 
 class UnreadableBackend(bd.BackendPort):

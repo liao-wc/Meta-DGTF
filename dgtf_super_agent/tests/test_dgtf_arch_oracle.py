@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest import mock
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src.dgtf_arch import oracle
 
 

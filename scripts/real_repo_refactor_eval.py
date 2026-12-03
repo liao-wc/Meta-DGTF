@@ -45,7 +45,7 @@ def test_file(name, body):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     cases = []
 
     repo = prep("repo_append_compat")

@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from dgtf_super_agent.src import backend_dispatch as bd
-from dgtf_super_agent.src import backend_impls as bi
+from dgtf_engine.sa import backend_dispatch as bd
+from dgtf_engine.sa import backend_impls as bi
 from dgtf_super_agent.src.deepseek_web_backend import (DeepSeekWebBackend,
                                                         _unwrap)
 
@@ -133,7 +133,7 @@ class TestBackendImpls(unittest.TestCase):
     def test_remote_chat_uses_api_not_autonomous(self):
         """纯对话走 DeepSeek API 直返文本，任务才走 autonomous（抠 AST）。"""
         import inspect
-        from dgtf_super_agent.src.backend_impls import RemoteBackend as R
+        from dgtf_engine.sa.backend_impls import RemoteBackend as R
         src = inspect.getsource(R.run)
         # [2.11.291] 多轮上下文：对话直调 llm.chat(messages)，仍不碰 autonomous。
         self.assertTrue("llm.chat(" in src or "complete" in src,
@@ -238,7 +238,7 @@ class TestBackendImpls(unittest.TestCase):
         [2.11.291] 多轮改造后对话走 chat(messages)，不再是单轮 complete。
         """
         from types import SimpleNamespace
-        from dgtf_super_agent.src.backend_impls import RemoteBackend
+        from dgtf_engine.sa.backend_impls import RemoteBackend
         with mock.patch("dgtf_super_agent.src.llm.OpenAICompatibleClient.chat",
                         return_value=SimpleNamespace(
                             content="你好！很高兴见到你", tool_calls=[], usage={})) as mc:
@@ -250,7 +250,7 @@ class TestBackendImpls(unittest.TestCase):
 
     def test_remote_task_uses_autonomous(self):
         """remote 任务分支：needs_tools 命中时不走 complete，走 RemoteExecutor。"""
-        from dgtf_super_agent.src.backend_impls import RemoteBackend
+        from dgtf_engine.sa.backend_impls import RemoteBackend
         with mock.patch("dgtf_super_agent.src.executor_port.RemoteExecutor") as ME:
             ME.return_value.run.return_value = mock.Mock(
                 ok=True, output="done", progress=True, note="ok")
@@ -260,11 +260,11 @@ class TestBackendImpls(unittest.TestCase):
 
     def test_workbuddy_chat_mock_cli(self):
         """workbuddy_chat：mock codebuddy 子进程返回 JSON，验证提取直返。"""
-        from dgtf_super_agent.src.backend_impls import WorkBuddyChatBackend
+        from dgtf_engine.sa.backend_impls import WorkBuddyChatBackend
         p = mock.Mock(returncode=0, stdout=b'{"result":"PONG"}', stderr=b"")
-        with mock.patch("dgtf_super_agent.src.backend_impls.subprocess.run",
+        with mock.patch("dgtf_engine.sa.backend_impls.subprocess.run",
                         return_value=p) as sr, \
-             mock.patch("dgtf_super_agent.src.backend_impls.codebuddy_cmd",
+             mock.patch("dgtf_engine.sa.backend_impls.codebuddy_cmd",
                         return_value=["codebuddy"]):
             r = WorkBuddyChatBackend(timeout_s=30).run("测试", {})
         self.assertTrue(r.ok)

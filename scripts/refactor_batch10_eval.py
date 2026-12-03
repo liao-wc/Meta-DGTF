@@ -75,7 +75,7 @@ def seed_append(name, func, body, expected):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     cases = [
         seed_move("m1", "mul", "a * b", 6),
         seed_move("m2", "add", "a + b", 5),

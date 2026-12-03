@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src.workbuddy_web_backend import (WorkBuddyWebBackend,
                                                          extract_reply)
 
@@ -43,7 +43,7 @@ class TestWorkBuddyWeb(unittest.TestCase):
         self.assertIn("禁用", why2)
 
     def test_registered_and_cost(self):
-        from dgtf_super_agent.src.backend_impls import build_registry
+        from dgtf_engine.sa.backend_impls import build_registry
         r = build_registry()
         self.assertIn("workbuddy_web", r.names())
         b = r.get("workbuddy_web")

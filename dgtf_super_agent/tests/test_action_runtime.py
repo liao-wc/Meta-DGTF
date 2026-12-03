@@ -214,7 +214,7 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(len(rj), 0)
 
     def test_route_preference_candidate_chain(self):
-        from dgtf_super_agent.src.backend_dispatch import (
+        from dgtf_engine.sa.backend_dispatch import (
             BackendPort, BackendRegistry, KIND_CHAT, COST_PAID)
         from dgtf_super_agent.src.dgtf_arch.action_runtime import (
             ActionStats, route_preference)

@@ -75,7 +75,7 @@ def l2_real_entry():
     走 native takeover + ReferenceExecutor（纯本地、零 LLM），与现有
     test_dgtf_arch_full_power.py::test_native_takeover_runs_through_arch 同口径。
     """
-    from dgtf_super_agent.src import backend_dispatch as bd
+    from dgtf_engine.sa import backend_dispatch as bd
     from dgtf_super_agent.src import dgtf_arch
     from dgtf_super_agent.src.dgtf_arch import review
     from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor

@@ -20,7 +20,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.dgtf_arch import sa_core
+from dgtf_engine.sa import sa_core
 from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import (
     DynamicOrchestrator)
 

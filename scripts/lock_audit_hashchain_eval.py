@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     d = Path(tempfile.mkdtemp())
     p = d / "audit.jsonl"
     cp = d / "audit.cp.json"

@@ -62,7 +62,7 @@ def run_case(al, case, repo_name, test_name, test_body, prompt):
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     rows = []
 
     rows.append(run_case(

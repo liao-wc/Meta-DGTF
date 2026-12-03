@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     q = ("用 vision_ground 分别定位四个目标并报告中心坐标："
          "buttons.png 的 Submit、buttons.png 的 Cancel、"
          "icons.png 的红色圆形、icons.png 的绿色三角形。"

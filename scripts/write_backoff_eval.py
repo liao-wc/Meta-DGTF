@@ -15,7 +15,7 @@ PY = sys.executable
 
 def main():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     for x in (P, LOCK):
         x.unlink(missing_ok=True)
     rows = []

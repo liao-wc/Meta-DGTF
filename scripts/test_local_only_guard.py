@@ -31,7 +31,7 @@ def main() -> int:
     from dgtf_app import local_only
     from dgtf_app import backend_router
     from dgtf_app import llm_credentials as lc
-    from dgtf_super_agent.src import backend_impls
+    from dgtf_engine.sa import backend_impls
 
     check(local_only.enabled() is True, "local_only_enabled")
     check(local_only.guard_url("https://api.deepseek.com/v1").startswith("http://127.0.0.1"),

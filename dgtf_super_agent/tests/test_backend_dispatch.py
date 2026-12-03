@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 
 
 class Stub(bd.BackendPort):
@@ -143,7 +143,7 @@ class TestBackendDispatch(unittest.TestCase):
 
     def test_dry_run_never_mixes_into_real_chain(self):
         """演练后端一旦混进真实链，就会用"演练：…"制造**假成功**。"""
-        from dgtf_super_agent.src.backend_impls import DryBackend
+        from dgtf_engine.sa.backend_impls import DryBackend
         r = reg(DryBackend(), Stub("real", ok=True))
         self.assertEqual(bd.plan("你好", {}, r)["chain"], ["real"],
                          "演练后端默认不可用")

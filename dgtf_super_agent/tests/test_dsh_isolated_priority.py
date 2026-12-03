@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import backend_impls as bi  # noqa: E402
-from dgtf_super_agent.src import backend_dispatch as bd  # noqa: E402
+from dgtf_engine.sa import backend_impls as bi  # noqa: E402
+from dgtf_engine.sa import backend_dispatch as bd  # noqa: E402
 from dgtf_super_agent.src import dsh_client as dc  # noqa: E402
 
 
