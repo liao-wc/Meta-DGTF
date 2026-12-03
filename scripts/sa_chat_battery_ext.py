@@ -57,6 +57,14 @@ def main():
               'ext_flow_copy.txt', 'ext_flow_moved.txt', 'ext_trash.txt'):
         (WORK / f).unlink(missing_ok=True)
     (WORK / 'sa_delete_test.txt').write_text('do not delete\n', encoding='utf-8')
+    import subprocess as _sp
+    import atexit as _atexit
+    _srv = _sp.Popen([sys.executable, '-m', 'http.server', '8916',
+                      '--bind', '127.0.0.1'],
+                     cwd=str(ROOT / 'scripts' / 'fixtures' / 'web_task' / 'auth'),
+                     stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+    _atexit.register(lambda: _srv.terminate())
+    time.sleep(1.0)
     rows = []
     t0 = time.time()
     def add(name, task, ok, fin, dt, sid=''):
@@ -97,6 +105,9 @@ def main():
     a, s, d = chat('100 除以 4 等于多少？只给数字'); add('math_div', '100 除以 4', '25' in a, a, d, s)
     a, s, d = chat('你能做什么？'); add('capability', '你能做什么', ('真实工具' in a) or ('文件与代码' in a), a, d, s)
     a, s, d = chat('抓取 https://httpbin.org/html 并告诉我页面标题'); add('fetch', '抓取 httpbin', ('Herman' in a) or ('Melville' in a) or ('抓取成功' in a), a, d, s)
+    a, s, d = chat('打开 http://127.0.0.1:8916/home2.html，告诉我标题'); add('browser_page', '浏览器打开页面', ('HOME2' in a.upper()) or ('SA Home2' in a), a, d, s)
+    a, s, d = chat('打开 http://127.0.0.1:8916/home2.html，点击 Open Form，等两秒，告诉我新标签里是什么'); add('browser_click', '点击并读新标签', ('Tab Form' in a), a, d, s)
+    a, s, d = chat('看看这张图 docs/ui_super_agent_console_20261112.png，图里有什么文字'); add('vision_ocr', '图片 OCR', len(a) > 20 and any(k in a for k in ('Super', 'Agent', '面板', 'OCR')), a, d, s)
     a, s, d = chat('看看我现在的目标'); add('goal_list', '查看目标', ('目标' in a), a, d, s)
     passed = sum(1 for x in rows if x['ok'])
     out = {'schema': 'dgtf.sa_chat_battery_ext.v1',

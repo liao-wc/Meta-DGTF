@@ -497,7 +497,8 @@ _TOOL_TIMEOUTS = {
     "replace_in_file": 8, "replace_in_files": 10, "repo_status": 15,
     "run_tests": 120, "web_search": 45, "browser_fetch": 60,
     "browser_sequence": 120, "browser_probe": 60, "vision_ground": 60,
-    "vision_verify_bbox": 60, "desktop_ocr": 90, "system_status": 20,
+    "vision_verify_bbox": 60, "vision_describe": 90,
+    "desktop_ocr": 90, "system_status": 20,
 }
 
 

@@ -532,6 +532,137 @@ _MOVE_RE = re.compile(
     r'([^\s，,。]+\.(?:%s))' % (_EXTS, _EXTS))
 
 
+
+
+_ROOT = Path(__file__).resolve().parents[3]
+_URL_RE = re.compile(r'https?://[^\s，。；;]+')
+_BROWSER_HINTS = ("打开", "访问", "抓取", "看看", "网页", "页面", "标题",
+                  "渲染", "浏览器")
+_CLICK_RE = re.compile(
+    r'(?:点击|点一下|点)\s*[：:]?\s*["“]?([^"”\s，。]{1,30})')
+_TYPE_RE = re.compile(
+    r'输入\s*[：:]?\s*["“]?([^"”\s，。]{1,40})')
+_IMG_RE = re.compile(
+    r'([A-Za-z]:[\\/][^\s，。]+\.(?:png|jpg|jpeg|webp)'
+    r'|[^\s，。]+\.(?:png|jpg|jpeg|webp))', re.I)
+_VISION_HINTS = ("图里", "这张图", "图片", "截图", "识别", "描述", "看图",
+                 "ocr", "文字")
+
+
+def _browser_action(task: str):
+    t = str(task or '').strip()
+    m = _URL_RE.search(t)
+    if not m or not any(k in t for k in _BROWSER_HINTS):
+        return None
+    url = m.group(0).rstrip(').,，。')
+    from ..agent_loop import _exec_tool_timed
+    if '点击' in t or '输入' in t:
+        steps = []
+        mt = _TYPE_RE.search(t)
+        if mt:
+            steps.append({'action': 'type', 'selector': 'input',
+                          'text': mt.group(1)})
+        mc = _CLICK_RE.search(t)
+        if not mc:
+            return None
+        steps.append({'action': 'click', 'text_contains': mc.group(1)})
+        steps.append({'action': 'wait', 'seconds': 0.8})
+        if any(k in t for k in ('新标签', '新页面', '新窗口')):
+            steps += [{'action': 'switch_tab', 'index': 1},
+                      {'action': 'wait', 'seconds': 0.5},
+                      {'action': 'probe', 'selector': 'h1'}]
+        r = _exec_tool_timed('browser_sequence', {'url': url,
+                                                 'steps': steps})
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'browser_sequence',
+                    'answer': '浏览器操作失败：%s' % str(r.get('error') or '')[:200],
+                    'evidence': [{'type': 'browser_sequence', 'ok': False}]}
+        probes = r.get('probes') or []
+        extra_txt = str((probes[0] or {}).get('text') or '') if probes else ''
+        ans = '点击完成，当前标题是「%s」。' % (r.get('title') or '')
+        if extra_txt:
+            ans += ' 新标签里是：%s' % extra_txt[:300]
+        elif r.get('text'):
+            ans += ' 页面内容：%s' % str(r.get('text'))[:300]
+        return {'ok': True, 'tool': 'browser_sequence', 'answer': ans,
+                'evidence': [{'type': 'browser_sequence', 'ok': True}]}
+    r = _exec_tool_timed('browser_fetch', {'url': url, 'scroll': 1})
+    if not r.get('ok'):
+        return {'ok': False, 'tool': 'browser_fetch',
+                'answer': '打开页面失败：%s' % str(r.get('error') or '')[:200],
+                'evidence': [{'type': 'browser_fetch', 'ok': False}]}
+    ans = '打开了 %s，标题是「%s」。' % (url, r.get('title') or '')
+    if r.get('text'):
+        ans += ' 内容摘要：%s' % str(r.get('text'))[:500]
+    return {'ok': True, 'tool': 'browser_fetch', 'answer': ans,
+            'evidence': [{'type': 'browser_fetch', 'ok': True,
+                          'url': url}]}
+
+
+def _vision_action(task: str):
+    t = str(task or '').strip()
+    if not any(k in t.lower() for k in _VISION_HINTS):
+        return None
+    m = _IMG_RE.search(t)
+    if not m:
+        return None
+    p = Path(m.group(1))
+    if not p.is_absolute():
+        p = _ROOT / p
+    if not p.is_file():
+        return None
+    _want_ocr = any(k in t.lower() for k in ('文字', 'ocr', '识别'))
+    from .. import vision as _vi
+    if _want_ocr:
+        import threading as _th
+        box = {}
+        def _ocr_run():
+            try:
+                box['r'] = _vi.ocr_image(str(p))
+            except Exception as exc:
+                box['r'] = {'ok': False, 'error': str(exc)[:200]}
+        th = _th.Thread(target=_ocr_run, daemon=True)
+        th.start(); th.join(25.0)
+        r = box.get('r') or {'ok': False, 'error': 'ocr_timeout'}
+        if r.get('ok') and r.get('text'):
+            return {'ok': True, 'tool': 'vision_ocr',
+                    'answer': '我 OCR 了一下这张图，识别到：%s'
+                              % str(r.get('text'))[:800],
+                    'evidence': [{'type': 'vision_ocr', 'ok': True,
+                                  'path': str(p)}]}
+        return {'ok': False, 'tool': 'vision_ocr',
+                'answer': 'OCR 失败：%s' % str(r.get('error') or '')[:200],
+                'evidence': [{'type': 'vision_ocr', 'ok': False}]}
+    prompt = '用一两句话描述这张图片'
+    from ..agent_loop import _exec_tool_timed
+    r = _exec_tool_timed('vision_describe', {'path': str(p),
+                                            'prompt': prompt})
+    txt = ''
+    for k in ('text', 'description', 'answer', 'result'):
+        if r.get(k):
+            txt = str(r.get(k))
+            break
+    if r.get('ok') and txt:
+        return {'ok': True, 'tool': 'vision_describe',
+                'answer': '我看了一下这张图：%s' % txt[:800],
+                'evidence': [{'type': 'vision_describe', 'ok': True,
+                              'path': str(p)}]}
+    # VLM 不可用/超时：退回 OCR，保证“看图”这条链路仍有真实结果。
+    try:
+        ocr = _vi.ocr_image(str(p))
+    except Exception:
+        ocr = {'ok': False}
+    if ocr.get('ok') and ocr.get('text'):
+        return {'ok': True, 'tool': 'vision_describe',
+                'answer': '视觉模型暂时不可用，我退回了 OCR，识别到：%s'
+                          % str(ocr.get('text'))[:800],
+                'evidence': [{'type': 'vision_describe', 'ok': True,
+                              'fallback': 'ocr'}]}
+    return {'ok': False, 'tool': 'vision_describe',
+            'answer': '看图失败：%s' % str(r.get('error') or '')[:200],
+            'evidence': [{'type': 'vision_describe', 'ok': False}]}
+
+
 def _fileop_action(task: str):
     import shutil as _sh
     t = str(task or '')
@@ -652,9 +783,10 @@ def _summary_action(task: str):
 
 def simple_task_action(task: str):
     for fn in (simple_file_action, _calc_action, _time_action,
-               _fileop_action, _delete_guard, _restore_action,
-               _trash_list_action, _search_action, _list_action,
-               _summary_action, _goal_action, _status_action):
+               _fileop_action, _browser_action, _vision_action,
+               _delete_guard, _restore_action, _trash_list_action,
+               _search_action, _list_action, _summary_action,
+               _goal_action, _status_action):
         try:
             r = fn(task)
         except Exception:
