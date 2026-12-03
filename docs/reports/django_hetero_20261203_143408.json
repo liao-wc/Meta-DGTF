@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.django_hetero.v1",
+ "ts": "2026-12-03T14:34:08",
+ "repo": "django/django v5.0.14",
+ "modules": 6,
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "django_hetero_migration",
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 12,
+   "elapsed_s": 110.4,
+   "answer": "异构迁移已完成，目标测试通过（1 passed）。\n\n执行内容：\n1. 新建 django/utils/newcore.py，实现 norm(a,b)=str(a)+'/'+str(b)。\n2. 6 个模块的导入由 `from .legacycore import legacy_norm` 改为 `from .newcore import norm`，函数体调用改为 `norm(a,b)`，函数名 legacy_<mod> 重命名为 new_<mod>：\n   - text.py: new_text\n   - html.py: new_html\n   - encoding.py: new_encoding\n   - dates.py: new_dates\n   - http.py: new_http\n   - tree.py: new_tree\n3. 清空 django/utils/leg"
+  }
+ ]
+}

@@ -638,6 +638,15 @@ def main():
                                   max(1, d7.get("n") or 1), 1),
                      "ci95": wilson(int(d7.get("pass") or 0),
                                     int(d7.get("n") or 1))})
+    dht = latest("django_hetero_*.json")
+    if dht:
+        d87 = json.loads(dht.read_text(encoding="utf-8"))
+        rows.append({"name": "django_hetero_migration", "file": dht.name,
+                     "n": d87.get("n"), "k": d87.get("pass"),
+                     "pct": round(100 * (d87.get("pass") or 0) /
+                                  max(1, d87.get("n") or 1), 1),
+                     "ci95": wilson(int(d87.get("pass") or 0),
+                                    int(d87.get("n") or 1))})
     dm15 = latest("django_migration15_*.json")
     if dm15:
         d76 = json.loads(dm15.read_text(encoding="utf-8"))

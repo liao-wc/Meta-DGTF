@@ -68,6 +68,7 @@
 | browser_nav | 1 | 1 | 100.0% | 20.7-100.0% | browser_nav_20261203_093849.json |
 | browser_session | 1 | 1 | 100.0% | 20.7-100.0% | browser_session_20261203_093326.json |
 | browser_task_local | 1 | 1 | 100.0% | 20.7-100.0% | browser_task_20261203_075340.json |
+| django_hetero_migration | 1 | 1 | 100.0% | 20.7-100.0% | django_hetero_20261203_143408.json |
 | django_migration15 | 1 | 1 | 100.0% | 20.7-100.0% | django_migration15_20261203_140644.json |
 | django_migration | 1 | 1 | 100.0% | 20.7-100.0% | django_migration_20261203_114352.json |
 | second_repo_refactor | 2 | 2 | 100.0% | 34.2-100.0% | second_repo_refactor_20261203_092655.json |
