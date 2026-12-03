@@ -1,0 +1,15 @@
+{
+ "schema": "dgtf.lock_audit_verify_api.v1",
+ "ts": "2026-12-03T14:30:30",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "api_verify_ok",
+   "ok": true,
+   "checked": 2,
+   "legacy": 2,
+   "broken": []
+  }
+ ]
+}

@@ -152,6 +152,24 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    lhc = latest("lock_audit_hashchain_*.json")
+    if lhc:
+        d85 = json.loads(lhc.read_text(encoding="utf-8"))
+        rows.append({"name": "lock_audit_hashchain", "file": lhc.name,
+                     "n": d85.get("n"), "k": d85.get("pass"),
+                     "pct": round(100 * (d85.get("pass") or 0) /
+                                  max(1, d85.get("n") or 1), 1),
+                     "ci95": wilson(int(d85.get("pass") or 0),
+                                    int(d85.get("n") or 1))})
+    lva = latest("lock_audit_verify_api_*.json")
+    if lva:
+        d86 = json.loads(lva.read_text(encoding="utf-8"))
+        rows.append({"name": "lock_audit_verify_api", "file": lva.name,
+                     "n": d86.get("n"), "k": d86.get("pass"),
+                     "pct": round(100 * (d86.get("pass") or 0) /
+                                  max(1, d86.get("n") or 1), 1),
+                     "ci95": wilson(int(d86.get("pass") or 0),
+                                    int(d86.get("n") or 1))})
     laa = latest("lock_api_audit_*.json")
     if laa:
         d84 = json.loads(laa.read_text(encoding="utf-8"))

@@ -1056,6 +1056,102 @@ def _exec_lock_clean(args):
         return {"ok": False, "error": str(exc)[:200]}
 
 
+LOCK_AUDIT_FILE = ROOT / "dgtf_memory" / "autonomy" / "lock_api_audit.jsonl"
+LOCK_AUDIT_CP = ROOT / "dgtf_memory" / "autonomy" / "lock_api_audit_checkpoint.json"
+
+
+def _lock_audit_paths(path=None, cp_path=None):
+    p = Path(path) if path else LOCK_AUDIT_FILE
+    c = Path(cp_path) if cp_path else p.with_name(p.name + ".checkpoint.json")
+    return p, c
+
+
+def lock_audit_append(rec, path=None, cp_path=None):
+    import hashlib as _hl
+    import json as _json
+    p, c = _lock_audit_paths(path, cp_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    prev = ""
+    try:
+        lines = p.read_text(encoding="utf-8").splitlines()
+        if lines:
+            prev = str((_json.loads(lines[-1]) or {}).get("hash") or "")
+    except Exception:
+        prev = ""
+    row = dict(rec or {})
+    row["prev"] = prev
+    canon = _json.dumps(row, ensure_ascii=False, sort_keys=True,
+                        separators=(",", ":"))
+    row["hash"] = _hl.sha256(canon.encode("utf-8")).hexdigest()
+    with p.open("a", encoding="utf-8") as f:
+        f.write(_json.dumps(row, ensure_ascii=False) + "\n")
+    try:
+        _count = 0
+        for _ln in p.read_text(encoding="utf-8").splitlines():
+            try:
+                if (_json.loads(_ln) or {}).get("hash"):
+                    _count += 1
+            except Exception:
+                pass
+        c.write_text(_json.dumps({"count": _count,
+                                  "last_hash": row["hash"]},
+                                 ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+    return row
+
+
+def lock_audit_verify(path=None, cp_path=None):
+    import hashlib as _hl
+    import json as _json
+    p, c = _lock_audit_paths(path, cp_path)
+    broken = []
+    prev = ""
+    checked = 0
+    legacy = 0
+    try:
+        lines = p.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        lines = []
+    for i, line in enumerate(lines, 1):
+        try:
+            row = _json.loads(line)
+        except Exception:
+            broken.append({"line": i, "error": "json"})
+            continue
+        h = str(row.pop("hash", "") or "")
+        pr = str(row.get("prev", "") or "")
+        if not h and not pr:
+            legacy += 1
+            continue
+        canon = _json.dumps(row, ensure_ascii=False, sort_keys=True,
+                            separators=(",", ":"))
+        row.pop("prev", None)
+        calc = _hl.sha256(canon.encode("utf-8")).hexdigest()
+        if pr != prev:
+            broken.append({"line": i, "error": "prev_mismatch"})
+        elif h != calc:
+            broken.append({"line": i, "error": "hash_mismatch"})
+        prev = h
+        checked += 1
+    try:
+        cp = _json.loads(c.read_text(encoding="utf-8"))
+    except Exception:
+        cp = None
+    if cp:
+        try:
+            cp_count = int(cp.get("count") or 0)
+        except Exception:
+            cp_count = 0
+        if checked < cp_count:
+            broken.append({"error": "truncated", "expected": cp_count,
+                           "actual": checked})
+        elif checked == cp_count and prev != str(cp.get("last_hash") or ""):
+            broken.append({"error": "last_hash_mismatch"})
+    return {"ok": not broken, "checked": checked, "legacy": legacy,
+            "broken": broken}
+
+
 def _exec_write_file(args):
     p = _safe_work_path(args.get("path"))
     if p is None:

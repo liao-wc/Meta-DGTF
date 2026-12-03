@@ -14,6 +14,8 @@
 | goal_partial_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_partial_20261203_121556.json |
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
+| lock_audit_hashchain | 4 | 4 | 100.0% | 51.0-100.0% | lock_audit_hashchain_20261203_142920.json |
+| lock_audit_verify_api | 1 | 1 | 100.0% | 20.7-100.0% | lock_audit_verify_api_20261203_143030.json |
 | lock_api_audit | 2 | 2 | 100.0% | 34.2-100.0% | lock_api_audit_20261203_142728.json |
 | lock_api_endpoint | 3 | 3 | 100.0% | 43.8-100.0% | lock_api_endpoint_20261203_142530.json |
 | lock_api | 5 | 5 | 100.0% | 56.6-100.0% | lock_api_20261203_142236.json |

@@ -134,6 +134,28 @@
    ]
   },
   {
+   "name": "lock_audit_hashchain",
+   "file": "lock_audit_hashchain_20261203_142920.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
+   "name": "lock_audit_verify_api",
+   "file": "lock_audit_verify_api_20261203_143030.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "lock_api_audit",
    "file": "lock_api_audit_20261203_142728.json",
    "n": 2,

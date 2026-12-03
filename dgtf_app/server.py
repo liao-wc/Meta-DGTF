@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.536"
+APP_VERSION = "2.16.538"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24305,6 +24305,8 @@ class Handler(BaseHTTPRequestHandler):
             _lp = (_lq.get("path") or [""])[0]
             try:
                 from dgtf_super_agent.src import agent_loop as _al
+                if _la == "verify":
+                    return self._json(_al.lock_audit_verify())
                 _force_used = False
                 if _la == "clean":
                     _force_used = (_lq.get("force") or [""])[0] in (
@@ -24330,9 +24332,7 @@ class Handler(BaseHTTPRequestHandler):
                                                     "owner_alive",
                                                     "cleaned", "exists",
                                                     "error")}}
-                    with _fp_lk.open("a", encoding="utf-8") as _f_lk:
-                        _f_lk.write(_json_lk.dumps(
-                            _row_lk, ensure_ascii=False) + "\n")
+                    _al.lock_audit_append(_row_lk)
                 except Exception:
                     pass
                 return self._json(_res)
