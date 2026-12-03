@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T09:11:09",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pallets__flask-4045",
+ "repo": "pallets/flask",
+ "base_commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+ "problem": "Blueprint names may not contain dots; Blueprint('app.ui') should raise ValueError",
+ "fail_to_pass": [
+  "tests/test_blueprints.py::test_dotted_name_not_allowed"
+ ],
+ "offline_test": "pytest.raises(ValueError) around flask.Blueprint('app.ui', __name__)",
+ "setup_note": "same Flask deps; flat repo; conftest path injection; Python3.13 compatible",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 7,
+ "elapsed_s": 30.5,
+ "rolled_back": false,
+ "agent_fix": "flask/blueprints.py Blueprint.__init__: if '.' in name: raise ValueError",
+ "direct_after_test": true
+}
