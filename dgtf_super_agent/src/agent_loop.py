@@ -961,6 +961,14 @@ def _ledger_set(p):
         pass
 
 
+def _proc_create_time(pid):
+    try:
+        import psutil
+        return float(psutil.Process(int(pid)).create_time())
+    except Exception:
+        return None
+
+
 def _pid_alive(pid):
     try:
         pid = int(pid)
@@ -1016,7 +1024,9 @@ def _exec_write_file(args):
 
     def _take_lock():
         _fd = _os.open(str(lock), _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
-        _os.write(_fd, ("%d %.3f" % (_os.getpid(), _time.time())).encode())
+        _os.write(_fd, ("%d %s %.3f" % (_os.getpid(),
+                                           str(_proc_create_time(_os.getpid()) or ""),
+                                           _time.time())).encode())
         _os.close(_fd)
 
     try:
@@ -1028,19 +1038,33 @@ def _exec_write_file(args):
         except Exception:
             _age = 0
         _opid = 0
+        _octime = None
         try:
             _parts = lock.read_text(encoding="utf-8",
                                     errors="ignore").split()
             _opid = int(_parts[0]) if _parts else 0
+            if len(_parts) > 1 and _parts[1]:
+                _octime = float(_parts[1])
         except Exception:
             _opid = 0
+        if _opid and _opid == _os.getpid():
+            return {"ok": False, "error": "write_locked",
+                    "lock": str(lock), "age_s": round(_age, 1),
+                    "timeout_s": lock_timeout_s, "owner_pid": _opid,
+                    "owner_alive": True, "same_process": True}
         _alive = None
-        if _opid and _opid != _os.getpid():
+        if _opid:
             _alive = _pid_alive(_opid)
         _reclaim = False
-        if _opid and _opid != _os.getpid() and _alive is False:
+        _reused = False
+        if _opid and _alive is False:
             _reclaim = True
             owner_dead = True
+        elif _opid and _alive is True and _octime:
+            _actual = _proc_create_time(_opid)
+            if _actual is not None and abs(_actual - _octime) > 1.0:
+                _reclaim = True
+                _reused = True
         elif _age > lock_timeout_s and _alive is not True:
             _reclaim = True
         if _reclaim:
@@ -1059,7 +1083,7 @@ def _exec_write_file(args):
             return {"ok": False, "error": "write_locked",
                     "lock": str(lock), "age_s": round(_age, 1),
                     "timeout_s": lock_timeout_s, "owner_pid": _opid,
-                    "owner_alive": _alive}
+                    "owner_alive": _alive, "owner_reused": _reused}
     except Exception:
         pass
     try:

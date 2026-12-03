@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    wru = latest("write_reuse_*.json")
+    if wru:
+        d81 = json.loads(wru.read_text(encoding="utf-8"))
+        rows.append({"name": "write_reuse", "file": wru.name,
+                     "n": d81.get("n"), "k": d81.get("pass"),
+                     "pct": round(100 * (d81.get("pass") or 0) /
+                                  max(1, d81.get("n") or 1), 1),
+                     "ci95": wilson(int(d81.get("pass") or 0),
+                                    int(d81.get("n") or 1))})
     wpl = latest("write_pidlock_*.json")
     if wpl:
         d80 = json.loads(wpl.read_text(encoding="utf-8"))

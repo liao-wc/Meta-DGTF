@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.write_lock_reuse.v1",
+ "ts": "2026-12-03T14:20:48",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.2,
+ "rows": [
+  {
+   "case": "reuse_recovered",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_reuse_test.txt",
+    "bytes": 1,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": false
+   }
+  },
+  {
+   "case": "same_process_blocks",
+   "ok": true,
+   "result": {
+    "ok": false,
+    "error": "write_locked",
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\write_reuse_test.txt.agent.lock",
+    "age_s": 7200.1,
+    "timeout_s": 600.0,
+    "owner_pid": 2288,
+    "owner_alive": true,
+    "same_process": true
+   }
+  },
+  {
+   "case": "dead_owner_recovered",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_reuse_test.txt",
+    "bytes": 1,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": true
+   }
+  },
+  {
+   "case": "normal_write",
+   "ok": true
+  }
+ ]
+}
