@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T12:14:58",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-8365",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "4964b468c83c06971eb743fbc57cc404f760c573",
+ "problem": "tmpdir basetemp uses getpass.getuser(); illegal Windows username chars cause OSError",
+ "fail_to_pass": [
+  "testing/test_tmpdir.py::test_tmp_path_factory_handles_invalid_dir_characters"
+ ],
+ "offline_test": "subprocess old pytest with USERNAME=os/<:*?;>agnostic, --assert=plain; expect 1 passed",
+ "setup_note": "pytest7.1 repo; py==1.11.0 + atomicwrites; generated _version.py",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 6,
+ "elapsed_s": 47.3,
+ "rolled_back": false,
+ "agent_fix": "_pytest/tmpdir.py getbasetemp: catch OSError, fallback to pytest-of-unknown",
+ "direct_after_test": true
+}
