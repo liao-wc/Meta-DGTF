@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T11:30:42",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-863",
+ "repo": "psf/requests",
+ "base_commit": "a0df2cbb10419037d11d04352b3175405ab52941",
+ "problem": "Request hooks argument/register_hook should accept a list of functions per hook key and flatten them",
+ "fail_to_pass": [
+  "tests/test_requests.py::RequestsTestSuite::test_allow_list_of_hooks_to_register_hook"
+ ],
+ "offline_test": "pure unit: hooks=['args':[f1,f2]] -> r.hooks['args'] callables",
+ "setup_note": "Python 3.13 collections shim; cgi via legacy-cgi",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 7,
+ "elapsed_s": 38.9,
+ "rolled_back": false,
+ "agent_fix": "requests/models.py register_hook: recursively flatten list/tuple hooks",
+ "direct_after_test": true
+}
