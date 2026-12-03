@@ -125,6 +125,15 @@ def main():
                                   max(1, d13.get("n") or 1), 1),
                      "ci95": wilson(int(d13.get("pass") or 0),
                                     int(d13.get("n") or 1))})
+    gpa = latest("goal_partial_*.json")
+    if gpa:
+        d28 = json.loads(gpa.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_partial_resume", "file": gpa.name,
+                     "n": d28.get("n"), "k": d28.get("pass"),
+                     "pct": round(100 * (d28.get("pass") or 0) /
+                                  max(1, d28.get("n") or 1), 1),
+                     "ci95": wilson(int(d28.get("pass") or 0),
+                                    int(d28.get("n") or 1))})
     grp = latest("goal_repair_*.json")
     if grp:
         d27 = json.loads(grp.read_text(encoding="utf-8"))
