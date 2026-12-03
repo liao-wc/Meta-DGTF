@@ -59,6 +59,17 @@ def _up(port: int, path: str) -> bool:
         return False
 
 
+def _metrics_total():
+    """8772 累计请求数；读不到返回 None（判据不可用时降级，不误判）。"""
+    try:
+        with urllib.request.urlopen(
+                "http://127.0.0.1:8772/metrics", timeout=4) as r:
+            d = json.loads(r.read().decode("utf-8", "replace")) or {}
+        return int(((d.get("stats") or {}).get("requests_total")) or 0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # ───────────────────── 前置：两段服务必须在 ─────────────────────
 # ★ 「没跑」和「跑了判红」必须分得开：前置不满足就**显式告警并退出非零**，
 #   不许静默变绿。
@@ -147,6 +158,7 @@ check("E5 命令指向的是引擎目录里**最高版本**（App 自动选版�
       " ".join(cmd[:4]))
 
 # ───────────────────── 真跑 ─────────────────────
+_m_before = _metrics_total()
 before = {p: os.path.getmtime(p) for p in
           glob.glob(str(ROOT / "outputs" / "_e2e_local" / "*.packed.json"))}
 t0 = time.time()
@@ -231,9 +243,27 @@ check("E14 调用计数 > 0（本地模型真的被调了，不是空跑）",
 
 # ★ 成本判据：省钱改动必须有「省钱真发生」的对照，否则会悄悄退化回去。
 #   max_new 压缩前：第 4 次调用就 110s 撞超时；压缩后整跑应远快于此。
+# ★★ 判据范围（2026-12-04）：墙钟只在「无资源争用」时有效。App 守护 / learning /
+#   其他引擎不走 local_chain 串行锁，会与本脚本抢 8772；一旦抢上，墙钟失真（实测
+#   70.9s → ~610s）。此时按「没跑出来」记 SKIP，与开头 _local_contention 的前置
+#   三态语义一致。判据本身不放宽：无争用时仍按 DGTF_E2E_WALL_CAP（默认 600s）硬判。
+_m_after = _metrics_total()
+_wall_cap = float(os.environ.get("DGTF_E2E_WALL_CAP") or 600)
+_wall_ok = wall < _wall_cap
+_delta = (_m_after - _m_before
+          if (_m_after is not None and _m_before is not None) else None)
+if not _wall_ok and _delta is not None and isinstance(calls, int):
+    # 阈值：额外请求 > max(20, calls*25%)。容差内视为「只有本脚本自己的请求」，
+    # 超出即判为「服务端还被别人占用」（App 守护约 4.5 次/分钟，10 分钟≈45 次）。
+    _thr = int(calls) + max(20, int(calls * 0.25))
+    if _delta > _thr:
+        print("SKIP: 墙钟 %ss 超预算 %ss，但服务端请求增量 %d 超阈值 %d"
+              "（本脚本 %d + 其它占用，资源争用墙钟失真），不判功能红"
+              % (wall, int(_wall_cap), _delta, _thr, calls))
+        sys.exit(2)
 check("E15 ★ 成本：整跑墙钟在预算内（压缩前单次调用就要 110s）",
-      wall < float(os.environ.get("DGTF_E2E_WALL_CAP") or 600),
-      f"墙钟 {wall}s")
+      _wall_ok,
+      f"墙钟 {wall}s（服务端增量 {_delta} / 本脚本 {calls}）")
 
 # 写证据
 OUT = ROOT / "docs" / "e2e_app_local_latest.json"

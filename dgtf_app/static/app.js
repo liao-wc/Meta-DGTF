@@ -63,18 +63,6 @@ async function ensureCsrf(force) {
   throw new Error('CSRF token 不可用');
 }
 
-async function _csrfRetryFetch(path, opts) {
-  const r = await fetch(path, opts);
-  if (r.status !== 403) return r;
-  let msg = '';
-  try { msg = await r.clone().text(); } catch (_) {}
-  if (!/csrf|CSRF|令牌/i.test(msg)) return r;
-  const t = await ensureCsrf(true);
-  const headers = Object.assign({}, (opts && opts.headers) || {});
-  headers['X-CSRF-Token'] = t;
-  return fetch(path, Object.assign({}, opts, { headers: headers }));
-}
-
 async function streamPost(path, payload, onMsg) {
   const csrf = await ensureCsrf();
   let r = await fetch(path, { method: 'POST',
@@ -353,29 +341,6 @@ const ADV_CATEGORIES = [
   { key: 'cat-output', label: '输出', rawLabel: '输出', keys: ['output'] },
 ];
 
-function mergeAdvGroups(groups) {
-  const by = Object.fromEntries((groups || []).map(g => [g.key, g]));
-  const used = new Set();
-  const out = [];
-  ADV_CATEGORIES.forEach(cat => {
-    const items = [];
-    cat.keys.forEach(k => {
-      const g = by[k];
-      if (!g) return;
-      used.add(k);
-      (g.items || []).forEach(it => items.push(it));
-    });
-    if (items.length) {
-      out.push({ key: cat.key, label: cat.label,
-                 rawLabel: cat.rawLabel || cat.label, items });
-    }
-  });
-  (groups || []).forEach(g => {
-    if (!used.has(g.key)) out.push(g);
-  });
-  return out;
-}
-
 async function buildAdv() {
   /* 刷新失败时保留已有分组，避免“恢复出厂后只剩 CLM”这种整块消失 */
   let groups = advGroups.filter(g => g.key !== '_cli');
@@ -608,12 +573,6 @@ let taskData = {};     // id -> task
 function badge(st) {
   const txt = { running: '运行中', queued: '排队中', done: '完成', error: '失败' }[st] || st;
   return `<span class="badge ${st}">${txt}</span>`;
-}
-
-function fmtTime(ts) {
-  if (!ts) return '';
-  const d = new Date(ts * 1000);
-  return d.toLocaleTimeString('zh-CN', { hour12: false });
 }
 
 
@@ -2088,34 +2047,6 @@ function loadSaHistory(sid) {
 }
 
 
-async function loadDgtfAgentModels() {
-  const sel = $('#dgtf-agent-llm-model');
-  if (!sel) return;
-  const cur = sel.value || (dgtfAgentCfg && dgtfAgentCfg.llm_model) || 'local';
-  try {
-    const r = await api('/api/agent/models');
-    const rows = (r && r.models) || [];
-    sel.innerHTML = rows.map(m => '<option value="' + esc(m.id) + '">'
-      + esc(m.label || m.id) + '</option>').join('');
-    if (!rows.some(m => m.id === cur)) {
-      const op = document.createElement('option');
-      op.value = cur; op.textContent = cur;
-      sel.appendChild(op);
-    }
-    sel.value = cur;
-  } catch (_) {
-    if (sel.options.length <= 1) {
-      [['local','local（当前服务）'],['Qwen2.5-0.5B-Instruct','Qwen2.5-0.5B-Instruct'],
-       ['Qwen2.5-1.5B-Instruct','Qwen2.5-1.5B-Instruct'],
-       ['DeepSeek-R1-Distill-Qwen-1.5B','DeepSeek-R1-Distill-Qwen-1.5B']].forEach(pair => {
-        const op = document.createElement('option'); op.value = pair[0]; op.textContent = pair[1];
-        sel.appendChild(op);
-      });
-      sel.value = cur;
-    }
-  }
-}
-
 async function loadDgtfAgentEml() {
   const box = $('#dgtf-agent-eml-list');
   if (!box) return;
@@ -2134,31 +2065,6 @@ async function loadDgtfAgentEml() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
-
-async function _saWaitBox(sel, tries, ms) {
-  // 配置面板动态渲染时，列表节点可能稍后才出现；等待节点再加载，避免空列表。
-  let box = document.querySelector(sel);
-  for (let i = 0; i < (tries || 15) && !box; i++) {
-    await new Promise(function (r) { setTimeout(r, ms || 120); });
-    box = document.querySelector(sel);
-  }
-  return box;
-}
-async function loadDgtfAgentProposals() {
-  const box = await _saWaitBox('#dgtf-agent-proposals-list');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/proposals');
-    if (!r || !r.ok) { box.textContent = '提案不可用'; return; }
-    const rows = (r.proposals || []).slice().reverse().slice(0, 5).map(x =>
-      '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
-      + '<b>' + esc(x.id || '') + '</b> · ' + esc(x.status || '')
-      + '<div style="color:var(--t3)">'
-      + esc(String(x.content || '').slice(0, 160)) + '</div></div>');
-    box.innerHTML = '提案数：' + (r.n || 0) + (rows.join('') || '');
-    loadDgtfAgentActions();
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
-}
 
 let goalExecAutoShown = false;
 
@@ -3539,6 +3445,19 @@ function syncSaVizToolbar(tab) {
   if (isDnt) setSaVizStatus('手动判定 · 无自动刷新');
   else setSaVizStatus('实时 5s · 自动刷新');
 }
+/* ★ 2026-12-04：SA 可视化的语义入口。当前页面打开走 #sa-viz-toggle 按钮 +
+   data-agent-tab 事件委托，本函数没有内部调用点，但 selftest「SA 可视化主入口
+   可见」断言依赖它，且保留作「从代码里打开 SA 可视化」的入口，故不按孤儿删。 */
+function toggleSaViz(show) {
+  try {
+    const b = document.getElementById('sa-viz-toggle');
+    if (b) {
+      if (!document.querySelector('#view-agent.active')) openSheet('view-agent');
+      b.click();
+    }
+  } catch (_) {}
+}
+
 function switchSaVizTab(name) {
   const page = $('#sa-viz');
   if (!page) return;
@@ -4016,16 +3935,6 @@ function loadSaVizApprovalDetail(key) {
   ];
   showSaVizDetail(lines.join('\n'), '审批详情');
 }
-function toggleSaViz(show) {
-  try {
-    const b = document.getElementById('sa-viz-toggle');
-    if (b) {
-      if (!document.querySelector('#view-agent.active')) openSheet('view-agent');
-      b.click();
-    }
-  } catch (_) {}
-}
-
 /* ── DNT 控制面：POST /api/dnt/plan（纯函数，不调 LLM、不写状态）──────── */
 function dntStateText(st) {
   return st === 'commit' ? 'commit · 证据充分'
@@ -4867,77 +4776,6 @@ async function loadWorkflowJobs() {
   }
 }
 
-async function loadSaArchitecture() {
-  const box = $('#dgtf-agent-architecture');
-  if (!box) return;
-  /* ★ 2026-11-18：旧实现把 DSH 用量/事件和目标绑定**串行**等完才渲染，而
-     `/api/dsh/current/events?full=1&limit=60` 实测要 ~12s ⇒ 执行器状态一直停在
-     「载入中」。现在先渲染主内容（self_check 0.4s），可选项带 2.5s 超时并行补齐。 */
-  const timeout = function (p, ms) {
-    return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]);
-  };
-  try {
-    const sc = await timeout(api('/api/agent/self_check'), 4000);
-    if (!sc) { box.textContent = 'Super Agent 架构：读取超时（可点刷新重试）'; return; }
-    const g = (sc && sc.guard) || {};
-    const exec = 'SA 接管 · 按能力/成本/余额分配执行器';
-    const render = function (dshLine, bindLine) {
-      box.textContent =
-        'Super Agent 架构（控制面）\n'
-        + '├ 目标：' + (sc.goal_phase || '-') + ' · 执行器 deterministic\n'
-        + '├ 执行器：' + exec + '\n'
-        + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
-        + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
-        + (dshLine || '')
-        + (bindLine || '')
-        + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
-        + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50'
-        + ' · 自改进 ' + (sc.self_improve_advisories || 0) + ' 条';
-    };
-    render('', '');   // 主内容先出，不再被可选项拖住
-    let dshLine = '';
-    let bindLine = '';
-    const [du, dm, gj] = await Promise.all([
-      timeout(api('/api/dsh/current/usage').catch(function () { return null; }), 2500),
-      timeout(api('/api/dsh/current/events?full=1&limit=20').catch(function () { return null; }), 2500),
-      timeout(api('/api/agent/goal').catch(function () { return null; }), 2500)
-    ]);
-    try {
-      if (du && du.ok) {
-        const t = du.totals || {};
-        const f = function (n) { return Number(n || 0).toLocaleString('zh-CN'); };
-        dshLine = '├ DSH用量（真实）：输入 ' + f(t.uncachedInputTokens)
-          + ' · 输出 ' + f(t.outputTokens)
-          + ' · 缓存读 ' + f(t.cacheReadTokens) + '\n';
-      } else if (dm) {
-        const evs = (dm && dm.events) || [];
-        let chars = 0;
-        evs.forEach(function (ev) {
-          chars += String((ev && ev.text) || '').length;
-          chars += String((ev && ev.result) || '').length;
-          try { chars += JSON.stringify((ev && ev.input) || {}).length; } catch (e) {}
-        });
-        const est = Math.max(0, Math.round(chars / 4));
-        dshLine = '├ DSH会话：' + (dm.running ? '运行中' : '空闲')
-          + ' · ' + evs.length + ' 事件 · ≈' + est + ' tokens\n';
-      }
-    } catch (e) {}
-    try {
-      const b = ((gj && gj.goal) || {}).binding_status || {};
-      if (b.id) {
-        bindLine = '├ 目标绑定：' + (b.status || '-')
-          + ' · DSH ' + (b.phase || '-')
-          + ' · rev ' + (b.revision == null ? '-' : b.revision)
-          + (b.source === 'dsh_projection_auto_sync' ? ' · 自动同步' : '') + '\n';
-      }
-    } catch (e) {}
-    render(dshLine, bindLine);
-    loadWorkflowJobs();
-    loadDshReuseStatus();
-    loadJobRegistryStatus();
-  } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
-}
-
 async function loadSaDshConfig() {
   try {
     const r = await api('/api/dsh/config');
@@ -5032,19 +4870,6 @@ async function loadDgtfAgentGoal() {
   } catch (e) { box.textContent = '当前目标：读取失败'; }
 }
 
-async function loadDgtfAgentModelHealth() {
-  const box = $('#dgtf-agent-model-health');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/model_health');
-    if (!r || !r.ok) { box.textContent = '本地模型状态：不可用'; return; }
-    box.textContent = '本地模型状态：'
-      + (r.local_available ? '接口可达' : '不可达')
-      + ' / 完成探测：' + (r.local_usable ? '通过' : '失败')
-      + ' · ' + (r.base_url || '');
-  } catch (e) { box.textContent = '本地模型状态：检查失败'; }
-}
-
 async function loadDgtfAgentActions() {
   const box = $('#dgtf-agent-actions-list');
   if (!box) return;
@@ -5068,59 +4893,6 @@ async function resolveDgtfAction(id) {
     if (!r || !r.ok) { alert('更新失败：' + ((r && r.error) || 'unknown')); return; }
     await loadDgtfAgentActions();
   } catch (e) { alert('更新失败：' + e.message); }
-}
-
-async function runDgtfAgentSelfImprove() {
-  try {
-    const r = await api('/api/agent/self_improve', {method:'POST',
-      headers:{'Content-Type':'application/json'}, body:'{}'});
-    if (!r || !r.ok) { alert('生成失败：' + ((r && r.error) || 'unknown')); return; }
-    await loadDgtfAgentMissions();
-    await loadDgtfAgentCritiques();
-    const box = $('#dgtf-agent-critique-list');
-    if (box) box.textContent = '已生成改进任务：' + ((r.mission || {}).id || '');
-  } catch (e) { alert('生成失败：' + e.message); }
-}
-
-async function resolveLatestProposal() {
-  try {
-    const r = await api('/api/agent/proposals');
-    const opens = (r.proposals || []).filter(x => x.status === 'open');
-    if (!opens.length) { alert('没有 open 提案'); return; }
-    const pid = opens[opens.length - 1].id;
-    await api('/api/agent/proposals/' + encodeURIComponent(pid) + '/resolve',
-      {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
-    await loadDgtfAgentProposals();
-  } catch (e) { alert('解析失败：' + e.message); }
-}
-
-async function loadDgtfAgentCritiques() {
-  const box = await _saWaitBox('#dgtf-agent-critique-list');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/critiques');
-    if (!r || !r.ok) { box.textContent = 'Critique 不可用'; return; }
-    const ass = r.assessments || {};
-    const aTxt = Object.keys(ass).map(k => k + ':' + ass[k]).join(' / ');
-    const lessons = (r.lessons || []).map(x => '<div style="color:var(--t3)">'
-      + esc(x.action) + ' ×' + x.n + '</div>').join('');
-    box.innerHTML = '总数：' + (r.n || 0) + '<br>' + esc(aTxt) + lessons;
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
-}
-
-async function loadDgtfAgentSaSkills() {
-  const box = await _saWaitBox('#dgtf-agent-sa-skills-list');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/sa_skills');
-    if (!r || !r.ok) { box.textContent = '技能库不可用'; return; }
-    const rows = (r.skills || []).slice().reverse().slice(0, 6).map(x => {
-      return '<div style="color:var(--t3)">' + esc(x.category || '')
-        + ' ×' + (x.n || 1) + '：'
-        + esc(String((x.steps || []).join(' / ')).slice(0, 100)) + '</div>';
-    });
-    box.innerHTML = '技能数：' + (r.n || 0) + '/' + (r.capacity || 50) + (rows.join('') || '');
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
 async function loadSaEmlPolicy() {
@@ -5188,30 +4960,6 @@ async function setSaEmlMode(mode) {
   } catch (e) { alert('切换失败：' + e.message); }
 }
 
-async function loadDgtfAgentLearning() {
-  const box = $('#dgtf-agent-learning-list');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/learning');
-    if (!r || !r.ok) { box.textContent = '学习状态不可用'; return; }
-    const cats = r.categories || {};
-    const lines = Object.keys(cats).map(k => {
-      const c = cats[k];
-      return '<div>' + esc(k) + '：' + c.done + '/' + c.n
-        + ' 成功，平均尝试 ' + c.avg_attempts + '</div>';
-    });
-    const hints = (r.hints || []).map(h => '<div style="color:var(--t3)">'
-      + esc(h) + '</div>');
-    const props = (r.proposals || []).map(h => '<div style="color:var(--warn,#d99)">'
-      + esc(h) + '</div>');
-    box.innerHTML = (lines.join('') || '暂无学习数据')
-      + (hints.length ? '<hr style="border-color:rgba(255,255,255,.08)">'
-          + hints.join('') : '')
-      + (props.length ? '<hr style="border-color:rgba(255,255,255,.08)">'
-          + props.join('') : '');
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
-}
-
 let dgtfAgentMissionTimer = 0;
 
 async function loadDgtfAgentMissions() {
@@ -5262,19 +5010,6 @@ async function retryDgtfAgentMission(id) {
   } catch (e) { alert('重跑失败：' + e.message); }
 }
 
-async function submitDgtfAgentMission() {
-  const goal = ($('#dgtf-agent-mission-goal') || {}).value || '';
-  if (!goal.trim()) return;
-  try {
-    const r = await api('/api/agent/missions', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({goal, permission:'workspace-write', max_attempts:3})});
-    if (!r || !r.ok) { alert('提交失败：' + ((r && r.error) || 'unknown')); return; }
-    if ($('#dgtf-agent-mission-goal')) $('#dgtf-agent-mission-goal').value = '';
-    await loadDgtfAgentMissions();
-  } catch (e) { alert('提交失败：' + e.message); }
-}
-
 async function saveDshTakeoverToggle() {
   const cb = $('#dgtf-agent-dsh-takeover-toggle');
   const out = $('#dgtf-agent-dsh-takeover-out');
@@ -5306,54 +5041,6 @@ async function runDgtfAgentDshTakeover() {
     }
     if (inp) inp.value = '';
   } catch (e) { if (out) out.textContent = '失败：' + e.message; }
-}
-
-async function loadDgtfAgentDshIso() {
-  const box = $('#dgtf-agent-dsh-iso-list');
-  if (!box) return;
-  try {
-    const r = await api('/api/dsh/isolated/sessions');
-    const rows = (r && r.sessions) || [];
-    if (!rows.length) { box.textContent = '暂无隔离会话'; return; }
-    box.innerHTML = rows.slice(0, 8).map(x => {
-      return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
-        + '<b>' + esc(String(x.session_id || '').slice(0, 24)) + '</b> · '
-        + esc(x.status || '') + '<div style="color:var(--t3)">'
-        + esc(String(x.task || '').slice(0, 70)) + '</div></div>';
-    }).join('');
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
-}
-
-async function loadDgtfAgentDgtf() {
-  const box = $('#dgtf-agent-dgtf-status');
-  if (!box) return;
-  try {
-    const r = await api('/api/agent/dgtf/status');
-    if (!r || !r.ok) { box.textContent = 'DGTF 引擎不可用'; return; }
-    box.innerHTML = '引擎版本：' + esc(r.version || '-')
-      + '<br>状态：可用'
-      + '<br>最近产物：' + esc((r.recent_artifacts || []).slice(0, 2).join(' / ') || '无');
-    const jr = await api('/api/agent/dgtf/jobs');
-    const jbox = $('#dgtf-agent-dgtf-jobs');
-    if (jbox && jr && jr.jobs) {
-      jbox.innerHTML = (jr.jobs || []).slice(0, 4).map(j => {
-        return '<div>' + esc(String(j.id || '').slice(0, 18)) + ' · '
-          + esc(j.status || '') + ' · ' + esc(String(j.artifact || '').slice(0, 60)) + '</div>';
-      }).join('') || '暂无后台任务';
-    }
-  } catch (e) { box.textContent = '读取失败：' + e.message; }
-}
-
-async function submitDgtfAgentEngineJob() {
-  const task = ($('#dgtf-agent-dgtf-task') || {}).value || '';
-  if (!task.trim()) return;
-  try {
-    const r = await api('/api/agent/dgtf/jobs', {method:'POST',
-      headers:{'Content-Type':'application/json'}, body: JSON.stringify({task})});
-    if (!r || !r.ok) { alert('提交失败：' + ((r && r.error) || 'unknown')); return; }
-    if ($('#dgtf-agent-dgtf-task')) $('#dgtf-agent-dgtf-task').value = '';
-    await loadDgtfAgentDgtf();
-  } catch (e) { alert('提交失败：' + e.message); }
 }
 
 async function loadDgtfAgentAutonomy() {
@@ -5402,22 +5089,6 @@ async function loadDgtfAgentQueue() {
         '</div>';
     }).join('');
   } catch (e) { box.textContent = '队列读取失败：' + e.message; }
-}
-
-async function addDgtfAgentQueueTask() {
-  const task = ($('#dgtf-agent-queue-task') || {}).value || '';
-  if (!task.trim()) return;
-  const pr = Number((($('#dgtf-agent-queue-priority') || {}).value || 1));
-  try {
-    await api('/api/agent/queue', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({task, priority: pr, max_attempts: 2,
-        config: {permission: 'read-only', outer_rounds: 0,
-                 layer_retrieval: 'auto', advanced_auto: true,
-                 dgtf_engine_bridge: true, long_term_memory: true,
-                 self_feedback: true}})});
-    if ($('#dgtf-agent-queue-task')) $('#dgtf-agent-queue-task').value = '';
-    await loadDgtfAgentQueue();
-  } catch (e) { alert('入队失败：' + e.message); }
 }
 
 async function loadDgtfAgentSessions() {
@@ -5688,31 +5359,6 @@ async function dgtfShellSend() {
   } catch (e) { /* ignore */ }
 }
 
-async function dgtfShellClose() {
-  if (dgtfShellTimer) { clearInterval(dgtfShellTimer); dgtfShellTimer = null; }
-  try {
-    await dgtfShellFetch('/api/agent/shell/close', {method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({id: dgtfShellId})});
-  } catch (e) { /* ignore */ }
-  dgtfShellId = null;
-  const st = $('#dgtf-shell-status'); if (st) st.textContent = '已关闭';
-}
-
-async function runDgtfAgentShell() {
-  const msg = $('#dgtf-agent-config-msg');
-  const cmd = prompt('PowerShell 命令（单次执行，工作区根目录）：', 'Get-Location');
-  if (!cmd) return;
-  if (msg) msg.textContent = '执行中…';
-  try {
-    const r = await api('/api/agent/shell-exec', {method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({command: cmd, timeout: 15})});
-    if (!r || !r.ok) { if (msg) msg.textContent = '终端失败：' + JSON.stringify(r && r.error || r); return; }
-    if (msg) msg.textContent = 'exit=' + r.exit + '\n' + (r.stdout || '') + (r.stderr ? ('\n[stderr]\n' + r.stderr) : '');
-  } catch (e) {
-    if (msg) msg.textContent = '终端失败：' + e.message;
-  }
-}
-
 
 async function refreshDgtfScheduleBadge() {
   const btn = $('#dgtf-agent-schedules');
@@ -5734,170 +5380,6 @@ async function refreshDgtfScheduleBadge() {
       document.title = (bad.length ? ('⚠' + bad.length + ' · ') : '') + 'Meta-DGTF · 个人工作台';
     } catch (_) {}
   } catch (e) { /* ignore */ }
-}
-
-async function loadDgtfAgentSchedules() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    let d = await api('/api/agent/schedules');
-    if (!d || !d.ok) { if (msg) msg.textContent = '定时任务读取失败：' + JSON.stringify(d && d.error || d); return; }
-    let rows = d.schedules || [];
-    const bad = rows.filter(function (s) { return s.last_error || (s.last_status && s.last_status !== 'done'); });
-    const warn = bad.length ? ('⚠ ' + bad.length + ' 个定时任务异常\n') : '';
-    let text = warn + '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
-      return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off')
-        + ' | ' + (s.last_status || '-')
-        + (s.last_error ? (' | err=' + String(s.last_error).replace(/\s+/g, ' ').slice(0, 80)) : '')
-        + ' | ' + String(s.task || '').slice(0, 60);
-    }).join('\n');
-    const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
-    if (task) {
-      const unsafeEl = $('#dgtf-agent-schedule-unsafe');
-      const unsafe = !!(unsafeEl && unsafeEl.checked);
-      if (unsafe && !window.confirm('危险：将创建 v2/workspace-write 的无人值守定时任务，确认继续？')) return;
-      const sec = prompt('间隔秒数 / 每N分钟 / 每天 HH:MM / daily HH:MM / cron ...', '3600');
-      if (sec) {
-        let mode = 'interval', atTime = '', cronExpr = '', interval = Number(sec) || 3600;
-        const raw = String(sec).trim();
-        let dm = raw.match(/^daily\s+(\d{1,2}:\d{2})$/i) || raw.match(/^每天\s*(\d{1,2}:\d{2})$/);
-        const cm = raw.match(/^cron\s+(.+)$/i);
-        const nm = raw.match(/^每\s*(\d+)\s*分钟$/);
-        const hh = raw.match(/^每\s*小时$/);
-        if (nm) { interval = Math.max(60, Number(nm[1]) * 60); }
-        if (hh) { interval = 3600; }
-        if (dm) { mode = 'daily'; atTime = dm[1]; interval = 86400; }
-        if (cm) { mode = 'cron'; cronExpr = cm[1].trim(); interval = 60; }
-        d = await api('/api/agent/schedules', {method:'POST',headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({task: task, interval_seconds: interval, mode: mode, at_time: atTime, cron: cronExpr,
-            backend: unsafe ? 'v2' : 'dry', permission: unsafe ? 'workspace-write' : 'read-only', allow_unsafe: unsafe})});
-        if (!d || !d.ok) { if (msg) msg.textContent = '定时任务新增失败：' + JSON.stringify(d && d.error || d); return; }
-        rows = (d.schedule ? rows.concat([d.schedule]) : rows);
-      }
-    }
-    const del = prompt((rows.length ? rows.map(function (s) { return s.id; }).join('\n') : '无') + '\n\n输入要删除的任务 ID（留空跳过）：');
-    if (del) {
-      await api('/api/agent/schedules/delete', {method:'POST',headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({id: del})});
-    }
-    if (msg) msg.textContent = '定时任务已更新；后台每 5s 检查一次，dry 默认只读执行。';
-  } catch (e) {
-    if (msg) msg.textContent = '定时任务操作失败：' + e.message;
-  }
-}
-
-async function loadDgtfAgentGit() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = await api('/api/agent/git');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'Git 读取失败：' + JSON.stringify(d && d.error || d); return; }
-    const st = (d.status || []).slice(0, 12).join('\n');
-    const lg = (d.log || []).slice(0, 5).join('\n');
-    if (msg) msg.textContent = 'Git 状态（' + (d.status || []).length + ' 项）\n' + st
-      + '\n最近提交：\n' + lg;
-  } catch (e) {
-    if (msg) msg.textContent = 'Git 读取失败：' + e.message;
-  }
-}
-
-async function loadDgtfAgentCapabilities() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = await api('/api/agent/capabilities');
-    if (!d || !d.ok) { if (msg) msg.textContent = '能力读取失败'; return; }
-    if (msg) msg.textContent = 'Super Agent · 四子 Agent ' + (d.subagents || []).join('/')
-      + '\n功能 ' + (d.features || []).length + ' 项：' + (d.features || []).join('、')
-      + '\n工具 ' + (d.tools || []).length + ' 个：' + (d.tools || []).slice(0, 40).join('、');
-  } catch (e) {
-    if (msg) msg.textContent = '能力读取失败：' + e.message;
-  }
-}
-
-async function loadDgtfAgentActive() {
-  const msg = $('#dgtf-agent-config-msg');
-  const btn = $('#dgtf-agent-active');
-  try {
-    const d = await api('/api/agent/active');
-    if (btn) btn.textContent = '运行中：' + (d && d.active || 0);
-    if (msg) {
-      const runs = (d && d.runs || []).filter(function (x) { return x.running; })
-        .map(function (x) { return x.key + ' pid=' + x.pid; });
-      msg.textContent = '后台运行：' + (d && d.active || 0)
-        + (runs.length ? ('\n' + runs.join('\n')) : '');
-    }
-  } catch (e) {
-    if (msg) msg.textContent = '后台状态读取失败：' + e.message;
-  }
-}
-
-async function loadDgtfAgentStats() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = await api('/api/agent/stats');
-    if (!d || !d.ok) { if (msg) msg.textContent = '统计失败：' + JSON.stringify(d && d.error || d); return; }
-    const recent = (d.recent || []).slice(0, 5).map(function (r, i) {
-      return (i + 1) + '. ' + (r.status || '?') + ' · tokens=' + (r.tokens || 0)
-        + ' · ￥' + (r.cost_cny || 0) + ' · cache=' + (r.cache_hits || 0)
-        + ' · repair=' + (r.review_repairs || 0)
-        + ' · ' + String(r.task || '').slice(0, 60);
-    }).join('\n');
-    const cbt = Object.keys(d.cache_by_tool || {}).map(function (k) { return [k, d.cache_by_tool[k]]; })
-      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6)
-      .map(function (x) { return x[0] + '=' + x[1]; }).join(' · ');
-    if (msg) msg.textContent = '最近 ' + d.runs + ' 次：done=' + d.done
-      + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
-      + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
-      + ' done率=' + (d.done_rate || 0) + ' 平均tokens=' + (d.avg_tokens || 0)
-      + ' 复核修复=' + (d.review_repairs || 0) + '/' + (d.runs_with_repair || 0) + '次运行'
-      + ' 修复字数=' + ((d.repair_delta_sum || 0) >= 0 ? '+' : '') + (d.repair_delta_sum || 0)
-      + '(提升' + (d.repair_improved || 0) + '/变差' + (d.repair_worsened || 0) + ')'
-      + ' 修复成功率=' + Math.round((d.repair_success_rate || 0) * 100) + '%'
-      + (d.repair_success_rate != null && d.repair_success_rate < 0.5 ? ' ⚠' : '')
-      + ((d.review_trend || []).length ? ('\n复核修复趋势：' + (function () {
-        const tr = d.review_trend || [];
-        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.review_repairs) || 0; }).concat([1]));
-        return tr.map(function (x) {
-          const n = Math.max(1, Math.round((Number(x.review_repairs) || 0) / mx * 10));
-          return x.day + ' ' + x.review_repairs + ' ' + '█'.repeat(n);
-        }).join(' · ');
-      })()) : '')
-      + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
-      + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
-      + ' 健康=' + (d.health_score || 0) + '/' + (d.health_label || '-')
-      + ((d.cache_trend || []).length ? ('\n缓存趋势：' + (function () {
-        const tr = d.cache_trend || [];
-        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.rate) || 0; }).concat([0.0001]));
-        return tr.map(function (x) {
-          const n = Math.max(1, Math.round((Number(x.rate) || 0) / mx * 10));
-          return x.day + ' ' + x.hits + '/' + x.calls + ' (' + x.rate + ') ' + '█'.repeat(n);
-        }).join(' · ');
-      })()) : '')
-      + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
-      + ((d.cost_trend || []).length ? ('\n成本趋势：' + (function () {
-        const tr = d.cost_trend || [];
-        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.cost_cny) || 0; }).concat([0.0001]));
-        return tr.map(function (x) {
-          const n = Math.max(1, Math.round((Number(x.cost_cny) || 0) / mx * 10));
-          return x.day + ' ￥' + x.cost_cny + ' ' + '█'.repeat(n);
-        }).join(' · ');
-      })()) : '')
-      + (cbt ? ('\n缓存工具：' + cbt) : '')
-      + '\n' + recent;
-  } catch (e) {
-    if (msg) msg.textContent = '统计失败：' + e.message;
-  }
-}
-
-async function exportDgtfAgentStats() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const a = document.createElement('a');
-    a.href = '/api/agent/stats.csv';
-    a.download = 'super-agent-stats.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    if (msg) msg.textContent = '统计 CSV 已开始下载';
-  } catch (e) {
-    if (msg) msg.textContent = '导出失败：' + e.message;
-  }
 }
 
 async function testDgtfAgentMcp() {
@@ -5958,46 +5440,6 @@ async function loadDgtfAgentSkills() {
   }
 }
 
-async function exportDgtfAgentTrace() {
-  const sel = $('#dgtf-agent-session');
-  const sid = (sel && sel.value) || dgtfAgentSession || '';
-  const msg = $('#dgtf-agent-config-msg');
-  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
-  try {
-    const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
-    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'super-agent-trace-' + sid + '.json';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    if (msg) msg.textContent = '已导出轨迹：' + ((d.events || []).length) + ' 条事件';
-  } catch (e) {
-    if (msg) msg.textContent = '导出失败：' + e.message;
-  }
-}
-
-
-async function deleteDgtfAgentSession() {
-  const sel = $('#dgtf-agent-session');
-  const sid = (sel && sel.value) || dgtfAgentSession || '';
-  const msg = $('#dgtf-agent-config-msg');
-  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
-  if (!window.confirm('删除会话 ' + sid + '？该操作删除 trace/session/checkpoint 文件。')) return;
-  try {
-    const d = dgtfShellFetch('/api/agent/sessions/delete', {method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({session_id: sid})});
-    if (!d || !d.ok) { if (msg) msg.textContent = '删除失败：' + JSON.stringify(d && d.error || d); return; }
-    dgtfAgentSession = '';
-    if (sel) sel.value = '';
-    try { localStorage.removeItem('dgtf_agent_session'); } catch (_) {}
-    if (msg) msg.textContent = '已删除会话：' + sid + '（' + (d.removed || []).length + ' 个文件）';
-    loadDgtfAgentSessions();
-  } catch (e) {
-    if (msg) msg.textContent = '删除失败：' + e.message;
-  }
-}
 
 
 async function showDgtfAgentReviews() {
@@ -6019,44 +5461,6 @@ async function showDgtfAgentReviews() {
   }
 }
 
-
-async function showDgtfAgentFullchain() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/fullchain');
-    if (!d || !d.ok) {
-      if (msg) msg.textContent = '全链路状态失败：' + JSON.stringify((d && d.error) || d);
-      return;
-    }
-    const c = d.components || {};
-    const lines = ['V2 全链路：' + ((d.chain || []).join(' → '))];
-    lines.push('App：' + (((c.app || {}).version) || '-'));
-    lines.push('Agent：' + (((c.agent || {}).version) || '-'));
-    lines.push('V2 引擎：' + (((c.v2_engine || {}).version) || '-')
-      + ' · final_review=' + !!(c.v2_engine || {}).final_review
-      + ' · state_machine_review=' + !!(c.v2_engine || {}).state_machine_review
-      + ' · review_gray=' + !!(c.v2_engine || {}).review_gray);
-    const r = c.review || {};
-    lines.push('复核：repairs=' + (r.review_repairs || 0)
-      + ' · success=' + (r.repair_success_runs || 0)
-      + ' · failed=' + (r.repair_failed_runs || 0)
-      + ' · rate=' + Math.round((r.repair_success_rate || 0) * 100) + '%');
-    const h = d.health || {};
-    lines.push('健康：' + (h.score || 0) + ' ' + (h.grade || '-')
-      + ((h.alerts || []).length ? (' · 告警=' + h.alerts.join(',')) : ''));
-    if (msg) msg.textContent = lines.join('\n');
-    if ((h.alerts || []).length && typeof Notification !== 'undefined'
-        && Notification.permission === 'granted') {
-      const key = h.score + ':' + h.alerts.join(',');
-      if (window.__lastFullchainAlert !== key) {
-        window.__lastFullchainAlert = key;
-        try { new Notification('V2 全链路健康告警', {body: (h.score || 0) + ' ' + (h.grade || '') + ' · ' + h.alerts.join(',')}); } catch (_) {}
-      }
-    }
-  } catch (e) {
-    if (msg) msg.textContent = '全链路状态失败：' + e.message;
-  }
-}
 
 
 function exportDgtfAgentReviews() {
@@ -6081,76 +5485,7 @@ function exportDgtfAgentReviews() {
 }
 
 
-async function showDgtfAgentExecution() {
-  const sel = $('#dgtf-agent-session');
-  const sid = (sel && sel.value) || dgtfAgentSession || '';
-  const msg = $('#dgtf-agent-config-msg');
-  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
-  try {
-    const d = dgtfShellFetch('/api/agent/fullchain/unified?id=' + encodeURIComponent(sid));
-    if (!d || !d.ok) { if (msg) msg.textContent = '统一状态机失败：' + JSON.stringify((d && d.error) || d); return; }
-    const u = d.unified || {};
-    const ex = u.execution || {};
-    const a = ex.agent || {};
-    const m = ex.mainchain || {};
-    const rv = a.review || {};
-    const lines = ['统一状态机：' + (u.schema || '-'),
-      'single_state_machine：' + !!(u.single_state_machine),
-      'run_id：' + (u.run_id || sid) + ' · final=' + (u.final_status || '-'),
-      'Agent 阶段：' + ((a.phases || []).length) + ' · 事件：' + ((a.events || []).length),
-      '主链层：' + ((m.layers || []).join(' → ') || '-'),
-      '复核：repairs=' + (rv.review_repairs || 0),
-      '统一 trace：' + ((ex.trace || []).length) + ' 条',
-      '落盘：' + ((d.stored || '-').split('\\').pop() || '-')
-      + ' · 模式：' + (d.playback ? '回放' : '实时')];
-    if (msg) msg.textContent = lines.join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = '统一状态机失败：' + e.message;
-  }
-}
 
-
-async function runDgtfAgentMainchain() {
-  const msg = $('#dgtf-agent-config-msg');
-  const q = window.prompt('V2 主链测试问题', '检查工作区并给出结论');
-  if (!q) return;
-  try {
-    const d = dgtfShellFetch('/api/agent/fullchain/mainchain?q=' + encodeURIComponent(q));
-    if (!d || !d.ok) { if (msg) msg.textContent = '主链运行失败：' + JSON.stringify((d && d.error) || d); return; }
-    const u = d.unified || {};
-    const ex = u.execution || {};
-    const lines = ['主链运行：' + q,
-      'schema：' + (u.schema || '-') + ' · single=' + !!(u.single_state_machine),
-      'final：' + (u.final_status || '-') + ' · quality=' + (d.quality || 0),
-      '主链层：' + (((ex.mainchain || {}).layers || []).join(' → ') || '-'),
-      'stop：' + (d.stop_reason || '-'),
-      '落盘：' + ((d.stored || '-').split('\\').pop() || '-')];
-    if (msg) msg.textContent = lines.join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = '主链运行失败：' + e.message;
-  }
-}
-
-
-async function showDgtfAgentUnifiedHistory() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/fullchain/history');
-    if (!d || !d.ok) { if (msg) msg.textContent = '统一历史失败：' + JSON.stringify((d && d.error) || d); return; }
-    const rows = d.rows || [];
-    if (!rows.length) { if (msg) msg.textContent = '暂无统一状态历史'; return; }
-    const lines = ['统一状态历史：' + rows.length + ' 条'];
-    rows.slice(0, 20).forEach(function (r) {
-      lines.push(r.session_id + ' · ' + (r.final_status || '-')
-        + ' · phases=' + (r.phases || 0)
-        + ' · layers=' + ((r.layers || []).join('/') || '-')
-        + ' · repairs=' + (r.review_repairs || 0));
-    });
-    if (msg) msg.textContent = lines.join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = '统一历史失败：' + e.message;
-  }
-}
 
 
 async function showDgtfAgentProduction() {
@@ -6202,141 +5537,9 @@ async function runDgtfAgentV2Main(mode) {
 }
 
 
-async function showDgtfAgentV2MainHistory() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/history');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 历史失败：' + JSON.stringify((d && d.error) || d); return; }
-    const rows = d.rows || [];
-    const lines = ['独立 V2 主链历史：' + rows.length + ' 条'];
-    rows.slice(0, 20).forEach(function (r) {
-      lines.push((r.run_id || '-') + ' · ' + (r.status || '-')
-        + ' · ' + (r.mode || '-') + ' · chars=' + (r.answer_chars || 0)
-        + ' · repairs=' + (r.review_repairs || 0));
-    });
-    if (msg) msg.textContent = lines.join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = 'V2 历史失败：' + e.message;
-  }
-}
 
 
-async function showDgtfAgentV2MainStats() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/stats');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 统计失败：' + JSON.stringify((d && d.error) || d); return; }
-    if (msg) msg.textContent = [
-      '独立 V2 主链统计',
-      '运行：' + (d.total || 0) + ' · done=' + (d.done || 0) + ' · error=' + (d.error || 0),
-      '平均答案字数：' + (d.avg_chars || 0),
-      '复核修复：' + (d.review_repairs || 0) + ' · 回退运行：' + (d.fallbacks || 0),
-      '模式：' + JSON.stringify(d.modes || {})
-    ].join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = 'V2 统计失败：' + e.message;
-  }
-}
 
-
-async function showDgtfAgentV2MainDetail() {
-  const msg = $('#dgtf-agent-config-msg');
-  const rid = window.prompt('V2 主链 run_id', '');
-  if (!rid) return;
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/detail?id=' + encodeURIComponent(rid));
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 详情失败：' + JSON.stringify((d && d.error) || d); return; }
-    const s = d.snapshot || {};
-    if (msg) msg.textContent = [
-      'V2 主链详情：' + (d.run_id || rid),
-      '状态：' + (s.status || '-') + ' · state=' + (s.state || '-'),
-      '层：' + ((s.lanes || []).map(function (x) { return x.lane + ':' + x.status; }).join(' → ') || '-'),
-      '复核修复：' + (((s.review || {}).review_repairs) || 0),
-      'trace：' + (d.trace || 0) + ' 条 · 答案 ' + (d.answer_chars || 0) + ' 字',
-      '时间线：',
-      ((s.trace || []).slice(-12).map(function (ev) {
-        return '  ' + String(ev.phase || '-') + ' / ' + String(ev.type || '-');
-      }).join('\n') || '  -'),
-      '答案预览：' + String(s.answer || '').slice(0, 250)
-    ].join('\n');
-  } catch (e) {
-    if (msg) msg.textContent = 'V2 详情失败：' + e.message;
-  }
-}
-
-
-async function showDgtfAgentV2MainHealth() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/health');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 健康失败：' + JSON.stringify((d && d.error) || d); return; }
-    if (msg) msg.textContent = [
-      '独立 V2 主链健康：' + (d.score || 0) + ' ' + (d.grade || '-'),
-      '运行：' + (d.total || 0) + ' · done=' + (d.done || 0) + ' · error=' + (d.error || 0),
-      'done率：' + Math.round((d.done_rate || 0) * 100) + '% · 平均字数：' + (d.avg_chars || 0),
-      '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
-    ].join('\n');
-    const _alerts = (d.alerts || []).filter(function (x) { return x !== 'remote_disabled'; });
-    if (_alerts.length && typeof Notification !== 'undefined'
-        && Notification.permission === 'granted') {
-      const _key = _alerts.join(',');
-      if (window.__lastV2CostAlert !== _key) {
-        window.__lastV2CostAlert = _key;
-        try { new Notification('Super Agent 远程成本告警', {body: _alerts.join(',')}); } catch (_) {}
-      }
-    }
-    if ((d.alerts || []).length && typeof Notification !== 'undefined'
-        && Notification.permission === 'granted') {
-      const key = String(d.score) + ':' + d.alerts.join(',');
-      if (window.__lastV2HealthAlert !== key) {
-        window.__lastV2HealthAlert = key;
-        try { new Notification('V2 主链健康告警',
-          {body: String(d.score) + ' ' + String(d.grade || '') + ' · ' + d.alerts.join(',')}); } catch (_) {}
-      }
-    }
-  } catch (e) {
-    if (msg) msg.textContent = 'V2 健康失败：' + e.message;
-  }
-}
-
-
-async function exportDgtfAgentV2Main() {
-  const msg = $('#dgtf-agent-config-msg');
-  const rid = window.__lastV2RunId || window.prompt('V2 主链 run_id', '');
-  if (!rid) { if (msg) msg.textContent = '没有可导出的 V2 主链运行'; return; }
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/detail?id=' + encodeURIComponent(rid));
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 导出失败：' + JSON.stringify((d && d.error) || d); return; }
-    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'v2main-' + rid + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    if (msg) msg.textContent = '已导出 V2 主链：' + rid;
-  } catch (e) {
-    if (msg) msg.textContent = 'V2 导出失败：' + e.message;
-  }
-}
-
-async function showDgtfAgentV2MainCost() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/cost');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 成本失败：' + JSON.stringify(d); return; }
-    if (msg) msg.textContent = [
-      'V2 成本缓存：' + (d.cache_entries || 0) + ' 条 / ' + (d.cache_bytes || 0) + ' B',
-      '整运行缓存：' + (d.run_cache_entries || 0) + ' 条 / ' + (d.run_cache_bytes || 0) + ' B',
-      '调用：' + (d.calls || 0) + ' · 命中：' + (d.hits || 0) + ' · 命中率：' + Math.round((d.hit_rate || 0) * 100) + '%',
-      '估算节省 tokens：' + (d.estimated_saved_tokens || 0),
-      '本地优先：' + (d.local_first ? '是' : '否') + ' · 本地可用：' + (d.local_available ? '是' : '否'),
-      '远程 API：1h ' + (d.remote_runs_1h || 0) + '/' + (d.remote_hourly_cap || 0) + ' · 24h ' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0) + ' · 剩余 ' + (d.remote_remaining < 0 ? '不限' : d.remote_remaining),
-      '远程 tokens：' + (d.remote_tokens_24h || 0) + '/' + (d.remote_token_budget || 0),
-      '按来源：' + Object.keys(d.by_source || {}).map(function(k){var v=d.by_source[k]; return k+'='+(v.runs||0)+'次/'+(v.saved_tokens||0)+'tok';}).join(' · '),
-      '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
-    ].join('\n');
-  } catch (e) { if (msg) msg.textContent = 'V2 成本失败：' + e.message; }
-}
 
 async function showDgtfAgentOverview() {
   const box = $('#dgtf-agent-overview');
@@ -6376,63 +5579,6 @@ async function showDgtfAgentOverview() {
       '混合分工：' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.id) || '-') + ' · ' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.status) || '-') + ' · det=' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.verdict && app.hybrid_board.last.verdict.deterministic) || '-') + ' · cloud=' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.verdict && app.hybrid_board.last.verdict.cloud) || '-')
     ].join('\n');
   } catch (e) { box.textContent = 'Super Agent 概览失败：' + e.message; }
-}
-
-async function showDgtfAgentV2MainTrend() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/cost');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 趋势失败：' + JSON.stringify(d); return; }
-    const recent = d.recent || [];
-    const vals = recent.map(function (x) { return Number(x.saved_tokens || 0); });
-    const max = Math.max(1, Math.max.apply(null, vals));
-    const chars = '▁▂▃▄▅▆▇█';
-    const spark = vals.map(function (v) { return chars[Math.min(7, Math.floor(v / max * 7))]; }).join('');
-    const rows = recent.map(function (x, i) {
-      return (i + 1) + '. ' + (x.source || '-') + (x.cached ? ' [缓存]' : '') + ' · ' + (x.saved_tokens || 0) + ' tok';
-    });
-    const srcRows = Object.keys(d.by_source || {}).map(function (k) {
-      const v = d.by_source[k];
-      return k + '：' + (v.runs || 0) + ' 次 / ' + (v.saved_tokens || 0) + ' tok';
-    });
-    const qv = (d.quality_recent || []);
-    const qchars = '▁▂▃▄▅▆▇█';
-    const qspark = qv.map(function (v) { return qchars[Math.min(7, Math.max(0, Math.floor(Number(v) / 100 * 7)))]; }).join('');
-    if (msg) msg.textContent = ['成本趋势：' + (spark || '-'), '质量趋势：' + (qspark || '-')].concat(rows).concat([
-      '24h 远程：' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0),
-      '按来源：'
-    ]).concat(srcRows).join('\n');
-  } catch (e) { if (msg) msg.textContent = 'V2 趋势失败：' + e.message; }
-}
-
-async function exportDgtfAgentV2Cost() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/cost/report');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 成本导出失败：' + JSON.stringify(d); return; }
-    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'super-agent-cost-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    if (msg) msg.textContent = '已导出 Super Agent 成本报告';
-  } catch (e) { if (msg) msg.textContent = 'V2 成本导出失败：' + e.message; }
-}
-
-async function exportDgtfAgentAll() {
-  const msg = $('#dgtf-agent-config-msg');
-  try {
-    const d = dgtfShellFetch('/api/agent/v2main/export');
-    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 全导出失败：' + JSON.stringify(d); return; }
-    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'super-agent-export-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    if (msg) msg.textContent = '已导出 Super Agent 完整记录';
-  } catch (e) { if (msg) msg.textContent = 'V2 全导出失败：' + e.message; }
 }
 
 function bindDgtfAgentSessions() {
@@ -6948,8 +6094,17 @@ function initDgtfAgentConfig() {
   /* 配置值仍需在启动时读一次（其它链路也会用到 dgtfAgentCfg）；
      会话列表已移到「SA 运行」页，不再在启动时预拉。 */
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
+  /* ★ 2026-12-04：3 个执行器状态块统一轮询。#sa-jobs-status / #sa-dsh-reuse-status
+     在 12-04 恢复 DOM 时漏了接线（函数存在但从未被调用），这里补齐，否则两块
+     永远停在「载入中…」。 */
   loadWorkflowJobs();
-  setInterval(loadWorkflowJobs, 30000);
+  loadJobRegistryStatus();
+  loadDshReuseStatus();
+  setInterval(function () {
+    loadWorkflowJobs();
+    loadJobRegistryStatus();
+    loadDshReuseStatus();
+  }, 30000);
 }
 
 function showDgtfAgentShell(question) {
@@ -7121,49 +6276,6 @@ if (!window.__saFilesBound) {
   });
 }
 
-
-function renderDgtfAgentResult(question, d) {
-  const team = (d && d.team) || {};
-  const total = team.total || {};
-  const syn = team.synthesis || {};
-  const sm = team.state_machine || {};
-  const steps = total.steps || [];
-  const executed = syn.executed || sm.executed || [];
-  const skipped = syn.skipped || [];
-  const usage = (d && d.usage) || {};
-  const body = $('#runlog-body');
-  if (!body) return;
-  const ok = total.status === 'done';
-  const bd = $('#rl-badge');
-  if (bd) { bd.className = 'badge ' + (ok ? 'done' : 'running'); bd.textContent = ok ? '完成' : (total.status || '运行结束'); }
-  const meta = $('#rl-meta');
-  if (meta) meta.textContent = 'Super Agent';
-    + (team.rounds || 1) + ' 轮 · ' + (usage.calls ? ('calls ' + usage.calls + ' / tokens ' + usage.tokens) : 'dry');
-  let html = '<div class="rl-lane rl-boot">'
-    + '<div class="rl-lane-head">Super Agent · 四子 Agent + 总 Agent</div>'
-    + '<div class="rl-round">状态机结果</div>'
-    + '<div class="rl-line"><span class="rl-lab">状态：</span><span class="rl-txt">' + esc(total.status || '-') + '</span></div>'
-    + '<div class="rl-line"><span class="rl-lab">停止：</span><span class="rl-txt">' + esc(total.stop_reason || '-') + '</span></div>'
-    + '<div class="rl-line"><span class="rl-lab">执行：</span><span class="rl-txt">' + esc(executed.join(' / ') || '-') + '</span></div>'
-    + '<div class="rl-line"><span class="rl-lab">跳过：</span><span class="rl-txt">' + esc(skipped.join(' / ') || '-') + '</span></div>'
-    + '<div class="rl-line"><span class="rl-lab">问题：</span><span class="rl-txt">' + esc(question) + '</span></div>';
-  const answer = String(syn.answer || total.answer || '').trim();
-  if (answer) html += '<div class="rl-summary">' + esc(answer) + '</div>';
-  if (steps.length) {
-    html += '<div class="rl-round">层摘要</div>';
-    steps.forEach(function (s) {
-      html += '<div class="rl-line"><span class="rl-label">[' + esc(s.step_id || '') + ']</span>'
-        + '<span class="rl-txt">' + (s.ok ? '' : 'FAIL ') + esc(s.summary || '') + '</span></div>';
-    });
-  }
-  html += '<details class="rl-fold"><summary>完整 Agent JSON</summary>'
-    + '<pre style="white-space:pre-wrap;word-break:break-word;font-size:12px">'
-    + esc(JSON.stringify(team, null, 2)) + '</pre></details></div>';
-  body.innerHTML = html;
-  body.dataset.html = html;
-  body.scrollTop = 0;
-  updateRlBar();
-}
 
 
 function saGroupsHtml() {
@@ -7877,97 +6989,10 @@ function notifyDgtfAgent(title, body) {
   } catch (_) {}
 }
 
-async function resumeSuperAgent() {
-  const sel = $('#dgtf-agent-session');
-  let sid = (sel && sel.value) || dgtfAgentSession || '';
-  if (!sid) {
-    try { sid = localStorage.getItem('dgtf_agent_session') || ''; } catch (_) {}
-  }
-  if (!sid) { alert('请先选择/创建会话'); return; }
-  try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
-  const d = await api('/api/agent/sessions/' + encodeURIComponent(sid));
-  const hist = (d && d.history) || [];
-  if (!hist.length) { alert('该会话没有可继续的任务'); return; }
-  const last = hist[hist.length - 1];
-  const task = String(last.task || '').trim();
-  if (!task) { alert('上次任务为空，无法继续'); return; }
-  await loadDgtfAgentConfig(false);
-  await startAutonomousRun(task, dgtfAgentCfg, true);
-}
-
-async function runGoalAuto() {
-  const btn = $('#goal-autorun-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '目标执行中…'; }
-  try {
-    const r = await api('/api/agent/goal');
-    const g = (r && r.goal) || {};
-    if (!g.objective) throw new Error('当前没有目标，请先在 App 目标区设置');
-    await api('/api/agent/goal', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({phase:'active'})});
-    const task = '按当前目标自动执行：\n' + g.objective;
-    if (dshMode) {
-      const d = await api('/api/dsh/direct', {method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({task: task, mode:'queue'})});
-      if (!d || !d.ok) throw new Error((d && d.error) || 'DSH 目标执行提交失败');
-      if (typeof agentLogAction === 'function') {
-        agentLogAction('目标→DSH Agent', '已交给 DSH 按目标自动执行', true);
-      }
-      if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
-    } else {
-      if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') {
-        setDgtfAgentMode(true);
-      }
-      await startDgtfAgentRun(task);
-    }
-  } catch (e) {
-    if (typeof agentLogAction === 'function') {
-      agentLogAction('目标自动执行', '失败：' + e.message, false);
-    }
-    alert('目标自动执行失败：' + e.message);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🎯 按目标自动执行'; }
-  }
-}
-
 let goalExecTimer = null;
 
 function stopGoalExecPoll() {
   if (goalExecTimer) { clearTimeout(goalExecTimer); goalExecTimer = null; }
-}
-
-function renderGoalExecMission(m) {
-  const body = $('#runlog-body');
-  if (!body) return;
-  const st = String((m && m.status) || 'queued');
-  const steps = (m && m.steps) || [];
-  let html = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 目标执行</div>'
-    + '<div class="rl-line"><span class="rl-txt"><b>目标</b>：' + esc(String((m && m.goal) || '')) + '</span></div>'
-    + '<div class="rl-line"><span class="rl-txt">mission=' + esc(String((m && m.id) || '')) + ' · ' + esc(st) + '</span></div></div>';
-  html += '<div class="rl-lane"><div class="rl-lane-head">执行过程</div>';
-  steps.forEach(function (s) {
-    html += '<div class="rl-line"><span class="rl-txt">· ' + esc(String(s.title || ''))
-      + ' [' + esc(String(s.status || '')) + '] '
-      + esc(String(s.detail || '').slice(0, 400)) + '</span></div>';
-  });
-  if (!steps.length) html += '<div class="rl-line"><span class="rl-txt">等待执行…</span></div>';
-  html += '</div>';
-  if (st === 'done') {
-    html += '<div class="rl-lane"><div class="rl-lane-head">最终结果</div>'
-      + '<div class="rl-line"><span class="rl-txt">' + esc(String((m && m.result) || '').slice(0, 8000)) + '</span></div></div>';
-  } else if (st === 'failed') {
-    html += '<div class="rl-lane"><div class="rl-lane-head">执行失败</div>'
-      + '<div class="rl-line"><span class="rl-txt">' + esc(String((m && m.error) || '')) + '</span></div></div>';
-  }
-  body.innerHTML = html;
-  body.dataset.html = body.innerHTML;
-  const bd = $('#rl-badge');
-  if (bd) {
-    bd.className = 'badge ' + (st === 'done' ? 'ok' : (st === 'failed' ? 'error' : 'running'));
-    bd.textContent = st === 'done' ? '完成' : (st === 'failed' ? '失败' : '目标执行中');
-  }
-  body.scrollTop = body.scrollHeight;
 }
 
 function renderOldDshAgentView(d, evs) {
@@ -9031,25 +8056,6 @@ function stopUnifiedSaHomeView() {
     window.__saHomeTimelineTimer = null;
   }
 }
-function showUnifiedSaHomeView() {
-  window.__saUnifiedActive = true;
-  try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
-  try { if (typeof stopDshViewPoll === "function") stopDshViewPoll(); } catch (_) {}
-  try { if (typeof dshCurrent !== "undefined") dshCurrent = null; } catch (_) {}
-  stopUnifiedSaHomeView();
-  const body = document.getElementById("runlog-body");
-  if (!body) return;
-  document.body.classList.remove("stage-empty");
-  document.body.classList.add("stage-run");
-  const rl = document.getElementById("runlog");
-  if (rl) rl.classList.remove("hidden");
-  body.innerHTML = '<div class="rl-lane rl-boot rl-sa-home-view" id="sa-home-unified">'
-    + '<div class="sa-home-greeting">'
-    + '<div class="sa-home-greeting-main">你好！有什么可以帮你的吗？</div>'
-    + '<div class="sa-home-greeting-sub">在下方输入框发送任务；发送后显示 Super Agent 过程与所有会话的汇聚结果。</div>'
-    + '</div>'
-    + '</div>';
-}
 function saContinueConversation(newSession) {
   try { setRunBtn('send'); } catch (_) {}
   stopRequested = null;
@@ -9362,38 +8368,6 @@ async function startDgtfAgentRun(question) {
     return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
   }
   return startUnifiedSaChat(_saTask);
-}
-
-async function startSuperAgentDshDelegation(question) {
-  const body = $('#runlog-body');
-  const show = function (html) {
-    if (!body) return;
-    body.innerHTML = html;
-    body.dataset.html = body.innerHTML;
-  };
-  if (body) {
-    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 委派 DSH</div>'
-      + '<div class="rl-line"><span class="rl-txt">Super Agent 正在把任务交给 DSH 本对话执行…</span></div></div>');
-  }
-  try {
-    const r = await api('/api/dsh/direct', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({task:'来自 Super Agent 委派任务：' + question, mode:'queue'})});
-    if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 委派失败');
-    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 已委派 DSH</div>'
-      + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行；6 秒后自动切到 DSH 实时视图。</span></div>'
-      + '<div class="rl-line"><span class="rl-txt">session=' + esc(String(r.session_id || '')) + '</span></div></div>');
-    const bd = $('#rl-badge');
-    if (bd) { bd.className = 'badge ok'; bd.textContent = 'DSH 执行'; }
-    if (typeof agentLogAction === 'function') agentLogAction('Super Agent→DSH', question.slice(0,80), true);
-    setTimeout(function () {
-      if (typeof toggleDshMode === 'function') toggleDshMode(true);
-      if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
-    }, 6000);
-  } catch (e) {
-    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · DSH 委派失败</div>'
-      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>');
-  }
 }
 
 async function resumePausedTask() {
@@ -9740,19 +8714,6 @@ function whisperPool() {
 
 let costDashTimer = null;
 window.__costDash = null;
-
-function saRuntimeRunning() {
-  const b = document.querySelector("#run-btn");
-  return !!((b && b.classList.contains("stop")) ||
-            (typeof dgtfAgentStreaming !== "undefined" && dgtfAgentStreaming));
-}
-
-function fmtCostNum(n) {
-  n = Number(n) || 0;
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
-  return String(Math.round(n));
-}
 
 function costPromptText(d) {
   if (!d || !d.ok) return "";
@@ -10530,11 +9491,6 @@ window.__saChildSeq = (function () {
   catch (_) { return 0; }
 })();
 
-function _saPersistChildNames() {
-  try { localStorage.setItem("dgtf_child_names", JSON.stringify(window.__saChildNames)); } catch (_) {}
-  try { localStorage.setItem("dgtf_child_seq", String(window.__saChildSeq || 0)); } catch (_) {}
-}
-
 function saChildName(sid) {
   sid = String(sid || "");
   if (!sid) return "子会话";
@@ -10955,18 +9911,6 @@ function renderDshAttachBlock(c) {
   inner += '</div>';
   return inner;
 }
-function applyDshResult(obj, r) {
-  obj.session = r.session_id || obj.session;
-  obj.events = r.events || [];
-  if (r.repair) obj.events.push({type:'text', text:
-    '自动修复：' + (r.repair.committed ? ('已提交 ' + (r.repair.commit || ''))
-      : ('未提交：' + (r.repair.why || r.repair.error || ''))) });
-  if (r.gate) obj.events.push({type:'text', text:
-    'fast_gate：' + (r.gate.ok ? 'PASS' : 'FAIL') + '\n' + (r.gate.tail || '')});
-  obj.status = r.ok ? 'done' : 'error';
-  if (!r.ok && r.stderr) obj.events.push({type:'text', text:'Agent 退出异常：' + r.stderr});
-}
-
 async function loadDshConversation(cid, opts) {
   const want = cid || dshConversationId;
   if (!want) return;
@@ -11123,72 +10067,6 @@ async function startDshChat(question, presetPerm) {
   }
 }
 
-async function startDshRun(question) {
-  logFollow = true;
-  const _perm = dshPermission();
-  if (!_perm) return;
-  const attach = dshMode ? dshAttachTaskId : null;
-  if (!attach) return startDshChat(question, _perm);
-  let target = null;
-  if (attach) {
-    dshAttachTaskId = attach;
-    dshCurrent = null;
-    target = taskDsh[attach] = { question: question, session: (taskDsh[attach] || {}).session || '',
-      events: [], status: 'running' };
-    persistTaskDsh();
-    renderTasks();
-  } else {
-    dshCurrent = { question: question, session: dshSession, events: [], status: 'running' };
-    renderDshView();
-  }
-  const btn = document.querySelector('#run-btn');
-  if (btn) btn.disabled = true;
-  setRunBtn('stop');
-  const obj = target || dshCurrent;
-  const redraw = () => { if (target) renderTasks(); else renderDshView(); };
-  let result = null, errMsg = '', n = 0;
-  try {
-    await streamPost('/api/dsh/agent/stream', {
-      task: question,
-      session_id: target ? target.session : dshSession,
-      attach_task_id: attach || '',
-      effort: (document.querySelector('#dsh-effort') || {}).value || '',
-      permission: _perm,
-      model: (document.querySelector('#dsh-model') || {}).value || 'deepseek-flash'
-    }, function (m) {
-      if (m.type === 'event' && m.event) {
-        obj.events.push(m.event);
-        if (m.event.type === 'session' && m.event.sessionId) obj.session = m.event.sessionId;
-        n++;
-        if (target && n % 5 === 0) persistTaskDsh();
-        redraw();
-      } else if (m.type === 'result') {
-        result = m.result;
-      } else if (m.type === 'error') {
-        errMsg = m.error || '流式执行失败';
-      }
-    });
-    if (!result) throw new Error(errMsg || '没有返回结果');
-    if (target) {
-      applyDshResult(target, result);
-      dshSession = result.session_id || dshSession;
-      persistTaskDsh();
-      renderTasks();
-    } else {
-      dshSession = result.session_id || dshSession;
-      applyDshResult(dshCurrent, result);
-      renderDshView();
-    }
-  } catch (e) {
-    obj.status = 'error';
-    obj.events = obj.events || [];
-    obj.events.push({type:'text', text:'请求失败：' + e.message});
-    if (target) { persistTaskDsh(); renderTasks(); } else renderDshView();
-  } finally {
-    if (btn) btn.disabled = false;
-    setRunBtn('send');
-  }
-}
 async function submitAgentTaskFromComposer(question) {
   try {
     const r = await api('/api/agent/tasks', { method: 'POST',
@@ -13061,51 +11939,6 @@ async function loadWeb() {
 let _shotBusy = false;
 let _shotCleanup = null;
 
-function _shotEl(tag, css, text) {
-  const el = document.createElement(tag);
-  el.style.cssText = css;
-  if (text != null) el.textContent = text;
-  return el;
-}
-
-function _shotToast(msg) {
-  const el = _shotEl('div',
-    'position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:21000;background:#1e2028;color:#eee;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.45);',
-    msg);
-  document.body.appendChild(el);
-  setTimeout(function () { try { el.remove(); } catch (_) {} }, 3200);
-}
-
-function _shotDownload(blob, name) {
-  const u = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = u;
-  a.download = name || 'screenshot.png';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
-}
-
-function _shotDataUrlBlob(dataUrl) {
-  const parts = String(dataUrl || '').split(',');
-  const m = /;base64/i.test(parts[0] || '');
-  const raw = m ? atob(parts[1] || '') : decodeURIComponent(parts[1] || '');
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) arr[i] = raw.charCodeAt(i);
-  return new Blob([arr], { type: 'image/png' });
-}
-
-async function _shotCopyBlob(blob) {
-  if (navigator.clipboard && window.ClipboardItem) {
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      return true;
-    } catch (_) {}
-  }
-  return false;
-}
-
 function _shotClose() {
   if (typeof _shotCleanup === 'function') {
     const fn = _shotCleanup;
@@ -13117,105 +11950,6 @@ function _shotClose() {
 
 /* 全屏透明选区层：不先截图，直接在当前 App 画面上拖框；
    松开后只请求选区坐标，由服务端截取该屏幕区域。 */
-function _shotLiveSelect() {
-  const ov = _shotEl('div',
-    'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.04);cursor:crosshair;user-select:none;');
-  ov.id = 'shot-overlay';
-  document.body.appendChild(ov);
-  const tip = _shotEl('div',
-    'position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:20003;background:rgba(20,22,28,.92);color:#ddd;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 14px;font-size:13px;pointer-events:none;',
-    '拖拽选择屏幕区域 · 松开即截取并复制 · Esc 取消');
-  document.body.appendChild(tip);
-  const sel = _shotEl('div',
-    'position:fixed;border:2px solid #6cf;background:rgba(80,180,255,.16);pointer-events:none;display:none;z-index:20002;');
-  document.body.appendChild(sel);
-  let sx = 0, sy = 0, dragging = false;
-  function cleanup() {
-    try { sel.remove(); } catch (_) {}
-    try { tip.remove(); } catch (_) {}
-    try { ov.remove(); } catch (_) {}
-    _shotBusy = false;
-  }
-  _shotCleanup = cleanup;
-  function onMove(e) {
-    if (!dragging) return;
-    const x1 = Math.min(sx, e.clientX), x2 = Math.max(sx, e.clientX);
-    const y1 = Math.min(sy, e.clientY), y2 = Math.max(sy, e.clientY);
-    sel.style.display = 'block';
-    sel.style.left = x1 + 'px';
-    sel.style.top = y1 + 'px';
-    sel.style.width = (x2 - x1) + 'px';
-    sel.style.height = (y2 - y1) + 'px';
-  }
-  async function onUp(e) {
-    if (!dragging) return;
-    dragging = false;
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('mouseup', onUp);
-    const x1 = Math.max(0, Math.min(window.innerWidth, Math.min(sx, e.clientX)));
-    const x2 = Math.max(0, Math.min(window.innerWidth, Math.max(sx, e.clientX)));
-    const y1 = Math.max(0, Math.min(window.innerHeight, Math.min(sy, e.clientY)));
-    const y2 = Math.max(0, Math.min(window.innerHeight, Math.max(sy, e.clientY)));
-    const w = x2 - x1, h = y2 - y1;
-    sel.remove();
-    if (w < 8 || h < 8) {
-      cleanup();
-      _shotToast('选区太小，请重新按 Ctrl+Alt+A');
-      return;
-    }
-    // 浏览器视口坐标 → 屏幕物理像素坐标
-    const dpr = Number(window.devicePixelRatio) || 1;
-    const chromeX = Math.max(0, ((window.outerWidth || window.innerWidth) - window.innerWidth) / 2);
-    const chromeY = Math.max(0, (window.outerHeight || window.innerHeight) - window.innerHeight);
-    const px = Math.round(((window.screenX || 0) + chromeX + x1) * dpr);
-    const py = Math.round(((window.screenY || 0) + chromeY + y1) * dpr);
-    const pw = Math.max(1, Math.round(w * dpr));
-    const ph = Math.max(1, Math.round(h * dpr));
-    cleanup();
-    _shotBusy = true;
-    _shotToast('正在截取选区…');
-    try {
-      const r = await api('/api/screenshot/region', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ x: px, y: py, w: pw, h: ph })
-      });
-      const blob = _shotDataUrlBlob(r.data_url);
-      const ok = await _shotCopyBlob(blob);
-      if (ok) {
-        _shotToast('已复制到剪贴板 · ' + r.width + '×' + r.height);
-      } else {
-        _shotDownload(blob, 'screenshot_' + Date.now() + '.png');
-        _shotToast('剪贴板不可用，已下载选区图片');
-      }
-    } catch (err) {
-      _shotToast('选区截图失败：' + (err && err.message ? err.message : String(err)));
-    } finally {
-      _shotBusy = false;
-    }
-  }
-  function onDown(e) {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    sx = e.clientX; sy = e.clientY; dragging = true;
-    sel.style.display = 'block';
-    sel.style.left = sx + 'px';
-    sel.style.top = sy + 'px';
-    sel.style.width = '0px';
-    sel.style.height = '0px';
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  }
-  ov.addEventListener('mousedown', onDown);
-  ov.addEventListener('contextmenu', function (e) { e.preventDefault(); cleanup(); });
-}
-
-async function takeScreenshot() {
-  if (_shotBusy) return;
-  _shotBusy = true;
-  _shotLiveSelect();
-}
-
 async function loadFacets() {
   try {
     const f = await api('/api/outputs/facets');
@@ -14218,13 +12952,6 @@ function loadServerAppState() {
   return _serverStateLoading;
 }
 
-
-async function saRunningSet() {
-  try {
-    const d = await api("/api/dsh/running_sessions");
-    return new Set((d && d.running) || []);
-  } catch (_) { return new Set(); }
-}
 
 async function pinSaSession(sid) {
   sid = String(sid || "");
@@ -16498,19 +15225,6 @@ function agentRenderAll() {
   agentRenderConsistency();
 }
 
-async function autopilotAction(action) {
-  const labels = {learn: '学习刷新', spawn: '从队列发起提案', scan: '项目自主审视', selflearn: '自学习提案'};
-  const label = (labels[action] || action) + '（DSH本对话）';
-  const tasks = {
-    learn: '请经当前 DeepSeek Harness 对话执行技术知识检索/学习刷新，整理高置信知识并给出摘要。',
-    spawn: '请从当前 Agent 任务队列挑一条高价值任务，经当前 DSH 对话生成可执行修复提案；高风险保留人工确认。',
-    scan: '请经当前 DSH 对话自主审视Meta-DGTF项目，提出并执行可安全验证的优化/修复；给出验证结果。',
-    selflearn: '请结合项目现状与技术知识库自学习，提出并执行可安全验证的优化/修复；给出验证结果。'
-  };
-  try { await dshDispatchAction(label, tasks[action] || ('执行 DSH 动作：' + action)); }
-  catch (e) { const m = document.querySelector('#agent-msg'); if (m) m.textContent = label + '失败：' + e.message; }
-}
-
 async function refreshV2Panel() {
   // 只在 Agent 面板的 V2 标签页可见时刷新；真跑写入 v2_events 后最多 10s 可见。
   if (document.visibilityState === 'hidden') return;
@@ -16704,16 +15418,6 @@ async function refreshDshLibraries() {
   } finally {
     dshLibPollBusy = false;
   }
-}
-
-function openAgentDialog() {
-  const ov = $('#agent-overlay');
-  if (!ov) return;
-  const msg = $('#agent-dlg-msg');
-  if (msg) msg.textContent = '';
-  ov.classList.remove('hidden');
-  const t = $('#agent-title');
-  if (t) t.focus();
 }
 
 function closeAgentDialog() {
@@ -16945,83 +15649,6 @@ async function resumeLastAutoJobNotice() {
   }
   const m = document.querySelector('#agent-msg');
   if (m && text) m.textContent = text;
-}
-
-async function autoFixProposals() {
-  const nConf = (agentProps || []).filter(x => x.status === 'confirmed').length;
-  const nPend = (agentProps || []).filter(x => x.status === 'pending').length;
-  if (!nConf && !nPend) {
-    const m = document.querySelector('#agent-msg');
-    if (m) m.textContent = '没有待修复的提案';
-    return;
-  }
-  const _perm = dshPermission();
-  if (!_perm) return;
-  showAutoDsh('自动修复提案 · ' + (nConf + nPend) + ' 条待处理', [
-    {type:'text', text:'DSH Agent 先分流：拿得准的安全提案自动修复；高风险/弱计划保留人工确认。'}
-  ], 'running');
-  let final = null, errMsg = '';
-  try {
-    const job = await api('/api/dsh/proposals/autofix/start', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({model: (document.querySelector('#dsh-model') || {}).value || 'deepseek-flash',
-                            permission: _perm})});
-    try { localStorage.setItem('dgtf_last_autofix_job', job.job_id || ''); } catch (_) {}
-    let idx = 0, netErrs = 0;
-    while (!final) {
-      let jr = null;
-      try {
-        jr = await api('/api/agent/auto/job/' + encodeURIComponent(job.job_id) + '?since=' + idx);
-        netErrs = 0;
-      } catch (ne) {
-        netErrs++;
-        if (dshCurrent) {
-          dshCurrent.events.push({type:'text', text:'轮询网络中断，后台修复继续执行（重试 ' + netErrs + '/8）…'});
-          renderDshView();
-        }
-        if (netErrs > 8) throw ne;
-        await new Promise(res => setTimeout(res, 800));
-        continue;
-      }
-      (jr.events || []).forEach(function (m) {
-        if (!dshCurrent) return;
-        if (m.type === 'event' && m.event) {
-          dshCurrent.events.push(m.event);
-        } else if (m.type === 'stage') {
-          dshCurrent.events.push({type:'text', text:'── ' + m.stage + ' ──'});
-        } else if (m.type === 'proposal_result') {
-          const p = m.proposal || {};
-          dshCurrent.events.push({type:'text', text:'提案 ' + (p.id || '') + ' → ' + (p.status || '')});
-        } else if (m.type === 'result') {
-          final = m.result;
-        }
-        renderDshView();
-      });
-      idx = jr.next || idx;
-      if (final) break;
-      if (jr.status === 'error') { errMsg = jr.error || '后台自动修复失败'; break; }
-      if (jr.status === 'done') { errMsg = '后台自动修复结束但没有返回结果'; break; }
-      await new Promise(res => setTimeout(res, 700));
-    }
-    if (!final) throw new Error(errMsg || '没有返回结果');
-    const ps = final.proposals || [];
-    dshCurrent.events.push({type:'text', text:'自动修复完成：' + ps.filter(p => p.status === 'applied').length + ' 条已应用 / ' + ps.filter(p => p.status !== 'applied').length + ' 条失败；待人工确认 ' + ((final.manual_pending || []).length) + ' 条'});
-    dshCurrent.status = final.ok ? 'done' : 'error';
-    dshCurrent.question = '自动修复提案 · 完成';
-    renderDshView();
-    setRunBtn('send');
-    await loadAgent(); loadGitStatus();
-    const applied = (final.proposals || []).filter(p => p.status === 'applied');
-    const withChecks = applied.find(p => ((p.acceptance || {}).checks || []).length);
-    if (withChecks) setTimeout(function () { showAcceptanceInDgtf(withChecks); }, 400);
-  } catch (e) {
-    if (dshCurrent) {
-      dshCurrent.events.push({type:'text', text:'自动修复失败：' + e.message});
-      dshCurrent.status = 'error';
-      renderDshView();
-    }
-    setRunBtn('send');
-  }
 }
 
 async function autoAgent(stage) {
@@ -17598,21 +16225,6 @@ async function loadEarlierDshEvents() {
   }
 }
 
-function ensureDshLiveBackground() {
-  /* 面板打开或首屏恢复时，确保后台会话视图仍在实时轮询。
-     不触发 closeSheet / 不切换视图，只补上 live 标记与轮询定时器。 */
-  if (typeof dshCurrent === "undefined" || !dshCurrent) {
-    dshCurrent = { question: "", session: "当前 DSH 对话",
-      status: "running", live: true, sessionId: "", running: true,
-      full: true, events: [] };
-  }
-  if (!dshCurrent.live) {
-    dshCurrent.live = true;
-    dshCurrent.full = true;
-  }
-  if (!dshViewPollTimer) startDshViewPoll();
-  return true;
-}
 function openDshCurrentLiveView() {
   if (window.__saUnifiedActive) return;
   // 直接打开「DSH 本对话」实时视图：由 /api/dsh/current/events?full=1 填充当前
@@ -17829,15 +16441,6 @@ const DIAG_TAIL = 500;
 let diagLines = [];
 let diagName = 'app';
 let diagBusy = false;
-
-function openDiag() {
-  const ov = $('#diag-overlay');
-  if (!ov) return;
-  ov.classList.remove('hidden');
-  const msg = $('#diag-msg');
-  if (msg) msg.textContent = '';
-  loadDiag();
-}
 
 function closeDiag() {
   const ov = $('#diag-overlay');
@@ -19294,12 +17897,6 @@ let _signoffLabelFilter = 'all';
 
 function _sid(x) { return String(x || '').replace(/'/g, ''); }
 function _sigEsc(x) { return esc(String(x || '')); }
-function _sigAuto(x) {
-  const v = (x && x.external_validation) || {};
-  if (!v || !v.status) return '未记录';
-  return String(v.status) + ' / ' + String(v.authority || '-') + ' / human_required=' + String(v.human_signoff_required);
-}
-
 function _sigItemsHtml(x) {
   const items = (x && x.items) || [];
   if (!items.length) return '';
@@ -19372,40 +17969,6 @@ function _sigOverallComment(x) {
   if (label === 'unsolved') return c + '。人类签署为未解决，需要继续优化。';
   if (label === 'rejected') return c + '。人类拒绝该产物。';
   return c + '。尚未人类签署；自动结果不是外部真值。';
-}
-
-function backSignoff() { _signoffView = 'home'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
-function openSignoffLib(kind) { _signoffView = (kind === 'signed') ? 'signed' : 'pending'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
-function selectSignoff(id) {
-  const rid = String(id || '');
-  const row = (_signoffData.pending || []).find(function (x) { return String(x.run_id || '') === rid; });
-  const det = document.querySelector('#detail');
-  if (!det || !row) return;
-  _signoffSelected = rid;
-  const title = document.querySelector('#detail-title');
-  if (title) title.textContent = '待签署 · ' + rid + ' · ' + String(row.question || '');
-  const body = document.querySelector('#detail-body');
-  if (body) body.innerHTML = '<h3>待签署产物</h3>'
-    + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
-    + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
-    + _sigAnswerHtml(row)
-    + _sigHierarchyHtml(row)
-    + _sigAutoHtml(row)
-    + _sigItemsHtml(row)
-    + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
-    + '<p><label>签署密码 <input id="signoff-password-page" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
-    + '<p><label>结论 <select id="signoff-label-page">'
-    + '<option value="solved">solved</option><option value="partial">partial</option>'
-    + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
-    + '</select></label></p>'
-    + '<p><label>备注 <textarea id="signoff-comment-page" rows="3" placeholder="可选"></textarea></label></p>'
-    + '<p><button data-sig-action="submit-page">确认签署（人类最高权威）</button>'
-    + ' <button data-sig-action="hw-register">注册硬件密钥</button>'
-    + ' <button data-sig-action="hw-verify">验证硬件密钥</button></p>'
-    + '<p id="signoff-hw-status" class="signoff-hint"></p>'
-    + '<p id="signoff-msg-page" class="signoff-hint"></p>';
-  det.classList.remove('hidden');
-  renderSignoff();
 }
 
 const _hwTokens = {};
@@ -19992,74 +18555,6 @@ let _guardianFilterRunner = 'all';
 let _extFilterStatus = 'all';
 let _extFilterHuman = 'all';
 let _extSaveMsg = '';
-
-function _extBool(v) { return v ? '开' : '关'; }
-
-function _extCardsHtml() {
-  const c = _extCfg || {};
-  const r = c.rules || {};
-  const a = c.ai || {};
-  const b = c.benchmark || {};
-  const btn = function (sec) {
-    return '<button class="ghost" data-ext-action="edit" data-section="' + sec + '">设置</button>';
-  };
-  return '<div class="signoff-auto"><h4>规则验证 ' + btn('rules') + '</h4>'
-    + '<p>启用：' + _extBool(r.enabled) + '　要求答案：' + _extBool(r.require_answer)
-    + '　要求证据：' + _extBool(r.require_evidence) + '　要求不确定性：' + _extBool(r.require_uncertainty) + '</p></div>'
-    + '<div class="signoff-auto"><h4>AI 双评 ' + btn('ai') + '</h4>'
-    + '<p>启用：' + _extBool(a.enabled) + '　评审：' + esc(String((a.reviewers || []).join(' + ') || '-'))
-    + '　样本数：' + esc(String(a.sample_size || 10)) + '</p></div>'
-    + '<div class="signoff-auto"><h4>外部基准 ' + btn('benchmark') + '</h4>'
-    + '<p>启用：' + _extBool(b.enabled) + '　最少记录：' + esc(String(b.min_records || 0))
-    + '　来源：' + esc(String(b.source || '-')) + '</p></div>'
-    + '<div class="signoff-auto"><h4>DSH Agent 总验证 ' + btn('guardian') + '</h4>'
-    + '<p>启用：' + _extBool((c.guardian || {}).enabled) + '　模型：' + esc(String((c.guardian || {}).model || '-'))
-    + '　要求自评：' + _extBool((c.guardian || {}).require_self_eval)
-    + '　仅pass待签：' + _extBool((c.guardian || {}).require_pass_for_signoff) + '</p></div>';
-}
-
-function _extEditorHtml() {
-  const c = _extCfg || {};
-  if (!_extEditSection) return '';
-  const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' };
-  let f = '<div class="signoff-auto"><h4>' + esc(_names[_extEditSection] || _extEditSection)
-    + ' <span class="signoff-hint">· 点击即应用</span></h4><div class="ext-options">';
-  if (_extEditSection === 'rules') {
-    const r = c.rules || {};
-    f += '<label><input type="checkbox" data-ext-field="rules.enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label>'
-      + '<label><input type="checkbox" data-ext-field="rules.require_answer" ' + (r.require_answer ? 'checked' : '') + '> 要求答案</label>'
-      + '<label><input type="checkbox" data-ext-field="rules.require_evidence" ' + (r.require_evidence ? 'checked' : '') + '> 要求证据</label>'
-      + '<label><input type="checkbox" data-ext-field="rules.require_uncertainty" ' + (r.require_uncertainty ? 'checked' : '') + '> 要求不确定性</label>';
-  } else if (_extEditSection === 'ai') {
-    const a = c.ai || {};
-    const rev = a.reviewers || [];
-    f += '<label><input type="checkbox" data-ext-field="ai.enabled" ' + (a.enabled ? 'checked' : '') + '> 启用 AI 双评</label>'
-      + '<label><input type="checkbox" data-ext-field="ai.dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
-      + '<label><input type="checkbox" data-ext-field="ai.qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label>'
-      + '<label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" data-ext-field="ai.sample_size" value="' + esc(String(a.sample_size || 10)) + '"></label>';
-  } else if (_extEditSection === 'benchmark') {
-    const b = c.benchmark || {};
-    const src = String(b.source || 'external:GSM8K-public-mini-v1');
-    const _opts = [['external:GSM8K-public-mini-v1','GSM8K 公开题（external）'],['ai-proxy','AI 双评代理（ai-proxy）'],['external:custom','自定义外部来源']];
-    f += '<label><input type="checkbox" data-ext-field="benchmark.enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label>'
-      + '<label>最少记录 <input id="ext-b-min" type="number" min="0" data-ext-field="benchmark.min_records" value="' + esc(String(b.min_records || 0)) + '"></label>'
-      + '<label>来源 <select id="ext-b-source" data-ext-field="benchmark.source">'
-      + _opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===src?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')
-      + '</select></label>';
-  } else {
-    const g = c.guardian || {};
-    f += '<label><input type="checkbox" data-ext-field="guardian.enabled" ' + (g.enabled ? 'checked' : '') + '> 启用总验证</label>'
-      + '<label>模型 <input type="text" data-ext-field="guardian.model" value="' + esc(String(g.model || 'deepseek-chat')) + '"></label>'
-      + '<label>执行器 <select data-ext-field="guardian.runner"><option value="app-dsh-headless"'+(g.runner==='app-dsh-headless'?' selected':'')+'>App DSH headless</option><option value="model"'+(g.runner==='model'?' selected':'')+'>DSH 模型直调</option></select></label>'
-      + '<label><input type="checkbox" data-ext-field="guardian.require_self_eval" ' + (g.require_self_eval ? 'checked' : '') + '> 要求产物自评</label>'
-      + '<label><input type="checkbox" data-ext-field="guardian.require_pass_for_signoff" ' + (g.require_pass_for_signoff ? 'checked' : '') + '> 仅 pass 进入待签署</label>'
-      + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 120)) + '"></label>';
-  }
-  f += '</div></div>';
-  f += '<p><button class="ghost" data-ext-action="save" data-section="' + esc(_extEditSection) + '">保存配置</button>'
-    + ' <span class="signoff-hint" id="ext-save-msg">' + esc(_extSaveMsg || '') + '</span></p>';
-  return f;
-}
 
 function _extDetailHtml(rows) {
   let h = '<hr><h3>自动验证明细</h3>';
@@ -21221,24 +19716,6 @@ function _saRenderTimeline(events, targetId, summaryId) {
       + '<div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
   }).join("");
 }
-function _saProcGroupOf(e) {
-  const t = String((e && e.type) || "");
-  if (t === "thinking") return "thinking";
-  if (t === "tool") return "tool";
-  if (t === "command") return "command";
-  return "runtime";
-}
-function _saProcEventHtml(e) {
-  const src = _SA_TL_SOURCE[e.source] || e.source || "?";
-  const typ = _SA_TL_TYPE[e.type] || e.type || "step";
-  const head = '<span class="sa-tl-src">' + esc(src) + "</span>"
-    + '<span class="sa-tl-type">' + esc(typ) + "</span>"
-    + (e.status ? '<span class="sa-tl-status">' + esc(e.status) + "</span>" : "")
-    + (e.session ? '<span class="sa-tl-session">' + esc(String(e.session).slice(0, 24)) + "</span>" : "");
-  const title = e.title ? '<div class="sa-tl-title">' + esc(e.title) + "</div>" : "";
-  const detail = e.detail ? '<div class="sa-tl-detail">' + esc(e.detail) + "</div>" : "";
-  return '<div class="sa-proc-ev"><div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
-}
 function _saRenderDshStyleTimeline(events, targetId) {
   const box = document.getElementById(targetId || "sa-home-process");
   if (!box) return;
@@ -21315,36 +19792,6 @@ function _saRenderDshStyleTimeline(events, targetId) {
   }
 
   box.innerHTML = parts.length ? parts.join("") : "";
-}
-function _saRenderGroupedTimeline(events, targetId, summaryId) {
-  const box = document.getElementById(targetId || "sa-home-process");
-  const sum = document.getElementById(summaryId || "sa-home-events-summary");
-  if (!box) return;
-  const all = Array.isArray(events) ? events : [];
-  const groups = {thinking: [], tool: [], command: [], runtime: []};
-  all.forEach(function (e) {
-    groups[_saProcGroupOf(e)].push(e);
-  });
-  const labels = {thinking: "思考过程", tool: "工具调用", command: "命令", runtime: "运行输出"};
-  const parts = [];
-  ["thinking", "tool", "command", "runtime"].forEach(function (k) {
-    const items = groups[k];
-    if (!items.length) return;
-    parts.push('<details class="sa-proc-group sa-proc-' + k + '">'
-      + '<summary><span class="sa-proc-title">' + labels[k] + "</span>"
-      + '<span class="sa-proc-count">' + items.length + " 条</span></summary>"
-      + '<div class="sa-proc-body">' + items.map(_saProcEventHtml).join("") + "</div>"
-      + "</details>");
-  });
-  box.innerHTML = parts.length ? parts.join("")
-    : '<div class="sa-proc-empty">' + (all.length
-      ? "暂无可分组过程。" : "等待执行过程…") + "</div>";
-  if (sum) {
-    const counts = ["thinking", "tool", "command", "runtime"]
-      .map(function (k) { return labels[k] + " " + groups[k].length; })
-      .join(" · ");
-    sum.textContent = "共 " + all.length + " 条 · " + counts;
-  }
 }
 function _saControlExecuteAction(run) {
   if (!run || run.kind !== "app_action" || !run.action) return;
@@ -21876,36 +20323,6 @@ async function pollSuperAgentControl() {
     }
     if (Array.isArray(t.events)) _saRenderTimeline(t.events);
   } catch (_) {}
-}
-async function startSuperAgentControl() {
-  const inp = document.getElementById("sa-unified-input");
-  const modeEl = document.getElementById("sa-unified-mode");
-  const msg = document.getElementById("sa-unified-msg");
-  const btn = document.getElementById("sa-unified-send");
-  const priorityEl = document.getElementById("sa-unified-priority");
-  const task = String((inp && inp.value) || "").trim();
-  if (!task) { if (msg) msg.textContent = "先输入任务"; return; }
-  if (btn) btn.disabled = true;
-  if (msg) msg.textContent = "正在恢复目标并调度…";
-  await ensureGoalActiveForMessage(task);
-  try {
-    const r = await api("/api/super_agent/unified/run", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({task: task,
-        mode: String((modeEl && modeEl.value) || "auto"),
-        priority: Number((priorityEl && priorityEl.value) || 5),
-        local_session_id: String(dgtfAgentSession || "")}),
-      timeout_ms: 60000});
-    if (!r || !r.ok) throw new Error((r && r.error) || "Super Agent 失败");
-    const run = r.run || {};
-    if (msg) msg.textContent = "已提交 · " + _saCtrlText(run.kind || "");
-    if (inp) inp.value = "";
-    _saControlRender(run);
-    _saControlExecuteAction(run);
-    pollSuperAgentControl();
-  } catch (e) {
-    if (msg) msg.textContent = "Super Agent 失败：" + String(e.message || e).slice(0, 100);
-  } finally { if (btn) btn.disabled = false; }
 }
 function initSuperAgentUnified() {
   const _ucDefault = document.getElementById("sa-unified-default-view");

@@ -2633,13 +2633,15 @@ def main() -> int:
     check("SA MCP 测试展示资源/提示数量",
           "/api/super_agent/mcp/inventory" in js and "资源" in js,
           "")
-    check("SA DSH 复用验收状态可见",
+    check("SA DSH 复用验收状态可见（含更新函数已接线）",
           'id="sa-dsh-reuse-status"' in html
-          and "/api/super_agent/acceptance" in js,
+          and "/api/super_agent/acceptance" in js
+          and js.count("loadDshReuseStatus") >= 2,
           "")
-    check("SA 统一后台任务状态可见",
+    check("SA 统一后台任务状态可见（含更新函数已接线）",
           'id="sa-jobs-status"' in html
-          and "/api/super_agent/jobs" in js,
+          and "/api/super_agent/jobs" in js
+          and js.count("loadJobRegistryStatus") >= 2,
           "")
     check("SA 待批计划恢复入口可见",
           'id="sa-plan-recovery"' in html
