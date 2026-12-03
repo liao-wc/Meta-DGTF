@@ -431,6 +431,17 @@
    ]
   },
   {
+   "name": "vision_gate_degraded",
+   "file": "vision_gate_degraded_20261203_125110.json",
+   "n": 5,
+   "k": 4,
+   "pct": 80.0,
+   "ci95": [
+    37.6,
+    96.4
+   ]
+  },
+  {
    "name": "vision_gate_stress",
    "file": "vision_gate_stress_20261203_124916.json",
    "n": 7,

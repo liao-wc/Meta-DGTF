@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.vision_gate_degraded.v1",
+ "ts": "2026-12-03T12:51:10",
+ "n": 5,
+ "pass": 4,
+ "rows": [
+  {
+   "case": "heavy_blur|Submit",
+   "ok": false,
+   "expect_yes": true,
+   "text": "No.",
+   "elapsed_s": 10.1
+  },
+  {
+   "case": "occluded|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 10.8
+  },
+  {
+   "case": "lowres|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 9.4
+  },
+  {
+   "case": "combined|Submit",
+   "ok": true,
+   "expect_yes": true,
+   "text": "Yes.",
+   "elapsed_s": 8.1
+  },
+  {
+   "case": "occluded|Cancel",
+   "ok": true,
+   "expect_yes": false,
+   "text": "No.",
+   "elapsed_s": 9.0
+  }
+ ]
+}
