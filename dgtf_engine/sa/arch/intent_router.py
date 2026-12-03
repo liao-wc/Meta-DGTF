@@ -24,7 +24,7 @@ _GREET = ("你好", "您好", "hi", "hello", "嗨", "在吗", "谢谢", "再见"
 
 def _llm(ctx):
     try:
-        from dgtf_super_agent.src.dgtf_native.executor import _llm_from_ctx
+        from dgtf_engine.sa.native.executor import _llm_from_ctx
         return _llm_from_ctx(ctx)
     except Exception:
         return None

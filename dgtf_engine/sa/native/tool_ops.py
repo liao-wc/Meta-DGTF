@@ -128,7 +128,7 @@ def search_fn(allow_web):
     if not allow_web:
         return None
     try:
-        from .. import web_search as _ws
+        from dgtf_engine.sa.web_search import web_search as _ws
         return lambda q, n=5: _ws.search(q, max_results=n)
     except Exception:
         return None
@@ -144,7 +144,7 @@ def external_tools():
 
 def run_tool_operations(task, llm, root, permission, allow_web=True,
                         max_tool_steps=6, emit=None, allowed_names=None) -> tuple:
-    from ..autonomous import WorkspaceTools
+    from dgtf_super_agent.src.autonomous import WorkspaceTools
     _et = external_tools()
     tools = WorkspaceTools(root, permission=permission,
                            search_fn=search_fn(allow_web),

@@ -124,7 +124,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
                                  == "read-only")))
     if _native_policy in ("takeover", "on", "true", "auto", "canary", "shadow", "observe"):
         try:
-            from dgtf_super_agent.src.dgtf_native import policy as _native_policy_mod
+            from dgtf_engine.sa.native import policy as _native_policy_mod
             _np_ok, _np_why = _native_policy_mod.eligible(
                 task, request, ctx, root)
             _native_eligible = bool(_native_eligible and _np_ok)

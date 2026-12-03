@@ -6,13 +6,13 @@ from pathlib import Path
 
 from dgtf_engine.sa.arch import engine as arch_engine
 from dgtf_engine.sa.cache import clear as clear_arch_cache
-from dgtf_super_agent.src.dgtf_native import run_native
-from dgtf_super_agent.src.dgtf_native.executor import (
+from dgtf_engine.sa.native import run_native
+from dgtf_engine.sa.native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator
-from dgtf_super_agent.src.dgtf_native import quality as native_quality
-from dgtf_super_agent.src.dgtf_native import evidence as native_evidence
+from dgtf_engine.sa.native import quality as native_quality
+from dgtf_engine.sa.native import evidence as native_evidence
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
 
@@ -302,7 +302,7 @@ class TestDGTFNative(unittest.TestCase):
 
     def test_llm_executor_without_key_blocks(self):
         from unittest import mock
-        from dgtf_super_agent.src.dgtf_native import executor as ex
+        from dgtf_engine.sa.native import executor as ex
         with mock.patch.object(ex, "_llm_from_ctx", return_value=None):
             out = self._run("请分析该方案", executor=LLMLayerExecutor(llm=None))
         self.assertEqual(out["status"], "blocked")

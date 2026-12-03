@@ -114,7 +114,7 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         arch["audit"] = audit_summary
         try:
             if str((engine_result or {}).get("name") or "") == "dgtf_native":
-                from dgtf_super_agent.src.dgtf_native.gate import gate as _native_gate
+                from dgtf_engine.sa.native.gate import gate as _native_gate
                 _native_gate().record_audit(
                     str(audit_summary.get("status") or "") != "fail")
         except Exception:

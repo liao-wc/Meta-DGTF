@@ -366,9 +366,27 @@ SA 侧仍是实现：dgtf_native、autonomy、chat_orchestrator、autonomous、
 dgtf_v2_port：kernel_engine 运行时依赖
 ~~~
 
-## 下一步 M6h
+## M6h 已落地（本轮）
 
-- dgtf_native 包迁移（12 文件 / 13 相对导入，路径深度一致，可机械改写）。
-- autonomy 与顶层大模块迁移方案。
+- dgtf_native 包（12 文件）迁入 dgtf_engine/sa/native，旧目录只留包级 shim。
+- 相对导入按原绝对目标解析：..dgtf_v2_port → SA 绝对；.. 顶层模块按引擎/SA 分流。
+- 全仓引用切换 22 个文件；engine/sa/native 路径深度与旧目录一致。
+- 单测：129 passed（native/chat/arch/pipeline/backend/engine mount）。
+
+## 迁移现状
+
+~~~text
+引擎侧：dgtf_engine/sa/arch（11 层）+ dgtf_engine/sa/native（dgtf_native）
+  + 40+ 个 SA 模块（chat/工具/后端/支撑层/executor_port）
+旧路径：dgtf_arch、dgtf_native 仅包级 shim
+SA 侧仍是实现：autonomy、chat_orchestrator、autonomous、
+  browser_auto/desktop/recorder 等大量顶层模块
+dgtf_v2_port：kernel_engine 运行时依赖
+~~~
+
+## 下一步 M6i
+
+- autonomy 包迁移评估（依赖 dgtf_v2_port / 工具层）。
+- chat_orchestrator / autonomous 大件迁移方案（可能保留 shim 或降级）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 补齐扩展 28 项回归，发布 2.16.575。
+- 40/40 全量回归（本轮补齐），发布 2.16.576。

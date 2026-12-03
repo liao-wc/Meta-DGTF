@@ -78,7 +78,7 @@ def l2_real_entry():
     from dgtf_engine.sa import backend_dispatch as bd
     from dgtf_super_agent.src import dgtf_arch
     from dgtf_engine.sa.arch import review
-    from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
+    from dgtf_engine.sa.native.executor import ReferenceExecutor
 
     class FakeBackend(bd.BackendPort):
         kind = bd.KIND_CHAT

@@ -101,7 +101,7 @@ class DynamicOrchestrator:
 
     def inventory(self) -> dict:
         try:
-            from dgtf_super_agent.src.dgtf_native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
+            from dgtf_engine.sa.native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
             tools = sorted({t for v in LAYER_TOOLS.values() for t in v})
             backends = sorted({b for v in LAYER_BACKENDS.values() for b in v})
         except Exception:

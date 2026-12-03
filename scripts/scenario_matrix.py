@@ -18,15 +18,15 @@ from dgtf_engine.sa import backend_dispatch as bd  # noqa: E402
 from dgtf_super_agent.src import dgtf_arch  # noqa: E402
 from dgtf_engine.sa.arch import engine as arch_engine  # noqa: E402
 from dgtf_engine.sa.cache import clear as clear_cache  # noqa: E402
-from dgtf_super_agent.src.dgtf_native import policy as native_policy  # noqa: E402
-from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
-from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
+from dgtf_engine.sa.native import policy as native_policy  # noqa: E402
+from dgtf_engine.sa.native import run_native  # noqa: E402
+from dgtf_engine.sa.native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
-from dgtf_super_agent.src.dgtf_native import executor as native_executor  # noqa: E402
+from dgtf_engine.sa.native import executor as native_executor  # noqa: E402
 from dgtf_engine.sa.arch.coordination import (  # noqa: E402
     build_plan, build_profile, select_engine)
 from dgtf_engine.sa.arch.coordination.coordinator import run_plan  # noqa: E402
-from dgtf_super_agent.src.dgtf_native.tool_broker import (  # noqa: E402
+from dgtf_engine.sa.native.tool_broker import (  # noqa: E402
     collect as tool_collect, read_file as tool_read)
 
 

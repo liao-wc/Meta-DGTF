@@ -44,7 +44,7 @@ class TestFullPower(unittest.TestCase):
         self.assertEqual(d["need"], "deep")
 
     def test_native_takeover_runs_through_arch(self):
-        from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
+        from dgtf_engine.sa.native.executor import ReferenceExecutor
         root = Path(tempfile.mkdtemp())
         try:
             out = dgtf_arch.run(

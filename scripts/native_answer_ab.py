@@ -61,8 +61,8 @@ def main(argv=None) -> int:
     if a.run:
         from dgtf_app import llm_credentials as lc
         lc.apply_env()
-        from dgtf_super_agent.src.dgtf_native import run_native
-        from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
+        from dgtf_engine.sa.native import run_native
+        from dgtf_engine.sa.native.executor import LLMLayerExecutor
         t0 = time.time()
         native = run_native(
             q, ctx={"route": ["0", "1", "both", "all"],

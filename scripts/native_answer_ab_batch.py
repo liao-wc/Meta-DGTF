@@ -56,9 +56,9 @@ def main(argv=None) -> int:
         return 0
     from dgtf_app import llm_credentials as lc
     lc.apply_env()
-    from dgtf_super_agent.src.dgtf_native import run_native
-    from dgtf_super_agent.src.dgtf_native import quality as native_quality
-    from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
+    from dgtf_engine.sa.native import run_native
+    from dgtf_engine.sa.native import quality as native_quality
+    from dgtf_engine.sa.native.executor import LLMLayerExecutor
 
     samples = []
     for f, d, prod_answer in packs:

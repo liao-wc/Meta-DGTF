@@ -305,8 +305,8 @@ class DGTFNativeEngine:
                                   emit=emit)
             res.setdefault("meta", {})["engine_intent"] = "agent_loop"
             return res
-        from dgtf_super_agent.src.dgtf_native import run_native
-        from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
+        from dgtf_engine.sa.native import run_native
+        from dgtf_engine.sa.native.executor import LLMLayerExecutor
         t0 = time.time()
         req = dict(exec_plan.get("request") or {})
         task = str(req.get("task") or "")
@@ -346,14 +346,14 @@ class DGTFNativeEngine:
                 and not c.get("no_web"))
         if out is None and _native_retrieval and not _evidence:
             try:
-                from dgtf_super_agent.src.dgtf_native.evidence import retrieve
+                from dgtf_engine.sa.native.evidence import retrieve
                 _ev = retrieve(task, max_results=int(c.get("native_retrieval_n") or 3))
                 _evidence = list(_ev.get("rows") or [])
             except Exception:
                 _evidence = []
         if out is None and c.get("native_tools") and not _evidence:
             try:
-                from dgtf_super_agent.src.dgtf_native.tool_broker import collect as _tool_collect
+                from dgtf_engine.sa.native.tool_broker import collect as _tool_collect
                 _evidence = _tool_collect(task, _root_native,
                                           max_items=int(c.get("native_tools_n") or 3))
             except Exception:
@@ -383,7 +383,7 @@ class DGTFNativeEngine:
                                  emit=emit)
             except Exception as exc:  # noqa: BLE001
                 try:
-                    from dgtf_super_agent.src.dgtf_native import policy as _np
+                    from dgtf_engine.sa.native import policy as _np
                     _np.record_result(False, _root_native,
                                       error="%s: %s" % (type(exc).__name__,
                                                         str(exc)[:160]))
@@ -402,7 +402,7 @@ class DGTFNativeEngine:
                 except Exception:
                     pass
             try:
-                from dgtf_super_agent.src.dgtf_native import policy as _np
+                from dgtf_engine.sa.native import policy as _np
                 _np.record_result(bool(out.get("ok")), _root_native,
                                   elapsed_s=float(out.get("elapsed_s") or 0),
                                   error=str(out.get("error") or ""))
@@ -551,7 +551,7 @@ def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
     _gate = None
     if adapter_name == "dgtf_native" and intent == "dgtf_native":
         try:
-            from dgtf_super_agent.src.dgtf_native.gate import gate as _native_gate
+            from dgtf_engine.sa.native.gate import gate as _native_gate
             _gate = _native_gate()
         except Exception:
             _gate = None

@@ -3,7 +3,7 @@ import threading
 import time
 import unittest
 
-from dgtf_super_agent.src.dgtf_native.gate import NativeGate
+from dgtf_engine.sa.native.gate import NativeGate
 
 
 class TestNativeGate(unittest.TestCase):

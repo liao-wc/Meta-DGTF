@@ -308,7 +308,7 @@ def main() -> int:
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback
-    from dgtf_super_agent.src.dgtf_native.optional_backend import (
+    from dgtf_engine.sa.native.optional_backend import (
         OptionalBackendLayerExecutor as _OB)
     ck("optional backend local arithmetic",
        _OB._local_deterministic_answer("2加3等于几？只回答数字") == "5")

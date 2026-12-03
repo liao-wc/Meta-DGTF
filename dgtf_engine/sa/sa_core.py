@@ -15,7 +15,7 @@ from dgtf_engine.sa.clock import now_line
 
 def _llm(ctx):
     try:
-        from dgtf_super_agent.src.dgtf_native.executor import _llm_from_ctx
+        from dgtf_engine.sa.native.executor import _llm_from_ctx
         return _llm_from_ctx(ctx)
     except Exception:
         return None
@@ -23,7 +23,7 @@ def _llm(ctx):
 
 def _layer_map() -> dict:
     try:
-        from dgtf_super_agent.src.dgtf_native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
+        from dgtf_engine.sa.native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
         return {"tools": {k: list(v) for k, v in LAYER_TOOLS.items()},
                 "backends": {k: list(v) for k, v in LAYER_BACKENDS.items()}}
     except Exception:
@@ -31,7 +31,7 @@ def _layer_map() -> dict:
 
 
 def _native_run(task, c, executor, evidence, route, emit=None):
-    from dgtf_super_agent.src.dgtf_native import run_native
+    from dgtf_engine.sa.native import run_native
     ctx = {
         "route": list(route),
         "native_evidence": list(evidence or []),
@@ -45,7 +45,7 @@ def _native_run(task, c, executor, evidence, route, emit=None):
         "memory_hints": _memory_block(str(task or ""), c),
     }
     try:
-        from dgtf_super_agent.src.dgtf_native.optional_backend import (
+        from dgtf_engine.sa.native.optional_backend import (
             OptionalBackendLayerExecutor)
         executor = OptionalBackendLayerExecutor(
             executor, c.get("backend_registry"), c,
@@ -332,7 +332,7 @@ def _is_simple_read(task: str) -> bool:
 
 
 def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
-    from dgtf_super_agent.src.dgtf_native.tool_ops import LAYER_TOOLS, run_tool_operations
+    from dgtf_engine.sa.native.tool_ops import LAYER_TOOLS, run_tool_operations
     t0 = time.time()
     ans, ev = run_tool_operations(
         task, llm, str(c.get("root") or "."),
@@ -375,8 +375,8 @@ def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
 
 
 def _exec_dag_node(n: dict, c: dict, llm, emit, done: dict) -> dict:
-    from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
-    from dgtf_super_agent.src.dgtf_native.tool_ops import NativeToolExecutor
+    from dgtf_engine.sa.native.executor import LLMLayerExecutor
+    from dgtf_engine.sa.native.tool_ops import NativeToolExecutor
     task = str(n.get("instruction") or "")
     deps = [str(x) for x in (n.get("depends_on") or [])]
     dep_txt = (chr(10) * 2).join(
@@ -417,8 +417,8 @@ def _exec_dag_node(n: dict, c: dict, llm, emit, done: dict) -> dict:
 def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     """Runtime DAG: topology comes from the planner, but the next ready node is
     chosen at runtime by DynamicOrchestrator. No fixed list-order execution."""
-    from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
-    from dgtf_super_agent.src.dgtf_native.tool_ops import NativeToolExecutor
+    from dgtf_engine.sa.native.executor import LLMLayerExecutor
+    from dgtf_engine.sa.native.tool_ops import NativeToolExecutor
     from dgtf_engine.sa.dynamic_orchestrator import DynamicOrchestrator
     t0 = time.time()
     plan = dict(exec_plan.get("orchestration") or {})
@@ -510,8 +510,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
             break
     if not answer:
         try:
-            from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor as _LE
-            from dgtf_super_agent.src.dgtf_native.tool_ops import NativeToolExecutor as _NTE
+            from dgtf_engine.sa.native.executor import LLMLayerExecutor as _LE
+            from dgtf_engine.sa.native.tool_ops import NativeToolExecutor as _NTE
             _base = _LE(llm=llm)
             _ex = _NTE(_base, llm, str(c.get("root") or "."),
                        str(c.get("permission") or "workspace-write"),
@@ -2000,7 +2000,7 @@ def _cloud_answer_result(task: str, c: dict):
 
 
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
-    from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
+    from dgtf_engine.sa.native.executor import LLMLayerExecutor
     t0 = time.time()
     c = dict(ctx or {})
     req = dict(exec_plan.get("request") or {})
@@ -2198,7 +2198,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         from dgtf_engine.sa.cache import default_cache
     if cap == "research" and c.get("allow_web", True):
         try:
-            from dgtf_super_agent.src.dgtf_native.evidence import retrieve as _retrieve
+            from dgtf_engine.sa.native.evidence import retrieve as _retrieve
             _ev = _retrieve(task, max_results=int(c.get("native_retrieval_n") or 3))
             evidence = list(_ev.get("rows") or [])
             _ev_status = str(_ev.get("status") or "")
@@ -2213,7 +2213,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     base = LLMLayerExecutor(llm=llm)
     executor = base
     if any(str(x) in ("1", "all", "both", "0") for x in _layers):
-        from dgtf_super_agent.src.dgtf_native.tool_ops import NativeToolExecutor
+        from dgtf_engine.sa.native.tool_ops import NativeToolExecutor
         executor = NativeToolExecutor(
             base, llm, str(c.get("root") or "."),
             str(c.get("permission") or "workspace-write"),
@@ -2225,7 +2225,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _gate = None
     if c.get("native_gate", True):
         try:
-            from dgtf_super_agent.src.dgtf_native.gate import gate as _gate_fn
+            from dgtf_engine.sa.native.gate import gate as _gate_fn
             _gate = _gate_fn()
             if not _gate.acquire():
                 return {

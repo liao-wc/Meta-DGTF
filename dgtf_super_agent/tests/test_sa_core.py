@@ -177,7 +177,7 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
     def test_native_layer_falls_back_to_optional_backend(self):
         backend = OptionalBackend("native optional answer")
         reg = self._registry(backend)
-        with mock.patch.object(sa_core, "_llm", return_value=None),              mock.patch("dgtf_super_agent.src.dgtf_native.executor._llm_from_ctx",
+        with mock.patch.object(sa_core, "_llm", return_value=None),              mock.patch("dgtf_engine.sa.native.executor._llm_from_ctx",
                         return_value=None):
             out = sa_core.run_core(
                 {"capability_class": "tools",
