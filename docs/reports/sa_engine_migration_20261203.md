@@ -437,9 +437,25 @@ SA 侧仍是实现：chat_orchestrator（435KB）、autonomous（215KB）、
 SA 侧仍是实现：autonomous（215KB）、dsh_reuse / deep_code / 其余顶层模块；dgtf_v2_port
 ~~~
 
-## 下一步 M6l
+## M6l 已落地（本轮）
 
-- autonomous（215KB）迁移：需同时复制 transcribe_audio.ps1 / ocr_image.ps1 资源。
-- 继续批量迁剩余中等模块（dsh_reuse / deep_code / workflow_engine 等）。
+- autonomous（215KB）迁入 dgtf_engine/sa/autonomous.py，连同 transcribe_audio.ps1 / ocr_image.ps1 资源。
+- 全仓引用切换 16 个文件；旧文件与旧资源删除。
+- 修复迁移器同类语义 bug（from . import X as Y）1 处（workflow_engine）。
+- 单测：116 passed（autonomous/approval/ask_user/full_autonomy/engine/chat/backend）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch(52) / native(12) / autonomy(23) / chat_orchestrator / autonomous
+  + 约 50 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：dsh_reuse / deep_code / workflow_engine / project_memory /
+  learning_agenda 等剩余顶层模块；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6m
+
+- 批量迁剩余中等模块（dsh_reuse / deep_code / workflow_engine / project_memory / learning_agenda）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.579。
+- 40/40 回归后发布 2.16.580。

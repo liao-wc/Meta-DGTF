@@ -144,7 +144,7 @@ def external_tools():
 
 def run_tool_operations(task, llm, root, permission, allow_web=True,
                         max_tool_steps=6, emit=None, allowed_names=None) -> tuple:
-    from dgtf_super_agent.src.autonomous import WorkspaceTools
+    from dgtf_engine.sa.autonomous import WorkspaceTools
     _et = external_tools()
     tools = WorkspaceTools(root, permission=permission,
                            search_fn=search_fn(allow_web),

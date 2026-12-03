@@ -4,7 +4,7 @@ import threading
 import time
 import unittest
 
-from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
 
 class T:

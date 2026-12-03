@@ -65,7 +65,7 @@ class TestWorkflowEngine(unittest.TestCase):
         self.assertTrue(logs)
 
     def test_executor_workflow_delegate(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
         events = []
 
         class T:
@@ -92,7 +92,7 @@ class TestWorkflowEngine(unittest.TestCase):
     def test_executor_background_workflow_job(self):
         import shutil
         import tempfile
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
         td = tempfile.mkdtemp()
         self.addCleanup(lambda: shutil.rmtree(td, True))

@@ -76,7 +76,7 @@ class TestSaProfiles(unittest.TestCase):
         self.assertEqual(active("/nonexistent-root"), "standard")
 
     def test_executor_tool_list_uses_active_profile(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
         class T:
             root = "."
@@ -95,7 +95,7 @@ class TestSaProfiles(unittest.TestCase):
         self.assertNotIn("write_file", names)
 
     def test_standard_profile_exposes_workflow_tool(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
         class T:
             root = "."
@@ -119,7 +119,7 @@ class TestSaProfiles(unittest.TestCase):
         self.assertNotIn("resume_delegate", fnames)
 
     def test_plan_only_never_exposes_write_tools(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
         class T:
             root = "."

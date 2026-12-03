@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from dgtf_super_agent.src.autonomous import WorkspaceTools  # noqa: E402
+from dgtf_engine.sa.autonomous import WorkspaceTools  # noqa: E402
 
 
 def run():

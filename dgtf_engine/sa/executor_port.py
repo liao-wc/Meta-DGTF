@@ -112,7 +112,7 @@ class AutonomousExecutor(ExecutorPort):
             return False
 
     def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
-        from dgtf_super_agent.src.autonomous import run_autonomous
+        from dgtf_engine.sa.autonomous import run_autonomous
         try:
             llm = self._llm()
         except Exception as exc:  # noqa: BLE001
@@ -1229,7 +1229,7 @@ class RemoteExecutor(ExecutorPort):
         return bool(self._key())
 
     def run(self, state: dict, timeout_s: float = 90.0, emit=None) -> StepResult:
-        from dgtf_super_agent.src.autonomous import run_autonomous
+        from dgtf_engine.sa.autonomous import run_autonomous
         from dgtf_engine.sa.llm import OpenAICompatibleClient
         key = self._key()
         if not key:

@@ -66,7 +66,7 @@ class TestTeamTasks(unittest.TestCase):
             self.assertEqual(tt.create(td, ""), {})
 
     def test_agent_tool_integration(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
 
         class T:
             root = "."

@@ -41,7 +41,7 @@ class TestJobRegistry(unittest.TestCase):
             self.assertEqual(b["title"], "one")
 
     def test_shell_job_registered_and_completed(self):
-        from dgtf_super_agent.src.autonomous import WorkspaceTools
+        from dgtf_engine.sa.autonomous import WorkspaceTools
         with tempfile.TemporaryDirectory() as td:
             tools = WorkspaceTools(td, "workspace-write")
             try:

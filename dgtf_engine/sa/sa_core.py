@@ -600,7 +600,7 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
     if not body:
         body = str(answer or "").strip()
     try:
-        from dgtf_super_agent.src.autonomous import WorkspaceTools
+        from dgtf_engine.sa.autonomous import WorkspaceTools
         tools = WorkspaceTools(str(c.get("root") or "."),
                                permission=str(c.get("permission") or "workspace-write"))
         _bad = ("未写入", "无法写入", "不能写入", "落盘部分不成立",
@@ -1116,7 +1116,7 @@ def _direct_capability_result(task, c, emit=None):
                 ok = r.returncode == 0
                 _rc = r.returncode
             else:
-                from dgtf_super_agent.src.autonomous import WorkspaceTools as _WT
+                from dgtf_engine.sa.autonomous import WorkspaceTools as _WT
                 tools = _WT(root, permission="danger-full-access")
                 r = tools.call("run_shell", {"command": cmd, "timeout": 120})
                 out = str((r or {}).get("output") or "")

@@ -113,7 +113,7 @@ class TestCacheCorrectness(unittest.TestCase):
 
 class TestToolCache(unittest.TestCase):
     def test_read_file_cache_and_invalidation(self):
-        from dgtf_super_agent.src.autonomous import WorkspaceTools
+        from dgtf_engine.sa.autonomous import WorkspaceTools
         root = Path(tempfile.mkdtemp())
         (root / "a.txt").write_text("hello", encoding="utf-8")
         tools = WorkspaceTools(root, permission="workspace-write")

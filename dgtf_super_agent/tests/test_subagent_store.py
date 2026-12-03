@@ -56,7 +56,7 @@ class TestResumeSubagent(unittest.TestCase):
             pass
 
     def test_delegate_then_resume_keeps_context(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
         with tempfile.TemporaryDirectory() as td:
             T = type("TT", (self.T,), {"root": td})
             ex = AutonomousPhaseExecutor(self.FakeLLM(), T(), "x",

@@ -39,7 +39,7 @@ class TestSpill(unittest.TestCase):
             self.assertIn("dgtf_memory/spill/", out["path"])
 
     def test_agent_tool_output_spill(self):
-        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+        from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
         with tempfile.TemporaryDirectory() as td:
             class T:
                 root = td
@@ -59,7 +59,7 @@ class TestSpill(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out = maybe_spill(td, "E" * 9000, threshold=1000)
             self.assertTrue(out["spilled"])
-            from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+            from dgtf_engine.sa.autonomous import AutonomousPhaseExecutor
             class T:
                 root = td
                 permission = "workspace-write"
