@@ -1206,12 +1206,38 @@ def multi_agent_run(question, max_subtasks=3):
                        result={"ok": bool(r2.get("ok"))})
         except Exception:
             pass
+        # post-retry evidence recheck: never let substituted evidence pass silently
+        try:
+            import re as _re2
+            _req2 = _re2.findall(
+                r"[A-Za-z0-9_./\\-]+\.(?:png|jpg|jpeg|gif|webp)",
+                st)
+            _miss2 = [f for f in _req2
+                      if f.lower() not in item["answer"].lower()]
+            _global_req = _re2.findall(
+                r"[A-Za-z0-9_./\\-]+\.(?:png|jpg|jpeg|gif|webp)", q)
+            _ans2 = str(item["answer"]).lower()
+            _uses_bbox = "bbox:" in _ans2 or "bbox：" in _ans2
+            if (_global_req and _uses_bbox and
+                    not any(f.lower() in _ans2 for f in _global_req)):
+                _miss2 = ["global:" + _global_req[0]]
+            item["evidence_ok"] = not _miss2
+            if _miss2:
+                item["evidence_error"] = ("missing required file(s) after "
+                                          "retry: " + ", ".join(_miss2[:3]))
+                _audit("multi_postcheck", _rid, q, tool="critic",
+                       step=len(results) + 1,
+                       result={"ok": False,
+                               "why": item["evidence_error"][:200]})
+        except Exception:
+            pass
         results.append(item)
         _audit("multi_subtask", _rid, q, tool="executor", step=len(results),
                result={"ok": bool(r.get("ok"))})
     verify_prompt = (
         "你是独立验证 agent。根据子任务结果回答问题；"
-        "如果证据不足就说明。只输出 JSON："
+        "如果证据不足就说明。若某个子任务 evidence_ok 为 false，"
+        "禁止为它编造结论或坐标，只能明确说明其证据不足。只输出 JSON："
         "{\"ok\":true,\"answer\":\"最终答案\"}。\n问题：" + q +
         "\n子任务结果：" + json.dumps(results, ensure_ascii=False)[:4000])
     answer = "\n".join("- " + x["answer"] for x in results)

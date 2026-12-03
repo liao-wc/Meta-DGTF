@@ -145,6 +145,17 @@
    ]
   },
   {
+   "name": "multi_agent_postcheck",
+   "file": "multi_agent_postcheck_20261203_130112.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "multi_agent_retry",
    "file": "multi_agent_retry_20261203_125902.json",
    "n": 1,

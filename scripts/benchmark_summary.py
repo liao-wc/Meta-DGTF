@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    mapc = latest("multi_agent_postcheck_*.json")
+    if mapc:
+        d50 = json.loads(mapc.read_text(encoding="utf-8"))
+        rows.append({"name": "multi_agent_postcheck", "file": mapc.name,
+                     "n": d50.get("n"), "k": d50.get("pass"),
+                     "pct": round(100 * (d50.get("pass") or 0) /
+                                  max(1, d50.get("n") or 1), 1),
+                     "ci95": wilson(int(d50.get("pass") or 0),
+                                    int(d50.get("n") or 1))})
     mar = latest("multi_agent_retry_*.json")
     if mar:
         d49 = json.loads(mar.read_text(encoding="utf-8"))
