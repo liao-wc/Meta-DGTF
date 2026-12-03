@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T14:58:10",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pylint-dev__pylint-7080",
+ "repo": "pylint-dev/pylint",
+ "base_commit": "3c5eca2ded3dd2b59ebaf23eb289453b5d2930f0",
+ "problem": "ignored-path regex fails on './'-prefixed relative paths (issue #6964)",
+ "fail_to_pass": [
+  "tests/test_self.py::test_ignore_path_recursive_current_dir"
+ ],
+ "offline_test": "_is_ignored_file('./tests/functional/i.py', [],[],[re.compile(r'tests[/\\\\]functional')]) is True",
+ "setup_note": "pylint repo; same deps as 6506 (astroid2.11.7, toml/tomlkit/isort/colorama/platformdirs/mccabe/dill)",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 5,
+ "elapsed_s": 106.6,
+ "rolled_back": false,
+ "agent_fix": "expand_modules._is_ignored_file: element=os.path.normpath(element) first",
+ "direct_after_test": true
+}
