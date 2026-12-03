@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T08:43:16",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-2317",
+ "repo": "psf/requests",
+ "version": "2.4.3",
+ "base_commit": "091991be0da19de9108dbe5e3752917fea3d7fdc",
+ "problem": "requests.Request(b'GET', url).prepare().method returns bytes b'GET'; should be str 'GET' (issue #2316)",
+ "fail_to_pass": [
+  "test_requests.py::RequestsTestCase::test_encoded_methods"
+ ],
+ "setup_note": "Python 3.13 compatibility shim: collections.abc aliases; standalone offline test derived from FAIL_TO_PASS (no network)",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 5,
+ "elapsed_s": 34.1,
+ "rolled_back": false,
+ "agent_fix": "requests/models.py prepare_method: decode bytes method to utf8 str before upper()",
+ "direct_after_test": true
+}

@@ -116,13 +116,15 @@ def main():
                                   max(1, d9.get("n") or 1), 1),
                      "ci95": wilson(int(d9.get("pass") or 0),
                                     int(d9.get("n") or 1))})
-    sw = latest("swebench_requests3362_*.json")
+    sw = latest("swebench_real_summary_*.json")
     if sw:
         d13 = json.loads(sw.read_text(encoding="utf-8"))
         rows.append({"name": "swebench_real_lite", "file": sw.name,
-                     "n": 1, "k": 1 if d13.get("ok") else 0,
-                     "pct": 100.0 if d13.get("ok") else 0.0,
-                     "ci95": wilson(1 if d13.get("ok") else 0, 1)})
+                     "n": d13.get("n"), "k": d13.get("pass"),
+                     "pct": round(100 * (d13.get("pass") or 0) /
+                                  max(1, d13.get("n") or 1), 1),
+                     "ci95": wilson(int(d13.get("pass") or 0),
+                                    int(d13.get("n") or 1))})
     bt = latest("browser_task_*.json")
     if bt:
         d7 = json.loads(bt.read_text(encoding="utf-8"))

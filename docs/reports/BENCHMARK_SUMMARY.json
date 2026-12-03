@@ -91,12 +91,12 @@
   },
   {
    "name": "swebench_real_lite",
-   "file": "swebench_requests3362_20261203.json",
-   "n": 1,
-   "k": 1,
+   "file": "swebench_real_summary_20261203.json",
+   "n": 2,
+   "k": 2,
    "pct": 100.0,
    "ci95": [
-    20.7,
+    34.2,
     100.0
    ]
   },
