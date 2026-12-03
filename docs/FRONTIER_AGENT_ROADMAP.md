@@ -2,8 +2,8 @@
 
 ## 当前能力
 
-- P5：审计哈希链/verify/UI
-- P3：浏览器 9/9（新增 back/forward/refresh，仅源码）
+- P5：审计哈希链 + verify + checkpoint 截断检测 + UI（App 侧到 491）
+- P3：浏览器 9/9（back/forward/refresh 仅源码）
 - P2：真实 SWE-bench 6/6 + Django 10 文件 2/2
 - P1：自适应 n=682 judge 41.8%（CI 7.4）
 - P4：本地 GPU 视觉 10/10
@@ -11,9 +11,9 @@
 
 ## ⛔ 停止条件
 
-- 余额低于 ¥1
+- 余额 <1
 - 发布被 balance_guard_low 拒绝
-- 只允许本地零成本任务
+- 仅本地零成本任务
 
 ## 下一步
 

@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 DB = ROOT / "dgtf_memory" / "agent_goals.sqlite3"
 AUDIT_LOG = ROOT / "dgtf_memory" / "agent_goal_audit.jsonl"
+AUDIT_CHECKPOINT = ROOT / "dgtf_memory" / "agent_goal_audit_checkpoint.json"
 
 
 
@@ -77,8 +78,40 @@ def _audit(event, **fields):
         AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
         with AUDIT_LOG.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        _checkpoint_refresh()
     except Exception:
         pass
+
+
+def _checkpoint_refresh():
+    try:
+        lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        lines = []
+    count = 0
+    last = ""
+    for ln in lines:
+        try:
+            row = json.loads(ln)
+        except Exception:
+            continue
+        if row.get("hash"):
+            count += 1
+            last = str(row.get("hash"))
+    info = {"count": count, "last_hash": last,
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    try:
+        AUDIT_CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+        AUDIT_CHECKPOINT.write_text(
+            json.dumps(info, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
+    except Exception:
+        pass
+    return info
+
+
+def checkpoint_audit():
+    return _checkpoint_refresh()
 
 
 def verify_audit():
@@ -111,6 +144,22 @@ def verify_audit():
                            "error": "hash_mismatch"})
         prev = str(h)
         checked += 1
+    try:
+        cp = json.loads(AUDIT_CHECKPOINT.read_text(encoding="utf-8"))
+    except Exception:
+        cp = None
+    if cp:
+        try:
+            cp_count = int(cp.get("count") or 0)
+        except Exception:
+            cp_count = 0
+        if checked < cp_count:
+            broken.append({"error": "truncated", "expected_count": cp_count,
+                           "actual": checked})
+        elif checked == cp_count and prev and prev != str(cp.get("last_hash")):
+            broken.append({"error": "last_hash_mismatch",
+                           "expected": cp.get("last_hash"),
+                           "actual": prev})
     return {"ok": not broken, "checked": checked, "legacy": legacy,
             "broken": broken}
 
