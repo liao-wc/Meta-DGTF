@@ -13,7 +13,7 @@
 | second_repo_refactor | 1 | 1 | 100.0% | 20.7-100.0% | second_repo_refactor_20261203_071224.json |
 | multi_file_refactor | 13 | 13 | 100.0% | 77.2-100.0% | multi_file_refactor_20261203_081318.json |
 | vision_tasks_local | 7 | 7 | 100.0% | 64.6-100.0% | vision_tasks_20261203_061916.json |
-| simpleqa_full_adaptive | 382 | 162 | 42.4% | 37.6-47.4% | simpleqa_full_20261203_080411.json |
+| simpleqa_full_adaptive | 472 | 195 | 41.3% | 37.0-45.8% | simpleqa_full_20261203_082654.json |
 | simpleqa_old_prompt_n400 | 400 | 233 | 58.2% | 53.4-63.0% | agent_simpleqa_400_raw_20261203_011739.json |
 | simpleqa_official_n20_offset400 | 20 | 3 | 15.0% | 5.2-36.0% | agent_simpleqa_20261203_032036.json |
 | simpleqa_official_n50_offset450 | 50 | 15 | 30.0% | 19.1-43.8% | agent_simpleqa_20261203_034132.json |
