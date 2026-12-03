@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "probe_fallback",
+   "file": "probe_fallback_20261203_122342.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "sequence_probe",
    "file": "sequence_probe_20261203_122145.json",
    "n": 1,

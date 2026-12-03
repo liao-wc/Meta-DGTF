@@ -565,6 +565,7 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
             time.sleep(1.0)
             done = []
             probes = []
+            probe_errors = []
             for st in steps:
                 act = str((st or {}).get("action") or "")
                 if act == "type":
@@ -595,18 +596,39 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                                           str(st.get("selector") or "body"))
                     el.send_keys(getattr(Keys, str(st.get("key") or "ENTER")))
                 elif act == "probe":
-                    sel = str(st.get("selector") or "")
-                    el = drv.find_element(By.CSS_SELECTOR, sel)
-                    rect = el.rect or {}
-                    probes.append({
-                        "selector": sel,
-                        "tag": str(el.tag_name or ""),
-                        "text": str(el.text or "")[:300],
-                        "rect": {"x": rect.get("x"), "y": rect.get("y"),
-                                 "width": rect.get("width"),
-                                 "height": rect.get("height")},
-                        "displayed": bool(el.is_displayed()),
-                        "enabled": bool(el.is_enabled())})
+                    sels = st.get("selectors") or [st.get("selector") or ""]
+                    found = None
+                    last_err = ""
+                    for sel in sels:
+                        sel = str(sel or "")
+                        if not sel:
+                            continue
+                        try:
+                            el = drv.find_element(By.CSS_SELECTOR, sel)
+                            found = (sel, el)
+                            break
+                        except Exception as exc:
+                            last_err = "%s: %s" % (
+                                type(exc).__name__, str(exc)[:120])
+                    if found is None:
+                        if st.get("optional"):
+                            probe_errors.append({"selectors": sels,
+                                                 "error": last_err or "not_found"})
+                        else:
+                            return {"ok": False, "error": "probe_not_found",
+                                    "selectors": sels, "done": done}
+                    else:
+                        sel, el = found
+                        rect = el.rect or {}
+                        probes.append({
+                            "selector": sel,
+                            "tag": str(el.tag_name or ""),
+                            "text": str(el.text or "")[:300],
+                            "rect": {"x": rect.get("x"), "y": rect.get("y"),
+                                     "width": rect.get("width"),
+                                     "height": rect.get("height")},
+                            "displayed": bool(el.is_displayed()),
+                            "enabled": bool(el.is_enabled())})
                 elif act == "back":
                     drv.back()
                     time.sleep(1.0)
@@ -647,7 +669,7 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                 "return document.body ? document.body.innerText : ''"))
             return {"ok": bool(txt.strip()), "url": drv.current_url,
                     "title": str(drv.title or ""), "done": done,
-                    "probes": probes,
+                    "probes": probes, "probe_errors": probe_errors,
                     "text": txt[:max_chars], "engine": "selenium_sequence"}
         finally:
             drv.quit()

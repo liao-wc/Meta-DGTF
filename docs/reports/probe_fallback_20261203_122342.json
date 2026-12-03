@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.probe_fallback.v1",
+ "ts": "2026-12-03T12:23:42",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 13.0,
+ "rows": [
+  {
+   "case": "fallback_and_optional",
+   "ok": true,
+   "probes": [
+    {
+     "selector": "#submit",
+     "tag": "button",
+     "text": "Login",
+     "rect": {
+      "x": 369.1875,
+      "y": 92.875,
+      "width": 49,
+      "height": 21
+     },
+     "displayed": true,
+     "enabled": true
+    }
+   ],
+   "probe_errors": [
+    {
+     "selectors": [
+      "#nope1",
+      "#nope2"
+     ],
+     "error": "NoSuchElementException: Message: no such element: Unable to locate element: {\"method\":\"css selector\",\"selector\":\"#nope2\"}\n  (Session info: Micro"
+    }
+   ],
+   "error": null
+  },
+  {
+   "case": "required_missing_aborts",
+   "ok": true,
+   "error": "probe_not_found"
+  }
+ ]
+}

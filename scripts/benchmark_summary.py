@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    pfb = latest("probe_fallback_*.json")
+    if pfb:
+        d33 = json.loads(pfb.read_text(encoding="utf-8"))
+        rows.append({"name": "probe_fallback", "file": pfb.name,
+                     "n": d33.get("n"), "k": d33.get("pass"),
+                     "pct": round(100 * (d33.get("pass") or 0) /
+                                  max(1, d33.get("n") or 1), 1),
+                     "ci95": wilson(int(d33.get("pass") or 0),
+                                    int(d33.get("n") or 1))})
     spq = latest("sequence_probe_*.json")
     if spq:
         d32 = json.loads(spq.read_text(encoding="utf-8"))
