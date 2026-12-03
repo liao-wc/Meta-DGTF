@@ -629,6 +629,17 @@
    ]
   },
   {
+   "name": "bbox_iou_independent",
+   "file": "bbox_iou_independent_20261203_133413.json",
+   "n": 2,
+   "k": 1,
+   "pct": 50.0,
+   "ci95": [
+    9.5,
+    90.5
+   ]
+  },
+  {
    "name": "bbox_iou",
    "file": "bbox_iou_20261203_133154.json",
    "n": 2,

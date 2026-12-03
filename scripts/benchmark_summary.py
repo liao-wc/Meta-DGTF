@@ -557,7 +557,16 @@ def main():
                                   max(1, d43.get("n") or 1), 1),
                      "ci95": wilson(int(d43.get("pass") or 0),
                                     int(d43.get("n") or 1))})
-    biou = latest("bbox_iou_*.json")
+    bii = latest("bbox_iou_independent_*.json")
+    if bii:
+        d63 = json.loads(bii.read_text(encoding="utf-8"))
+        rows.append({"name": "bbox_iou_independent", "file": bii.name,
+                     "n": d63.get("n"), "k": d63.get("pass"),
+                     "pct": round(100 * (d63.get("pass") or 0) /
+                                  max(1, d63.get("n") or 1), 1),
+                     "ci95": wilson(int(d63.get("pass") or 0),
+                                    int(d63.get("n") or 1))})
+    biou = latest("bbox_iou_2*.json")
     if biou:
         d62 = json.loads(biou.read_text(encoding="utf-8"))
         rows.append({"name": "bbox_iou", "file": biou.name,
