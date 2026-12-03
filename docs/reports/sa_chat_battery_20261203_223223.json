@@ -1,0 +1,131 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T22:32:23",
+ "n": 12,
+ "pass": 12,
+ "elapsed_s": 137.1,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 14.6,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "你好！有什么我可以帮你的吗？"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 12.6,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 65.8,
+   "attempts": [],
+   "tools": [],
+   "errors": [
+    "wall_timeout"
+   ],
+   "final": "这次任务超过 60 秒还没完成，已中止。可以把任务拆小一点再试。"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 25.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "快速排序的递归原理是：把“排序一个大数组”的问题，分解成“排序两个更小的子数组”的同类问题，再通过递归不断缩小问题规模，直到子数组足够小、天然有序。\n具体过程：\n1. 选基准并划分\n从当前数组中选一个元素作为基准值（pivot）。然后重新排列数组，使：\n- 小于等于基准的元素放在基准左边；\n- 大于基准的元素放在基准右边。\n这一步叫划分（partition）。划分完成后，基准元素已经处在它最终排序后的位置上。\n2. 递归排序左右子数组\n基准左边和右边分别是两个更小的子数组。它们内部仍然无序，但左边所有元素都不大于右边所有元素。于是分别对左子数组和右子数组递归调用快速排序。\n3. 递归终止条件\n当子数组长度为 0 或 1 时，它本身已经有序，不需要再划分，直接返回。这就是递归的基线条件。\n4. 合并结果\n快速排序不需要像归并排序那样显式合并。因为划分保证了左子数组 ≤ 基准 ≤ 右子数组，且左右子数组递归排好序后，整个数组自然有序。\n用伪代码表示：\n```text\nquickSort(A, low, high):\n    if low >= high:\n        return\n  "
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56088"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 16.8,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "研究结论：小周。\n最终决策：小周。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\hello3.txt，内容是：hi"
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "读到了，dgtf_memory\\evals\\work\\hello3.txt 的内容是：\nhi"
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 0.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "项目状态：branch=main；last_commit=cc8c1780 feat(engine): M6y unify params merge into engine; final acceptance evidence + 2.16.592；dirty_files=0；dirty_sample=[]。"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "dgtf_app 目录下有：_dsh_version_probe.py、access_token_store.py、adapter_pool.py、agent_console.py、agent_daemon.py、agent_knowledge_sync.py、agent_scheduler.py、ai_dual_review.py、app_conversation_state.py、async_runs.py、autolearn.py、autonomy_api.py、autonomy_human_api.py、backend_router.py、balance_policy.py、context_pruning.py、daosheng_mode.py、dashboard.py、server.py、README.md…（共 55 个文件、4 个目录）"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "目标建好了：读 README 并写三条笔记（id g-20261203_223222-997）。要开始推进就说“跑这个目标”。"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 0.8,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "打开了 https://httpbin.org/html，标题是「Herman Melville - Moby-Dick」。 内容摘要：# Herman Melville - Moby-Dick\n\nAvailing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; bein"
+  }
+ ]
+}

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.592-self">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.592-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.592-self">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.593-self">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.593-self">
+<link rel="stylesheet" href="/static/style.css?v=2.16.593-self">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -328,6 +328,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
+        <button id="sa-run-open" class="ghost" data-tip="SA 运行：调度台 / 统一总控 / 本地任务 / 长任务（只读观测，不常驻轮询）">SA 运行</button>
 
         <button id="agent-autopilot-btn" class="ghost" data-tip="SA守护自检：本地 120 秒自检 + DSH 深度巡检；所有反馈写入 SA 发给我的消息">SA守护自检：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
@@ -445,6 +446,154 @@
       </div>
     </section>
 
+    <section id="sa-run" class="panel sheet-page">
+      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="muted" style="font-weight:600">SA 运行 · 只读观测（调度台 / 统一总控 / 本地任务 / 长任务）</span>
+        <div class="sa-inline" style="justify-content:flex-end">
+          <button id="sa-run-refresh" class="ghost primary">刷新</button>
+          <button id="sa-run-close" class="ghost">关闭</button>
+        </div>
+      </div>
+      <div class="scroll" style="padding:12px 18px">
+
+      <section class="sa-sec is-observe " id="sa-console-sec">
+        <div class="sa-sec-h">Super Agent 调度台</div>
+        <div class="sa-console sa-console-flat" id="super-agent-unified-feed" role="status" aria-live="polite"
+             data-tip="Super Agent 服务状态机：子会话并行执行，结果统一输出；每 1.5 秒刷新">
+          <div class="sa-console-head">
+            <span class="sa-chip" id="sa-state-chip">空闲</span>
+            <button id="sa-retry-btn" class="ghost sa-retry hidden" data-tip="重新提交最近失败的子会话任务">重试</button>
+            <button id="sa-latest-btn" class="ghost sa-retry hidden" data-tip="回到最新任务输出">最新</button>
+            <span class="sa-console-meta" id="sa-console-meta">—</span>
+          </div>
+          <div class="sa-dispatch-row">
+            <input id="sa-task-input" class="pill" placeholder="委派任务给子1/子2/子3…" autocomplete="off">
+            <button id="sa-task-dispatch" class="ghost primary" data-tip="把任务放进无头队列，由子会话并行执行并统一输出">派发</button>
+            <button id="sa-plan-preview" class="ghost" data-tip="预览架构编排计划（子会话、步骤、策略）">预览</button>
+            <span class="muted" id="sa-dispatch-msg"></span>
+          </div>
+          <div class="sa-child-grid" id="sa-child-grid">
+            <span class="sa-child muted">等待子会话登记</span>
+          </div>
+          <div class="sa-child-live" id="sa-child-live">子会话实时输出：—</div>
+          <div class="sa-roles" id="sa-roles">
+            <span class="sa-role">引擎</span><span class="sa-role">治理</span>
+            <span class="sa-role">App</span><span class="sa-role">DSH</span>
+            <span class="sa-role">学习</span>
+          </div>
+          <div class="sa-governance" id="sa-governance">治理：—</div>
+          <div class="sa-policy" id="sa-policy">策略：—</div>
+          <div class="sa-plan-pipeline" id="sa-plan-pipeline"></div>
+          <div class="sa-unified-label">统一输出</div>
+          <div id="super-agent-unified-text" class="sa-unified-text">暂无统一输出</div>
+          <div class="sa-console-foot"><span id="super-agent-unified-sources">—</span></div>
+          <div class="sa-history-label">最近任务</div>
+          <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
+        </div>
+                <div class="sa-history-label" style="margin-top:12px">高风险审批历史</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <select id="sa-approvals-filter" class="pill" style="font-size:12px">
+              <option value="">全部</option>
+              <option value="approved">已批准</option>
+              <option value="rejected">已拒绝</option>
+            </select>
+            <button id="sa-approvals-refresh" class="ghost" style="font-size:12px">刷新审批历史</button>
+            <button id="sa-approvals-export" class="ghost" style="font-size:12px">导出 JSON</button>
+          </div>
+          <div id="sa-approvals-list" class="sa-history"><span class="muted">暂无审批记录</span></div>
+          <div class="sa-history-label" style="margin-top:12px">后端熔断</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <button id="sa-circuit-refresh" class="ghost" style="font-size:12px">刷新熔断</button>
+            <button id="sa-circuit-reset" class="ghost" style="font-size:12px">解除全部熔断</button>
+          </div>
+          <pre id="sa-circuit-dump" style="max-height:180px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">DSH 复用</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <button id="sa-dsh-refresh" class="ghost" style="font-size:12px">刷新 DSH 复用</button>
+          </div>
+          <pre id="sa-dsh-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">动态诊断</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <button id="sa-dyn-refresh" class="ghost" style="font-size:12px">刷新动态诊断</button>
+          </div>
+          <pre id="sa-dyn-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">Trace 查询</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <input id="sa-trace-id" class="pill" placeholder="route-... / act-..." style="font-size:11px;min-width:220px">
+            <button id="sa-trace-load" class="ghost" style="font-size:12px">读取 Trace</button>
+          </div>
+          <pre id="sa-trace-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">源码交付</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <input id="sa-delivery-id" class="pill" placeholder="交付 id" style="font-size:11px;min-width:180px">
+            <input id="sa-delivery-approver" class="pill" placeholder="审批人" style="font-size:11px;min-width:90px">
+            <input id="sa-delivery-role" class="pill" placeholder="角色" style="font-size:11px;min-width:70px">
+            <button id="sa-delivery-detail" class="ghost" style="font-size:12px">查看详情</button>
+            <button id="sa-delivery-merge" class="ghost" style="font-size:12px">合并交付</button>
+            <button id="sa-delivery-refresh" class="ghost" style="font-size:12px">刷新交付</button>
+          </div>
+          <pre id="sa-delivery-dump" style="max-height:260px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <pre id="sa-delivery-detail-dump" style="max-height:260px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">长任务续跑</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <input id="sa-long-id" class="pill" placeholder="长任务状态 id" style="font-size:11px;min-width:180px">
+            <button id="sa-long-open" class="ghost" style="font-size:12px">打开详情页</button>
+            <button id="sa-long-resume" class="ghost" style="font-size:12px">续跑</button>
+            <button id="sa-long-refresh" class="ghost" style="font-size:12px">刷新长任务</button>
+          </div>
+          <pre id="sa-long-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+</section>
+        <section class="sa-sec is-observe " id="sa-unified-control-sec">
+          <div class="sa-sec-h">统一总控会话
+            <span class="muted" id="sa-unified-mode-label">自动调度</span>
+            <span class="muted" id="sa-unified-health"></span>
+            <button id="sa-unified-heal" class="ghost" style="font-size:10px;padding:1px 6px"
+                    data-tip="自检并修复子会话登记与 DSH 服务">自检修复</button>
+          </div>
+          <div class="rl-line" style="margin:4px 0;color:var(--t3);font-size:10px">
+            本配置页只展示统一会话的执行状态与汇聚过程；任务请在首屏 Super Agent 输入框发送。
+          </div>
+          <div class="sa-unified-status" id="sa-unified-status">暂无任务</div>
+          <div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>
+          <div class="sa-unified-summary" id="sa-unified-summary">—</div>
+          <div class="sa-unified-filter-row">
+            <span class="muted">来源过滤</span>
+            <select id="sa-unified-filter" class="pill">
+              <option value="all" selected>全部来源</option>
+              <option value="unified">统一</option>
+              <option value="local">本地</option>
+              <option value="dsh">DSH</option>
+              <option value="dsh_child">子会话</option>
+              <option value="team">团队</option>
+              <option value="four_loop">四闭环</option>
+              <option value="scheduler">调度</option>
+            </select>
+          </div>
+          <div class="sa-unified-timeline" id="sa-unified-timeline"></div>
+        </section>
+        <section class="sa-sec is-observe " id="sa-local-jobs-sec">
+          <div class="sa-sec-h">本地任务 <span class="muted" id="sa-jobs-limit"></span>
+            <input id="sa-concurrency-input" type="number" min="1" max="8" value="2"
+                   style="width:46px;font-size:10px;margin-left:6px;background:var(--s2);color:var(--t2);border:1px solid var(--hair);border-radius:5px;padding:1px 4px">
+            <button id="sa-concurrency-apply" class="ghost" style="font-size:10px;padding:1px 6px">设置并发</button>
+          </div>
+          <div class="sa-local-jobs" id="sa-local-jobs"><span class="muted">暂无运行中任务</span></div>
+        </section>
+        <section class="sa-sec" id="sa-tasks-sec">
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">任务与调度 <span class="muted" style="font-size:10px">只读</span>
+            <button id="dgtf-agent-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新记录</button>
+            <button id="dgtf-agent-queue-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新队列</button>
+            <button id="dgtf-agent-queue-recover" class="ghost" style="font-size:10px;padding:1px 6px">恢复卡住</button>
+            <button id="dgtf-agent-autonomy-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新调度决策</button>
+          </div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行与入队入口都在 Agent 面板的「小SA」；此处只读观测（可恢复卡住任务）。</div>
+          <div id="dgtf-agent-workers-status" style="font-size:11px;color:var(--t3);margin-top:4px">任务执行器：检查中…</div>
+          <div id="dgtf-agent-mission-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:150px;overflow:auto;font-size:12px;margin-top:6px"></div>
+          <div id="dgtf-agent-autonomy-list" style="max-height:130px;overflow:auto;font-size:11.5px;color:var(--t2);margin-top:6px"></div>
+        </section>
+      </div>
+    </section>
     <section id="view-agent-config" class="panel sheet-page">
       <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="muted" style="font-weight:600">参数 · 改完点「保存配置」生效</span>
@@ -556,135 +705,6 @@
         <button class="ghost" data-sa-preset="deep" data-tip="多轮深挖：16 步 / 10 工具步 / 200k token / 900s">深度</button>
       </div>
       <div class="sa-config" id="dgtf-agent-config-box">
-      <section class="sa-sec is-observe sa-config-view-hidden" id="sa-console-sec">
-        <div class="sa-sec-h">Super Agent 调度台</div>
-        <div class="sa-console sa-console-flat" id="super-agent-unified-feed" role="status" aria-live="polite"
-             data-tip="Super Agent 服务状态机：子会话并行执行，结果统一输出；每 1.5 秒刷新">
-          <div class="sa-console-head">
-            <span class="sa-chip" id="sa-state-chip">空闲</span>
-            <button id="sa-retry-btn" class="ghost sa-retry hidden" data-tip="重新提交最近失败的子会话任务">重试</button>
-            <button id="sa-latest-btn" class="ghost sa-retry hidden" data-tip="回到最新任务输出">最新</button>
-            <span class="sa-console-meta" id="sa-console-meta">—</span>
-          </div>
-          <div class="sa-dispatch-row">
-            <input id="sa-task-input" class="pill" placeholder="委派任务给子1/子2/子3…" autocomplete="off">
-            <button id="sa-task-dispatch" class="ghost primary" data-tip="把任务放进无头队列，由子会话并行执行并统一输出">派发</button>
-            <button id="sa-plan-preview" class="ghost" data-tip="预览架构编排计划（子会话、步骤、策略）">预览</button>
-            <span class="muted" id="sa-dispatch-msg"></span>
-          </div>
-          <div class="sa-child-grid" id="sa-child-grid">
-            <span class="sa-child muted">等待子会话登记</span>
-          </div>
-          <div class="sa-child-live" id="sa-child-live">子会话实时输出：—</div>
-          <div class="sa-roles" id="sa-roles">
-            <span class="sa-role">引擎</span><span class="sa-role">治理</span>
-            <span class="sa-role">App</span><span class="sa-role">DSH</span>
-            <span class="sa-role">学习</span>
-          </div>
-          <div class="sa-governance" id="sa-governance">治理：—</div>
-          <div class="sa-policy" id="sa-policy">策略：—</div>
-          <div class="sa-plan-pipeline" id="sa-plan-pipeline"></div>
-          <div class="sa-unified-label">统一输出</div>
-          <div id="super-agent-unified-text" class="sa-unified-text">暂无统一输出</div>
-          <div class="sa-console-foot"><span id="super-agent-unified-sources">—</span></div>
-          <div class="sa-history-label">最近任务</div>
-          <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
-        </div>
-                <div class="sa-history-label" style="margin-top:12px">高风险审批历史</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <select id="sa-approvals-filter" class="pill" style="font-size:12px">
-              <option value="">全部</option>
-              <option value="approved">已批准</option>
-              <option value="rejected">已拒绝</option>
-            </select>
-            <button id="sa-approvals-refresh" class="ghost" style="font-size:12px">刷新审批历史</button>
-            <button id="sa-approvals-export" class="ghost" style="font-size:12px">导出 JSON</button>
-          </div>
-          <div id="sa-approvals-list" class="sa-history"><span class="muted">暂无审批记录</span></div>
-          <div class="sa-history-label" style="margin-top:12px">后端熔断</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <button id="sa-circuit-refresh" class="ghost" style="font-size:12px">刷新熔断</button>
-            <button id="sa-circuit-reset" class="ghost" style="font-size:12px">解除全部熔断</button>
-          </div>
-          <pre id="sa-circuit-dump" style="max-height:180px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <div class="sa-history-label" style="margin-top:12px">DSH 复用</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <button id="sa-dsh-refresh" class="ghost" style="font-size:12px">刷新 DSH 复用</button>
-          </div>
-          <pre id="sa-dsh-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <div class="sa-history-label" style="margin-top:12px">动态诊断</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <button id="sa-dyn-refresh" class="ghost" style="font-size:12px">刷新动态诊断</button>
-          </div>
-          <pre id="sa-dyn-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <div class="sa-history-label" style="margin-top:12px">Trace 查询</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <input id="sa-trace-id" class="pill" placeholder="route-... / act-..." style="font-size:11px;min-width:220px">
-            <button id="sa-trace-load" class="ghost" style="font-size:12px">读取 Trace</button>
-          </div>
-          <pre id="sa-trace-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <div class="sa-history-label" style="margin-top:12px">源码交付</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <input id="sa-delivery-id" class="pill" placeholder="交付 id" style="font-size:11px;min-width:180px">
-            <input id="sa-delivery-approver" class="pill" placeholder="审批人" style="font-size:11px;min-width:90px">
-            <input id="sa-delivery-role" class="pill" placeholder="角色" style="font-size:11px;min-width:70px">
-            <button id="sa-delivery-detail" class="ghost" style="font-size:12px">查看详情</button>
-            <button id="sa-delivery-merge" class="ghost" style="font-size:12px">合并交付</button>
-            <button id="sa-delivery-refresh" class="ghost" style="font-size:12px">刷新交付</button>
-          </div>
-          <pre id="sa-delivery-dump" style="max-height:260px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <pre id="sa-delivery-detail-dump" style="max-height:260px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-          <div class="sa-history-label" style="margin-top:12px">长任务续跑</div>
-          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
-            <input id="sa-long-id" class="pill" placeholder="长任务状态 id" style="font-size:11px;min-width:180px">
-            <button id="sa-long-open" class="ghost" style="font-size:12px">打开详情页</button>
-            <button id="sa-long-resume" class="ghost" style="font-size:12px">续跑</button>
-            <button id="sa-long-refresh" class="ghost" style="font-size:12px">刷新长任务</button>
-          </div>
-          <pre id="sa-long-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
-</section>
-        <section class="sa-sec is-observe sa-config-view-hidden" id="sa-unified-control-sec">
-          <div class="sa-sec-h">统一总控会话
-            <span class="muted" id="sa-unified-mode-label">自动调度</span>
-            <span class="muted" id="sa-unified-health"></span>
-            <button id="sa-unified-heal" class="ghost" style="font-size:10px;padding:1px 6px"
-                    data-tip="自检并修复子会话登记与 DSH 服务">自检修复</button>
-          </div>
-          <div class="rl-line" style="margin:4px 0;color:var(--t3);font-size:10px">
-            本配置页只展示统一会话的执行状态与汇聚过程；任务请在首屏 Super Agent 输入框发送。
-          </div>
-          <div class="sa-unified-status" id="sa-unified-status">暂无任务</div>
-          <div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>
-          <div class="sa-unified-summary" id="sa-unified-summary">—</div>
-          <div class="sa-unified-filter-row">
-            <span class="muted">来源过滤</span>
-            <select id="sa-unified-filter" class="pill">
-              <option value="all" selected>全部来源</option>
-              <option value="unified">统一</option>
-              <option value="local">本地</option>
-              <option value="dsh">DSH</option>
-              <option value="dsh_child">子会话</option>
-              <option value="team">团队</option>
-              <option value="four_loop">四闭环</option>
-              <option value="scheduler">调度</option>
-            </select>
-          </div>
-          <div class="sa-unified-timeline" id="sa-unified-timeline"></div>
-        </section>
-        <section class="sa-sec is-observe sa-config-view-hidden" id="sa-local-jobs-sec">
-          <div class="sa-sec-h">本地任务 <span class="muted" id="sa-jobs-limit"></span>
-            <input id="sa-concurrency-input" type="number" min="1" max="8" value="2"
-                   style="width:46px;font-size:10px;margin-left:6px;background:var(--s2);color:var(--t2);border:1px solid var(--hair);border-radius:5px;padding:1px 4px">
-            <button id="sa-concurrency-apply" class="ghost" style="font-size:10px;padding:1px 6px">设置并发</button>
-          </div>
-          <div class="sa-local-jobs" id="sa-local-jobs"><span class="muted">暂无运行中任务</span></div>
-        </section>
-        <section class="sa-sec" id="sa-architecture-sec">
-          <div class="sa-sec-h">Super Agent 架构</div>
-          <div class="sa-arch" id="sa-architecture">
-            <span class="muted">加载编排契约…</span>
-          </div>
-        </section>
         <section class="sa-sec" id="sa-self-sec">
           <div class="sa-sec-h">小SA · 自我状态 <span class="muted" id="sa-self-state">状态：读取中…</span></div>
           <div class="sa-inline">
@@ -710,64 +730,7 @@
             </div>
           </div>
         </section>
-        <section class="sa-sec" id="sa-autonomy-sec">
-          <div class="sa-sec-h">自主循环 <span class="muted" id="sa-autonomy-state">状态：读取中…</span></div>
-          <div class="sa-inline">
-            <button id="sa-autonomy-start" class="ghost" data-tip="启动自主目标循环（review 门禁开启）">启动自主</button>
-            <button id="sa-autonomy-stop" class="ghost">停止</button>
-            <button id="sa-autonomy-once" class="ghost">跑一步</button>
-            <button id="sa-autonomy-refresh" class="ghost">刷新</button>
-            <button id="sa-autonomy-human" class="ghost">待答</button>
-            <button id="sa-autonomy-approval" class="ghost">待批</button>
-          </div>
-          <div id="sa-autonomy-goals" class="muted" style="padding:8px 10px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:180px;overflow:auto">自主目标：载入中…</div>
-        </section>
-        <section class="sa-sec" id="sa-overview-sec">
-          <div class="sa-sec-h">Super Agent 概览</div>
-          <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：载入中…</div>
-        </section>
-        <section class="sa-sec" id="sa-sessions-sec">
-          <div class="sa-sec-h">会话与健康</div>
-          <div class="sa-inline">
-            <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
-            <button id="dgtf-agent-new-session" class="ghost">新会话</button>
-            <button id="dgtf-agent-delete-session" class="ghost">删除会话</button>
-            <button id="dgtf-agent-unbind-dsh" class="ghost" data-tip="解除本地会话与当前 DSH 执行会话的绑定">解绑 DSH</button>
-            <button id="dgtf-agent-switch-dsh" class="ghost" data-tip="为本地会话新建一个 DSH 执行会话">切换执行会话</button>
-            <button id="dgtf-agent-bind-existing" class="ghost" data-tip="绑定一个已有 DSH 会话作为执行后端">绑定现有会话</button>
-            <select id="dgtf-agent-exec-mode" class="pill" data-tip="选择本地会话的 DSH 执行隔离模式">
-              <option value="main">主会话执行</option>
-              <option value="dedicated">独立执行</option>
-            </select>
-            <button id="dgtf-agent-apply-mode" class="ghost">应用执行模式</button>
-            <button id="dgtf-agent-cleanup" class="ghost" data-tip="解除已完成本地会话的 DSH 绑定；不删除本地历史">清理已完成绑定</button>
-          </div>
-          <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin-top:8px">本地模型状态：检查中…</div>
-        </section>
 
-        <section class="sa-sec" id="sa-goal-sec">
-          <div class="sa-sec-h">目标</div>
-          <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
-          <div class="sa-inline" style="margin:-2px 0 8px">
-            <input id="dgtf-agent-goal-input" class="pill" style="flex:1 1 240px" placeholder="输入目标，点「开始执行目标」直接切进当前主对话">
-          </div>
-          <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
-            <span class="muted" style="font-size:10.5px">执行入口已合并到 Agent 面板的「小SA」</span>
-            <button id="dgtf-agent-goal-goto" class="ghost" style="font-size:11px">去小SA →</button>
-            <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
-            <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
-          </div>
-          <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
-          <div style="display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10.5px;color:var(--t3)">
-            <span id="dgtf-agent-code-gate">代码门：载入中</span>
-            <button id="dgtf-agent-code-apply" class="ghost" style="font-size:10.5px;padding:1px 6px">应用首个补丁</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--t3)">
-            <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
-            <span>分钟</span><span>上限</span><input id="dgtf-agent-goal-max" type="number" min="1" max="1000" value="100" style="width:58px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
-            <span>轮/日</span><button id="dgtf-agent-goal-budget-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存</button>
-          </div>
-        </section>
 
         <section class="sa-sec" id="sa-dsh-config-sec">
           <div class="sa-sec-h">执行器配置（SA 统一接管）</div>
@@ -793,13 +756,6 @@
           </div>
         </section>
 
-        <section class="sa-sec" id="sa-executor-sec">
-          <div class="sa-sec-h">执行器状态</div>
-          <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
-          <div id="sa-wf-jobs" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:5px">最近后台工作流：载入中…</div>
-          <div id="sa-dsh-reuse-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">DSH 复用状态：载入中…</div>
-          <div id="sa-jobs-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">统一后台任务：载入中…</div>
-        </section>
         <section class="sa-sec" id="sa-backend-model-sec">
           <div class="sa-sec-h">后端与模型</div>
           <div class="sa-grid">
@@ -947,61 +903,6 @@
           </div>
           <div id="dgtf-agent-eml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-saeml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec" id="sa-learning-sec">
-          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">学习与改进
-            <button id="dgtf-agent-proposals-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新提案</button>
-            <button id="dgtf-agent-proposal-resolve" class="ghost" style="font-size:10px;padding:1px 6px">解析提案</button>
-            <button id="dgtf-agent-critique-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 Critique</button>
-            <button id="dgtf-agent-self-improve-run" class="ghost" style="font-size:10px;padding:1px 6px">从失败生成任务</button>
-            <button id="dgtf-agent-sa-skills-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新技能库</button>
-            <button id="dgtf-agent-learning-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新学习</button>
-          </div>
-          <div id="dgtf-agent-proposals-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-actions-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-critique-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-sa-skills-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-learning-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec" id="sa-dsh-actions-sec">
-          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">SA 执行入口（DSH 可选）
-            <button id="dgtf-agent-dsh-current-btn" class="ghost" style="font-size:10px;padding:1px 6px">载入当前对话</button>
-            <button id="dgtf-agent-dsh-iso-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新隔离会话</button>
-          </div>
-          <div class="sa-row" style="gap:6px;margin-top:4px">
-            <input id="dgtf-agent-dsh-takeover-task" class="pill" style="flex:1 1 220px" placeholder="任务先交给 SA，由 SA 决定分配本地/DSH/云端/团队">
-            <button id="dgtf-agent-dsh-takeover-run" class="ghost" style="font-size:10px;padding:1px 6px">交给 SA 分配</button>
-          </div>
-          <label style="display:block;font-size:11px;color:var(--t2);margin-top:6px">
-            <input type="checkbox" id="dgtf-agent-dsh-takeover-toggle"> 启用 SA 接管：DSH 本对话入口任务先交给 SA 分配
-          </label>
-          <div id="dgtf-agent-dsh-takeover-out" style="font-size:11px;color:var(--t2);margin-top:6px;white-space:pre-wrap"></div>
-          <div id="dgtf-agent-dsh-iso-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec" id="sa-dgtf-sec">
-          <div class="sa-sec-h">DGTF 引擎</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-dgtf-refresh" class="ghost">刷新引擎状态</button>
-          </div>
-          <div id="dgtf-agent-dgtf-status" style="font-size:11.5px;color:var(--t2);margin-top:6px"></div>
-          <div class="sa-row" style="gap:6px;margin-top:6px">
-            <input id="dgtf-agent-dgtf-task" class="pill" style="flex:1 1 220px" placeholder="提交完整 DGTF 深度任务">
-            <button id="dgtf-agent-dgtf-submit" class="ghost">提交生产引擎</button>
-          </div>
-          <div id="dgtf-agent-dgtf-jobs" style="font-size:11px;color:var(--t3);margin-top:4px"></div>
-        </section>
-        <section class="sa-sec" id="sa-tasks-sec">
-          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">任务与调度 <span class="muted" style="font-size:10px">只读</span>
-            <button id="dgtf-agent-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新记录</button>
-            <button id="dgtf-agent-queue-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新队列</button>
-            <button id="dgtf-agent-queue-recover" class="ghost" style="font-size:10px;padding:1px 6px">恢复卡住</button>
-            <button id="dgtf-agent-autonomy-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新调度决策</button>
-          </div>
-          <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行与入队入口都在 Agent 面板的「小SA」；此处只读观测（可恢复卡住任务）。</div>
-          <div id="dgtf-agent-workers-status" style="font-size:11px;color:var(--t3);margin-top:4px">任务执行器：检查中…</div>
-          <div id="dgtf-agent-mission-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:150px;overflow:auto;font-size:12px;margin-top:6px"></div>
-          <div id="dgtf-agent-autonomy-list" style="max-height:130px;overflow:auto;font-size:11.5px;color:var(--t2);margin-top:6px"></div>
         </section>
       </div>
       </div>
@@ -1490,7 +1391,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.592-self"></script>
+<script src="/static/app.js?v=2.16.593-self"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

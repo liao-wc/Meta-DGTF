@@ -6835,6 +6835,12 @@ function loadSaConfigPage() {
 }
 
 function initDgtfAgentConfig() {
+  const _srOpen = $('#sa-run-open');
+  if (_srOpen) _srOpen.addEventListener('click', function () { openSheet('sa-run'); });
+  const _srRef = $('#sa-run-refresh');
+  if (_srRef) _srRef.addEventListener('click', function () { startSaRunPolling(); });
+  const _srClose = $('#sa-run-close');
+  if (_srClose) _srClose.addEventListener('click', function () { closeSheet(); });
   const _saBack = $('#sa-history-back');
   if (_saBack) _saBack.addEventListener('click', function () { returnFromHistory('sa'); });
   const _dshBack = $('#dsh-history-back');
@@ -14705,6 +14711,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
+  'sa-run': 'SA 运行',
   'view-agent-mission': '小SA',
   'sa-viz': 'SA可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
@@ -14814,6 +14821,11 @@ function openSheet(key) {
     try { loadSaDeliveries(); } catch (_) {}
     try { loadLongTasks(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
+  }
+
+  if (key === 'sa-run') {
+    try { if (typeof startSaRunPolling === 'function') startSaRunPolling(); } catch (_) {}
+    try { if (typeof loadLongTasks === 'function') loadLongTasks(); } catch (_) {}
   }
 
   if (!sheet) return;
@@ -24730,3 +24742,22 @@ function _saHistSearchRemote(q, showTest) {
 })();
 
 setTimeout(function(){ try { saLoadAsrStatus(); } catch (_) {} }, 1200);
+
+
+/* ★ SA 运行页：调度台/统一总控/本地任务/长任务（只读观测）。
+   这些区块原先被移入 display:none 的 #sa-ops-hidden；现在独立成页，按需轮询。 */
+let _saRunTimer = null;
+function startSaRunPolling() {
+  try { if (typeof pollSuperAgentUnified === 'function') pollSuperAgentUnified(); } catch (_) {}
+  try { if (typeof loadLocalJobs === 'function') loadLocalJobs(); } catch (_) {}
+  try { if (typeof loadLongTasks === 'function') loadLongTasks(); } catch (_) {}
+  if (!_saRunTimer) {
+    _saRunTimer = setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      var pg = document.querySelector('#sa-run');
+      if (!pg || !pg.classList.contains('active')) return;
+      try { pollSuperAgentUnified(); } catch (_) {}
+      try { loadLocalJobs(); } catch (_) {}
+    }, 3000);
+  }
+}
