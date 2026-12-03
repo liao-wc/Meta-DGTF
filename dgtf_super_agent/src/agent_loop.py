@@ -906,10 +906,54 @@ def _exec_append_file(args):
     try:
         with p.open("a", encoding="utf-8") as f:
             f.write(content)
+        _ledger_set(p)
         return {"ok": True, "path": str(p.relative_to(WORK_ROOT)),
                 "bytes": len(content.encode("utf-8"))}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
+
+
+WRITE_LEDGER = ROOT / "dgtf_memory" / "agent_write_ledger.json"
+
+
+def _file_sha256(p):
+    import hashlib
+    try:
+        return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    except Exception:
+        return ""
+
+
+def _ledger_get(p):
+    import json as _json
+    try:
+        d = _json.loads(WRITE_LEDGER.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    try:
+        rel = str(Path(p).resolve().relative_to(ROOT.resolve()))
+    except Exception:
+        rel = str(Path(p).resolve())
+    return str((d or {}).get(rel) or "")
+
+
+def _ledger_set(p):
+    import json as _json
+    try:
+        WRITE_LEDGER.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            d = _json.loads(WRITE_LEDGER.read_text(encoding="utf-8"))
+        except Exception:
+            d = {}
+        try:
+            rel = str(Path(p).resolve().relative_to(ROOT.resolve()))
+        except Exception:
+            rel = str(Path(p).resolve())
+        d[rel] = _file_sha256(p)
+        WRITE_LEDGER.write_text(_json.dumps(d, ensure_ascii=False, indent=1),
+                                encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _exec_write_file(args):
@@ -919,9 +963,17 @@ def _exec_write_file(args):
     content = str(args.get("content") or "")
     if len(content) > 50000:
         return {"ok": False, "error": "content_too_large"}
+    force = bool(args.get("force"))
     try:
+        if p.is_file() and not force:
+            _prev = _ledger_get(p)
+            if _prev and _prev != _file_sha256(p):
+                return {"ok": False, "error": "external_change_detected",
+                        "hint": "file changed outside the agent; "
+                                "pass force=true to overwrite"}
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
+        _ledger_set(p)
         try:
             rel = str(p.relative_to(ROOT))
         except Exception:

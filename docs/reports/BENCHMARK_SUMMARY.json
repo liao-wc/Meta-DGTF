@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "write_guard",
+   "file": "write_guard_20261203_135832.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "goal_external_state",
    "file": "goal_external_state_20261203_135713.json",
    "n": 1,

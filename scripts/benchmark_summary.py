@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    wgd = latest("write_guard_*.json")
+    if wgd:
+        d74 = json.loads(wgd.read_text(encoding="utf-8"))
+        rows.append({"name": "write_guard", "file": wgd.name,
+                     "n": d74.get("n"), "k": d74.get("pass"),
+                     "pct": round(100 * (d74.get("pass") or 0) /
+                                  max(1, d74.get("n") or 1), 1),
+                     "ci95": wilson(int(d74.get("pass") or 0),
+                                    int(d74.get("n") or 1))})
     ges = latest("goal_external_state_*.json")
     if ges:
         d73 = json.loads(ges.read_text(encoding="utf-8"))
