@@ -83,3 +83,39 @@ class TestMoreActions(unittest.TestCase):
         self.assertTrue(r and r.get('ok'), r)
         self.assertIn('hi there', r.get('answer', ''))
 
+
+class TestFileOps(unittest.TestCase):
+    def setUp(self):
+        for n in ('sa_op_a.txt', 'sa_op_b.txt', 'sa_op_c.txt'):
+            (WORK / n).unlink(missing_ok=True)
+        (WORK / 'sa_op_a.txt').write_text('copy me\n', encoding='utf-8')
+
+    def tearDown(self):
+        for n in ('sa_op_a.txt', 'sa_op_b.txt', 'sa_op_c.txt'):
+            (WORK / n).unlink(missing_ok=True)
+
+    def test_copy(self):
+        r = ca.simple_task_action('把 sa_op_a.txt 复制到 sa_op_b.txt')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertEqual((WORK / 'sa_op_b.txt').read_text(encoding='utf-8'),
+                         'copy me\n')
+
+    def test_move(self):
+        ca.simple_task_action('把 sa_op_a.txt 复制到 sa_op_b.txt')
+        r = ca.simple_task_action('把 sa_op_b.txt 重命名为 sa_op_c.txt')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertTrue((WORK / 'sa_op_c.txt').is_file())
+        self.assertFalse((WORK / 'sa_op_b.txt').is_file())
+
+    def test_trash_list_and_named_restore(self):
+        (WORK / 'sa_op_a.txt').unlink(missing_ok=True)
+        (WORK / 'sa_restore_test.txt').write_text('restore\n', encoding='utf-8')
+        ca.simple_task_action('确认删除 sa_restore_test.txt')
+        r = ca.simple_task_action('看看回收站')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertIn('回收站', r.get('answer', ''))
+        r2 = ca.simple_task_action('恢复 sa_restore_test.txt')
+        self.assertTrue(r2 and r2.get('ok'), r2)
+        self.assertTrue((WORK / 'sa_restore_test.txt').is_file())
+        (WORK / 'sa_restore_test.txt').unlink(missing_ok=True)
+

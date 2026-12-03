@@ -479,8 +479,10 @@ def _restore_action(task: str):
     import json as _json
     import shutil as _sh
     t = str(task or '')
-    if not any(k in t for k in ('恢复', '还原')) or not any(
-            k in t for k in ('删除', '回收站', '文件')):
+    if not any(k in t for k in ('恢复', '还原')):
+        return None
+    _has_name = bool(re.search(r'\.(?:%s)' % _EXTS, t))
+    if not (_has_name or any(k in t for k in ('删除', '回收站', '文件'))):
         return None
     try:
         rows = []
@@ -494,7 +496,12 @@ def _restore_action(task: str):
             return {'ok': False, 'tool': 'restore',
                     'answer': '回收站是空的，没有可恢复的文件。',
                     'evidence': [{'type': 'restore', 'ok': False}]}
+        import re as _re2
+        _nm = _re2.search(r'恢复\s*([^\s，,。]+\.(?:%s))' % _EXTS, t)
+        _want = _nm.group(1) if _nm else ''
         for row in reversed(rows):
+            if _want and str(row.get('name') or '') != _want:
+                continue
             src = Path(str(row.get('to') or ''))
             dst = Path(str(row.get('from') or ''))
             if src.is_file() and not dst.exists():
@@ -511,6 +518,101 @@ def _restore_action(task: str):
         return {'ok': False, 'tool': 'restore',
                 'answer': '恢复失败：%s' % str(exc)[:200],
                 'evidence': [{'type': 'restore', 'ok': False}]}
+
+
+
+
+_COPY_RE = re.compile(
+    r'(?:把|将)?\s*([^\s，,。]+\.(?:%s))\s*(?:文件)?\s*'
+    r'(?:复制|拷贝)\s*(?:到|为|成)\s*([^\s，,。]+\.(?:%s))'
+    % (_EXTS, _EXTS))
+_MOVE_RE = re.compile(
+    r'(?:把|将)?\s*([^\s，,。]+\.(?:%s))\s*(?:文件)?\s*'
+    r'(?:移动到|移到|重命名|移动)\s*(?:到|为|成)?\s*'
+    r'([^\s，,。]+\.(?:%s))' % (_EXTS, _EXTS))
+
+
+def _fileop_action(task: str):
+    import shutil as _sh
+    t = str(task or '')
+    m = _COPY_RE.search(t)
+    if m:
+        src = _work_file(m.group(1)); dst = _work_file(m.group(2))
+        if src is None or dst is None or not src.is_file():
+            return {'ok': False, 'tool': 'copy',
+                    'answer': '复制失败：源文件不存在或路径不允许。',
+                    'evidence': [{'type': 'copy', 'ok': False}]}
+        if dst.exists():
+            return {'ok': False, 'tool': 'copy',
+                    'answer': '目标 %s 已存在，先换个名字或删掉它。' % dst.name,
+                    'evidence': [{'type': 'copy', 'ok': False}]}
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            _sh.copy2(str(src), str(dst))
+            _remember_file(str(dst))
+            return {'ok': True, 'tool': 'copy',
+                    'answer': '已复制 %s 到 %s。' % (src.name, dst.name),
+                    'evidence': [{'type': 'copy', 'ok': True,
+                                  'path': str(dst)}]}
+        except Exception as exc:
+            return {'ok': False, 'tool': 'copy',
+                    'answer': '复制失败：%s' % str(exc)[:200],
+                    'evidence': [{'type': 'copy', 'ok': False}]}
+    m = _MOVE_RE.search(t)
+    if m:
+        src = _work_file(m.group(1)); dst = _work_file(m.group(2))
+        if src is None or dst is None or not src.is_file():
+            return {'ok': False, 'tool': 'move',
+                    'answer': '移动失败：源文件不存在或路径不允许。',
+                    'evidence': [{'type': 'move', 'ok': False}]}
+        if dst.exists():
+            return {'ok': False, 'tool': 'move',
+                    'answer': '目标 %s 已存在，先换个名字。' % dst.name,
+                    'evidence': [{'type': 'move', 'ok': False}]}
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            _sh.move(str(src), str(dst))
+            _remember_file(str(dst))
+            return {'ok': True, 'tool': 'move',
+                    'answer': '已把 %s 移动到 %s。' % (src.name, dst.name),
+                    'evidence': [{'type': 'move', 'ok': True,
+                                  'path': str(dst)}]}
+        except Exception as exc:
+            return {'ok': False, 'tool': 'move',
+                    'answer': '移动失败：%s' % str(exc)[:200],
+                    'evidence': [{'type': 'move', 'ok': False}]}
+    return None
+
+
+_TRASH_LIST_WORDS = ('看看回收站', '回收站里', '回收站有', '回收站列表',
+                     '查看回收站', '回收站中的', '回收站有什么')
+
+
+def _trash_list_action(task: str):
+    import json as _json
+    t = str(task or '')
+    if not any(k in t for k in _TRASH_LIST_WORDS):
+        return None
+    rows = []
+    try:
+        if TRASH_MANIFEST.is_file():
+            for ln in TRASH_MANIFEST.read_text(encoding='utf-8').splitlines():
+                try:
+                    rows.append(_json.loads(ln))
+                except Exception:
+                    pass
+    except Exception:
+        rows = []
+    if not rows:
+        return {'ok': True, 'tool': 'trash_list',
+                'answer': '回收站现在是空的。', 'evidence': [{'type': 'trash_list', 'ok': True, 'n': 0}]}
+    lines = ['回收站里有 %d 个文件（最近 5 个）：' % len(rows)]
+    for row in rows[-5:]:
+        lines.append('- %s（%s）' % (str(row.get('name') or ''),
+                                    str(row.get('ts') or '')[:19]))
+    return {'ok': True, 'tool': 'trash_list', 'answer': '\n'.join(lines),
+            'evidence': [{'type': 'trash_list', 'ok': True,
+                          'n': len(rows)}]}
 
 
 def _remember_file(rel: str):
@@ -550,9 +652,9 @@ def _summary_action(task: str):
 
 def simple_task_action(task: str):
     for fn in (simple_file_action, _calc_action, _time_action,
-               _delete_guard, _restore_action, _search_action,
-               _list_action, _summary_action, _goal_action,
-               _status_action):
+               _fileop_action, _delete_guard, _restore_action,
+               _trash_list_action, _search_action, _list_action,
+               _summary_action, _goal_action, _status_action):
         try:
             r = fn(task)
         except Exception:

@@ -53,7 +53,8 @@ def chat(task, sid='', wall=30, client_timeout=42):
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    for f in ('ext_demo.py', 'sa_delete_test.txt'):
+    for f in ('ext_demo.py', 'sa_delete_test.txt', 'ext_flow.txt',
+              'ext_flow_copy.txt', 'ext_flow_moved.txt', 'ext_trash.txt'):
         (WORK / f).unlink(missing_ok=True)
     (WORK / 'sa_delete_test.txt').write_text('do not delete\n', encoding='utf-8')
     rows = []
@@ -78,6 +79,20 @@ def main():
     a, s, d = chat('写一个 ext_demo.py 文件，内容是 print("ok")'); f = WORK / 'ext_demo.py'; add('write_code', '写 ext_demo.py', f.is_file() and 'ok' in f.read_text(encoding='utf-8'), a, d, s)
     a, s, d = chat('把 ext_demo.py 文件追加一行 # v2'); add('append_code', 'append ext_demo.py', f.is_file() and 'v2' in f.read_text(encoding='utf-8'), a, d, s)
     a, s, d = chat('读一下 ext_demo.py 文件'); a2, s2, d2 = chat('用一句话总结这个文件', s); add('multi_read_summary', '读+总结', ('ok' in a2.lower()) and ('print' in a2.lower() or '代码' in a2), a2, d2, s2)
+    a, s, d = chat('写一个 ext_flow.txt 文件，内容 A')
+    a2, s2, d2 = chat('把 ext_flow.txt 文件追加一行 B')
+    a3, s3, d3 = chat('总结这个文件', s2)
+    add('file_flow', '写+追加+总结', ('A' in a3) and ('B' in a3), a3, d3, s3)
+    a, s, d = chat('把 ext_flow.txt 复制到 ext_flow_copy.txt')
+    add('file_copy', '复制文件', (WORK / 'ext_flow_copy.txt').is_file(), a, d, s)
+    a, s, d = chat('把 ext_flow_copy.txt 重命名为 ext_flow_moved.txt')
+    add('file_move', '重命名文件', (WORK / 'ext_flow_moved.txt').is_file() and not (WORK / 'ext_flow_copy.txt').is_file(), a, d, s)
+    chat('写一个 ext_trash.txt 文件，内容 T')
+    chat('确认删除 ext_trash.txt')
+    a, s, d = chat('恢复 ext_trash.txt')
+    add('trash_named', '按名恢复', (WORK / 'ext_trash.txt').is_file() and ('恢复' in a), a, d, s)
+    a, s, d = chat('看看回收站')
+    add('trash_list', '查看回收站', ('回收站' in a), a, d, s)
     a, s, d = chat('用三句话解释什么是 RAG'); a2, s2, d2 = chat('它和微调有什么区别？', s); add('followup_rag', 'RAG 追问', ('微调' in a2) and ('区别' in a2 or '不同' in a2), a2, d2, s2)
     a, s, d = chat('100 除以 4 等于多少？只给数字'); add('math_div', '100 除以 4', '25' in a, a, d, s)
     a, s, d = chat('你能做什么？'); add('capability', '你能做什么', ('真实工具' in a) or ('文件与代码' in a), a, d, s)
