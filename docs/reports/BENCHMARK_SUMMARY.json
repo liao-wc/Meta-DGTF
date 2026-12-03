@@ -805,6 +805,17 @@
    ]
   },
   {
+   "name": "swe_replay",
+   "file": "swe_replay_20261203_150519.json",
+   "n": 17,
+   "k": 17,
+   "pct": 100.0,
+   "ci95": [
+    81.6,
+    100.0
+   ]
+  },
+  {
    "name": "django_hetero_migration",
    "file": "django_hetero_20261203_143408.json",
    "n": 1,

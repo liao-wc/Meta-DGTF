@@ -1,0 +1,111 @@
+{
+ "schema": "dgtf.swe_replay.v1",
+ "ts": "2026-12-03T15:05:19",
+ "n": 17,
+ "pass": 17,
+ "elapsed_s": 49.7,
+ "rows": [
+  {
+   "case": "swe_flask4045_case",
+   "ok": true,
+   "elapsed_s": 3.1,
+   "tail": "1 passed in 1.37s"
+  },
+  {
+   "case": "swe_flask5063_case",
+   "ok": true,
+   "elapsed_s": 2.6,
+   "tail": "1 passed in 1.17s"
+  },
+  {
+   "case": "swe_flask_case",
+   "ok": true,
+   "elapsed_s": 3.6,
+   "tail": "1 passed in 1.61s"
+  },
+  {
+   "case": "swe_pylint5859_case",
+   "ok": true,
+   "elapsed_s": 3.9,
+   "tail": "1 passed in 1.91s"
+  },
+  {
+   "case": "swe_pylint6506_case",
+   "ok": true,
+   "elapsed_s": 3.8,
+   "tail": "1 passed in 1.71s"
+  },
+  {
+   "case": "swe_pylint7080_case",
+   "ok": true,
+   "elapsed_s": 2.9,
+   "tail": "1 passed in 1.26s"
+  },
+  {
+   "case": "swe_pylint7228_case",
+   "ok": true,
+   "elapsed_s": 3.3,
+   "tail": "1 passed in 1.42s"
+  },
+  {
+   "case": "swe_pytest11143_case",
+   "ok": true,
+   "elapsed_s": 2.6,
+   "tail": "1 passed in 1.24s"
+  },
+  {
+   "case": "swe_pytest11148_case",
+   "ok": true,
+   "elapsed_s": 2.4,
+   "tail": "1 passed in 1.20s"
+  },
+  {
+   "case": "swe_pytest7168_case",
+   "ok": true,
+   "elapsed_s": 2.2,
+   "tail": "1 passed in 0.95s"
+  },
+  {
+   "case": "swe_pytest7373_case",
+   "ok": true,
+   "elapsed_s": 3.4,
+   "tail": "1 passed in 1.87s"
+  },
+  {
+   "case": "swe_pytest8365_case",
+   "ok": true,
+   "elapsed_s": 2.7,
+   "tail": "1 passed in 1.53s"
+  },
+  {
+   "case": "swe_pytest8906_case",
+   "ok": true,
+   "elapsed_s": 2.7,
+   "tail": "1 passed in 1.45s"
+  },
+  {
+   "case": "swe_pytest9359_case",
+   "ok": true,
+   "elapsed_s": 3.4,
+   "tail": "1 passed in 2.01s"
+  },
+  {
+   "case": "swe_requests2148_case",
+   "ok": true,
+   "elapsed_s": 2.6,
+   "tail": "1 passed in 0.93s"
+  },
+  {
+   "case": "swe_requests2674_case",
+   "ok": true,
+   "elapsed_s": 2.0,
+   "tail": "1 passed in 0.77s"
+  },
+  {
+   "case": "swe_requests863_case",
+   "ok": true,
+   "elapsed_s": 2.4,
+   "tail": "1 passed in 1.02s"
+  }
+ ]
+}
