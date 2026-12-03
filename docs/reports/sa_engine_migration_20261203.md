@@ -116,3 +116,28 @@ outputs_index 命中同一条产物记录
 - sa_core 依赖 dgtf_arch 的 contracts/symbolic/feedback_memory/cache 等 10+ 模块与 dgtf_native，迁移需先建兼容转发层；
 - 先做 sa_core 的 import 图谱与转发 shim，再迁 sa_core，避免一次性拆太多。
 - 迁移后 chat 对话入口只剩 dgtf_engine/sa/ 调用链。
+
+## M3b 已落地（本轮）
+
+- sa_core 迁入 dgtf_engine/sa/sa_core.py，旧路径 dgtf_super_agent/src/dgtf_arch/sa_core.py 改为 shim。
+- 非 chat 依赖用绝对导入指向 SA 内部（contracts/symbolic/feedback_memory/cache/
+  cache_policy/dynamic_orchestrator/action_governor/clock/dgtf_native/web_search/llm/
+  autonomous/alarm/source_delivery/external_api/backend_dispatch）。
+- chat 依赖保持引擎内相对导入（chat_style/chat_context/chat_actions）。
+- 调用方切换：dgtf_arch/pipeline.py、autonomy/runner.py 直接 import dgtf_engine.sa.sa_core。
+- 单测：63 passed + 32 subtests（含 run_core/_cloud_answer_result identity）。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, params, tasks, bridge
+SA 侧仍是实现：agent_loop, backend_impls, backend_dispatch, dgtf_arch(11层), autonomy
+旧路径 shim：chat_style, chat_context, chat_actions, sa_core
+~~~
+
+## 下一步 M3c
+
+- 迁移 agent_loop（51 工具 + 超时/写账本/搜索）到 dgtf_engine/sa/agent_loop.py，旧路径 shim。
+- agent_loop 依赖 web_research/vision/desktop_uia/agent_goals 等 SA 内部，用绝对导入先转发。
+- 迁移后 chat 主链（入口→动作→编排 / 工具）全部在引擎侧。
+- 每步跑 40/40，发布 2.16.561。

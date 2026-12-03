@@ -403,7 +403,7 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                 _runner = engine_runner(exec_plan, registry, _ctx_engine)
                 engine_result = run_plan(_orch, _runner, _ctx_engine, emit=emit)
             elif _dynamic:
-                from .sa_core import run_core
+                from dgtf_engine.sa.sa_core import run_core
                 _dynamic_used = True
                 engine_result = run_core(exec_plan, _ctx_engine, emit=emit)
                 arch["core_engine"] = "sa_core"

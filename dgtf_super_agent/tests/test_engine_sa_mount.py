@@ -98,3 +98,11 @@ class TestEngineChatModules(unittest.TestCase):
         self.assertTrue(r and r.get('ok'), r)
         self.assertIn('年', r.get('answer', ''))
 
+
+class TestEngineSaCore(unittest.TestCase):
+    def test_sa_core_moved(self):
+        from dgtf_engine.sa import sa_core as es
+        from dgtf_super_agent.src.dgtf_arch import sa_core as os
+        self.assertIs(os.run_core, es.run_core)
+        self.assertIs(os._cloud_answer_result, es._cloud_answer_result)
+

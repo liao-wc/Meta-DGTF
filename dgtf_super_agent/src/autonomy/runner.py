@@ -22,7 +22,7 @@ def _memory_hits(root, query: str, n: int = 3) -> list:
 
 
 def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
-    from ..dgtf_arch import sa_core
+    from dgtf_engine.sa import sa_core
     a = dict(action or {})
     c = dict(ctx or {})
     # ★ 总结/分析类目标：绕开 native 路由，直接用 .env 云端答案。
