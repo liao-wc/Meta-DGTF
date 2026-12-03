@@ -146,12 +146,12 @@
   },
   {
    "name": "numeric_target_bind",
-   "file": "numeric_target_bind_20261203_130818.json",
-   "n": 5,
-   "k": 5,
+   "file": "numeric_target_bind_20261203_131545.json",
+   "n": 8,
+   "k": 8,
    "pct": 100.0,
    "ci95": [
-    56.6,
+    67.6,
     100.0
    ]
   },

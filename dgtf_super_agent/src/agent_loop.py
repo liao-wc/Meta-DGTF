@@ -1178,18 +1178,19 @@ def _numeric_evidence(answer, subtasks):
 def _coord_map(text):
     import re as _re
     out = {}
-    pat = (r"([A-Za-z][A-Za-z0-9 _-]{0,20}|[\u4e00-\u9fa5]{2,10})"
-           r"\s*(?:为|是|:|：)?\s*\(([-0-9.]+)\s*[,，]\s*([-0-9.]+)\)")
+    pat = (r"([A-Za-z][A-Za-z0-9 _-]{0,24}|[\u4e00-\u9fa5]{2,16})"
+           r"\s*(?:的)?\s*(?:中心|坐标|位置)?\s*"
+           r"(?:是|为|:|：|is|at|=)?\s*"
+           r"\(([-0-9.]+)\s*[,，]\s*([-0-9.]+)\)")
     for label, x, y in _re.findall(pat, str(text or "")):
         key = label.strip().lower()
+        for _w in ("的中心", "的坐标", "中心", "坐标", "位置"):
+            key = key.replace(_w, " ")
         _parts = key.split()
         while _parts and _parts[-1] in ("center", "centre", "position",
-                                        "坐标", "中心"):
+                                        "is", "at", "=", "为", "是"):
             _parts = _parts[:-1]
         key = _parts[-1] if _parts else key
-        for _suf in ("坐标", "中心"):
-            if key.endswith(_suf) and len(key) > len(_suf):
-                key = key[:-len(_suf)]
         if key:
             out[key] = (x, y)
     return out

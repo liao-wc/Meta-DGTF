@@ -15,7 +15,7 @@
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
 | goal_long_3steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long_20261203_114859.json |
-| numeric_target_bind | 5 | 5 | 100.0% | 56.6-100.0% | numeric_target_bind_20261203_130818.json |
+| numeric_target_bind | 8 | 8 | 100.0% | 67.6-100.0% | numeric_target_bind_20261203_131545.json |
 | numeric_evidence | 4 | 4 | 100.0% | 51.0-100.0% | numeric_evidence_20261203_130458.json |
 | evidence_bind | 5 | 5 | 100.0% | 56.6-100.0% | evidence_bind_20261203_130258.json |
 | multi_agent_postcheck | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_postcheck_20261203_130313.json |

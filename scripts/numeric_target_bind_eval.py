@@ -14,6 +14,9 @@ CASES = [
     ("Submit (162.5,219.5)", True),
     ("Delete (1,2)", False),
     ("提交 (162.5,219.5)", False),
+    ("Submit 的中心是 (162.5,219.5)", True),
+    ("Cancel 坐标为 (418.5,219.5)", True),
+    ("Submit is at (162.5,219.5)", True),
 ]
 
 
