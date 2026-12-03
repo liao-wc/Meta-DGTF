@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.browser_profile.v1",
+ "ts": "2026-12-03T08:16:50",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "persistent_profile_login",
+   "ok": true,
+   "elapsed_s": 19.4,
+   "first_text": "Home\nWELCOME:SA_AGENT\nOpen Details",
+   "second_text": "Home\nWELCOME:SA_AGENT\nOpen Details",
+   "first_error": null,
+   "second_error": null
+  }
+ ]
+}

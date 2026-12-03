@@ -71,6 +71,15 @@ def main():
                                   max(1, d2.get("n") or 1), 1),
                      "ci95": wilson(int(d2.get("pass") or 0),
                                     int(d2.get("n") or 1))})
+    bp = latest("browser_profile_*.json")
+    if bp:
+        d11 = json.loads(bp.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_profile", "file": bp.name,
+                     "n": d11.get("n"), "k": d11.get("pass"),
+                     "pct": round(100 * (d11.get("pass") or 0) /
+                                  max(1, d11.get("n") or 1), 1),
+                     "ci95": wilson(int(d11.get("pass") or 0),
+                                    int(d11.get("n") or 1))})
     ba = latest("browser_auth_*.json")
     if ba:
         d10 = json.loads(ba.read_text(encoding="utf-8"))

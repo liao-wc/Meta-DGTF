@@ -542,7 +542,7 @@ def browser_screenshot_ocr(url, max_chars=4000):
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
-def browser_sequence(url, steps, max_chars=5000):
+def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
     u = str(url or "").strip()
     if not u.startswith(("http://", "https://")):
         return {"ok": False, "error": "bad_scheme", "url": u}
@@ -557,6 +557,8 @@ def browser_sequence(url, steps, max_chars=5000):
         o.add_argument("--disable-gpu")
         o.add_argument("--no-sandbox")
         o.add_argument("--window-size=1280,1000")
+        if profile_dir:
+            o.add_argument("--user-data-dir=" + str(profile_dir))
         drv = webdriver.Edge(options=o)
         try:
             drv.get(u)

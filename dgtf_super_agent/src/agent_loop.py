@@ -206,7 +206,7 @@ TOOLS = {
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
     "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
-    "browser_sequence": "浏览器多步操作（type/click/wait/scroll），参数 {url,steps}",
+    "browser_sequence": "浏览器多步操作（type/click/wait/switch_tab；可选 profile_dir），参数 {url,steps,profile_dir}",
     "screenshot_ocr": "浏览器截图并 OCR（视觉→文字），参数 {url}",
     "browser_ocr_click": "截图 OCR 找文字并坐标点击，参数 {url,text}",
     "write_file": "沙箱写文件（仅 dgtf_memory/evals/work），参数 {path,content}",
@@ -505,7 +505,8 @@ def _exec_tool(name, args):
         if name == "browser_sequence":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_sequence(str(args.get("url") or ""),
-                                        args.get("steps") or [])
+                                        args.get("steps") or [],
+                                        profile_dir=str(args.get("profile_dir") or ""))
         if name == "browser_type":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_type(str(args.get("url") or ""),
