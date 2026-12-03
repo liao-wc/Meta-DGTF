@@ -118,3 +118,17 @@ class TestEngineAgentLoop(unittest.TestCase):
         self.assertTrue(r.get('ok'), r)
         self.assertEqual(len(ea.TOOLS), 51)
 
+
+class TestEngineBackends(unittest.TestCase):
+    def test_backend_modules_moved(self):
+        from dgtf_engine.sa import backend_impls as ei, backend_dispatch as ed
+        from dgtf_super_agent.src import backend_impls as oi
+        from dgtf_super_agent.src import backend_dispatch as od
+        self.assertIs(oi.build_registry, ei.build_registry)
+        self.assertIs(od.plan, ed.plan)
+        self.assertIs(od.needs_tools, ed.needs_tools)
+        self.assertIs(ei.BackendPort, ed.BackendPort)
+        reg = ei.build_registry()
+        names = reg.all() if hasattr(reg, 'all') else []
+        self.assertGreaterEqual(len(names), 10)
+

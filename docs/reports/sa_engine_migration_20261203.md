@@ -134,17 +134,28 @@ outputs_index 命中同一条产物记录
 - 引擎 chat_actions / chat_context 改为 import dgtf_engine.sa.agent_loop。
 - 单测：64 passed + 32 subtests（TOOLS/_exec_tool/WORK_ROOT 转发 identity，list_files 真实调用）。
 
+## M3d 已落地（本轮）
+
+- backend_dispatch / backend_impls 迁入 dgtf_engine/sa/，旧路径改为 PEP 562 转发 shim。
+- backend_impls 懒加载依赖改绝对导入（llm/executor_port/hybrid_exec/autonomy_driver/
+  dsh_client/remote_balance/clock/web_search 等），ROOT parents[3]→parents[2]。
+- backend_dispatch 的 official_tools 懒加载改绝对导入。
+- autonomous_runner 改为 import dgtf_engine.sa.backend_impls.build_registry。
+- 单测：65 passed + 32 subtests（build_registry 12 后端、plan/needs_tools/BackendPort identity）。
+
 ## 迁移现状
 
 ~~~text
-引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, agent_loop, params, tasks, bridge
-SA 侧仍是实现：backend_impls, backend_dispatch, dgtf_arch(11层), autonomy, dgtf_native, tools 依赖
-旧路径 shim：chat_style, chat_context, chat_actions, sa_core, agent_loop
+引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, agent_loop,
+              backend_impls, backend_dispatch, params, tasks, bridge
+SA 侧仍是实现：dgtf_arch(11层), dgtf_native, autonomy, 工具依赖模块
+旧路径 shim：chat_style, chat_context, chat_actions, sa_core, agent_loop,
+              backend_impls, backend_dispatch
 ~~~
 
-## 下一步 M3d
+## 下一步 M4
 
-- 迁移 backend_impls / backend_dispatch 到 dgtf_engine/sa/（后端路由与远程后端）。
-- backend_dispatch 依赖 intent/persona 判断，先抽到引擎侧再迁。
-- 之后 M4：/api/agent/* 收敛为引擎任务 API 投影，删 shim，最后处理 dgtf_v2_port。
-- 每步跑 40/40，发布 2.16.562。
+- M4a：/api/agent/* 收敛为引擎任务 API 投影，SA 入口只做薄适配。
+- M4b：删除不再需要的旧 shim（先扫描 import）。
+- M4c：处理 dgtf_v2_port（当前 206 处引用，需逐批扫描）。
+- 每步跑 40/40，发布 2.16.563。

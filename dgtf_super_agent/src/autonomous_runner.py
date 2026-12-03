@@ -47,7 +47,7 @@ def main(argv=None) -> int:
         return 2
     try:
         from dgtf_super_agent.src import dgtf_arch
-        from dgtf_super_agent.src.backend_impls import build_registry
+        from dgtf_engine.sa.backend_impls import build_registry
         _dry = bool(a.dry_run) or str(a.backend or "").lower() == "dry"
         ctx = {"root": str(ROOT),
                "engine": ("backend_chain" if _dry else str(a.engine or "auto")),
