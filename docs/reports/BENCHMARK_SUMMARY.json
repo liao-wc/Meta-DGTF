@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "write_timeout",
+   "file": "write_timeout_20261203_141534.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "write_stale",
    "file": "write_stale_20261203_141352.json",
    "n": 4,

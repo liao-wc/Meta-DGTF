@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    wto = latest("write_timeout_*.json")
+    if wto:
+        d79 = json.loads(wto.read_text(encoding="utf-8"))
+        rows.append({"name": "write_timeout", "file": wto.name,
+                     "n": d79.get("n"), "k": d79.get("pass"),
+                     "pct": round(100 * (d79.get("pass") or 0) /
+                                  max(1, d79.get("n") or 1), 1),
+                     "ci95": wilson(int(d79.get("pass") or 0),
+                                    int(d79.get("n") or 1))})
     wst = latest("write_stale_*.json")
     if wst:
         d78 = json.loads(wst.read_text(encoding="utf-8"))

@@ -971,6 +971,10 @@ def _exec_write_file(args):
     force = bool(args.get("force"))
     import os as _os
     import time as _time
+    try:
+        lock_timeout_s = float(args.get("lock_timeout_s") or 600)
+    except Exception:
+        lock_timeout_s = 600.0
     lock = p.with_name(p.name + ".agent.lock")
     created = False
     recovered = False
@@ -983,7 +987,7 @@ def _exec_write_file(args):
             _age = _time.time() - lock.stat().st_mtime
         except Exception:
             _age = 0
-        if _age > 600:
+        if _age > lock_timeout_s:
             try:
                 lock.unlink()
             except Exception:
@@ -999,7 +1003,8 @@ def _exec_write_file(args):
                         "lock": str(lock)}
         else:
             return {"ok": False, "error": "write_locked",
-                    "lock": str(lock), "age_s": round(_age, 1)}
+                    "lock": str(lock), "age_s": round(_age, 1),
+                    "timeout_s": lock_timeout_s}
     except Exception:
         pass
     try:
