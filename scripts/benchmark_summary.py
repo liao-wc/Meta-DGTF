@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    ma4 = latest("multi_agent_4sub_*.json")
+    if ma4:
+        d48 = json.loads(ma4.read_text(encoding="utf-8"))
+        rows.append({"name": "multi_agent_4sub", "file": ma4.name,
+                     "n": d48.get("n"), "k": d48.get("pass"),
+                     "pct": round(100 * (d48.get("pass") or 0) /
+                                  max(1, d48.get("n") or 1), 1),
+                     "ci95": wilson(int(d48.get("pass") or 0),
+                                    int(d48.get("n") or 1))})
     mae = latest("multi_agent_eval_*.json")
     if mae:
         d18 = json.loads(mae.read_text(encoding="utf-8"))
