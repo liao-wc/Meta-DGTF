@@ -6,11 +6,11 @@
     "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
     "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
     "status": "error",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 17dc09bc-d9dc-4211-87a9-b7243a311b09)', 'type': 'insufficient_balance_error', 'param'",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cf7b6ac4-d133-43fb-924f-37bf57983913)', 'type': 'insufficient_balance_error', 'param'",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-04T01:18:03",
+    "completed_at": "2026-12-04T02:09:55",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,11 +18,55 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 17dc09bc-d9dc-4211-87a9-b7243a311b09)', 'type）"
+      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cf7b6ac4-d133-43fb-924f-37bf57983913)', 'type）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261203_160257",
+      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cf7b6ac4-d133-43fb-924f-37bf57983913)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T02:09:55",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cf7b6ac4-d133-43fb-924f-37bf57983913)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261203_160257",
+      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 02896ecb-7d89-4cee-931e-2e76250b8834)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T02:09:46",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 02896ecb-7d89-4cee-931e-2e76250b8834)', 'type）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261203_160257",
@@ -4498,52 +4542,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案准确说明了 HTTP 404 的含义、它属于 4xx 客户端错误类，并列出常见成因，也澄清了 404 并非服务器故障，内容完整正确。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261119_221010_21056_be46c0f6",
-      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项结果一致指向答案无效。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-381a32db-61bc-4317-8d9f-58d42e38b09d",
-      "completed_at": "2026-11-20T21:53:52",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案只包含预算停止占位符，没有研究证据、因果结论或干预措施，无法回答用户问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261119_221010_21056_be46c0f6",
-      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证的 status 为 fail（答案共 70 个字符、evidence_n 为 0），AI 双评均为 unsolved，基准未匹配到相关条目；三项验证结果一致，都表明该回答未解决用户请求，因此整体判定为 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-ecf41cc8-db47-4de1-9bee-f2d9faec4259",
-      "completed_at": "2026-11-20T21:53:41",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案通篇为 __BUDGET_STOP__ 占位符，没有给出任何研究证据或干预措施，也没有构成有效回答。",
         "explicit": true
       },
       "human_signoff_required": true

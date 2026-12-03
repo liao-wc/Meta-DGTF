@@ -1,5 +1,5 @@
 {
- "ok": true,
+ "ok": false,
  "version": "2.16.604",
  "cache_tags": [
   "2.16.604-ui"
@@ -67,8 +67,8 @@
   },
   {
    "name": "README 实测数字与证据一致",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "['acceptance evidence line updated', 'acceptance mode -> 默认', 'acceptance mode -> 默认', 'variance/acceptance rows updated x3']"
   }
  ]
 }

@@ -490,6 +490,10 @@ def build_checks(engine=None) -> list:
         # [V2.2.125] 源码头部不得写补丁/变更日志（只留版本/用途/文档入口）
         ("engine_header_clean", [child_py(),
          str(ROOT / "scripts" / "engine_header_check.py")]),
+        # [2.16.604] 前端链路互通：app.js 死 DOM 引用只许减不许增（防 UI 删除后
+        #   JS 静默失效累积 —— 2.16.593 误删 4 个执行器状态块就是这类事故）
+        ("dead_dom_refs", [child_py(),
+         str(ROOT / "scripts" / "check_dead_dom_refs.py")]),
     ]
     return checks
 

@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "71.4ms (baseline 45.6, samples=[71.4])"
+   "detail": "81.4ms (baseline 45.6, samples=[81.4])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "2.560ms"
+   "detail": "3.350ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "132ms"
+   "detail": "140ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "86.7ms (samples=[86.7])"
+   "detail": "113.8ms (samples=[113.8])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-04T01:24:37",
+  "created": "2026-12-04T02:14:48",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 59.87,
-   "p95": 71.43,
-   "min": 55.48,
-   "max": 173.13,
-   "mean": 66.06
+   "p50": 67.98,
+   "p95": 81.4,
+   "min": 58.5,
+   "max": 217.91,
+   "mean": 75.68
   },
   "plan_ms": {
    "n": 100,
-   "p50": 1.8,
-   "p95": 2.56,
-   "min": 1.3,
-   "max": 2.97,
-   "mean": 1.84
+   "p50": 1.98,
+   "p95": 3.35,
+   "min": 1.21,
+   "max": 7.81,
+   "mean": 2.2
   },
-  "plan_per_call_ms": 1.804,
+  "plan_per_call_ms": 1.981,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
-   "min": 17635,
+   "min": 17636,
    "max": 17640,
    "mean": 17638.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 25536.0,
    "p95": 25538.0,
-   "min": 25533,
+   "min": 25534,
    "max": 25538,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 131.85,
-  "cold_import_backend_impls_ms": 51.73,
+  "cold_import_dgtf_arch_ms": 140.39,
+  "cold_import_backend_impls_ms": 56.05,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 79.38,
-   "p95": 86.68,
-   "min": 59.79,
-   "max": 86.68,
-   "mean": 73.81
+   "p50": 68.88,
+   "p95": 113.84,
+   "min": 64.68,
+   "max": 113.84,
+   "mean": 76.78
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"
