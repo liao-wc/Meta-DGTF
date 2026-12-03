@@ -3,6 +3,126 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_031300",
+      "case_id": "20261204_031300",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】成年人正常心率是多少次每分钟\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other] 这个问题与成年人正常心率相关的事实，需要上下文或外部信息来判断  ⚡& 属性◈阴展开\n  [1×0] [concept/event] 本层游历时序上的任何悬置和未生已经确认写在哪里  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，根据您的指示进行六步展开：\n\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中）\n五、标出撞不动的地方（用 '&' 标记）\n 六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的，\n\n**语气**\n\n清醒克制不煽情不含糊该硬就硬要做到有分寸确定才可有效 \n\n**写法**\n\n6、回到原始问题/处境\n\n【& 印记】\n  （无）\n",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T03:13:55"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_030059",
+      "case_id": "20261204_030059",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】成年人正常心率是多少次每分钟\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other] 这个问题与成年人正常心率相关的事实，需要上下文或外部信息来判断  ⚡& 属性◈阴展开\n  [1×0] [concept/event] 本层游历时序上的任何悬置和未生已经确认写在哪里  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，根据您的指示进行六步展开：\n\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中）\n五、标出撞不动的地方（用 '&' 标记）\n 六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的，\n\n**语气**\n\n清醒克制不煽情不含糊该硬就硬要做到有分寸确定才可有效 \n\n**写法**\n\n6、回到原始问题/处境\n\n【& 印记】\n  （无）\n",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T03:10:51"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_025951",
+      "case_id": "20261204_025951",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面  属性◈阴展开\n\n【ing 对撞】\n好的，我已经准备好对撞了。以下是我的回答：\n\n### 第一步：让两端各自把话说完\n\n- **第一句话**：\n  - \"HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面\"\n\n#### 解析逻辑\n1. HTTP状态码 `404` 表示服务器无法找到我们想要访问的内容。\n2. 这意味着在处理网络请求时遇到了一个名称未匹配的问题。\n\n---\n\n### 第二步：各推到极端\n\n- **第二句话**：\n  - 部分浏览器和操作系统可能将某些常见文件名（如“首页”、“内容页”等）误认为是动态网页并返回404错误。\n\n这表明即使域名正确设置且与实际指向了一组特定的页面路径相关联，搜索引擎还是会将其视为不可见的部分，并使用3xx重定向而不是",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T03:00:34"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_025751",
+      "case_id": "20261204_025751",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [1×0] -- WEB-NEED ---  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，我明白了。请继续生成答案吧！\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的辐射强度（anchor）\n  💭 -- WEB-NEED ---（judge）\n\n【本层碰了】\n  - <本层未触及项>：<本层未触及项>\n\n【view】\n好的，我明白了。请继续生成答案吧！\n\n**候选**\n\n---\n\n### 本层未触及项\n\n---\n\n【元反思】\n\n---\n\n===WEB-NEED===\n{\"queries\": [\"你要查的\", \"最多三条\"]}\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_structural, expand_imbala",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T02:59:33"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_025531",
+      "case_id": "20261204_025531",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 城市热岛效应因夜间温度高于白天而显著，其主要原因在于城市中的大气吸收和反射热量的能力比白天法则旺盛。夜晚时分地面更接近高温来源的温暖物体（例如植被被烤焦），导致地表辐射强度减弱，并加强了近地面环境的不稳定性  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n1. **我**觉得城市热岛效应在夜间比白天更明显，原因有二。\n   \n2. 其中一个原因是由于城市的热量吸收和反射能力较弱，在夜晚地面温度高于白天时形成一种平衡状态。这一特性导致近地层存在不稳定性，并减弱了周边环境的辐射强度。\n\n3. 另外另一个因素是夜晚地面附近与建筑物表面接触面积大，这些地方更容易产生稳定的天气过程（来源：阴展开｜锚点直接问城市热岛效应的夜间显著性），进一步增强温度梯度并加速升温速率，从而使得整体气温",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T02:57:28"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261204_025255",
+      "case_id": "20261204_025255",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面  属性◈阴展开\n\n【ing 对撞】\n好的，我已经准备好对撞了。以下是我的回答：\n\n### 第一步：让两端各自把话说完\n\n- **第一句话**：\n  - \"HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面\"\n\n#### 解析逻辑\n1. HTTP状态码 `404` 表示服务器无法找到我们想要访问的内容。\n2. 这意味着在处理网络请求时遇到了一个名称未匹配的问题。\n\n---\n\n### 第二步：各推到极端\n\n- **第二句话**：\n  - 部分浏览器和操作系统可能将某些常见文件名（如“首页”、“内容页”等）误认为是动态网页并返回404错误。\n\n这表明即使域名正确设置且与实际指向了一组特定的页面路径相关联，搜索引擎还是会将其视为不可见的部分，并使用3xx重定向而不是",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-04T02:55:07"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261203_160257",
       "case_id": "20261203_160257",
       "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
@@ -19,7 +139,7 @@
       "authority": "deterministic_rubric",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-12-04T02:09:55"
+      "ingested_at": "2026-12-04T02:46:59"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",
@@ -6298,7 +6418,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 302,
+    "n": 308,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "81.4ms (baseline 45.6, samples=[81.4])"
+   "detail": "125.1ms (baseline 45.6, samples=[125.1])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "3.350ms"
+   "detail": "2.850ms"
   },
   {
    "name": "run.json size",
@@ -24,42 +24,42 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "140ms"
+   "detail": "113ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "113.8ms (samples=[113.8])"
+   "detail": "115.5ms (samples=[435.9, 115.5])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-04T02:14:48",
+  "created": "2026-12-04T03:11:20",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 67.98,
-   "p95": 81.4,
-   "min": 58.5,
-   "max": 217.91,
-   "mean": 75.68
+   "p50": 81.55,
+   "p95": 125.13,
+   "min": 61.65,
+   "max": 250.97,
+   "mean": 92.57
   },
   "plan_ms": {
    "n": 100,
-   "p50": 1.98,
-   "p95": 3.35,
-   "min": 1.21,
-   "max": 7.81,
-   "mean": 2.2
+   "p50": 1.8,
+   "p95": 2.85,
+   "min": 1.04,
+   "max": 6.71,
+   "mean": 1.94
   },
-  "plan_per_call_ms": 1.981,
+  "plan_per_call_ms": 1.804,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
    "min": 17636,
-   "max": 17640,
+   "max": 17641,
    "mean": 17638.0
   },
   "artifact_files": {
@@ -75,19 +75,19 @@
    "p50": 25536.0,
    "p95": 25538.0,
    "min": 25534,
-   "max": 25538,
+   "max": 25539,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 140.39,
-  "cold_import_backend_impls_ms": 56.05,
+  "cold_import_dgtf_arch_ms": 112.6,
+  "cold_import_backend_impls_ms": 52.3,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 68.88,
-   "p95": 113.84,
-   "min": 64.68,
-   "max": 113.84,
-   "mean": 76.78
+   "p50": 69.09,
+   "p95": 435.92,
+   "min": 65.44,
+   "max": 435.92,
+   "mean": 163.33
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"
