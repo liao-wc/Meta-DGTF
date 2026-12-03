@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    gmr = latest("goal_multi_recover_*.json")
+    if gmr:
+        d72 = json.loads(gmr.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_multi_recover", "file": gmr.name,
+                     "n": d72.get("n"), "k": d72.get("pass"),
+                     "pct": round(100 * (d72.get("pass") or 0) /
+                                  max(1, d72.get("n") or 1), 1),
+                     "ci95": wilson(int(d72.get("pass") or 0),
+                                    int(d72.get("n") or 1))})
     gl5r = latest("goal_long5_recover_*.json")
     if gl5r:
         d71 = json.loads(gl5r.read_text(encoding="utf-8"))

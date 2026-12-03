@@ -1,0 +1,26 @@
+{
+ "schema": "dgtf.goal.multi_recover.v1",
+ "ts": "2026-12-03T13:56:07",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_multi_recover",
+   "ok": true,
+   "goal_id": "g-20261203_135553-166",
+   "block1_done": 1,
+   "block1_ok": true,
+   "block2_done": 3,
+   "block2_ok": true,
+   "final_status": "done",
+   "final_done": 5,
+   "a": "STEP1WRONG2\nSTEP2\n",
+   "b": "STEP3WRONG4\nSTEP4\n",
+   "elapsed_s": 14.3,
+   "run3": {
+    "ok": true,
+    "detail": "goal_loop_completed"
+   }
+  }
+ ]
+}
