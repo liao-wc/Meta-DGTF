@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T11:57:06",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-11143",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "6995257cf470d2143ad1683824962de4071c0eb7",
+ "problem": "assertion rewrite treats integer literal 0 as module docstring -> TypeError int not iterable",
+ "fail_to_pass": [
+  "testing/test_assertrewrite.py::TestIssue11140::test_constant_not_picked_as_module_docstring"
+ ],
+ "offline_test": "run old pytest on module starting with 0; expect rc=0 and 1 passed",
+ "setup_note": "generated _pytest/_version.py; PYTHONPATH repo/src; disable plugin autoload",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 8,
+ "elapsed_s": 61.2,
+ "rolled_back": false,
+ "agent_fix": "_pytest/assertion/rewrite.py: require isinstance(item.value.value, str) for docstring",
+ "direct_after_test": true
+}
