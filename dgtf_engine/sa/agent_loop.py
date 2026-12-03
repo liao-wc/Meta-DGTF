@@ -551,22 +551,22 @@ def _exec_tool(name, args):
                         encoding="utf-8"))
                     if (d / "self_release_request.json").is_file() else None)}
         if name == "self_release_history":
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             return co._self_release_history_task("发布历史")
         if name == "daily_brief":
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             return co._sa_daily_brief_task("SA 日报")
         if name == "template_index":
             from dgtf_super_agent.src import project_memory as pm
             return pm.template_index(ROOT)
         if name == "release_policy_history":
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             return co._self_release_policy_history_task("发布策略历史")
         if name == "release_snapshots":
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             return co._self_release_snapshots_task("发布快照")
         if name == "cooling_finalize":
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             return co._autonomy_finalize_cooling_task(
                 "冷静期固化 " + str(args.get("gate") or ""))
         if name == "system_status":
@@ -727,7 +727,7 @@ def _exec_tool(name, args):
             return _exec_repo_status(args)
         if name == "local_safe_task":
             import re as _re
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             cmd = str(args.get("command") or "")
             allow = ("项目记忆", "主动巡检", "组合健康", "组合趋势",
                      "SA 日报", "发布历史", "发布快照", "快照差异",
@@ -2116,7 +2116,7 @@ def run(question, max_steps=5, session_id="", task_id="",
            "冷静期固化")
     if question.startswith(_fp):
         try:
-            from dgtf_super_agent.src import chat_orchestrator as co
+            from dgtf_engine.sa import chat_orchestrator as co
             r = co.try_local_task(question)
             if r is not None:
                 _ans = str(r.get("answer") or "")
@@ -2344,7 +2344,7 @@ def _finalize_answer(question, obs):
 
 def _fallback(question, why, obs):
     try:
-        from dgtf_super_agent.src import chat_orchestrator as co
+        from dgtf_engine.sa import chat_orchestrator as co
         r = co.try_local_task(question)
         if r is not None:
             return {"ok": bool(r.get("ok")), "adapter": "tool_loop_fallback",

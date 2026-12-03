@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import chat_orchestrator as co  # noqa: E402
+from dgtf_engine.sa import chat_orchestrator as co  # noqa: E402
 import pytest  # noqa: E402
 
 os.environ.setdefault("DGTF_TECH_RADAR", "0")
@@ -1028,7 +1028,7 @@ def test_autonomous_delivery_quality_repair(tmp_path, monkeypatch):
                                                   "</h1></main>}"}],
                             "notes": [], "source": "fixture"})
     calls = {"n": 0}
-    def fake_quality(proj, kind, build, e2e):
+    def fake_quality(proj, kind, build, e2e, backend_test=None):
         calls["n"] += 1
         if calls["n"] == 1:
             return [{"name": "typecheck", "ok": False,

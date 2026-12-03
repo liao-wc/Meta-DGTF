@@ -6,7 +6,7 @@ from pathlib import Path
 os.environ.setdefault("DGTF_WEB_RESEARCH", "0")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import chat_orchestrator as co  # noqa: E402
+from dgtf_engine.sa import chat_orchestrator as co  # noqa: E402
 
 
 def test_failure_review_task(tmp_path, monkeypatch):

@@ -31,7 +31,7 @@ def tick(root=None):
     st = _json(state_p, {})
     out = {"ok": True, "date": today, "daily_brief": False,
            "auto_execute": None, "portfolio": None}
-    from dgtf_super_agent.src import chat_orchestrator as co
+    from dgtf_engine.sa import chat_orchestrator as co
     dfile = root / "docs" / "reports" / ("sa_daily_" + today.replace("-", "") + ".md")
     _pol0 = _json(root / "dgtf_memory" / "autonomy_policy.json", {})
     _at = str(_pol0.get("daily_brief_at") or "00:00")

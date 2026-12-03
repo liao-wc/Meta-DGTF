@@ -18,7 +18,7 @@ def main(argv=None):
     ap.add_argument("--skip-repair", action="store_true")
     a = ap.parse_args(argv)
     from dgtf_super_agent.src import ecosystem
-    from dgtf_super_agent.src import chat_orchestrator as co
+    from dgtf_engine.sa import chat_orchestrator as co
     rows = []
     ok_all = True
     for i in range(max(1, int(a.cycles))):

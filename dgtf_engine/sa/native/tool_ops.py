@@ -128,7 +128,7 @@ def search_fn(allow_web):
     if not allow_web:
         return None
     try:
-        from dgtf_engine.sa.web_search import web_search as _ws
+        from dgtf_engine.sa import web_search as _ws
         return lambda q, n=5: _ws.search(q, max_results=n)
     except Exception:
         return None

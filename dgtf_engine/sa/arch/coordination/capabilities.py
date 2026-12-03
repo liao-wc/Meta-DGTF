@@ -26,7 +26,7 @@ def engine_capabilities() -> dict:
 def _health(name: str, ctx: dict) -> float:
     if name == "dgtf_native":
         try:
-            from dgtf_engine.sa.arch.dgtf_native.gate import gate
+            from dgtf_engine.sa.native.gate import gate
             snap = gate().snapshot()
             if int(snap.get("rejected") or 0) > 0:
                 return 0.3
@@ -35,7 +35,7 @@ def _health(name: str, ctx: dict) -> float:
         except Exception:
             pass
         try:
-            from dgtf_engine.sa.arch.dgtf_native.policy import breaker_open
+            from dgtf_engine.sa.native.policy import breaker_open
             if breaker_open(ctx.get("root")):
                 return 0.2
         except Exception:

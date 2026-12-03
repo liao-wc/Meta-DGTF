@@ -131,6 +131,16 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     chain = list(p.get("chain") or [])
     local_names = [n for n in chain
                    if n in ("local_hybrid", "mission", "local")]
+    # 纯聊天链会主动排除 mission/local（避免把“你好”答成巡检报告）；
+    # 但 remote 失败时仍需一个本地兜底 —— 优先本地对话模型 local_hybrid。
+    if not local_names:
+        try:
+            for _cand in ("local_hybrid", "local"):
+                if reg.get(_cand) is not None:
+                    local_names = [_cand]
+                    break
+        except Exception:
+            local_names = []
     local_chain = local_names[:1]
     remote_plan = {"chain": ["remote"] if "remote" in chain else [],
                    "reasons": ["chat direct: remote first"],
@@ -787,7 +797,7 @@ def _mem_cached(text: str) -> str:
         return str(rec.get("block") or "")
     block = ""
     try:
-        from . import memory_search as _ms
+        from dgtf_super_agent.src import memory_search as _ms
         _mr = _ms.search(text, limit=3)
         _facts = [r for r in (_mr.get("results") or [])
                   if r.get("source") == "fact"
@@ -5203,7 +5213,7 @@ def _autonomous_delivery_task(text: str):
         and str(_pol.get("mode") or "") in
         ("autonomous", "autonomous_low_risk", "autonomous_medium"))
     try:
-        from .ecosystem import brief as _eco_brief
+        from dgtf_super_agent.src.ecosystem import brief as _eco_brief
         docs["_ecosystem_brief"] = _eco_brief()
     except Exception:
         docs["_ecosystem_brief"] = ""
@@ -6726,7 +6736,7 @@ def _ecosystem_task(text):
     t = str(text or "").strip()
     if not re.search(r"生态体检|生态图|生态闭环|ecosystem", t, re.I):
         return None
-    from .ecosystem import build_graph
+    from dgtf_super_agent.src.ecosystem import build_graph
     g = build_graph()
     b = g.get("balance") or {}
     auto = None
@@ -6916,7 +6926,7 @@ def _ecosystem_repair_task(text):
     t = str(text or "").strip()
     if not re.search(r"生态修复|闭环修复|ecosystem\s*repair", t, re.I):
         return None
-    from .ecosystem import build_graph
+    from dgtf_super_agent.src.ecosystem import build_graph
     g = build_graph()
     b = g.get("balance") or {}
     nodes = g.get("nodes") or []
@@ -6985,7 +6995,7 @@ def _ecosystem_repair_task(text):
                 executed.append({"action": "dsh_health_probe",
                                  "ok": False, "error": type(_exc).__name__})
     try:
-        from .ecosystem import build_graph as _bg2
+        from dgtf_super_agent.src.ecosystem import build_graph as _bg2
         after = _bg2()
     except Exception:
         after = {}
@@ -7981,7 +7991,7 @@ def _autonomy_dashboard_task(text):
     except Exception:
         _ppj = {}
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         _port = _pm.portfolio(root)
         _tpl = _pm.template_index(root)
     except Exception:
@@ -8756,7 +8766,7 @@ def _project_memory_task(text):
     q = re.sub(r"^(?:项目记忆检索|项目记忆|project\s*memory)[：:\s]*", "",
                t, flags=re.I).strip()
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         r = _pm.query_projects(_root(), q, limit=10)
     except Exception as exc:
         return {"ok": False, "backend": "local_memory",
@@ -8778,7 +8788,7 @@ def _proactive_scan_task(text):
     if not re.search(r"主动巡检|主动提案|proactive\s*(scan|proposal)", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         r = _pm.proactive_scan(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_proactive",
@@ -8799,7 +8809,7 @@ def _portfolio_task(text):
     if not re.search(r"项目组合|组合健康|portfolio", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         d = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",
@@ -8820,7 +8830,7 @@ def _template_index_task(text):
     if not re.search(r"模板复用|模板索引|template\s*(reuse|index)", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         d = _pm.template_index(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_templates",
@@ -8840,7 +8850,7 @@ def _sa_daily_brief_task(text):
     if not re.search(r"SA\s*日报|今日简报|daily\s*brief|每日简报", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         pm = _pm.portfolio(_root())
         pp = _pm.proactive_scan(_root())
         ti = _pm.template_index(_root())
@@ -8943,7 +8953,7 @@ def _portfolio_history_task(text):
     if not re.search(r"组合趋势|组合历史|portfolio\s*(history|trend)", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         d = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",
@@ -8973,7 +8983,7 @@ def _template_scaffold_task(text):
     mc = re.search(r"--with\s+([A-Za-z0-9_,-]+)", t)
     comps = [x for x in (mc.group(1).split(",") if mc else []) if x]
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         r = _pm.scaffold_from_template(_root(), name, kind, comps)
     except Exception as exc:
         return {"ok": False, "backend": "local_templates",
@@ -9202,7 +9212,7 @@ def _trend_repair_task(text):
     if not re.search(r"趋势修复|异常修复|trend\s*repair", t, re.I):
         return None
     try:
-        from . import project_memory as _pm
+        from dgtf_super_agent.src import project_memory as _pm
         port = _pm.portfolio(_root())
     except Exception as exc:
         return {"ok": False, "backend": "local_portfolio",

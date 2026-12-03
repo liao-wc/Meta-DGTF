@@ -53,7 +53,7 @@ def _check(task, result, adapter="router"):
 
 
 def run_router(prompt):
-    from dgtf_super_agent.src import chat_orchestrator as co
+    from dgtf_engine.sa import chat_orchestrator as co
     return co.try_local_task(prompt)
 
 

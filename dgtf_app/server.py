@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.577"
+APP_VERSION = "2.16.578"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6624,7 +6624,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             _ctx_followup = False
         _local_capable = False
         try:
-            from dgtf_super_agent.src import chat_orchestrator as _co_cap
+            from dgtf_engine.sa import chat_orchestrator as _co_cap
             _local_capable = bool(_co_cap.can_local_task(text))
         except Exception:
             _local_capable = False
@@ -6686,7 +6686,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
         try:
             from dgtf_engine.sa import backend_dispatch as _bd_chat
-            from dgtf_super_agent.src import chat_orchestrator as _co_chat
+            from dgtf_engine.sa import chat_orchestrator as _co_chat
             if ((not _route or _route == "chat")
                     and not _ctx_followup
                     and not _local_capable
@@ -6803,7 +6803,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 pass
         # ── 本地只读工具快路：简单读文件/列目录不依赖 DSH ──────────
         try:
-            from dgtf_super_agent.src import chat_orchestrator as _co_local
+            from dgtf_engine.sa import chat_orchestrator as _co_local
             if _co_local.can_local_task(text):
                 _set_phase("local_tool")
             _tt = text
@@ -7200,7 +7200,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _pure_chat = False
     _fast_local = False
     try:
-        from dgtf_super_agent.src import chat_orchestrator as _co_pre
+        from dgtf_engine.sa import chat_orchestrator as _co_pre
         _fast_local = (bool(_co_pre.can_local_task(text))
                        or ("python" in text.lower() and "-c" in text))
     except Exception:
@@ -23971,7 +23971,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_rv
             _gate = (_pq_rv(urlparse(self.path).query).get("gate") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ar
+                from dgtf_engine.sa import chat_orchestrator as _co_ar
                 return self._json(_co_ar._autonomy_revoke_task(
                     "撤销自动签署 " + _gate) or {"ok": False, "error": "gate"})
             except Exception as _rve:
@@ -23981,7 +23981,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_fz
             _gate = (_pq_fz(urlparse(self.path).query).get("gate") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_af
+                from dgtf_engine.sa import chat_orchestrator as _co_af
                 return self._json(_co_af._autonomy_finalize_cooling_task(
                     "冷静期固化 " + _gate) or {"ok": False, "error": "gate"})
             except Exception as _fze:
@@ -23989,7 +23989,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/finalize_due":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_adf
+                from dgtf_engine.sa import chat_orchestrator as _co_adf
                 return self._json(_co_adf._autonomy_finalize_due_task(
                     "冷静期扫描") or {"ok": False})
             except Exception as _fde:
@@ -24001,7 +24001,7 @@ class Handler(BaseHTTPRequestHandler):
             _ver = (_q.get("version") or [""])[0]
             _reason = (_q.get("reason") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_sr
+                from dgtf_engine.sa import chat_orchestrator as _co_sr
                 return self._json(_co_sr._self_release_request_task(
                     "自发布请求 " + _ver + " " + _reason) or {"ok": False})
             except Exception as _sre:
@@ -24009,7 +24009,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/self_release_status":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ss
+                from dgtf_engine.sa import chat_orchestrator as _co_ss
                 return self._json(_co_ss._self_release_status_task(
                     "自发布状态") or {"ok": False})
             except Exception as _sse:
@@ -24025,7 +24025,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": "confirm_required"},
                                   400)
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_sb
+                from dgtf_engine.sa import chat_orchestrator as _co_sb
                 return self._json(_co_sb._self_release_rollback_task(
                     "回滚自发布 " + _snap) or {"ok": False})
             except Exception as _sbe:
@@ -24033,7 +24033,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/self_release_snapshots":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_sn
+                from dgtf_engine.sa import chat_orchestrator as _co_sn
                 return self._json(_co_sn._self_release_snapshots_task(
                     "发布快照") or {"ok": False})
             except Exception as _sne:
@@ -24045,7 +24045,7 @@ class Handler(BaseHTTPRequestHandler):
             _frm = (_q.get("from") or [""])[0]
             _to = (_q.get("to") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_df
+                from dgtf_engine.sa import chat_orchestrator as _co_df
                 return self._json(_co_df._self_release_diff_task(
                     "快照差异 " + _frm + " " + _to) or {"ok": False})
             except Exception as _dfe:
@@ -24053,7 +24053,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/self_release_history":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_hs
+                from dgtf_engine.sa import chat_orchestrator as _co_hs
                 return self._json(_co_hs._self_release_history_task(
                     "发布历史") or {"ok": False})
             except Exception as _hse:
@@ -24063,7 +24063,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_rp
             _mode = (_pq_rp(urlparse(self.path).query).get("mode") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_rp
+                from dgtf_engine.sa import chat_orchestrator as _co_rp
                 return self._json(_co_rp._self_release_policy_task(
                     "自发布策略 " + _mode) or {"ok": False})
             except Exception as _rpe:
@@ -24073,7 +24073,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_dr
             _snap = (_pq_dr(urlparse(self.path).query).get("snapshot") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_dr
+                from dgtf_engine.sa import chat_orchestrator as _co_dr
                 return self._json(_co_dr._self_release_drill_task(
                     "回滚演练 " + _snap) or {"ok": False})
             except Exception as _dre:
@@ -24081,7 +24081,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/self_release_policy_history":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ph
+                from dgtf_engine.sa import chat_orchestrator as _co_ph
                 return self._json(_co_ph._self_release_policy_history_task(
                     "发布策略历史") or {"ok": False})
             except Exception as _phe:
@@ -24091,7 +24091,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_pm
             _q = (_pq_pm(urlparse(self.path).query).get("q") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_pm
+                from dgtf_engine.sa import chat_orchestrator as _co_pm
                 return self._json(_co_pm._project_memory_task(
                     "项目记忆 " + _q) or {"ok": False})
             except Exception as _pme:
@@ -24099,7 +24099,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/proactive":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_pp
+                from dgtf_engine.sa import chat_orchestrator as _co_pp
                 return self._json(_co_pp._proactive_scan_task(
                     "主动巡检") or {"ok": False})
             except Exception as _ppe:
@@ -24107,7 +24107,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/daily_brief":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_db
+                from dgtf_engine.sa import chat_orchestrator as _co_db
                 return self._json(_co_db._sa_daily_brief_task(
                     "SA 日报") or {"ok": False})
             except Exception as _dbe:
@@ -24115,7 +24115,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/portfolio":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_pf
+                from dgtf_engine.sa import chat_orchestrator as _co_pf
                 return self._json(_co_pf._portfolio_task(
                     "项目组合") or {"ok": False})
             except Exception as _pfe:
@@ -24123,7 +24123,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/templates":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_tp
+                from dgtf_engine.sa import chat_orchestrator as _co_tp
                 return self._json(_co_tp._template_index_task(
                     "模板复用") or {"ok": False})
             except Exception as _tpe:
@@ -24131,7 +24131,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/proposal_execute":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_pe
+                from dgtf_engine.sa import chat_orchestrator as _co_pe
                 return self._json(_co_pe._proposal_execute_task(
                     "提案执行") or {"ok": False})
             except Exception as _pee:
@@ -24148,7 +24148,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_pp
             _on = (_pq_pp(urlparse(self.path).query).get("enabled") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_pp2
+                from dgtf_engine.sa import chat_orchestrator as _co_pp2
                 _arg = "低风险自动执行 " + ("on" if _on == "1" else "off")
                 return self._json(_co_pp2._proposal_policy_task(_arg) or {"ok": False})
             except Exception as _ppe2:
@@ -24156,7 +24156,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/portfolio_history":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ph2
+                from dgtf_engine.sa import chat_orchestrator as _co_ph2
                 return self._json(_co_ph2._portfolio_history_task("组合趋势") or {"ok": False})
             except Exception as _phe2:
                 return self._json({"ok": False, "error": str(_phe2)[:300]}, 500)
@@ -24167,7 +24167,7 @@ class Handler(BaseHTTPRequestHandler):
             _with = (_pq_ts(urlparse(self.path).query).get("with") or [""])[0]
             _kind = (_pq_ts(urlparse(self.path).query).get("kind") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ts
+                from dgtf_engine.sa import chat_orchestrator as _co_ts
                 _arg = "模板新建 " + _name
                 if _kind == "python":
                     _arg += " python"
@@ -24182,7 +24182,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/today_three":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_t3
+                from dgtf_engine.sa import chat_orchestrator as _co_t3
                 return self._json(_co_t3._today_three_task(
                     "今日三件事") or {"ok": False})
             except Exception as _t3e:
@@ -24194,7 +24194,7 @@ class Handler(BaseHTTPRequestHandler):
             _sess = (_pq_al(urlparse(self.path).query).get("session") or [""])[0]
             _verify = (_pq_al(urlparse(self.path).query).get("verify") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_al
+                from dgtf_engine.sa import chat_orchestrator as _co_al
                 return self._json(_co_al._agent_loop_task(
                     "通用代理 " + _q, session_id=_sess,
                     verify=(_verify == "1")) or {"ok": False})
@@ -24203,7 +24203,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/agent/loop/sessions":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ls
+                from dgtf_engine.sa import chat_orchestrator as _co_ls
                 return self._json(_co_ls._agent_sessions_task(
                     "Agent 会话") or {"ok": False})
             except Exception as _lse:
@@ -24213,7 +24213,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_lt
             _q = (_pq_lt(urlparse(self.path).query).get("q") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_lt
+                from dgtf_engine.sa import chat_orchestrator as _co_lt
                 return self._json(_co_lt._long_task_task(
                     "长任务 " + _q) or {"ok": False})
             except Exception as _lte:
@@ -24223,7 +24223,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_tsk
             _tid = (_pq_tsk(urlparse(self.path).query).get("id") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_tsk
+                from dgtf_engine.sa import chat_orchestrator as _co_tsk
                 return self._json(_co_tsk._long_task_task(
                     "长任务状态 " + _tid) or {"ok": False})
             except Exception as _tse:
@@ -24233,7 +24233,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_tr
             _tid = (_pq_tr(urlparse(self.path).query).get("id") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_tr
+                from dgtf_engine.sa import chat_orchestrator as _co_tr
                 return self._json(_co_tr._long_task_task(
                     "恢复长任务 " + _tid) or {"ok": False})
             except Exception as _tre:
@@ -24241,7 +24241,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/agent/loop/audit":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_au
+                from dgtf_engine.sa import chat_orchestrator as _co_au
                 return self._json(_co_au._agent_audit_task(
                     "Agent审计") or {"ok": False})
             except Exception as _aue:
@@ -24249,7 +24249,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/routing_stats":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_rs
+                from dgtf_engine.sa import chat_orchestrator as _co_rs
                 return self._json(_co_rs._routing_stats_task(
                     "路由统计") or {"ok": False})
             except Exception as _rse:
@@ -24257,7 +24257,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/agent/loop/tools":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_tc
+                from dgtf_engine.sa import chat_orchestrator as _co_tc
                 return self._json(_co_tc._tool_catalog_task(
                     "工具清单") or {"ok": False})
             except Exception as _tce:
@@ -24270,7 +24270,7 @@ class Handler(BaseHTTPRequestHandler):
             _teng = (_pq_eng(urlparse(self.path).query).get("test") or [""])[0]
             _neng = (_pq_eng(urlparse(self.path).query).get("steps") or ["16"])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_eng
+                from dgtf_engine.sa import chat_orchestrator as _co_eng
                 return self._json(_co_eng._engineering_task(
                     "工程任务 " + _qeng, session_id=_seng,
                     test_path=_teng, max_steps=int(_neng or 16)) or {"ok": False})
@@ -24281,7 +24281,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_ma
             _qma = (_pq_ma(urlparse(self.path).query).get("q") or [""])[0]
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ma
+                from dgtf_engine.sa import chat_orchestrator as _co_ma
                 return self._json(_co_ma._multi_agent_task(
                     "多智能体 " + _qma) or {"ok": False})
             except Exception as _mae:
@@ -24435,7 +24435,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/dashboard":
             try:
-                from dgtf_super_agent.src import chat_orchestrator as _co_ad
+                from dgtf_engine.sa import chat_orchestrator as _co_ad
                 _adr = _co_ad._autonomy_dashboard_task("自主运行面板")
                 return self._json((_adr or {}).get("dashboard") or _adr)
             except Exception as _ade:
@@ -24562,7 +24562,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import importlib
                 _mods = []
-                for _mn in ("dgtf_super_agent.src.chat_orchestrator",
+                for _mn in ("dgtf_engine.sa.chat_orchestrator",
                             "dgtf_super_agent.src.ecosystem",
                             "dgtf_engine.sa.web_research",
                             "dgtf_super_agent.src.project_memory"):
