@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.second_repo_refactor.v1",
+ "ts": "2026-12-03T09:26:55",
+ "repo": "django/django v5.0.14",
+ "n": 2,
+ "pass": 2,
+ "rows": [
+  {
+   "case": "django_5files",
+   "before_ok": false,
+   "attempts": 1,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 12,
+   "elapsed_s": 38.7,
+   "answer": "已完成五文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 django/utils/textnorm.py：normalize_space(text) = \" \".join(text.lower().split())，实现转小写、连续空白压缩为单空格、去首尾空格。\n2. django/utils/text.py：新增 norm_text(text)，直接调用 normalize_space。\n3. django/utils/html.py：新增 norm_html(text)，直接调用 normalize_space。\n4. django/utils/encoding.py：新增 norm_encoding(text)，直接调用 normalize_space。\n5. django/utils/functional.py：新增 norm_functional(text)，直接调用 normalize_space。\n\n验证：运行 dgtf_memory/evals/work/test_django_multifile.py，returncode 0，1 passed。"
+  },
+  {
+   "case": "django_10files",
+   "before_ok": false,
+   "attempts": 1,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 22,
+   "elapsed_s": 53.4,
+   "answer": "已完成十文件特性并通过目标测试（1 passed）。\n\n改动：\n1. 新建 django/utils/textnorm10.py，提供 normalize_space(text)（转小写、压缩连续空白、去首尾空格）。\n2. django/utils/text.py 增加 norm_text10。\n3. django/utils/html.py 增加 norm_html10。\n4. django/utils/encoding.py 增加 norm_encoding10。\n5. django/utils/functional.py 增加 norm_functional10。\n6. django/utils/http.py 增加 norm_http10。\n7. django/utils/deconstruct.py 增加 norm_deconstruct10。\n8. django/utils/duration.py 增加 norm_duration10。\n9. django/utils/hashable.py 增加 norm_hashable10。\n10. django/utils/insp"
+  }
+ ]
+}

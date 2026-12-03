@@ -113,12 +113,12 @@
   },
   {
    "name": "second_repo_refactor",
-   "file": "second_repo_refactor_20261203_071224.json",
-   "n": 1,
-   "k": 1,
+   "file": "second_repo_refactor_20261203_092655.json",
+   "n": 2,
+   "k": 2,
    "pct": 100.0,
    "ci95": [
-    20.7,
+    34.2,
     100.0
    ]
   },
