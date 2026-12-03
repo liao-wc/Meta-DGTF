@@ -117,13 +117,29 @@ def _v2_configured() -> bool:
     return ("API_KEY" in text) and ("=" in text)
 
 
+def engine_config_defaults() -> dict:
+    """SA 配置从 Meta-DGTF 引擎继承的默认值（用户显式配置优先）。"""
+    try:
+        from dgtf_engine.sa import params as _ep
+        d = _ep.sa_defaults()
+        out = {}
+        if d.get("model"):
+            out["model"] = str(d["model"])[:80]
+        out["allow_web"] = bool(d.get("web_enabled", True))
+        return out
+    except Exception:
+        return {}
+
+
 def load_config() -> dict:
     cfg = dict(DEFAULT_CONFIG)
+    _explicit = set()
     try:
         import json
         if CONFIG_PATH.is_file():
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
+                _explicit = set(raw.keys())
                 if str(raw.get("backend") or "") not in ("dry", "dgtf_super_agent", "dsh_current"):
                     raw["backend"] = "dgtf_super_agent"
                 raw["unified_migrated"] = True
@@ -138,6 +154,20 @@ def load_config() -> dict:
                     pass
                 cfg.update(raw)
     except Exception:  # noqa: BLE001
+        pass
+    # ★ M1：模型/联网默认值以 Meta-DGTF 引擎参数为准；用户显式配置优先。
+    try:
+        _eng = engine_config_defaults()
+        if _eng:
+            # 引擎参数是 meta model/web 的唯一来源：即使历史 SA 配置里存过旧值，
+            # 也以引擎为准（否则用户改 /api/params 不会影响 SA）。
+            if _eng.get("model"):
+                cfg["model"] = _eng["model"]
+            if "allow_web" in _eng:
+                cfg["allow_web"] = bool(_eng["allow_web"])
+            cfg["engine_params_applied"] = True
+            cfg["sa_config_explicit_keys"] = sorted(_explicit)[:20]
+    except Exception:
         pass
     cfg["mode"] = "super"
     try:

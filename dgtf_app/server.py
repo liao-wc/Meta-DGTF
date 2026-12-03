@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.556"
+APP_VERSION = "2.16.557"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25890,6 +25890,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_sa_activity_snapshot())
             except Exception as _act_exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_act_exc)[:200]})
+        if p == "/api/engine/sa":
+            try:
+                from dgtf_engine.sa import bridge as _sa_bridge
+                from agent_console import (engine_config_defaults as _ecd,
+                                           load_config as _lc)
+                _st = _sa_bridge.status()
+                _cfg = _lc()
+                _st["chat_config"] = {"model": _cfg.get("model"),
+                                      "allow_web": _cfg.get("allow_web"),
+                                      "thinking": _cfg.get("thinking")}
+                _st["applied_defaults"] = _ecd()
+                return self._json(_st)
+            except Exception as _exc_sa:
+                return self._json({"ok": False,
+                                   "error": str(_exc_sa)[:300]}, 500)
         if p == "/api/health":
             try:
                 if str((q.get("full") or ["0"])[0]) in ("1", "true", "yes"):

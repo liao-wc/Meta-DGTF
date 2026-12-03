@@ -64,3 +64,16 @@ health=[]，pending=0，余额≥1
 - dgtf_super_agent/src/dgtf_arch/chat_style.py 改成兼容 shim。
 - agent_loop._engine_model()、backend_impls._engine_chat_model() 读引擎 api.default_model。
 - 参数读取与 dgtf_app/params.py 同一合并规则（用户配置优先）。
+
+## M1 已落地（本轮）
+
+- agent_console.engine_config_defaults()：SA 的 model / allow_web 从引擎参数继承。
+- 引擎参数对 model/联网权威生效（历史 SA config 里的旧 model 不再挡住引擎）。
+- 新增 GET /api/engine/sa：返回引擎脚本、参数来源、模型/思考/联网、桥接状态、SA 生效配置。
+- 验证：临时把 api.default_model 改成 deepseek-v4-pro → load_config 跟随；恢复后回到 deepseek-flash。
+- 单测：test_engine_sa_mount.py 6 passed（含引擎参数权威性、默认值映射）。
+
+## M1 观察
+
+- SA config 里仍有 thinking=off（成本门禁），引擎 thinking=enabled 只在状态接口展示；M1b 再决定是否继承。
+- SA config 路径是 dgtf_memory/agent_console/config.json，里面历史字段较多；M4 收敛时一并清理。

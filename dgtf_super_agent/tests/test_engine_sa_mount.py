@@ -30,3 +30,32 @@ class TestEngineSaMount(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestEngineConfigBridge(unittest.TestCase):
+    def test_engine_config_defaults(self):
+        from unittest import mock
+        from dgtf_app import agent_console as ac
+        with mock.patch('dgtf_engine.sa.params.sa_defaults',
+                        return_value={'model': 'engine-x',
+                                      'web_enabled': False}):
+            self.assertEqual(ac.engine_config_defaults(),
+                             {'model': 'engine-x', 'allow_web': False})
+
+    def test_engine_params_authoritative(self):
+        import json
+        import tempfile
+        from pathlib import Path as _P
+        from unittest import mock
+        from dgtf_app import agent_console as ac
+        tmp = _P(tempfile.mkdtemp()) / 'config.json'
+        tmp.write_text(json.dumps({'model': 'user-x',
+                                   'allow_web': False}), encoding='utf-8')
+        with mock.patch.object(ac, 'CONFIG_PATH', tmp),                 mock.patch.object(ac, 'engine_config_defaults',
+                                  return_value={'model': 'engine-y',
+                                                'allow_web': True}):
+            cfg = ac.load_config()
+        self.assertEqual(cfg['model'], 'engine-y')
+        self.assertTrue(cfg['allow_web'])
+        self.assertTrue(cfg['engine_params_applied'])
+
