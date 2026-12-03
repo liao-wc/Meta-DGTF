@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.browser_probe_real.v1",
+ "ts": "2026-12-03T11:39:05",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "probe_then_submit",
+   "ok": true,
+   "elapsed_s": 18.7,
+   "probe": {
+    "ok": true,
+    "tag": "button",
+    "text": "Submit order",
+    "displayed": true,
+    "rect": {
+     "x": 8,
+     "y": 653.6875,
+     "width": 92,
+     "height": 21
+    },
+    "error": null
+   },
+   "submit_url": "https://httpbin.org/post",
+   "submit_snippet": "   \"Sec-Fetch-Dest\": \"document\",\n    \"Sec-Fetch-Mode\": \"navigate\",\n    \"Sec-Fetch-Site\": \"same-origin\",\n    \"Sec-Fetch-User\": \"?1\",\n    \"Upgrade-Insecure-Requests\": \"1\",\n    \"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0\"\n  },\n  \"method\": \"POST\",\n  \"origin\": \"117.181.42.195\",\n  \"url\": \"https://httpbin.org/post\",\n  \"data\": \"\",\n  \"files\": {},\n  \"form\": {\n    \"comments\": \"\",\n    \"custemail\": \"sa@example.com\",\n    \"custname\": \"SA_AGENT\",\n    \"custtel\": \"\",\n    \"delivery\": \"\"\n  },\n  \"json\": null\n}\n",
+   "submit_error": null
+  }
+ ]
+}
