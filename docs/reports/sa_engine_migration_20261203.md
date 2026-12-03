@@ -625,9 +625,28 @@ dgtf_super_agent/src 顶层实现：已无（仅剩 __init__.py + 若干 smoke/d
 SA 侧仍是实现：dgtf_v2_port（kernel_engine 依赖）；adapters/integrations/web/dgtf_memory 待盘点
 ~~~
 
-## 下一步 M6v
+## M6v 已落地（本轮）
 
-- 清理 smoke/demo 小文件；盘点 adapters/integrations/web/dgtf_memory。
-- kernel_engine 去 dgtf_v2_port 方案。
+- dgtf_v2_port（135 文件 / 6.5MB）整包迁入 dgtf_engine/sa/v2_port。
+- 包内 23 处绝对导入 + 包外 40 个文件引用切换；路径字符串同步更新。
+- kernel.py 包名/路径常量改为引擎侧，kernel.status() → ok=True、engine_exists=True。
+- 删除 10 个 smoke/demo 死文件。
+- 单测：94 passed（kernel/feedback_memory/source_delivery/engine/chat/backend）。
+
+## 迁移现状
+
+~~~text
+dgtf_super_agent/src 顶层：仅 __init__.py + README.md
+目录：adapters / integrations / web / dgtf_memory 待盘点
+  autonomy / dgtf_arch / dgtf_native 仅包级 shim
+  dgtf_v2_port 已迁走（旧目录删除）
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous / v2_port
+  + 约 155 个 SA 模块
+~~~
+
+## 下一步 M6w
+
+- 盘点/迁移 adapters / integrations / web / dgtf_memory。
+- 删除三个 shim 包（确认无外部引用后）。
 - 参数单源 / 任务队列 / 产物索引验收核对。
-- 40/40 回归后发布 2.16.589。
+- 40/40 回归后发布 2.16.590。

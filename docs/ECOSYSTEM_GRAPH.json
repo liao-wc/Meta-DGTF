@@ -1,19 +1,22 @@
 {
  "schema": "dgtf.ecosystem_graph.v1",
- "generated_at": "2026-12-02T21:54:22",
+ "generated_at": "2026-12-02T23:56:35",
  "balance": {
-  "score": 94,
-  "status": "balanced",
-  "nodes_ok": 15,
+  "score": 65,
+  "status": "degraded",
+  "nodes_ok": 14,
   "nodes_total": 16,
   "critical_ok": true,
   "pending": 0,
-  "guard_ok": true,
+  "guard_ok": false,
   "anomalies": [
    "app_restart_hot",
-   "external_automation_action"
+   "evidence_failed",
+   "evidence_stale",
+   "evidence_stale",
+   "evidence_failed"
   ],
-  "maintenance_active": true
+  "maintenance_active": false
  },
  "nodes": [
   {
@@ -35,14 +38,17 @@
   {
    "id": "guard",
    "label": "Guard",
-   "status": "ok",
+   "status": "degraded",
    "detail": {
     "project_ok": false,
     "anomalies": [
      "app_restart_hot",
-     "external_automation_action"
+     "evidence_failed",
+     "evidence_stale",
+     "evidence_stale",
+     "evidence_failed"
     ],
-    "maintenance_active": true
+    "maintenance_active": false
    },
    "critical": false
   },
@@ -109,7 +115,7 @@
    "label": "Delivery loop",
    "status": "ok",
    "detail": {
-    "packages": 19
+    "packages": 22
    },
    "critical": false
   },
@@ -118,7 +124,7 @@
    "label": "Tech radar",
    "status": "ok",
    "detail": {
-    "radars": 2
+    "radars": 3
    },
    "critical": false
   },
@@ -136,7 +142,7 @@
    "label": "Agent traces",
    "status": "ok",
    "detail": {
-    "events": 28
+    "events": 73
    },
    "critical": false
   },
@@ -145,7 +151,7 @@
    "label": "Research memory notes",
    "status": "ok",
    "detail": {
-    "notes": 7
+    "notes": 8
    },
    "critical": false
   }

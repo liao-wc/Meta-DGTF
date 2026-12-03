@@ -16,7 +16,27 @@
       "step": "signoff_page",
       "ok": true,
       "detail": "已签署库（0）"
+    },
+    {
+      "step": "signed_list",
+      "ok": true,
+      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：37　已签署：96\n人类结论：solved 7　partial 72　unsolved 14　rejected 3\n最近签署：20261201_181859　结论：unsolved　签署人：aL　时间：2026-12-01T19:39:26\n全部结论\nsolved\nparti"
+    },
+    {
+      "step": "signed_detail",
+      "ok": true,
+      "detail": "已签署 · 20261201_181859 · 统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。 | 已签署产物\nrun_id：20261201_181859\n问题：统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。\n答案摘要：无法给出数字：当前没有可用的目录扫描结果，无法统计 .py 文件数量。 保留的张力/未判定：需要真实文件系统枚举结果才能计数，但该结果未提供；在无数据情况下给出数字将是编造。 残余风险：若强行给出数字，可能严重偏离真实值，导致后续依赖该计数的判断出错。 证伪条件：在项目根目录执行 find . -path ./.git -prune -o -path ./dgtf_memory -prune -o -name '*.py"
+    },
+    {
+      "step": "sa_feedback_list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "sa_feedback_form",
+      "ok": false,
+      "detail": "SA\nsa-f3f9c646cc69\nanswer · ok · reward=0\n问题\n统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。\n过程 16 步\n哲学：原则/约束已应用：dgtf-arch-11-v1\n交互：请求已归一化\n输入前\n编排：路线：1,all\noracle 决策：engine=backend_chain need=resear"
     }
   ],
-  "error": "TimeoutException: Message: \n"
+  "error": "AssertionError: sa_feedback_form: SA\nsa-f3f9c646cc69\nanswer · ok · reward=0\n问题\n统计项目根目录（含子目录，排除 .git/dgtf_memory）下 .py 文件数量，只回答数字。\n过程 16 步\n哲学：原则/约束已应用：dgtf-arch-11-v1\n交互：请求已归一化\n输入前\n编排：路线：1,all\noracle 决策：engine=backend_chain need=resear"
 }

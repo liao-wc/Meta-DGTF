@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 232,
+ "n_packs_with_trace": 233,
  "n_fixture_packs": 65,
  "n_fact": 123,
  "n_four_layer": 109,
@@ -4582,6 +4582,25 @@
    "notes": {},
    "layers_fail": [
     "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261202_093742_14032_0d0a01a8_第十二届中华思想史高峰论坛提出以第二个.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
     "both",
     "all"
    ],

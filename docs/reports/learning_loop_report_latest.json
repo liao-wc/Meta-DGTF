@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.learning_loop_report.v1",
- "at": "2026-12-02T09:00:41",
+ "at": "2026-12-03T20:50:44",
  "summary": {
   "lessons": 14,
   "validated": 14,
@@ -9,10 +9,10 @@
   "skills": 31,
   "skills_active": 23,
   "skills_candidate": 3,
-  "retrieval_total": 135,
-  "retrieval_hit_ratio": 0.985,
-  "retrieval_relevant_ratio": 0.985,
-  "repair_receipts": 26,
+  "retrieval_total": 169,
+  "retrieval_hit_ratio": 0.988,
+  "retrieval_relevant_ratio": 0.988,
+  "repair_receipts": 31,
   "repair_verified": 1,
   "open_remediations": 0,
   "resolved_remediations": 1,
@@ -37,8 +37,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T09:00:30",
-   "checks": 147,
+   "last_checked": "2026-12-03T20:50:30",
+   "checks": 467,
    "skill_id": "skill-6161331239"
   },
   {
@@ -58,8 +58,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T09:00:30",
-   "checks": 146,
+   "last_checked": "2026-12-03T20:50:30",
+   "checks": 466,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -79,8 +79,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-02T09:00:30",
-   "checks": 146,
+   "last_checked": "2026-12-03T20:50:30",
+   "checks": 466,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -99,9 +99,9 @@
    "at": "2026-12-01T17:39:42",
    "uses": 0,
    "status": "validated",
-   "checks": 121,
+   "checks": 441,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-605e0b4d50",
    "last_remediated": "2026-12-01T17:43:08",
    "recurrence_total": 2
@@ -122,9 +122,9 @@
    "at": "2026-12-01T17:53:44",
    "uses": 0,
    "status": "validated",
-   "checks": 116,
+   "checks": 436,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-ac0164e5b7"
   },
   {
@@ -143,9 +143,9 @@
    "at": "2026-12-01T19:04:27",
    "uses": 0,
    "status": "validated",
-   "checks": 109,
+   "checks": 429,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-305704c371"
   },
   {
@@ -164,9 +164,9 @@
    "at": "2026-12-01T19:33:51",
    "uses": 0,
    "status": "validated",
-   "checks": 105,
+   "checks": 425,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-7f157d4d9c"
   },
   {
@@ -185,9 +185,9 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 88,
+   "checks": 408,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-bf7ec27c76"
   },
   {
@@ -206,9 +206,9 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 88,
+   "checks": 407,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-b2f6e3b8ad"
   },
   {
@@ -227,93 +227,13 @@
    "at": "2026-12-01T22:22:35",
    "uses": 0,
    "status": "validated",
-   "checks": 88,
+   "checks": 407,
    "recurrence": 0,
-   "last_checked": "2026-12-02T09:00:30",
+   "last_checked": "2026-12-03T20:50:30",
    "skill_id": "skill-bb2c3907f9"
   }
  ],
  "receipts_recent": [
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T02:19:11",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T02:32:29",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T02:48:04",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T03:10:00",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T04:05:49",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-02T04:11:42",
@@ -381,6 +301,86 @@
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-02T05:31:11",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-02T09:04:43",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-02T14:50:07",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-02T16:17:40",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-02T17:43:09",
+   "remediation": "rem-lesson-cae61e40fce68f85",
+   "lesson": "lesson-cae61e40fce68f85",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-03T20:34:32",
    "remediation": "rem-lesson-cae61e40fce68f85",
    "lesson": "lesson-cae61e40fce68f85",
    "handler": "manual_review",
