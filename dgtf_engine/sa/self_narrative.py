@@ -21,7 +21,7 @@ def _load(p: str) -> dict:
 
 def build(write: bool = True) -> dict:
     from dgtf_super_agent.src import hardware_body
-    from dgtf_super_agent.src import learning_agenda
+    from dgtf_engine.sa import learning_agenda
     from dgtf_engine.sa import self_feedback
     from dgtf_engine.sa import outcomes
     from dgtf_engine.sa import capability_audit

@@ -7,7 +7,7 @@ from pathlib import Path
 from dgtf_engine.sa.profiles import (
     DEFAULT_PROFILE, active, all_profiles, filter_tool_specs, get,
     normalize, recommendations)
-from dgtf_super_agent.src.dsh_reuse import inventory
+from dgtf_engine.sa.dsh_reuse import inventory
 
 class TestSaProfiles(unittest.TestCase):
     def test_profiles_map_dsh_presets(self):

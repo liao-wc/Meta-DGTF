@@ -79,7 +79,7 @@ class MissionExecutor(ExecutorPort):
             return False
 
     def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
-        from dgtf_super_agent.src.autonomy_driver import step_local_mission
+        from dgtf_engine.sa.autonomy_driver import step_local_mission
         r = step_local_mission(state, timeout_s) or {}
         return StepResult(bool(r.get("ok")), bool(r.get("progress")),
                           str(r.get("note") or ""))
@@ -106,7 +106,7 @@ class AutonomousExecutor(ExecutorPort):
 
     def available(self, state: dict) -> bool:
         try:
-            from dgtf_super_agent.src.autonomy_driver import probe_local_model
+            from dgtf_engine.sa.autonomy_driver import probe_local_model
             return bool(probe_local_model())
         except Exception:
             return False
@@ -522,7 +522,7 @@ def apply_action(root, action: dict, detail: dict = None,
     base = _P(root).resolve()
     if str(action.get("op") or "") == "context_probe":
         try:
-            from dgtf_super_agent.src import sa_desktop_mcp as _dm_cp
+            from dgtf_engine.sa import sa_desktop_mcp as _dm_cp
             _ctx_cp = _dm_cp.DISPATCH["desktop_context"]({})
         except Exception as _exc_cp:  # noqa: BLE001
             return False, "context_probe 失败：%s" % str(_exc_cp)[:160]
@@ -546,7 +546,7 @@ def apply_action(root, action: dict, detail: dict = None,
         if not _app_al:
             return False, "app_launch 需要 app"
         try:
-            from dgtf_super_agent.src import sa_desktop_mcp as _dm_al
+            from dgtf_engine.sa import sa_desktop_mcp as _dm_al
             _res_al = _dm_al.DISPATCH["desktop_app_launch"]({"app": _app_al})
         except Exception as _exc_al:  # noqa: BLE001
             return False, "app_launch 失败：%s" % str(_exc_al)[:160]
@@ -612,7 +612,7 @@ def apply_action(root, action: dict, detail: dict = None,
             _ok_orf = False
         if not _ok_orf:
             try:
-                from dgtf_super_agent.src import sa_desktop_mcp as _dm_orf
+                from dgtf_engine.sa import sa_desktop_mcp as _dm_orf
                 _res_orf = _dm_orf.DISPATCH["desktop_office"]({
                     "app": _app_orf, "action": "read", "path": _path_orf,
                     "cell": str(action.get("cell") or "A1")})
@@ -704,7 +704,7 @@ def apply_action(root, action: dict, detail: dict = None,
         return True, _sum
     if str(action.get("op") or "") == "process_list":
         try:
-            from dgtf_super_agent.src import sa_desktop_mcp as _dm_pl
+            from dgtf_engine.sa import sa_desktop_mcp as _dm_pl
             _pr = _dm_pl.DISPATCH["desktop_process"]({})
             _procs = _pr.get("processes") or []
             _lines = ["运行中进程 %d 个（前 30）：" % len(_procs)]
@@ -722,7 +722,7 @@ def apply_action(root, action: dict, detail: dict = None,
         return True, "process_list %d 个" % len(_procs)
     if str(action.get("op") or "") == "window_list":
         try:
-            from dgtf_super_agent.src import sa_desktop_mcp as _dm_wl
+            from dgtf_engine.sa import sa_desktop_mcp as _dm_wl
             _wr = _dm_wl.DISPATCH["desktop_context"]({})
             _wins = _wr.get("windows") or []
             _lines = ["可见窗口 %d 个：" % len(_wins)]

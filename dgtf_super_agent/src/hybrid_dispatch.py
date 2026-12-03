@@ -12,7 +12,7 @@ from dgtf_engine.sa.arch import action_governor as ag  # noqa: E402
 
 
 def _local_context():
-    from dgtf_super_agent.src import sa_desktop_mcp as d
+    from dgtf_engine.sa import sa_desktop_mcp as d
     return d.DISPATCH["desktop_context"]({})
 
 

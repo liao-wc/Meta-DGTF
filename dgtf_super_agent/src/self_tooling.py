@@ -229,7 +229,7 @@ def exercise() -> dict:
     learning = {}
     try:
         from . import skill_lifecycle as _skl
-        from . import learning_agenda as _la
+        from dgtf_engine.sa import learning_agenda as _la
         _skill = _skl.propose(
             "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
             goal_pattern="用本机工具完成真实任务",

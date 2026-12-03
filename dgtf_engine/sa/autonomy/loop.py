@@ -198,7 +198,7 @@ class AutonomyLoop:
         self._recover_stale_goals()
         # 自主学习：只在真实工作区运行；temp 测试根目录不触发聊天/扫描。
         try:
-            from dgtf_super_agent.src.learning_agenda import ROOT as _CROOT, tick_if_due as _learn_tick
+            from dgtf_engine.sa.learning_agenda import ROOT as _CROOT, tick_if_due as _learn_tick
             if Path(self.root).resolve() == _CROOT:
                 self.last_learning = _learn_tick()
                 try:

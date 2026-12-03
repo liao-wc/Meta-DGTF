@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from dgtf_super_agent.src import self_kernel as sk
-from dgtf_super_agent.src import xiaosa as xk
+from dgtf_engine.sa import xiaosa as xk
 
 
 class TestSelfKernel(unittest.TestCase):

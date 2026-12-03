@@ -179,7 +179,7 @@ def _app_version() -> str:
 def _status() -> dict:
     try:
         from dgtf_engine.sa import self_feedback
-        from . import learning_agenda
+        from dgtf_engine.sa import learning_agenda
         from . import next_actions as _na
         facts = learning_agenda.get_facts().get("facts") or {}
         _ver = _app_version()
@@ -200,7 +200,7 @@ def _status() -> dict:
 
 def _facts() -> dict:
     try:
-        from . import learning_agenda
+        from dgtf_engine.sa import learning_agenda
         return {"ok": True, "facts": (learning_agenda.get_facts().get("facts") or {})}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -252,7 +252,7 @@ def _trust() -> dict:
 
 def _remember(domain: str, facts: dict, evidence=None) -> dict:
     try:
-        from . import learning_agenda
+        from dgtf_engine.sa import learning_agenda
         n = learning_agenda.record_facts(str(domain or "general"), dict(facts or {}),
                                          evidence=list(evidence or []))
         return {"ok": True, "domain": str(domain or "general"), "facts": n}

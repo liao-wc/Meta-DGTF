@@ -80,7 +80,7 @@ class TestGoalRounds(unittest.TestCase):
         self.assertEqual(out["phase"], "active")
 
     def test_driver_blocks_when_round_limit_reached(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         st = loop.new_state("轮次测试", max_steps=5)
         st["status"] = loop.STATUS_RUNNING
@@ -94,7 +94,7 @@ class TestGoalRounds(unittest.TestCase):
         self.assertEqual(called, [])
 
     def test_driver_records_round_and_completes(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         st = loop.new_state("轮次测试", max_steps=2)
         st["status"] = loop.STATUS_RUNNING
@@ -109,7 +109,7 @@ class TestGoalRounds(unittest.TestCase):
         self.assertEqual(out2["goal_rounds"]["phase"], "complete")
 
     def test_driver_disarms_goals_restored_from_previous_process(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         with tempfile.TemporaryDirectory() as td:
             store_path = Path(td) / "missions.json"
@@ -137,7 +137,7 @@ class TestGoalRounds(unittest.TestCase):
                                  "armed")
 
     def test_driver_edit_goal_with_cas(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         with tempfile.TemporaryDirectory() as td:
             store_path = Path(td) / "missions.json"
@@ -161,7 +161,7 @@ class TestGoalRounds(unittest.TestCase):
                 self.assertIn("stale", str(stale.get("error") or ""))
 
     def test_approve_plan_starts_execution_with_plan(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         with tempfile.TemporaryDirectory() as td:
             store_path = Path(td) / "missions.json"
@@ -197,7 +197,7 @@ class TestGoalRounds(unittest.TestCase):
                 self.assertTrue(bad.get("ok"))
 
     def test_driver_lists_plan_missions(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         with tempfile.TemporaryDirectory() as td:
             store_path = Path(td) / "missions.json"
@@ -223,7 +223,7 @@ class TestGoalRounds(unittest.TestCase):
                 self.assertEqual(out["plans"][0]["goal_rounds"]["max_goal_rounds"], 2)
 
     def test_driver_reject_plan(self):
-        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_engine.sa import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
         with tempfile.TemporaryDirectory() as td:
             store_path = Path(td) / "missions.json"

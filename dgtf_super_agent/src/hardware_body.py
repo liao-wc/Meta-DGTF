@@ -104,7 +104,7 @@ def profile() -> dict:
         out["screen"] = {}
     # facts for long-term memory
     try:
-        from . import learning_agenda as la
+        from dgtf_engine.sa import learning_agenda as la
         facts = {k: out.get(k) for k in ("cpu_count", "memory_gb", "disk_d_free_gb",
                                          "recommended_workers") if out.get(k) is not None}
         if out.get("cpu_bench"):

@@ -75,7 +75,7 @@ def benchmark(tasks: int = 8, rounds: int = 120000) -> dict:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
-        from . import learning_agenda as la
+        from dgtf_engine.sa import learning_agenda as la
         n = la.record_facts("compute", {
             "workers": workers, "speedup": round(speedup, 2),
             "serial_s": round(serial_s, 3), "parallel_s": round(parallel_s, 3)},

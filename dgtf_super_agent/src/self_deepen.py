@@ -44,9 +44,9 @@ FLOWS = {
         "question": "修改如何被隔离、测试、审批、合并或回滚？"},
     "learning_flow": {
         "title": "自主学习闭环",
-        "files": ["dgtf_super_agent/src/learning_agenda.py",
+        "files": ["dgtf_engine/sa/learning_agenda.py",
                   "dgtf_super_agent/src/code_learning.py",
-                  "dgtf_super_agent/src/deep_code.py",
+                  "dgtf_engine/sa/deep_code.py",
                   "dgtf_super_agent/src/skill_lifecycle.py"],
         "question": "事实缺口如何变成学习目标、验证和技能？"},
     "tool_flow": {

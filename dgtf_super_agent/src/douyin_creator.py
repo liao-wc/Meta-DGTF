@@ -128,7 +128,7 @@ def record_publish(title: str = "", work_time: str = "2026-11-24 01:24") -> dict
     out = {"ok": True, "publish_status": st.get("publish_status"),
            "url": st.get("url"), "title": title}
     try:
-        from . import learning_agenda as la
+        from dgtf_engine.sa import learning_agenda as la
         n = la.record_facts("douyin", {
             "account_id": "56194174820",
             "first_work_title": title,

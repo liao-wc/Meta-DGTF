@@ -508,8 +508,27 @@ SA 侧仍是实现：约 70 个顶层模块（dsh_reuse / deep_code / learning_a
   xiaosa / autonomy_driver / sa_desktop_mcp 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6p
+## M6p 已落地（本轮）
 
-- 继续批量迁中大模块（dsh_reuse / deep_code / learning_agenda / xiaosa / sa_desktop_mcp）。
+- 迁 6 个中大模块：dsh_reuse / deep_code / learning_agenda / xiaosa /
+  sa_desktop_mcp / autonomy_driver。
+- 全仓引用切换 36 个文件；旧文件删除。
+- 修混合导入：一行内已迁/未迁模块混在一起（next_actions / self_cycle），
+  拆成引擎与 SA 两行；复查无残留旧引用。
+- 单测：57 passed（dsh_reuse / xiaosa 4 组 / engine / chat / backend）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch(52) / native(12) / autonomy(23) / chat_orchestrator / autonomous
+  + 约 86 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 60 个顶层模块（deepseek_official / sa_mcp_server /
+  host_profile / self_tooling / 各种 douyin_* 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6q
+
+- 继续批量迁中大模块（deepseek_official / sa_mcp_server / host_profile / self_tooling 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.583。
+- 40/40 回归后发布 2.16.584。

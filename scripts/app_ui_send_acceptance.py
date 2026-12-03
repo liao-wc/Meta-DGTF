@@ -76,7 +76,7 @@ def _desktop_cleanup_autotest() -> dict:
     """
     out = {"closed": False, "skipped": True, "reason": ""}
     try:
-        from dgtf_super_agent.src import sa_desktop_mcp as dm
+        from dgtf_engine.sa import sa_desktop_mcp as dm
         cx = dm.DISPATCH["desktop_context"]({})
         wins = cx.get("windows") or []
         edge = next((w for w in wins

@@ -28,7 +28,7 @@ def report(root=None) -> dict:
     checks = []
     dsh = {}
     try:
-        from .dsh_reuse import inventory as _dsh_inv
+        from dgtf_engine.sa.dsh_reuse import inventory as _dsh_inv
         inv = _dsh_inv(base)
         matrix = inv.get("reuse_matrix") or []
         dsh = {
@@ -73,7 +73,7 @@ def report(root=None) -> dict:
 
     plans = []
     try:
-        from .autonomy_driver import plans as _plans
+        from dgtf_engine.sa.autonomy_driver import plans as _plans
         plans = (_plans(10).get("plans") or [])
     except Exception:
         pass

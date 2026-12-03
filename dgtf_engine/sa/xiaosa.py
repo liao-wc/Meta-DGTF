@@ -182,7 +182,7 @@ def _skills_snapshot() -> dict:
     for r in rows[-20:]:
         names.append(str(r.get("category") or r.get("goal") or r.get("name") or "")[:100])
     try:
-        from . import skill_lifecycle as _sl
+        from dgtf_super_agent.src import skill_lifecycle as _sl
         _sum = _sl.summary(50)
         for r in (_sum.get("skills") or [])[-20:]:
             if r.get("status") == "active":
@@ -224,7 +224,7 @@ def capabilities() -> list:
     except Exception:
         pass
     try:
-        from .deepseek_official import available as _official_available
+        from dgtf_super_agent.src.deepseek_official import available as _official_available
     except Exception:
         def _official_available():
             return False
@@ -474,7 +474,7 @@ def refresh_state() -> dict:
     data["health"] = _health()
     data["body"] = _body_info()
     try:
-        from . import local_trust as _trust
+        from dgtf_super_agent.src import local_trust as _trust
         data["permissions"] = _trust.status()
     except Exception:
         data.setdefault("permissions", {})
@@ -484,16 +484,16 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("feedback", {})
     try:
-        from . import learning_agenda as _agenda
+        from dgtf_engine.sa import learning_agenda as _agenda
         data["learning"] = _agenda.status()
     except Exception:
         try:
-            from . import self_curriculum as _curr
+            from dgtf_super_agent.src import self_curriculum as _curr
             data["learning"] = _curr.status()
         except Exception:
             data.setdefault("learning", {})
     try:
-        from . import host_profile as _host
+        from dgtf_super_agent.src import host_profile as _host
         _hp = _host.load()
         data["host"] = {"summary": _hp.get("summary")
                         or _host.summary(_hp),
@@ -503,12 +503,12 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("host", {})
     try:
-        from .self_budget import status as _budget_status
+        from dgtf_super_agent.src.self_budget import status as _budget_status
         data["budget"] = _budget_status(ROOT)
     except Exception:
         data.setdefault("budget", {})
     try:
-        from .runtime_deps import status as _deps_status
+        from dgtf_super_agent.src.runtime_deps import status as _deps_status
         data["deps"] = _deps_status()
     except Exception:
         data.setdefault("deps", {})
@@ -552,7 +552,7 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
                     "outcome": rec["status"], "backend": rec["backend"],
                     "evidence": [str(run.get("evidence_path") or "")[:300]]})
     try:
-        from . import skill_lifecycle as _sl
+        from dgtf_super_agent.src import skill_lifecycle as _sl
         _sl.observe_run(dict(run, status=rec["status"],
                              evidence=tool_events or run.get("evidence") or []))
     except Exception:
@@ -580,7 +580,7 @@ def answer_query(text: str) -> dict:
                         "docs/reports/learning_loop_selfcheck_latest.json"),
                     "evidence": ["scripts/selfcheck_learning_loop.py"]}
         if re.search(r"(处理|执行|运行|清空).{0,8}(复发|修复回执|remediation)", t):
-            from . import lesson_remediation as _lr_xa
+            from dgtf_super_agent.src import lesson_remediation as _lr_xa
             _out = _lr_xa.run_pending()
             _n = int(_out.get("n") or 0)
             _resolved = sum(1 for x in (_out.get("results") or [])
@@ -608,7 +608,7 @@ def answer_query(text: str) -> dict:
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
-        from . import learning_recall as _recall
+        from dgtf_super_agent.src import learning_recall as _recall
         _rc = _recall.answer(t)
         if _rc.get("handled"):
             return {"handled": True, "kind": "learning_recall",
@@ -621,9 +621,9 @@ def answer_query(text: str) -> dict:
                   r"教训.{0,6}技能|修复回执)", t)
             and not re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能|失败教训|教训)", t)):
         try:
-            from . import failure_reflection as _fr_xs
-            from . import skill_lifecycle as _sl_xs
-            from . import lesson_remediation as _lr_xs
+            from dgtf_super_agent.src import failure_reflection as _fr_xs
+            from dgtf_super_agent.src import skill_lifecycle as _sl_xs
+            from dgtf_super_agent.src import lesson_remediation as _lr_xs
             _ls = _fr_xs.summary(1000).get('lessons') or []
             _val = sum(1 for r in _ls if r.get('status') == 'validated')
             _rec = sum(1 for r in _ls if r.get('status') == 'recurring')
@@ -649,7 +649,7 @@ def answer_query(text: str) -> dict:
     _msk = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能)\s*[：:]?\s*(.+)$", t)
     if _msk:
         try:
-            from . import skill_lifecycle as _sl_q
+            from dgtf_super_agent.src import skill_lifecycle as _sl_q
             _q = _msk.group(1).strip()
             _rows = _sl_q.retrieve(_q, 5)
             if _rows:
@@ -665,7 +665,7 @@ def answer_query(text: str) -> dict:
     _mls = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:失败教训|教训)\s*[：:]?\s*(.+)$", t)
     if _mls:
         try:
-            from . import failure_reflection as _fr_q
+            from dgtf_super_agent.src import failure_reflection as _fr_q
             _q = _mls.group(1).strip()
             _rows = _fr_q.lessons(_q, 5)
             if _rows:
@@ -680,7 +680,7 @@ def answer_query(text: str) -> dict:
         except Exception:
             pass
     try:
-        from . import project_learning as _project_ans
+        from dgtf_super_agent.src import project_learning as _project_ans
         _p = _project_ans.answer(t)
         if _p.get("handled"):
             return {"handled": True, "kind": "project",
@@ -689,7 +689,7 @@ def answer_query(text: str) -> dict:
     except Exception:
         pass
     try:
-        from . import deep_code as _deep_ans
+        from dgtf_engine.sa import deep_code as _deep_ans
         _dp = _deep_ans.answer(t)
         if _dp.get("handled"):
             return {"handled": True, "kind": "deep_code",
@@ -698,7 +698,7 @@ def answer_query(text: str) -> dict:
     except Exception:
         pass
     try:
-        from . import code_learning as _code_ans
+        from dgtf_super_agent.src import code_learning as _code_ans
         _c = _code_ans.answer(t)
         if _c.get("handled"):
             return {"handled": True, "kind": "code",
@@ -791,7 +791,7 @@ def answer_query(text: str) -> dict:
                 "answer": _ans_hy,
                 "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
     try:
-        from . import host_profile as _host_ans
+        from dgtf_super_agent.src import host_profile as _host_ans
         _h = _host_ans.answer(t)
         if _h.get("handled"):
             return {"handled": True, "kind": "host",
@@ -831,7 +831,7 @@ def answer_query(text: str) -> dict:
     if re.search(r"(最近学到|学习|技能|会了)", t):
         sk = data.get("skills") or {}
         try:
-            from . import skill_lifecycle as _sl
+            from dgtf_super_agent.src import skill_lifecycle as _sl
             _sum = _sl.summary(100)
             _active = [x for x in (_sum.get("skills") or [])
                        if x.get("status") == "active"]
@@ -925,32 +925,32 @@ MODULE_ID = "xiaosa"
 
 def mission_start(goal: str, **kwargs) -> dict:
     """小SA 接收目标并启动 Mission；具体调度/预算由 SA 决定。"""
-    from .autonomy_driver import start as _start
+    from dgtf_engine.sa.autonomy_driver import start as _start
     return _start(goal, **kwargs)
 
 
 def mission_status(mid: str = "", limit: int = 20) -> dict:
-    from .autonomy_driver import status as _status
+    from dgtf_engine.sa.autonomy_driver import status as _status
     return _status(mid, limit)
 
 
 def mission_list(limit: int = 30) -> list:
-    from .autonomy_driver import list_missions as _list
+    from dgtf_engine.sa.autonomy_driver import list_missions as _list
     return _list(limit)
 
 
 def mission_pause(mid: str = "") -> dict:
-    from .autonomy_driver import pause as _pause
+    from dgtf_engine.sa.autonomy_driver import pause as _pause
     return _pause(mid)
 
 
 def mission_resume(mid: str = "") -> dict:
-    from .autonomy_driver import resume as _resume
+    from dgtf_engine.sa.autonomy_driver import resume as _resume
     return _resume(mid)
 
 
 def mission_stop(mid: str = "") -> dict:
-    from .autonomy_driver import stop as _stop
+    from dgtf_engine.sa.autonomy_driver import stop as _stop
     return _stop(mid)
 
 

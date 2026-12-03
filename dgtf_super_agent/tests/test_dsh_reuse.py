@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dsh_reuse import (
+from dgtf_engine.sa.dsh_reuse import (
     REUSE_MATRIX, ROOT, SNAPSHOT, inventory, status)
 
 

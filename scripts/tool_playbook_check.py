@@ -5,7 +5,7 @@ import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import sa_desktop_mcp as desktop  # noqa: E402
+from dgtf_engine.sa import sa_desktop_mcp as desktop  # noqa: E402
 
 def main() -> int:
     pb = json.loads((ROOT / "dgtf_memory" / "tool_playbook.json")

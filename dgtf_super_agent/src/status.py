@@ -57,7 +57,7 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["runstore"] = {"error": str(exc)}
     try:
-        from .autonomy_driver import probe_local_model
+        from dgtf_engine.sa.autonomy_driver import probe_local_model
         out["local_model"] = bool(probe_local_model())
     except Exception:
         pass

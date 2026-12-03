@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.582"
+APP_VERSION = "2.16.583"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -11956,7 +11956,7 @@ def _sa_link_coverage() -> dict:
         out["guard"]["autopilot"] = {"ok": False, "error": str(exc)[:200]}
     # 3) xiaosa
     try:
-        from dgtf_super_agent.src import xiaosa as _xs_cov
+        from dgtf_engine.sa import xiaosa as _xs_cov
         st = _xs_cov.status() or {}
         out["xiaosa"]["status"] = {
             "ok": bool(st.get("ok", True)),
@@ -19117,7 +19117,7 @@ def _sa_activity_snapshot():
             return _ACT_CACHE["val"]
     val = {"ok": False}
     try:
-        from dgtf_super_agent.src import sa_desktop_mcp as _dm
+        from dgtf_engine.sa import sa_desktop_mcp as _dm
         ctx = _dm.DISPATCH["desktop_context"]({}) or {}
         recent = []
         try:
@@ -23708,7 +23708,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa import self_feedback as _sfb_hb
                 from dgtf_super_agent.src import deepseek_sa as _dsa_hb
                 from dgtf_engine.sa import local_vision as _lv_hb
-                from dgtf_super_agent.src import learning_agenda as _la_hb
+                from dgtf_engine.sa import learning_agenda as _la_hb
                 try:
                     from dgtf_app.autonomy_api import status as _auto_status_hb
                     _auto = _auto_status_hb()
@@ -23761,14 +23761,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_os)[:300]}, 500)
         if p == "/api/xiaosa/status":
             try:
-                from dgtf_super_agent.src import xiaosa as _xs
+                from dgtf_engine.sa import xiaosa as _xs
                 return self._json(_xs.xiaosa_status())
             except Exception as _xs_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_xs_exc)[:300]}, 500)
         if p == "/api/self/status":
             try:
-                from dgtf_super_agent.src import xiaosa as _sk
+                from dgtf_engine.sa import xiaosa as _sk
                 return self._json(_sk.status())
             except Exception as _exc_ss:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ss)[:300]}, 500)
@@ -23863,7 +23863,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_kn)[:300]}, 500)
         if p == "/api/self/learning":
             try:
-                from dgtf_super_agent.src import learning_agenda as _la
+                from dgtf_engine.sa import learning_agenda as _la
                 return self._json(_la.status())
             except Exception as _exc_ls:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ls)[:300]}, 500)
@@ -25161,7 +25161,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/plans":
             try:
-                from dgtf_super_agent.src.autonomy_driver import (
+                from dgtf_engine.sa.autonomy_driver import (
                     plans as _plans_list)
                 return self._json(_plans_list(
                     limit=int((q.get("limit") or ["30"])[0] or 30)))
@@ -25234,7 +25234,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/model_health":
             try:
-                from dgtf_super_agent.src.autonomy_driver import (
+                from dgtf_engine.sa.autonomy_driver import (
                     probe_local_model as _plm)
                 _base = "http://127.0.0.1:8773/v1"
                 _ok_lm = bool(_plm(_base + "/models"))
@@ -25333,14 +25333,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/dsh/reuse":
             try:
-                from dgtf_super_agent.src.dsh_reuse import inventory as _dsh_inv
+                from dgtf_engine.sa.dsh_reuse import inventory as _dsh_inv
                 return self._json(_dsh_inv(
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/dsh/matrix":
             try:
-                from dgtf_super_agent.src.dsh_reuse import inventory as _dsh_inv
+                from dgtf_engine.sa.dsh_reuse import inventory as _dsh_inv
                 _full = _dsh_inv(Path(__file__).resolve().parent.parent)
                 return self._json({"ok": True,
                                    "reuse_matrix": _full.get("reuse_matrix") or [],
@@ -25565,7 +25565,7 @@ class Handler(BaseHTTPRequestHandler):
             # 自主循环：一条任务在 App 进程内自己往下走（plan→act→observe→decide）。
             # 内核是纯状态机 dgtf_engine/sa/autonomy_loop.py，可用仿真台批量验证。
             try:
-                from dgtf_super_agent.src import autonomy_driver as _drv
+                from dgtf_engine.sa import autonomy_driver as _drv
                 _d = {}
                 try:
                     _d = self._read_json() or {}
@@ -28461,7 +28461,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                from dgtf_super_agent.src import autonomy_driver as _drv
+                from dgtf_engine.sa import autonomy_driver as _drv
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "templates":
@@ -28926,7 +28926,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import learning_agenda as _la
+                from dgtf_engine.sa import learning_agenda as _la
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
                 if _a in ("start", "enable"):
@@ -29042,7 +29042,7 @@ class Handler(BaseHTTPRequestHandler):
                 _learned = {"handled": False}
                 _scope_msg = {"handled": False}
                 try:
-                    from dgtf_super_agent.src import learning_agenda as _lag
+                    from dgtf_engine.sa import learning_agenda as _lag
                     _scope_msg = _lag.maybe_scope(_text)
                 except Exception:
                     _scope_msg = {"handled": False}
@@ -29391,7 +29391,7 @@ class Handler(BaseHTTPRequestHandler):
                     _software_msg = {"handled": False}
                 _code_msg = {"handled": False}
                 try:
-                    from dgtf_super_agent.src import learning_agenda as _lag2
+                    from dgtf_engine.sa import learning_agenda as _lag2
                     _code_msg = _lag2.maybe_learn(_text)
                 except Exception:
                     _code_msg = {"handled": False}
@@ -30249,7 +30249,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "显示": "activate", "最大化": "maximize"}
                     _act_life = _act_map[_ml.group(1)]
                     _title_life = _ml.group(2).strip().strip("“”\"")
-                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_life
+                    from dgtf_engine.sa import sa_desktop_mcp as _dm_life
                     _res_life = _dm_life.DISPATCH["desktop_window"]({
                         "action": _act_life, "title": _title_life})
                     _ok_life = bool(_res_life.get("ok"))
@@ -30293,7 +30293,7 @@ class Handler(BaseHTTPRequestHandler):
                     r"用\s*Word\s*(?:读取|读)\s*(?:在\s*)?(\S+\.docx)",
                     _task_wd, _re_wd.I)
                 if _mww or _mwr:
-                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_wd
+                    from dgtf_engine.sa import sa_desktop_mcp as _dm_wd
                     if _mww:
                         _path_wd = _mww.group(1)
                         _text_wd = _mww.group(2).strip()
@@ -30347,7 +30347,7 @@ class Handler(BaseHTTPRequestHandler):
                     r"用\s*Excel\s*(?:读取|读)\s*(?:在\s*)?(\S+\.xlsx)"
                     r"\s*(?:的)?\s*(A1)?", _task_xl, _re_xl.I)
                 if _mw or _mr:
-                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_xl
+                    from dgtf_engine.sa import sa_desktop_mcp as _dm_xl
                     if _mw:
                         _path_xl = _mw.group(1)
                         _text_xl = _mw.group(2).strip()
@@ -30450,7 +30450,7 @@ class Handler(BaseHTTPRequestHandler):
                     r"(?:\s*[，,]?\s*(?:参数|arguments)?\s*[：:]?\s*(\{.*\}))?",
                     _task_mcp, _re_mcp.S | _re_mcp.I)
                 if _mm:
-                    from dgtf_super_agent.src import sa_desktop_mcp as _dm
+                    from dgtf_engine.sa import sa_desktop_mcp as _dm
                     _tool_mcp = _mm.group(1)
                     _args_mcp = {}
                     if _mm.group(2):

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import time
 
-from dgtf_engine.sa import capability_audit, next_actions, learning_agenda, self_feedback, self_kernel
+from dgtf_engine.sa import capability_audit, learning_agenda, self_feedback
+from dgtf_super_agent.src import next_actions, self_kernel
 
 
 def run(light: bool = True) -> dict:

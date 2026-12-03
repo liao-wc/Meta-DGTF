@@ -83,7 +83,7 @@ def requires_allow_write(name) -> bool:
 def from_dsh() -> list:
     """与 DSH 实时策略对照；读取不到时回退静态定义。"""
     try:
-        from dgtf_super_agent.src.dsh_reuse import inventory
+        from dgtf_engine.sa.dsh_reuse import inventory
         rows = (inventory().get("runtime_policies") or {}).get("permission_presets") or []
         out = []
         for r in rows:

@@ -226,14 +226,14 @@ def learn(module_id: str) -> dict:
     except Exception:
         pass
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "deep_code_learning", "module": module_id,
                                     "file": k.get("file"), "compiled": k.get("compiled"),
                                     "report": str(p)})
     except Exception:
         pass
     try:
-        from . import skill_lifecycle
+        from dgtf_super_agent.src import skill_lifecycle
         prop = skill_lifecycle.propose(
             "DGTF 底层原理深读", "逐模块阅读源码，抽取符号/调用/状态/保护点/不变量并验证",
             ["读取模块", "AST 符号解析", "调用与状态分析", "生成原理笔记", "py_compile 验证"],

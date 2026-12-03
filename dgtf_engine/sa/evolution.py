@@ -32,7 +32,7 @@ def _read_json(p: Path, default=None):
 
 def _desktop_tools():
     try:
-        from dgtf_super_agent.src import sa_desktop_mcp
+        from dgtf_engine.sa import sa_desktop_mcp
         return [t["name"] for t in sa_desktop_mcp.TOOLS]
     except Exception:  # noqa: BLE001
         return []

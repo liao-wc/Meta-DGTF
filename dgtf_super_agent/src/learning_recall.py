@@ -32,7 +32,7 @@ def snapshot() -> dict:
         d = k.split(".", 1)[0]
         domains[d] = domains.get(d, 0) + 1
     try:
-        from . import learning_agenda as la
+        from dgtf_engine.sa import learning_agenda as la
         st = la.status()
     except Exception:
         st = {}
@@ -42,7 +42,7 @@ def snapshot() -> dict:
     except Exception:
         skills = []
     try:
-        from . import deep_code as dc
+        from dgtf_engine.sa import deep_code as dc
         deeps = list((dc._load().get("modules") or {}).keys())
     except Exception:
         deeps = []
@@ -57,7 +57,7 @@ def snapshot() -> dict:
 
 
 def _domain_examples(d: str) -> str:
-    from . import learning_agenda as la
+    from dgtf_engine.sa import learning_agenda as la
     label = (la.DOMAINS.get(d) or {}).get("label") or d
     return label
 

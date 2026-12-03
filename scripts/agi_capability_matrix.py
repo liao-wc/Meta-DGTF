@@ -18,7 +18,7 @@ def _read_json(path):
 
 
 def _status():
-    from dgtf_super_agent.src import xiaosa
+    from dgtf_engine.sa import xiaosa
     return xiaosa.status().get('state') or {}
 
 

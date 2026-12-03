@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-from dgtf_super_agent.src import sa_desktop_mcp as desktop  # noqa: E402
+from dgtf_engine.sa import sa_desktop_mcp as desktop  # noqa: E402
 
 class TestToolPlaybookCoverage(unittest.TestCase):
     def test_every_desktop_tool_documented(self):

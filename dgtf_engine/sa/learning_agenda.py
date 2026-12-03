@@ -344,7 +344,7 @@ def _plan(stage_idx: int = 0) -> dict:
 
 
 def _probe_hardware() -> dict:
-    from . import host_profile
+    from dgtf_super_agent.src import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     plat = f.get("platform") or {}
@@ -360,7 +360,7 @@ def _probe_hardware() -> dict:
 
 
 def _probe_software() -> dict:
-    from . import host_profile
+    from dgtf_super_agent.src import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     apps = f.get("apps") or []
@@ -372,7 +372,7 @@ def _probe_software() -> dict:
 
 
 def _probe_dev() -> dict:
-    from . import host_profile
+    from dgtf_super_agent.src import host_profile
     d = host_profile._dev_tools()  # read-only
     return {"facts": {"python": d.get("python"), "git": d.get("git"),
                       "node": d.get("node"), "npm": d.get("npm")},
@@ -472,7 +472,7 @@ def _probe_dgtf() -> dict:
 
 
 def _probe_tools() -> dict:
-    from . import self_kernel
+    from dgtf_super_agent.src import self_kernel
     caps = self_kernel.capabilities()
     names = [c.get("label") or c.get("id") for c in (caps or [])
              if c.get("available")]
@@ -481,7 +481,7 @@ def _probe_tools() -> dict:
 
 
 def _probe_project() -> dict:
-    from . import project_learning
+    from dgtf_super_agent.src import project_learning
     r = project_learning.learn()
     k = r.get("knowledge") or {}
     facts = {key: k.get(key) for key in
@@ -492,7 +492,7 @@ def _probe_project() -> dict:
 
 
 def _probe_code_deep() -> dict:
-    from . import deep_code
+    from dgtf_engine.sa import deep_code
     facts = get_facts().get("facts") or {}
     mid = deep_code.pick_next(facts)
     if not mid:
@@ -509,7 +509,7 @@ def _probe_code_deep() -> dict:
 
 
 def _probe_code() -> dict:
-    from . import code_learning
+    from dgtf_super_agent.src import code_learning
     r = code_learning.learn()
     k = r.get("knowledge") or {}
     facts = {"file_count": k.get("file_count"),
@@ -526,7 +526,7 @@ def _probe_code() -> dict:
 
 
 def _probe_apps_catalog() -> dict:
-    from . import host_profile
+    from dgtf_super_agent.src import host_profile
     p = host_profile.collect()
     apps = (p.get("facts") or {}).get("apps") or []
     cat = [{"name": a.get("name"), "version": a.get("version"),
@@ -575,7 +575,7 @@ def _probe_docs_inventory() -> dict:
 
 
 def _probe_tools_detail() -> dict:
-    from . import self_kernel
+    from dgtf_super_agent.src import self_kernel
     caps = self_kernel.capabilities()
     try:
         from dgtf_engine.sa.arch.action_governor import TOOLS
@@ -611,7 +611,7 @@ def _probe_services_detail() -> dict:
 
 
 def _probe_hardware_detail() -> dict:
-    from . import host_profile
+    from dgtf_super_agent.src import host_profile
     p = host_profile.collect()
     f = p.get("facts") or {}
     plat = f.get("platform") or {}
@@ -625,7 +625,7 @@ def _probe_hardware_detail() -> dict:
 
 
 def _probe_cross_flow() -> dict:
-    from . import self_deepen
+    from dgtf_super_agent.src import self_deepen
     facts = get_facts().get("facts") or {}
     fid = self_deepen.pick_flow(facts)
     if not fid:
@@ -637,7 +637,7 @@ def _probe_cross_flow() -> dict:
 
 
 def _probe_verification() -> dict:
-    from . import self_deepen
+    from dgtf_super_agent.src import self_deepen
     facts = get_facts().get("facts") or {}
     tid = self_deepen.pick_verification(facts)
     if not tid:
@@ -649,7 +649,7 @@ def _probe_verification() -> dict:
 
 
 def _probe_api_semantics() -> dict:
-    from . import self_deepen
+    from dgtf_super_agent.src import self_deepen
     r = self_deepen.api_semantics()
     return {"facts": {"routes": r.get("routes"),
                       "groups": r.get("groups")},
@@ -763,7 +763,9 @@ def _probe_env_profile() -> dict:
 
 
 def _probe_memory() -> dict:
-    from . import memory_maintenance, memory_search, memory_graph
+    from dgtf_super_agent.src import memory_maintenance
+    from dgtf_engine.sa import memory_search
+    from dgtf_engine.sa import memory_graph
     m = memory_maintenance.report(write=False)
     s = memory_search.search("抖音", 5)
     g = memory_graph.build(write=False)
@@ -780,7 +782,8 @@ def _probe_memory() -> dict:
 
 
 def _probe_mcp() -> dict:
-    from . import sa_mcp_server, browser_mcp
+    from dgtf_super_agent.src import sa_mcp_server
+    from dgtf_engine.sa import browser_mcp
     import json as _json
     from pathlib import Path as _P
     tools = [t.get("name") for t in sa_mcp_server.TOOLS]
@@ -995,7 +998,7 @@ def run_once(force: bool = False) -> dict:
     except Exception:
         pass
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "autonomous_learning",
                                     "goal": goal.get("title"),
                                     "reason": goal.get("reason"),
@@ -1006,7 +1009,7 @@ def run_once(force: bool = False) -> dict:
     next_title = str((nxt.get("selected") or {}).get("title") or "继续寻找知识缺口")
     topic_label = str((DOMAINS.get(domain) or {}).get("label") or goal.get("title"))
     try:
-        from . import self_voice
+        from dgtf_super_agent.src import self_voice
         msg = self_voice.learning_message(
             topic=topic_label, summary=str(got.get("summary") or ""),
             facts=list(facts), next_title=next_title, run=d["runs"],
@@ -1017,7 +1020,7 @@ def run_once(force: bool = False) -> dict:
                + chr(10) + str(got.get("summary") or "")[:500]
                + chr(10) + "接下来我想去" + next_title + "。")
     try:
-        from . import self_messages
+        from dgtf_super_agent.src import self_messages
         self_messages.push_sa(msg, kind="learning_chat",
                               refs=got.get("evidence") or [])
     except Exception:

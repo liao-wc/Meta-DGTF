@@ -228,7 +228,7 @@ def remediate_failures(qz: dict) -> list:
 
 
 def consolidate() -> dict:
-    from dgtf_super_agent.src import learning_agenda as la
+    from dgtf_engine.sa import learning_agenda as la
     from dgtf_super_agent.src import learning_recall as lr
     from dgtf_super_agent.src import self_kernel
     snap = lr.snapshot()
