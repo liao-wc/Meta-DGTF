@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    ctx = latest("context_select_*.json")
+    if ctx:
+        d40 = json.loads(ctx.read_text(encoding="utf-8"))
+        rows.append({"name": "context_select", "file": ctx.name,
+                     "n": d40.get("n"), "k": d40.get("pass"),
+                     "pct": round(100 * (d40.get("pass") or 0) /
+                                  max(1, d40.get("n") or 1), 1),
+                     "ci95": wilson(int(d40.get("pass") or 0),
+                                    int(d40.get("n") or 1))})
     tar = latest("text_ambiguous_real_*.json")
     if tar:
         d39 = json.loads(tar.read_text(encoding="utf-8"))

@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "context_select",
+   "file": "context_select_20261203_123845.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "text_ambiguous_real",
    "file": "text_ambiguous_real_20261203_123542.json",
    "n": 1,

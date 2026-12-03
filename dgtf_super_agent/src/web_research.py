@@ -588,6 +588,47 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         return hit
                 return []
 
+            def _context_elements(container, target):
+                container = str(container or "")
+                target = str(target or "")
+                script = r"""
+var ct = arguments[0], tt = arguments[1];
+var nodes = Array.prototype.slice.call(
+    document.querySelectorAll('button,a'));
+nodes = nodes.filter(function(n) {
+    return (n.innerText || '').indexOf(tt) >= 0 && n.offsetParent;
+});
+var best = null, bestLen = 1e9;
+nodes.forEach(function(n) {
+    var p = n.parentElement;
+    while (p) {
+        var txt = p.innerText || '';
+        if (txt.indexOf(ct) >= 0) {
+            if (txt.length < bestLen) { bestLen = txt.length; best = p; }
+            break;
+        }
+        p = p.parentElement;
+    }
+});
+if (!best) return [];
+return Array.prototype.slice.call(
+    best.querySelectorAll('button,a')).filter(function(x) {
+        return (x.innerText || '').indexOf(tt) >= 0 && x.offsetParent;
+    });
+"""
+                try:
+                    els = drv.execute_script(script, container, target)
+                except Exception:
+                    els = []
+                out = []
+                for c in els or []:
+                    try:
+                        if c.is_displayed():
+                            out.append(c)
+                    except Exception:
+                        pass
+                return out
+
             for st in steps:
                 act = str((st or {}).get("action") or "")
                 if act == "type":
@@ -617,12 +658,22 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         except Exception as exc:
                             find_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
-                    if found is None and st.get("text_contains"):
+                    if (found is None and st.get("text_contains") and
+                            not st.get("container_text")):
                         _hit_list = _text_elements(st.get("text_contains"))
                         if _hit_list:
                             _idx = int(st.get("index") or 0)
                             _idx = max(0, min(_idx, len(_hit_list) - 1))
                             found = _hit_list[_idx]
+                    if found is None and st.get("container_text"):
+                        _ct = str(st.get("container_text") or "")
+                        _tt = str(st.get("text_contains") or
+                                  st.get("text") or "")
+                        _hl = _context_elements(_ct, _tt)
+                        if _hl:
+                            _idx = int(st.get("index") or 0)
+                            _idx = max(0, min(_idx, len(_hl) - 1))
+                            found = _hl[_idx]
                     if found is None:
                         return {"ok": False, "error": "click_not_found",
                                 "selectors": sels, "detail": find_err,
@@ -676,7 +727,8 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                             last_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
                     match_info = {}
-                    if found is None and st.get("text_contains"):
+                    if (found is None and st.get("text_contains")
+                            and not st.get("container_text")):
                         _tc = str(st.get("text_contains") or "")
                         _hit_list = _text_elements(_tc)
                         if _hit_list:
@@ -684,6 +736,17 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                             _idx = max(0, min(_idx, len(_hit_list) - 1))
                             found = ("text:" + _tc, _hit_list[_idx])
                             match_info = {"match_count": len(_hit_list),
+                                          "match_index": _idx}
+                    if found is None and st.get("container_text"):
+                        _ct = str(st.get("container_text") or "")
+                        _tt = str(st.get("text_contains") or
+                                  st.get("text") or "")
+                        _hl = _context_elements(_ct, _tt)
+                        if _hl:
+                            _idx = int(st.get("index") or 0)
+                            _idx = max(0, min(_idx, len(_hl) - 1))
+                            found = ("context:" + _ct + ":" + _tt, _hl[_idx])
+                            match_info = {"match_count": len(_hl),
                                           "match_index": _idx}
                     if found is None:
                         if st.get("optional"):
