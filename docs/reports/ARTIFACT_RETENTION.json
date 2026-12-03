@@ -1,12 +1,10 @@
 {
  "schema": "dgtf.eval.artifact_manifest.v1",
- "ts": "2026-12-03T15:10:27",
+ "ts": "2026-12-03T15:12:28",
  "n": 20,
- "replayable": 17,
+ "replayable": 19,
  "missing": [
-  "psf__requests-1963",
-  "psf__requests-2317",
-  "psf__requests-3362"
+  "psf__requests-1963"
  ],
  "rows": [
   {
@@ -141,8 +139,8 @@
    "instance_id": "psf__requests-2317",
    "repo": "psf/requests",
    "evidence": "swebench_requests2317_20261203.json",
-   "case_file": null,
-   "replayable": false,
+   "case_file": "dgtf_memory\\evals\\work\\swe_requests2317_case\\test_swe_requests2317_real.py",
+   "replayable": true,
    "after_ok": true
   },
   {
@@ -157,8 +155,8 @@
    "instance_id": "psf__requests-3362",
    "repo": "psf/requests",
    "evidence": "swebench_requests3362_20261203.json",
-   "case_file": null,
-   "replayable": false,
+   "case_file": "dgtf_memory\\evals\\work\\swe_requests3362_case\\test_swe_requests3362_real.py",
+   "replayable": true,
    "after_ok": true
   },
   {
