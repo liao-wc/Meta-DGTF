@@ -404,6 +404,34 @@ def _verify_ground_crop(path, target, bbox):
         return False
 
 
+def _verify_or_repair_crop(path, target, bbox):
+    """Verify a bbox crop; on failure expand it and verify once more."""
+    if _verify_ground_crop(path, target, bbox):
+        return {"ok": True, "verified": True, "repaired": False,
+                "bbox": dict(bbox)}
+    try:
+        from PIL import Image
+        im = Image.open(str(path)).convert("RGB")
+        x = int(bbox.get("x", 0))
+        y = int(bbox.get("y", 0))
+        w = max(1, int(bbox.get("width", 1)))
+        h = max(1, int(bbox.get("height", 1)))
+        pad = max(20, int(max(w, h) * 0.4))
+        nb = {"x": max(0, x - pad), "y": max(0, y - pad),
+              "width": min(im.width, x + w + pad) - max(0, x - pad),
+              "height": min(im.height, y + h + pad) - max(0, y - pad)}
+        if nb["width"] <= 0 or nb["height"] <= 0:
+            return {"ok": False, "verified": False, "repaired": False,
+                    "bbox": dict(bbox)}
+        if _verify_ground_crop(path, target, nb):
+            return {"ok": True, "verified": True, "repaired": True,
+                    "bbox": nb}
+    except Exception:
+        pass
+    return {"ok": False, "verified": False, "repaired": False,
+            "bbox": dict(bbox)}
+
+
 def ground_image(path, target, prefer_ocr=True, refine=False):
     if prefer_ocr:
         fast = _ocr_ground(path, target)
@@ -463,8 +491,18 @@ def ground_image(path, target, prefer_ocr=True, refine=False):
             out = {"ok": True, "provider": "vlm", "raw": r.get("text")}
             if parsed:
                 try:
-                    parsed["verified"] = _verify_ground_crop(
+                    _vr = _verify_or_repair_crop(
                         path, target, parsed["bbox"])
+                    parsed["verified"] = _vr.get("verified")
+                    parsed["repaired"] = _vr.get("repaired")
+                    if _vr.get("ok") and _vr.get("repaired"):
+                        parsed["bbox"] = _vr["bbox"]
+                        _b = _vr["bbox"]
+                        parsed["center"] = [
+                            round(float(_b.get("x", 0)) +
+                                  float(_b.get("width", 0)) / 2, 1),
+                            round(float(_b.get("y", 0)) +
+                                  float(_b.get("height", 0)) / 2, 1)]
                 except Exception:
                     parsed["verified"] = None
                 if parsed.get("verified") is False:

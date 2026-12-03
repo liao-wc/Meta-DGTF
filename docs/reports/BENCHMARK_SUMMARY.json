@@ -629,6 +629,17 @@
    ]
   },
   {
+   "name": "ground_repair",
+   "file": "ground_repair_20261203_134703.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "grounding_evidence_chain",
    "file": "grounding_evidence_chain_20261203_134430.json",
    "n": 5,

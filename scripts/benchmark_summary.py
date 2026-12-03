@@ -557,6 +557,15 @@ def main():
                                   max(1, d43.get("n") or 1), 1),
                      "ci95": wilson(int(d43.get("pass") or 0),
                                     int(d43.get("n") or 1))})
+    grp = latest("ground_repair_*.json")
+    if grp:
+        d68 = json.loads(grp.read_text(encoding="utf-8"))
+        rows.append({"name": "ground_repair", "file": grp.name,
+                     "n": d68.get("n"), "k": d68.get("pass"),
+                     "pct": round(100 * (d68.get("pass") or 0) /
+                                  max(1, d68.get("n") or 1), 1),
+                     "ci95": wilson(int(d68.get("pass") or 0),
+                                    int(d68.get("n") or 1))})
     gec = latest("grounding_evidence_chain_*.json")
     if gec:
         d67 = json.loads(gec.read_text(encoding="utf-8"))
