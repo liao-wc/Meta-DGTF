@@ -6,17 +6,16 @@
 
 ## 当前能力
 
-- P5：read 基线 + write 外部修改保护
-- P5：两段恢复 + 外部状态保持
-- P2：真实 SWE-bench 15/15
+- P2：真实 SWE-bench 16/16（requests/flask/pytest）
+- P5：read/write 外部修改保护
 - P3：多标签页
 - P4：grounding 验证/修复
 - 工具 49
-- App 2.16.527，health=[]，pending=0，余额 ¥15.79
+- App 2.16.527，health=[]，pending=0，余额 ¥15.33
 
 ## 下一步
 
-- P5：并发窗口/基线刷新策略
 - P2：第四仓库
 - P3：真实站点多标签
+- P5：并发/基线刷新
 - P1：按用户要求不做全量

@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T14:03:36",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-7168",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "4787fd64a4ca0dba5528b5651bddd254102fe9f3",
+ "problem": "saferepr crashes on objects with broken __getattribute__ (#7145)",
+ "fail_to_pass": [
+  "testing/io/test_saferepr.py::test_broken_getattribute"
+ ],
+ "offline_test": "saferepr(SomeClass with raising __getattribute__/__repr__) must return placeholder",
+ "setup_note": "pytest6.0 repo; generated _version.py",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 8,
+ "elapsed_s": 51.0,
+ "rolled_back": false,
+ "agent_fix": "saferepr._format_repr_exception: try class name, fallback type(obj).__name__",
+ "direct_after_test": true
+}
