@@ -23914,10 +23914,17 @@ function _saHistSearchRemote(q, showTest) {
       } catch (e) { alert('审批读取失败：' + String(e.message || e).slice(0, 120)); }
     });
     if (ob) ob.addEventListener('click', function () { openSheet('view-outbox'); });
-    refreshAutonomyPanel();
+    const _autonomyVisible = function () {
+      const el = $sec();
+      return !!(el && el.offsetParent);
+    };
+    const _det = document.getElementById('sa-more-autonomy');
+    if (_det) _det.addEventListener('toggle', function () {
+      if (_det.open) refreshAutonomyPanel();
+    });
+    if (_autonomyVisible()) refreshAutonomyPanel();
     setInterval(function () {
-      const va = document.querySelector('#view-agent.active');
-      if (va) refreshAutonomyPanel();
+      if (document.querySelector('#view-agent.active') && _autonomyVisible()) refreshAutonomyPanel();
     }, 5000);
   }
   if (document.readyState === 'loading') {
@@ -24773,3 +24780,214 @@ document.addEventListener('click', function (e) {
   if (tok) url += (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + encodeURIComponent(tok);
   window.open(url, '_blank');
 });
+
+
+/* ═══ 小SA 完整界面增强：模板删除/预览、改目标、执行记录、本地自治、自我能力 ═══ */
+(function initSaMissionComplete() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  const esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  const out = function (msg) {
+    const el = q('#sa-mission-extra-out');
+    if (el) el.textContent = String(msg || '');
+  };
+  async function callMission(payload) {
+    return await api('/api/agent/mission', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+  let tplCache = [];
+  async function loadTpl() {
+    try {
+      const r = await callMission({ action: 'templates' });
+      tplCache = (r && r.items) || [];
+      const sel = q('#sa-mission-tpl');
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">模板…</option>' + tplCache.map(function (t) {
+          return '<option value="' + esc(t.name) + '">' + esc(t.title || t.name)
+            + (t.builtin ? '' : ' *') + '</option>';
+        }).join('');
+        sel.value = cur;
+      }
+    } catch (_) {}
+    return tplCache;
+  }
+  const delBtn = q('#sa-mission-tpl-delete');
+  if (delBtn) delBtn.addEventListener('click', async function () {
+    const sel = q('#sa-mission-tpl');
+    const name = sel ? sel.value : '';
+    if (!name) { out('先选择一个模板'); return; }
+    if (!confirm('删除模板「' + name + '」？内置模板不能删。')) return;
+    try {
+      const r = await callMission({ action: 'delete_template', name: name });
+      out(r && r.ok ? '已删除模板：' + name : '删除失败：' + ((r && r.error) || ''));
+      await loadTpl();
+    } catch (e) { out('删除失败：' + e.message); }
+  });
+  const pvBtn = q('#sa-mission-tpl-preview');
+  if (pvBtn) pvBtn.addEventListener('click', async function () {
+    const sel = q('#sa-mission-tpl');
+    const name = sel ? sel.value : '';
+    if (!name) { out('先选择一个模板'); return; }
+    const goalEl = q('#sa-mission-goal');
+    const goal = (goalEl && goalEl.value || '').trim();
+    try {
+      const r = await callMission({ action: 'preview_template', name: name, goal: goal });
+      const items = (r && r.items) || [];
+      out((r && r.ok ? '模板预览：' : '模板预览有问题：')
+        + (items.length ? items.map(function (x) {
+          return x.op + ' ' + (x.path || '') + ' → ' + (x.ok ? x.effect : x.why);
+        }).join('；') : '没有动作'));
+    } catch (e) { out('预览失败：' + e.message); }
+  });
+  const egBtn = q('#sa-mission-edit-goal');
+  if (egBtn) egBtn.addEventListener('click', async function () {
+    try {
+      const st = await api('/api/agent/mission');
+      const state = (st && st.state) || {};
+      const mid = state.mission_id || '';
+      if (!mid) { out('当前没有可编辑的任务'); return; }
+      const v = prompt('新目标（留空=不改目标）', state.goal || '');
+      if (v === null) return;
+      const rv = prompt('Round 上限（留空=不改）',
+        String(((state.goal_rounds || {}).max_goal_rounds) || ''));
+      if (rv === null) return;
+      const payload = { action: 'edit_goal', mission_id: mid };
+      if (v.trim()) payload.goal = v.trim();
+      if (String(rv).trim()) payload.max_goal_rounds = parseInt(rv, 10);
+      const r = await callMission(payload);
+      out(r && r.ok ? '已更新目标' : '更新失败：' + ((r && r.error) || ''));
+    } catch (e) { out('更新失败：' + e.message); }
+  });
+  /* 执行记录（/api/agent/missions） */
+  const execList = q('#sa-exec-list');
+  const execDetail = q('#sa-exec-detail');
+  async function loadExec() {
+    if (!execList) return;
+    execList.innerHTML = '<span class="muted">读取中…</span>';
+    try {
+      const r = await api('/api/agent/missions');
+      const rows = (r && r.missions) || [];
+      if (!rows.length) { execList.innerHTML = '<span class="muted">暂无执行器任务</span>'; return; }
+      execList.innerHTML = rows.slice(0, 10).map(function (m) {
+        const id = esc(m.id || '');
+        const st = String(m.status || '');
+        const canCancel = ['queued', 'running', 'waiting', 'paused'].indexOf(st) >= 0;
+        const steps = (m.steps || []).length;
+        return '<div class="sa-mission-item" data-id="' + id + '">'
+          + '<span class="sa-chip idle">' + esc(st) + '</span>'
+          + '<span class="sa-mission-goal">' + esc(String(m.goal || '').slice(0, 90)) + '</span>'
+          + '<span class="muted">' + steps + ' steps</span>'
+          + '<button class="ghost" data-exec="detail">详情</button>'
+          + (st === 'failed' ? '<button class="ghost" data-exec="retry">重跑</button>' : '')
+          + (canCancel ? '<button class="ghost" data-exec="cancel">取消</button>' : '')
+          + '</div>';
+      }).join('');
+      execList.querySelectorAll('button[data-exec]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          const item = b.closest('.sa-mission-item');
+          const id = item ? item.getAttribute('data-id') : '';
+          const act = b.getAttribute('data-exec');
+          const show = function (obj) {
+            if (!execDetail) return;
+            execDetail.style.display = 'block';
+            execDetail.textContent = typeof obj === 'string'
+              ? obj : JSON.stringify(obj, null, 2).slice(0, 4000);
+          };
+          try {
+            if (act === 'detail') show(await api('/api/agent/missions/' + encodeURIComponent(id)));
+            else if (act === 'cancel') {
+              if (!confirm('取消任务 ' + id + '？')) return;
+              show(await api('/api/agent/missions/' + encodeURIComponent(id) + '/cancel',
+                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
+              await loadExec();
+            } else if (act === 'retry') {
+              show(await api('/api/agent/missions/' + encodeURIComponent(id) + '/retry',
+                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
+              await loadExec();
+            }
+          } catch (e) { show('操作失败：' + e.message); }
+        });
+      });
+    } catch (e) {
+      execList.innerHTML = '<span class="muted">读取失败：' + esc(e.message) + '</span>';
+    }
+  }
+  const exRef = q('#sa-exec-refresh');
+  if (exRef) exRef.addEventListener('click', loadExec);
+  const moreExec = q('#sa-more-exec');
+  if (moreExec) moreExec.addEventListener('toggle', function () { if (moreExec.open) loadExec(); });
+  if (moreExec && moreExec.open) loadExec();
+  /* 本地自治任务（/api/agent/local/mission） */
+  const lmRun = q('#sa-local-mission-run');
+  if (lmRun) lmRun.addEventListener('click', async function () {
+    const g = q('#sa-local-mission-goal');
+    const goal = (g && g.value || '').trim();
+    const o = q('#sa-local-mission-out');
+    if (!goal) { if (o) o.textContent = '先填目标'; return; }
+    if (o) o.textContent = '执行中…';
+    try {
+      const r = await api('/api/agent/local/mission', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ goal: goal, max_wall: 120 })
+      });
+      const row = (r && r.mission) || {};
+      if (o) o.textContent = (r && r.ok ? '完成：' : '失败：')
+        + (row.status || '') + ' ' + String(row.summary || row.result || '').slice(0, 120);
+      if (execDetail && r) {
+        execDetail.style.display = 'block';
+        execDetail.textContent = JSON.stringify(r, null, 2).slice(0, 3000);
+      }
+      if (g) g.value = '';
+    } catch (e) { if (o) o.textContent = '失败：' + e.message; }
+  });
+  /* 自我能力总览（只读 GET） */
+  const CAPS = [
+    ['status', '状态'], ['skills', '技能'], ['tooling', '工具'],
+    ['uia', 'UIA'], ['vision', '视觉'], ['win32', 'Win32'],
+    ['official', '官方API'], ['workbuddy_skills', 'WorkBuddy技能'],
+    ['software', '软件环境'], ['outcomes', '业务结果'],
+    ['permissions', '权限'], ['repair', '环境修复'],
+    ['self_cycle', '自迭代周期'], ['sa_mcp', 'SA MCP'], ['watchdog', '看门狗']
+  ];
+  async function loadCaps() {
+    const box = q('#sa-self-cap-list');
+    const st = q('#sa-self-cap-state');
+    if (!box) return;
+    box.textContent = '读取中…';
+    if (st) st.textContent = '读取中…';
+    const rows = await Promise.all(CAPS.map(async function (pair) {
+      const key = pair[0];
+      const label = pair[1];
+      try {
+        const d = await api('/api/self/' + key);
+        let extra = '';
+        if (key === 'skills') extra = ' total=' + (d.total || 0) + ' active=' + (d.active || 0);
+        else if (key === 'official') extra = ' configured=' + !!d.configured;
+        else if (key === 'watchdog') extra = ' online=' + !!d.online;
+        else if (key === 'outcomes') extra = ' kpi=' + JSON.stringify(d.kpi || {}).slice(0, 60);
+        else if (key === 'permissions') extra = ' n=' + ((d.permissions || []).length);
+        return { ok: true, line: '· ' + label + '：可用' + extra };
+      } catch (e) {
+        return { ok: false, line: '· ' + label + '：不可用（'
+          + String(e.message || e).slice(0, 50) + '）' };
+      }
+    }));
+    const okN = rows.filter(function (r) { return r.ok; }).length;
+    box.innerHTML = rows.map(function (r) { return r.line; }).join('<br>');
+    if (st) st.textContent = '可用 ' + okN + '/' + CAPS.length;
+  }
+  const moreSelf = q('#sa-more-self');
+  if (moreSelf) moreSelf.addEventListener('toggle', function () { if (moreSelf.open) loadCaps(); });
+  if (moreSelf && moreSelf.open) loadCaps();
+  const capRef = q('#sa-self-cap-refresh');
+  if (capRef) capRef.addEventListener('click', loadCaps);
+  /* 模板列表：初次加载 */
+  if (q('#sa-mission-tpl')) loadTpl();
+})();

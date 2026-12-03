@@ -7,7 +7,7 @@
 <title>Meta-DGTF · 个人工作台</title>
 <link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.595-self">
 <link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.595-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.595-self">
+<link rel="stylesheet" href="/static/style.css?v=2.16.596-ui">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -533,6 +533,12 @@
           <button id="sa-mission-tpl-load" class="ghost">载入</button>
           <input id="sa-mission-tpl-name" class="pill" style="width:130px;flex:0 0 auto" placeholder="模板名">
           <button id="sa-mission-tpl-save" class="ghost">存为模板</button>
+          <button id="sa-mission-tpl-delete" class="ghost" data-tip="删除当前选中的自定义模板（内置模板不可删）">删除模板</button>
+          <button id="sa-mission-tpl-preview" class="ghost" data-tip="按当前目标与模板动作做一次只读预览">预览模板</button>
+        </div>
+        <div class="sa-mission-row">
+          <button id="sa-mission-edit-goal" class="ghost" data-tip="修改当前任务的目标或 Round 上限">改目标</button>
+          <span class="muted" id="sa-mission-extra-out" style="font-size:10.5px"></span>
         </div>
         <div class="sa-mission-actions">
           <textarea id="sa-mission-actions" class="pill" rows="3"
@@ -546,6 +552,44 @@
         <div class="sa-mission-list" id="sa-mission-list"></div>
         <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
         <div class="sa-mission-row" id="sa-plan-recovery" style="font-size:10.5px;color:var(--t3)">待批计划：载入中…</div>
+
+        <details class="sa-more" id="sa-more-exec" open>
+          <summary>执行记录 / 本地自治任务</summary>
+          <div class="sa-mission-row">
+            <button id="sa-exec-refresh" class="ghost">刷新执行记录</button>
+            <input id="sa-local-mission-goal" class="pill" placeholder="本地自治任务目标（只读执行）" style="min-width:220px">
+            <button id="sa-local-mission-run" class="ghost primary">本地自治执行</button>
+            <span class="muted" id="sa-local-mission-out" style="font-size:10.5px"></span>
+          </div>
+          <div id="sa-exec-list" class="sa-mission-list"><span class="muted">读取执行记录中…</span></div>
+          <pre id="sa-exec-detail" class="sa-mission-log" style="display:none"></pre>
+        </details>
+
+        <details class="sa-more" id="sa-more-self">
+          <summary>自我能力总览（/api/self/*）</summary>
+          <div class="sa-mission-row">
+            <button id="sa-self-cap-refresh" class="ghost">刷新能力</button>
+            <span class="muted" id="sa-self-cap-state" style="font-size:10.5px">展开后自动加载</span>
+          </div>
+          <div id="sa-self-cap-list" style="font-size:10.5px;line-height:1.7;color:var(--t2)"></div>
+        </details>
+
+        <details class="sa-more" id="sa-more-autonomy">
+          <summary>自治循环（Autonomy Loop）</summary>
+          <section class="sa-sec" id="sa-autonomy-sec">
+            <div class="sa-inline" style="flex-wrap:wrap;gap:6px">
+              <span class="muted" id="sa-autonomy-state" style="font-size:10.5px">状态：读取中…</span>
+              <button id="sa-autonomy-refresh" class="ghost">刷新</button>
+              <button id="sa-autonomy-start" class="ghost primary">启动自主</button>
+              <button id="sa-autonomy-stop" class="ghost">停止自主</button>
+              <button id="sa-autonomy-once" class="ghost">单次</button>
+              <button id="sa-autonomy-human" class="ghost">处理待答</button>
+              <button id="sa-autonomy-approval" class="ghost">处理审批</button>
+              <button id="sa-autonomy-outbox" class="ghost">外部投递</button>
+            </div>
+            <div id="sa-autonomy-goals" class="muted" style="font-size:10.5px;white-space:pre-wrap;max-height:180px;overflow:auto;margin-top:4px">目标：载入中…</div>
+          </section>
+        </details>
       </div>
       <div class="sa-summary" id="sa-config-summary" data-tip="页面当前填写的值，点「保存配置」才生效">
         <span class="sa-chip" id="sa-sum-mode">载入中</span>
@@ -1403,7 +1447,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.595-self"></script>
+<script src="/static/app.js?v=2.16.596-ui"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

@@ -54,3 +54,33 @@
 
 - 仅改 dgtf_app/static/{index.html,app.js}；git revert 对应提交即可。
 - 删除的旧版页面/验收台如需恢复，可从 git 历史取回；后端接口与数据未改动。
+
+
+## 追加：小SA 完整界面（2026-12-03 晚）
+
+在「小SA」tab 内补齐此前“后端有、界面无入口”的功能：
+
+- 模板：新增「删除模板」（delete_template）与「预览模板」（preview_template）；
+- 任务：新增「改目标」（edit_goal，启动后修改目标 / Round 上限）；
+- 执行记录：新增/执行器任务列表（/api/agent/missions），每行支持详情、重跑、
+  取消（/api/agent/missions/<id> 与 /cancel、/retry），结果在面板内展开；
+- 本地自治任务：目标输入 + 「本地自治执行」（/api/agent/local/mission）；
+- 自我能力总览：并行只读拉取 /api/self/* 共 15 项（status/skills/tooling/uia/
+  vision/win32/official/workbuddy_skills/software/outcomes/permissions/repair/
+  self_cycle/sa_mcp/watchdog），显示可用数；
+- 自治循环：复活原先只有 JS 没有 DOM 的自治面板（状态/目标/启动/停止/单次/
+  处理待答/处理审批/外部投递），按展开状态轮询，避免常驻开销。
+- 小SA tab 仍位于 Super Agent 面板内；新的折叠区默认收起（执行记录默认展开）。
+
+## 小SA 完整界面验证
+
+- 真实浏览器：
+  - 小SA tab 可见，mission 高度 2072（含新增折叠区）；
+  - 执行记录渲染 686 字符（真实任务列表）；
+  - 自我能力：可用 15/15；
+  - 自治循环：显示真实状态「运行中 · 待办 3 · 完成 1136 · 失败 207 · 待批 1」；
+  - 模板预览按钮可用（无选择时提示“先选择一个模板”）；
+  - window.__errs = 0。
+
+- 发布状态：2.16.596 被余额守卫拦截（余额低于 1 元阈值），充值后执行
+  python scripts/app_self_release_guard.py --once 补发布。

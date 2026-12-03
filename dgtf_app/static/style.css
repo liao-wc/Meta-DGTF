@@ -8712,3 +8712,11 @@ html body .app-logo:hover{
   font-variant-numeric:tabular-nums}
 #runlog-body .sa-hist-chat .dsh-msg.assistant .sa-hist-time{text-align:left}
 
+
+/* 小SA 完整面板：折叠区 */
+.sa-more{border-top:1px solid var(--hair);margin-top:8px;padding-top:6px}
+.sa-more>summary{cursor:pointer;font-size:11.5px;font-weight:600;color:var(--t2);padding:2px 0;list-style:none}
+.sa-more>summary::-webkit-details-marker{display:none}
+.sa-more>summary:before{content:"▸ ";color:var(--t3)}
+.sa-more[open]>summary:before{content:"▾ "}
+.sa-more[open]>summary{margin-bottom:6px}
