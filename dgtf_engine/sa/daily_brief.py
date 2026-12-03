@@ -67,7 +67,7 @@ def build(write: bool = True) -> dict:
         lines.append("- %s（%s）" % (a["title"], a["status"]))
     brief["text"] = "\n".join(lines)
     if write:
-        p = ROOT / "docs" / "reports" / "sa_daily_brief_20261124.md"
+        p = ROOT / "docs" / "reports" / ("sa_daily_brief_" + time.strftime("%Y%m%d") + ".md")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(brief["text"], encoding="utf-8")
     return brief

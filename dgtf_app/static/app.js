@@ -25065,3 +25065,44 @@ document.addEventListener('click', function (e) {
   });
   refreshHealth();
 })();
+
+
+/* 小SA：SA 日报（生成/加载/推送 + 直达） */
+(function initSaDailyBrief() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  function showState(msg) {
+    const el = q('#sa-brief-state');
+    if (el) el.textContent = String(msg || '');
+  }
+  async function loadBrief() {
+    showState('生成中…');
+    try {
+      const r = await api('/api/sa/autonomy/daily_brief');
+      const txt = (r && r.answer) || '';
+      const pre = q('#sa-brief-text');
+      if (pre) {
+        pre.style.display = 'block';
+        pre.textContent = txt.slice(0, 8000) || '日报为空';
+      }
+      showState((r && r.ok ? '已生成' : '生成失败')
+        + (r && r.evidence ? '：' + r.evidence : ''));
+    } catch (e) { showState('生成失败：' + e.message); }
+  }
+  const lb = q('#sa-brief-load');
+  if (lb) lb.addEventListener('click', loadBrief);
+  const pb = q('#sa-brief-push');
+  if (pb) pb.addEventListener('click', async function () {
+    showState('推送中…');
+    try {
+      const r = await api('/api/sa/autonomy/daily_brief/push');
+      const p = (r && r.pushed) || {};
+      showState('推送完成：file=' + !!p.file + ' webhook=' + !!p.webhook);
+    } catch (e) { showState('推送失败：' + e.message); }
+  });
+  const jb = q('#sa-brief-jump');
+  if (jb) jb.addEventListener('click', function () {
+    const el = q('#sa-mission-sec .sa-card[data-sa-card="daily"]');
+    if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (_) {} }
+  });
+})();

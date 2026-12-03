@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.597"
+APP_VERSION = "2.16.598"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2169,7 +2169,8 @@ def _autopilot_loop():
                 _AUTOPILOT["last_partner_result"] = _pres
                 _AUTOPILOT["last_partner"] = _now_p
                 try:
-                    if _pres.get("daily_brief"):
+                    if (_pres.get("daily_brief")
+                            and not _pres.get("daily_brief_delivered")):
                         _sa_guard_feedback(
                             "SA 日报已生成；组合健康分 %s，项目数 %s。" % (
                                 (_pres.get("portfolio") or {}).get("overall"),
@@ -24107,6 +24108,14 @@ class Handler(BaseHTTPRequestHandler):
                     "SA 日报") or {"ok": False})
             except Exception as _dbe:
                 return self._json({"ok": False, "error": str(_dbe)[:300]}, 500)
+
+        if p == "/api/sa/autonomy/daily_brief/push":
+            try:
+                from dgtf_engine.sa import chat_orchestrator as _co_dbp
+                return self._json(_co_dbp._daily_brief_push_task(
+                    "日报推送") or {"ok": False})
+            except Exception as _dbpe:
+                return self._json({"ok": False, "error": str(_dbpe)[:300]}, 500)
 
         if p == "/api/sa/autonomy/portfolio":
             try:

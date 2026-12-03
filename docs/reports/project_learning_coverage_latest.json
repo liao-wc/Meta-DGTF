@@ -1,94 +1,39 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-03T23:26:57",
+ "at": "2026-12-03T23:47:49",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.596",
+    "version": "2.16.597",
     "warnings": []
    },
    "gap": "health warnings"
   },
   {
    "domain": "execution_backends",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "backend_total": 12,
-    "backend_native_available": 11,
-    "backend_effective_available": 12,
-    "backend_active": 12,
-    "backend_unavailable": 0,
-    "backend_native_unavailable": 1,
-    "all_owned_by_sa": true,
-    "conversation_unified": true,
-    "conversation_dsh": true,
-    "guard_enabled": true,
-    "xiaosa_ok": true
+    "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
    },
-   "gap": "effective backends < total"
+   "gap": ""
   },
   {
    "domain": "autopilot",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "cycles": 0,
-    "last_error": ""
-   },
-   "gap": "autopilot not running"
-  },
-  {
-   "domain": "pending_queue",
-   "ok": true,
-   "evidence": {
-    "pending": 0,
-    "policy_holds": 4
-   },
-   "gap": "pending proposals remain"
-  },
-  {
-   "domain": "external_gates",
-   "ok": true,
-   "evidence": {
-    "human": [
-     {
-      "id": "day3_publish",
-      "title": "Day3 真实发布（外部平台）",
-      "reason": "irreversible_external_action"
-     }
-    ],
-    "external": [
-     {
-      "id": "gap:content:day2_real",
-      "title": "补齐能力缺口 content:day2_real",
-      "reason": "external_platform_data"
-     },
-     {
-      "id": "gap:content:day3_real",
-      "title": "补齐能力缺口 content:day3_real",
-      "reason": "external_platform_data"
-     }
-    ]
+    "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
    },
    "gap": ""
   },
   {
    "domain": "self_learning",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "runs": 473,
-    "last_run": "2026-12-03T23:04:24"
+    "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
    },
-   "gap": "learning not active"
-  },
-  {
-   "domain": "self_feedback",
-   "ok": true,
-   "evidence": {
-    "runs": 1235
-   },
-   "gap": "no feedback runs"
+   "gap": ""
   },
   {
    "domain": "self_iteration",
@@ -113,26 +58,26 @@
   },
   {
    "domain": "conversation",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "unified": true,
-    "dsh": true
+    "unified": null,
+    "dsh": null
    },
    "gap": "conversation flags false"
   },
   {
    "domain": "guard",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "guard_enabled": true
+    "guard_enabled": null
    },
    "gap": "guard disabled"
   },
   {
    "domain": "xiaosa",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "xiaosa_ok": true
+    "xiaosa_ok": null
    },
    "gap": "xiaosa not ok"
   },
@@ -153,7 +98,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 123.1
+    "storage_age_s": 1373.8
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +107,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 1.99,
+     "amount_cny": 1.35,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -209,7 +154,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3695
+    "docs_md": 3697
    },
    "gap": "no docs"
   },
@@ -244,11 +189,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 21,
- "total": 21,
- "coverage_ratio": 1.0,
+ "passed": 12,
+ "total": 18,
+ "coverage_ratio": 0.667,
  "external_blocked": [],
- "actionable_total": 21,
- "actionable_ratio": 1.0,
- "ok": true
+ "actionable_total": 18,
+ "actionable_ratio": 0.667,
+ "ok": false
 }

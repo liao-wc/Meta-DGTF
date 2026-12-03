@@ -123,3 +123,32 @@
 
 - 浏览器实测：小SA 卡片 4 个、折叠区 3 个；本地健康显示「按设计不启用」；
   自我能力「可用 16/16」；滚动/直达按钮正常；window.__errs = 0。
+
+## SA 日报：自动汇报修复 + 界面入口（2026-12-04 凌晨）
+
+排查结论：日报功能一直存在，但“自动向我汇报”没有真正落地——
+messages.jsonl 里从未出现过一条 SA日报消息。
+
+原因：partner_loop 只在“当天日报文件不存在且已过 daily_brief_at”时生成日报，
+生成后由 autopilot 发一句摘要；但若日报文件已存在（例如手动生成/其它调用），
+永远不会补发汇报；且消息 kind 被映射成 guard，无法从消息列表识别。
+
+修复：
+- partner_loop 新增每日一次投递：当天日报文件存在且未汇报过 → 推送
+  “SA 日报 <date> 已生成 + 摘要前几行 + 完整文件路径” 到 SA 消息，
+  kind=SA日报，并用 partner_loop.json 的 daily_brief_delivered 去重；
+- autopilot 的旧摘要逻辑只在投递失败时兜底，避免一天两条；
+- 新增 /api/sa/autonomy/daily_brief/push（写 outbox + 可选 webhook）；
+- 修复旧 daily_brief.build 写死 20261124 文件名的问题；
+- 小SA 新增「SA 日报」卡片：生成/加载今日日报、推送日报、标题栏「日报」直达；
+  日报正文直接显示在卡片内。
+
+验证：
+- 消息：/api/self/messages 出现 kind=SA日报 的消息（含摘要与文件路径）；
+- 接口：/api/sa/autonomy/daily_brief → ok，answer 741 字；
+        /api/sa/autonomy/daily_brief/push → ok，file=True, webhook=False；
+- 浏览器：小SA「SA 日报」卡片加载 741 字，状态显示
+  “已生成：docs/reports/sa_daily_20261203.md”；消息区 chatHasDaily=true；errs=0。
+
+配置：日报生成时间在 dgtf_memory/autonomy_policy.json 的 daily_brief_at（默认 00:00）；
+完整日报落盘 docs/reports/sa_daily_YYYYMMDD.md；聊天里说「SA 日报 / 今日简报」可随时看全文。
