@@ -2110,6 +2110,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
            "--thinking", str(cfg.get("thinking") or "off"),
+           "--instructions", str(cfg.get("instructions") or "")[:4000],
            "--history-file", str(hist_file)]
     if resume:
         cmd.append("--resume")

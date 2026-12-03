@@ -37,6 +37,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--permission", default="workspace-write")
     ap.add_argument("--json-out", default="")
+    ap.add_argument("--instructions", default="")
+    ap.add_argument("--history-file", default="")
     a, _unknown = ap.parse_known_args(argv)
     task = str(a.task or "").strip()
     if not task:
@@ -55,7 +57,34 @@ def main(argv=None) -> int:
                "max_steps": int(a.max_steps or 16),
                "max_tokens": int(a.max_tokens or 0),
                "max_wall": float(a.max_wall or 0.0),
-               "rounds": int(a.rounds or 1)}
+               "rounds": int(a.rounds or 1),
+               "system_extra": str(a.instructions or "")[:4000]}
+        # ★ 2026-12-03：多轮会话历史真正注入（此前 --history-file 被忽略，
+        #   SA 每轮都像失忆，还会把上一轮技术长文当上下文续写）。
+        _hist = []
+        _mem = ""
+        if a.history_file:
+            try:
+                _payload = json.loads(Path(str(a.history_file)).read_text(
+                    encoding="utf-8"))
+                _rows = (_payload.get("history") if isinstance(_payload, dict)
+                         else _payload) or []
+                for _it in _rows:
+                    if not isinstance(_it, dict):
+                        continue
+                    _t = str(_it.get("task") or "").strip()
+                    _f = str(_it.get("final") or "").strip()
+                    if _t:
+                        _hist.append({"role": "user", "content": _t[:4000]})
+                    if _f:
+                        _hist.append({"role": "assistant",
+                                      "content": _f[:4000]})
+                if isinstance(_payload, dict):
+                    _mem = str(_payload.get("memory") or "")
+            except Exception:
+                _hist, _mem = [], ""
+        ctx["history"] = _hist
+        ctx["memory"] = _mem
         if _dry:
             ctx["needs_tools"] = False
         emit({"type": "start", "task": task, "backend": a.backend,

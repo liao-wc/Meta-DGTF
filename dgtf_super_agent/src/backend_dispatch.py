@@ -271,6 +271,31 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
 
     want_tools = needs_tools(task, c)
     reasons.append("任务类型：" + ("工具/任务" if want_tools else "对话"))
+    # ★ 2026-12-03：mission 是本地巡检/自主任务后端，不是聊天模型。
+    #   纯对话时它靠 local_first 加分抢到链首，会把“你好”回答成巡检报告。
+    if not want_tools:
+        _mission_words = ("巡检", "状态", "体检", "自主", "任务", "目标",
+                          "待办", "检查", "mission", "运行情况", "运行状态")
+        _qt = str(task or "").lower()
+        if not any(w in _qt for w in _mission_words):
+            _drop = [b.name for b in usable if b.name in ("mission", "local")]
+            if _drop:
+                usable = [b for b in usable
+                          if b.name not in ("mission", "local")]
+                reasons.append("纯对话：排除本地巡检/本地模型后端：" +
+                               ",".join(_drop))
+        # 个人/上下文问题不能交给联网检索：web 后端看不到会话历史，
+        # 会把“我叫什么名字”答成网上同名文章的证据。
+        _ctx_q = any(w in _qt for w in (
+            "我", "刚才", "之前", "上面", "名字", "记得", "对话", "聊天"))
+        if _ctx_q:
+            _web_drop = [b.name for b in usable
+                         if b.name in ("deepseek_web", "workbuddy_web")]
+            if _web_drop:
+                usable = [b for b in usable
+                          if b.name not in ("deepseek_web", "workbuddy_web")]
+                reasons.append("上下文问题：排除 web 检索后端：" +
+                               ",".join(_web_drop))
     primary_kinds = (KIND_TOOLS, KIND_HYBRID) if want_tools else (KIND_CHAT, KIND_HYBRID)
     backup_kinds = (KIND_CHAT, KIND_HYBRID) if want_tools else (KIND_TOOLS, KIND_HYBRID)
 

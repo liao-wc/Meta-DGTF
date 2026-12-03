@@ -611,11 +611,27 @@ class RemoteBackend(BackendPort):
                     base_url="https://api.deepseek.com/v1",
                     model="deepseek-flash",   # 官方推荐名（deepseek-chat 是旧别名）
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
-                sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
-                         "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
-                _extra = str(c.get("system_extra") or "").strip()
-                if _extra:
-                    sys_p += "\n\n" + _extra[:1500]
+                # ★ 2026-12-03：纯对话人味层（语气/人设/去机器人腔）。
+                from .dgtf_arch.chat_style import (
+                    build_system_prompt as _bsp, detect_tone as _dtone,
+                    humanize as _humanize, is_smalltalk as _smalltalk,
+                    MAX_TOKENS as _MAXTOK)
+                _hist0 = c.get("history")
+                _tone = _dtone(task, _hist0)
+                _small = _smalltalk(task)
+                if _small:
+                    _tone = "casual"
+                    _hist0 = []  # 打招呼不续写上一轮技术长文
+                sys_p = _bsp(_tone,
+                             str(c.get("system_extra") or ""),
+                             "")
+                if _small:
+                    sys_p += ("\n用户只是在打招呼/寒暄：用一两句自然回应即可，"
+                              "不要讲技术、不要汇报系统状态、不要列清单。")
+                _mem0 = str(c.get("memory") or "").strip()
+                if _mem0:
+                    sys_p += ("\n\n更早会话摘要（可参考，不要机械复述）：\n"
+                              + _mem0[-3000:])
                 try:
                     from .clock import now_line as _now_line
                     sys_p += (chr(10) * 2) + _now_line()
@@ -669,7 +685,7 @@ class RemoteBackend(BackendPort):
                     except Exception:
                         pass
                 # ★ 多轮：把会话历史拼进 messages（没有历史就退化为单轮）。
-                hist = c.get("history")
+                hist = _hist0
                 msgs = [{"role": "system", "content": sys_p}]
                 if isinstance(hist, list):
                     for h in hist[-12:]:
@@ -701,7 +717,10 @@ class RemoteBackend(BackendPort):
                     _kw["tools"] = [{"type": "deepseek_web_search"},
                                     {"type": "deepseek_read_url"}]
                     _kw.pop("reasoning_effort", None)
-                _resp = llm.chat(msgs, temperature=0.2, **_kw)
+                _kw.pop("max_tokens", None)
+                _resp = llm.chat(msgs, max_tokens=_MAXTOK.get(_tone, 800),
+                                 temperature=0.3 if _tone == "technical" else 0.75,
+                                 **_kw)
                 ans = str(_resp.content or "").strip()
                 _reason = str(getattr(_resp, "reasoning_content", "") or "").strip()
                 if _reason and emit:
@@ -740,6 +759,7 @@ class RemoteBackend(BackendPort):
                                   "result": "模型自主联网：%d 条来源" % len(_srcs)})
                     except Exception:
                         pass
+                ans = _humanize(ans, _tone)
                 if ans:
                     note = "remote 对话（deepseek-flash"
                     note += " · 思考" + ("开" if _think == "enabled" else "关")

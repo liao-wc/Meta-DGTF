@@ -205,9 +205,22 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     """Fast native answer operation: no research/debate/closure layers."""
     import time as _t
     t0 = _t.time()
-    sys_p = ("你是 Meta-DGTF 的 Super Agent。该任务被判定为纯回答，"
-             "直接、简洁、准确地回答；不要输出研究结论、辩证综合、"
-             "最终决策等 DGTF 层格式，不要描述执行过程。")
+    # ★ 2026-12-03：纯对话走人味提示词，不再暴露“被判定为纯回答”这类内部话。
+    from .chat_style import (build_system_prompt as _bsp,
+                             detect_tone as _dtone,
+                             humanize as _humanize,
+                             is_smalltalk as _smalltalk,
+                             MAX_TOKENS as _MAXTOK)
+    _hist = c.get("history")
+    _tone = _dtone(task, _hist)
+    _small = _smalltalk(task)
+    if _small:
+        _tone = "casual"
+        _hist = []
+    sys_p = _bsp(_tone, str(c.get("system_extra") or ""), "")
+    if _small:
+        sys_p += ("\n用户只是在打招呼/寒暄：用一两句自然回应即可，"
+                  "不要讲技术、不要汇报系统状态、不要列清单。")
     _mem = _memory_block(task, c)
     # 稳定前缀：固定策略 + 记忆块在前，时间等易变内容放最后；
     # 这样 DeepSeek prefix cache 不会因为 now_line 变化而整段 miss。
@@ -220,7 +233,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     _stable = sys_p + ((chr(10) * 2) + _mem if _mem else "")
     sys_p = _stable + (chr(10) * 2) + now_line()
     msgs = [{"role": "system", "content": sys_p}]
-    for h in (c.get("history") or [])[-12:]:
+    for h in (_hist or [])[-12:]:
         if isinstance(h, dict):
             role = str(h.get("role") or "")
             content = str(h.get("content") or "").strip()
@@ -243,10 +256,12 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     except Exception:
         _ck = ""
     try:
-        msg = llm.chat(msgs, temperature=0.2, max_tokens=800)
+        msg = llm.chat(msgs,
+                       temperature=0.3 if _tone == "technical" else 0.75,
+                       max_tokens=_MAXTOK.get(_tone, 800))
         content = (msg.get("content") if isinstance(msg, dict)
                    else getattr(msg, "content", ""))
-        answer = str(content or "").strip()
+        answer = _humanize(str(content or "").strip(), _tone)
         err = ""
     except Exception as exc:  # noqa: BLE001
         answer = ""
@@ -1363,6 +1378,16 @@ def _evidence_first_result(task, c, emit=None):
     if any(k in t for k in ("运行 shell", "执行命令", "源码交付", "自动项目",
                             "项目：", "写文件", "修改文件", "创建文件",
                             "删除文件", "上传", "下载 http")):
+        return None
+    # ★ 2026-12-03：个人/对话上下文问题不是“可检索事实”，
+    #   否则“我叫什么名字？”会先联网搜名字，彻底绕过会话历史。
+    _ctx_words = ("我叫", "我的名字", "我叫什么", "你叫", "记得我",
+                  "刚才说", "之前说", "我说过", "上文", "上文提到",
+                  "对话里", "聊天里", "记住", "记一下", "叫什么名字")
+    if any(k in t for k in _ctx_words):
+        return None
+    if c.get("history") and len(t) <= 40 and any(
+            k in t for k in ("我", "刚才", "之前", "上面", "名字")):
         return None
     _fact = ("?" in t or "？" in t or any(k in t for k in (
         "是谁", "是什么", "多少", "哪一年", "什么时候", "最新", "是否",
