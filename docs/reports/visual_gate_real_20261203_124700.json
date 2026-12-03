@@ -1,0 +1,26 @@
+{
+ "schema": "dgtf.visual_gate_real.v1",
+ "ts": "2026-12-03T12:47:00",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 44.1,
+ "rows": [
+  {
+   "case": "accept_login_click",
+   "ok": true,
+   "gate": "accepted",
+   "clicked": true,
+   "vision_text": "Yes.",
+   "url": "https://www.saucedemo.com/",
+   "text": "Swag Labs\nEpic sadface: Username is required\nAccepted usernames are:\nstandard_user\nlocked_out_user\nproblem_user\nperformance_glitch_user\nerror_user\nvisual_user\n\nPassword for all users:\nsecret_sauce",
+   "error": null
+  },
+  {
+   "case": "reject_no_click",
+   "ok": true,
+   "gate": "rejected",
+   "clicked": false,
+   "vision_text": "No."
+  }
+ ]
+}
