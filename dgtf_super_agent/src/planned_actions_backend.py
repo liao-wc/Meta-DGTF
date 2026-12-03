@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .backend_dispatch import (BackendPort, BackendResult, KIND_HYBRID, COST_FREE)
+from dgtf_engine.sa.backend_dispatch import (BackendPort, BackendResult, KIND_HYBRID, COST_FREE)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 MAX_ACTIONS = 8

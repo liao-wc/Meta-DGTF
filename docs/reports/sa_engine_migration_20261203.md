@@ -143,19 +143,26 @@ outputs_index 命中同一条产物记录
 - autonomous_runner 改为 import dgtf_engine.sa.backend_impls.build_registry。
 - 单测：65 passed + 32 subtests（build_registry 12 后端、plan/needs_tools/BackendPort identity）。
 
+## M4a 已落地（本轮）
+
+- 内部导入全量收敛：17 个文件改为直接 import dgtf_engine.sa.*（不再走旧 shim）。
+- 新增守护测试 TestNoLegacyImports：dgtf_super_agent/src 与 dgtf_app 内不得再出现旧路径导入。
+- 新增引擎任务 API 投影：GET /api/engine/sa/tasks?limit=N → 引擎任务列表 + 队列/产物状态。
+- 单测：66 passed + 32 subtests；/api/engine/sa/tasks 实测返回 ok=true。
+
 ## 迁移现状
 
 ~~~text
 引擎侧已原生：chat_style, chat_context, chat_actions, sa_core, agent_loop,
               backend_impls, backend_dispatch, params, tasks, bridge
+内部代码已全部直接 import 引擎侧（旧 shim 仅供外部脚本/测试兼容）
 SA 侧仍是实现：dgtf_arch(11层), dgtf_native, autonomy, 工具依赖模块
-旧路径 shim：chat_style, chat_context, chat_actions, sa_core, agent_loop,
-              backend_impls, backend_dispatch
+旧路径 shim：7 个（仍保留，等待 M5 删除）
 ~~~
 
-## 下一步 M4
+## 下一步 M4b / M5
 
-- M4a：/api/agent/* 收敛为引擎任务 API 投影，SA 入口只做薄适配。
-- M4b：删除不再需要的旧 shim（先扫描 import）。
-- M4c：处理 dgtf_v2_port（当前 206 处引用，需逐批扫描）。
-- 每步跑 40/40，发布 2.16.563。
+- M4b：把外部引用（scripts/tests/docs）逐批切到引擎侧，统计 7 个 shim 的真实剩余引用。
+- M5a：dgtf_v2_port 删除评估（206 处引用，先扫描 import 图谱）。
+- M5b：删无引用 shim；保留的 shim 标注“仅兼容”。
+- 每步跑 40/40，发布 2.16.564。

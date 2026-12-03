@@ -132,3 +132,29 @@ class TestEngineBackends(unittest.TestCase):
         names = reg.all() if hasattr(reg, 'all') else []
         self.assertGreaterEqual(len(names), 10)
 
+
+class TestNoLegacyImports(unittest.TestCase):
+    PATTERNS = (
+        'dgtf_super_agent.src.dgtf_arch.sa_core',
+        'dgtf_super_agent.src.agent_loop',
+        'dgtf_super_agent.src.backend_impls',
+        'dgtf_super_agent.src.backend_dispatch',
+        'from .agent_loop', 'from ..agent_loop',
+        'from .backend_impls', 'from .backend_dispatch',
+        'from ..backend_impls', 'from ..backend_dispatch',
+    )
+
+    def test_no_legacy_imports_in_internal_code(self):
+        from pathlib import Path as _P
+        root = _P(__file__).resolve().parents[2]
+        bad = []
+        for base in ('dgtf_super_agent/src', 'dgtf_app'):
+            for f in (root / base).rglob('*.py'):
+                if 'dgtf_engine' in f.parts:
+                    continue
+                text = f.read_text(encoding='utf-8', errors='replace')
+                for pat in self.PATTERNS:
+                    if pat in text:
+                        bad.append(str(f.relative_to(root)) + ' :: ' + pat)
+        self.assertEqual(bad, [])
+

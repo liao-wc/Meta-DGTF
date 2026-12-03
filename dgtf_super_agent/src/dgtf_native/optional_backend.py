@@ -112,7 +112,7 @@ class OptionalBackendLayerExecutor:
             _local = self._local_deterministic_answer(question)
             return (_local, "local-deterministic") if _local else ("", "")
         try:
-            from .. import backend_dispatch as bd
+            from dgtf_engine.sa import backend_dispatch as bd
             ctx = dict(self.ctx)
             ctx.setdefault("root", ".")
             planned = bd.plan(question, ctx, self.registry)

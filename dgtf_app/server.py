@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.558"
+APP_VERSION = "2.16.563"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6648,7 +6648,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             if _explicit2 or (_auto_on2 and _ro2 and not _rw2):
                 _prompt2 = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
                                   flags=re.I).strip() or text
-                from dgtf_super_agent.src import agent_loop as _al2
+                from dgtf_engine.sa import agent_loop as _al2
                 _ar2 = _al2.run(_prompt2, max_steps=5, session_id=local_sid, verify=True)
                 if _ar2.get("ok"):
                     _full2 = str(_ar2.get("answer") or "")
@@ -6685,7 +6685,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
         # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
         try:
-            from dgtf_super_agent.src import backend_dispatch as _bd_chat
+            from dgtf_engine.sa import backend_dispatch as _bd_chat
             from dgtf_super_agent.src import chat_orchestrator as _co_chat
             if ((not _route or _route == "chat")
                     and not _ctx_followup
@@ -6957,7 +6957,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             if _explicit or (_auto_on and _ro and not _rw):
                 _prompt = re.sub(r"^(?:/loop|@loop|通用代理)[：:\s]*", "", text,
                                  flags=re.I).strip() or text
-                from dgtf_super_agent.src import agent_loop as _al
+                from dgtf_engine.sa import agent_loop as _al
                 _ar = _al.run(_prompt, max_steps=5, session_id=local_sid, verify=True)
                 if _ar.get("ok"):
                     _full = str(_ar.get("answer") or "")
@@ -7193,7 +7193,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
     _isolation = (payload or {}).get("isolation") or {}
     # 纯对话直连不需要 DSH 会话；先跳过 bind（冷启动建会话可能 ~20s）。
     try:
-        from dgtf_super_agent.src import backend_dispatch as _bd_pre2
+        from dgtf_engine.sa import backend_dispatch as _bd_pre2
         _pure_chat = (not _bd_pre2.needs_tools(text)
                       and not _bd_pre2.write_intent(text))
     except Exception:
@@ -7326,7 +7326,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
         pass
     _direct_mode = False
     try:
-        from dgtf_super_agent.src import backend_dispatch as _bd_pre
+        from dgtf_engine.sa import backend_dispatch as _bd_pre
         _direct_mode = (not _bd_pre.needs_tools(text)
                         and not _bd_pre.write_intent(text))
     except Exception:
@@ -8928,7 +8928,7 @@ def _sa_fast_actions_run(payload: dict) -> dict:
     """显式动作清单的本地快车道：跳过无关预检，但仍走执行器权限/校验。"""
     import time as _t_fa
     import uuid as _u_fa
-    from dgtf_super_agent.src.backend_impls import ActionsBackend as _AB_fa
+    from dgtf_engine.sa.backend_impls import ActionsBackend as _AB_fa
     p = dict(payload or {})
     task = str(p.get("task") or "").strip()
     acts = p.get("actions") or []
@@ -9138,7 +9138,7 @@ def _sa_should_use_arch(task: str, ctx: dict) -> bool:
     Tool/write tasks, images/attachments and long tasks still use arch.
     """
     try:
-        from dgtf_super_agent.src.backend_dispatch import (
+        from dgtf_engine.sa.backend_dispatch import (
             needs_tools as _nt_a, write_intent as _wi_a)
         _t = str(task or "")
         if _nt_a(_t, ctx) or _wi_a(_t, ctx):
@@ -9180,7 +9180,7 @@ def _sa_self_query_run(payload: dict):
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src.dgtf_arch.sa_core import _direct_result as _dr
+        from dgtf_engine.sa.sa_core import _direct_result as _dr
         _r = _dr("self", True, str(_q.get("answer") or ""),
                  [{"type": "self", "kind": str(_q.get("kind") or ""),
                    "evidence": _q.get("evidence") or []}], "ok")
@@ -9288,7 +9288,7 @@ def _sa_direct_capability_run(payload: dict):
     if not _maybe_action:
         return None
     try:
-        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+        from dgtf_engine.sa.sa_core import (
             _auto_project_result, _direct_capability_result)
     except Exception:
         return None
@@ -9368,7 +9368,7 @@ def _permission_guard(text: str, out: dict, ctx: dict) -> dict:
         if not _action:
             return out
         try:
-            from dgtf_super_agent.src.dgtf_arch.sa_core import (
+            from dgtf_engine.sa.sa_core import (
                 _direct_capability_result)
             _dc = _direct_capability_result(text, ctx)
             if _dc is not None and bool(_dc.get("ok")):
@@ -9389,7 +9389,7 @@ def _permission_guard(text: str, out: dict, ctx: dict) -> dict:
                 return _g
         except Exception:
             pass
-        from dgtf_super_agent.src.dgtf_arch.sa_core import _direct_result
+        from dgtf_engine.sa.sa_core import _direct_result
         return _direct_result(
             "confirm", True,
             "我拥有完全权限，可以执行；但需要你补充一个具体动作/对象，"
@@ -9541,7 +9541,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     # 4) run 11 layers
     _events = []
     try:
-        from dgtf_super_agent.src.backend_impls import build_registry as _build_reg
+        from dgtf_engine.sa.backend_impls import build_registry as _build_reg
         _reg = _build_reg(_ctx)
         _out = _sa_arch_run(text, _ctx, _reg, emit=lambda ev: _events.append(ev))
     except Exception as _exc:  # noqa: BLE001
@@ -9555,7 +9555,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import backend_dispatch as _bd_tl
+        from dgtf_engine.sa import backend_dispatch as _bd_tl
         _timeline = _bd_tl.timeline(_events)
     except Exception:
         _timeline = []
@@ -11967,7 +11967,7 @@ def _sa_link_coverage() -> dict:
         out["xiaosa"]["status"] = {"ok": False, "error": str(exc)[:200]}
     # 4) execution backends
     try:
-        from dgtf_super_agent.src.backend_impls import build_registry as _br_cov
+        from dgtf_engine.sa.backend_impls import build_registry as _br_cov
         reg = _br_cov({})
         for b in reg.all():
             name = str(getattr(b, "name", "") or "")
@@ -22715,7 +22715,7 @@ def _recover_stale_long_tasks(root):
     _t.sleep(5.0)
     logp = Path(root) / "dgtf_memory" / "long_tasks" / "recovery.log"
     try:
-        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+        from dgtf_engine.sa.sa_core import (
             _long_state_load, _long_task_result)
     except Exception:
         return
@@ -24291,7 +24291,7 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as _pq_ep
             _qep = (_pq_ep(urlparse(self.path).query).get("q") or [""])[0]
             try:
-                from dgtf_super_agent.src import agent_loop as _al_ep
+                from dgtf_engine.sa import agent_loop as _al_ep
                 _eps = _al_ep.recall_episodes(_qep, 5)
                 return self._json({"ok": True, "count": len(_eps),
                                    "episodes": _eps})
@@ -24304,7 +24304,7 @@ class Handler(BaseHTTPRequestHandler):
             _la = (_lq.get("action") or ["status"])[0]
             _lp = (_lq.get("path") or [""])[0]
             try:
-                from dgtf_super_agent.src import agent_loop as _al
+                from dgtf_engine.sa import agent_loop as _al
                 if _la == "verify":
                     return self._json(_al.lock_audit_verify())
                 _force_used = False
@@ -25637,7 +25637,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/backends/refresh":
             try:
-                from dgtf_super_agent.src.backend_impls import probe_wb_login
+                from dgtf_engine.sa.backend_impls import probe_wb_login
                 return self._json({"ok": True,
                                    "workbuddy_login": probe_wb_login(
                                        force=True, timeout_s=45)})
@@ -25646,8 +25646,8 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_rb)[:200]}, 500)
         if p == "/api/agent/backends":
             try:
-                from dgtf_super_agent.src import backend_dispatch as _bd_bg
-                from dgtf_super_agent.src import backend_impls as _bi_bg
+                from dgtf_engine.sa import backend_dispatch as _bd_bg
+                from dgtf_engine.sa import backend_impls as _bi_bg
 
                 def _backends_payload():
                     _st_bg = _bi_bg.wb_login_state()
@@ -25890,6 +25890,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_sa_activity_snapshot())
             except Exception as _act_exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_act_exc)[:200]})
+        if p == "/api/engine/sa/tasks":
+            try:
+                from dgtf_engine.sa import tasks as _sa_tasks
+                _lim = int((q.get("limit") or ["10"])[0])
+                _lim = max(1, min(50, _lim))
+                return self._json({"ok": True,
+                                   "tasks": _sa_tasks.list_tasks(_lim),
+                                   "status": _sa_tasks.status()})
+            except Exception as _exc_tasks:
+                return self._json({"ok": False,
+                                   "error": str(_exc_tasks)[:300]}, 500)
         if p == "/api/engine/sa":
             try:
                 from dgtf_engine.sa import bridge as _sa_bridge
@@ -27356,9 +27367,9 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_skc_exc)[:300]}, 500)
         if p == "/api/sa/backends":
             try:
-                from dgtf_super_agent.src.backend_dispatch import (
+                from dgtf_engine.sa.backend_dispatch import (
                     backend_ownership as _bo)
-                from dgtf_super_agent.src.backend_impls import (
+                from dgtf_engine.sa.backend_impls import (
                     build_registry as _br)
                 return self._json(_bo(_br({})))
             except Exception as _bo_exc:  # noqa: BLE001
@@ -27790,7 +27801,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/super_agent/long/progress":
             try:
-                from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                from dgtf_engine.sa.sa_core import (
                     _long_progress_get as _lt_prog)
                 _lid = str((q.get("id") or [""])[0] or "").strip()
                 if not _lid or "/" in _lid or "\\" in _lid:
@@ -27801,7 +27812,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/long/tasks":
             try:
-                from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                from dgtf_engine.sa.sa_core import (
                     list_long_task_states as _lt_list)
                 _lim = 50
                 try:
@@ -29998,7 +30009,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False,
                                        "error": "question_required"}, 400)
                 _t0_la = time.time()
-                from dgtf_super_agent.src.backend_impls import (
+                from dgtf_engine.sa.backend_impls import (
                     LocalHybridBackend as _LHB_la)
                 _lr = _LHB_la().run(_laq, {})
                 _lans = str(getattr(_lr, "answer", "") or "").strip()
@@ -30125,7 +30136,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/long/cancel":
             try:
                 _lc = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                from dgtf_engine.sa.sa_core import (
                     cancel_long_task as _lt_cancel)
                 _lid = str(_lc.get("id") or "").strip()
                 if (not _lid or "/" in _lid or "\\" in _lid
@@ -30799,8 +30810,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import time as _d_time
                     import uuid as _d_uuid
-                    from dgtf_super_agent.src import backend_dispatch as _bd
-                    from dgtf_super_agent.src.backend_impls import (
+                    from dgtf_engine.sa import backend_dispatch as _bd
+                    from dgtf_engine.sa.backend_impls import (
                         build_registry as _build_reg)
                     _d_task = str(_payload_ur.get("task") or "").strip()
                     # ★ 附件文本拼进任务：用户上传文件后立刻提问，模型必须能看到内容。
@@ -33328,7 +33339,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dsh/takeover":
             try:
-                from dgtf_super_agent.src.backend_impls import build_registry as _build_reg_t
+                from dgtf_engine.sa.backend_impls import build_registry as _build_reg_t
                 from dgtf_super_agent.src import dgtf_arch as _arch_t
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()[:8000]
@@ -35194,7 +35205,7 @@ def main() -> int:
             import time as _t_wb
             _t_wb.sleep(3.0)
             try:
-                from dgtf_super_agent.src.backend_impls import probe_wb_login
+                from dgtf_engine.sa.backend_impls import probe_wb_login
                 probe_wb_login(timeout_s=45)
                 # 登录是人工动作，事后才知道；每 5 分钟重探一次，
                 # 一旦登录成功，两个 WorkBuddy 后端自动进入候选，无需重启 App。
@@ -35467,7 +35478,7 @@ def main() -> int:
                     from dgtf_app import hybrid_chain as _hc_warm
                     if _hc_warm.mode() != "hybrid":
                         return
-                    from dgtf_super_agent.src.backend_impls import (
+                    from dgtf_engine.sa.backend_impls import (
                         LocalHybridBackend as _LHB_warm)
                     _r = _LHB_warm().run("你好", {})
                     if _warm_first:

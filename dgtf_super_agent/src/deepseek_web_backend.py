@@ -23,7 +23,7 @@ import os
 import time
 from pathlib import Path
 
-from .backend_dispatch import (BackendPort, BackendResult, KIND_CHAT, COST_FREE)
+from dgtf_engine.sa.backend_dispatch import (BackendPort, BackendResult, KIND_CHAT, COST_FREE)
 
 DEEPSEEK_URL = "https://chat.deepseek.com/"
 MCP_REL = ("~/.workbuddy/plugins/cache/workbuddy-browser-use/browser-use/1.2.1/"

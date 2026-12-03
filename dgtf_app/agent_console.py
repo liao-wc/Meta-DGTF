@@ -430,7 +430,7 @@ def _run_v2_subprocess(question: str, rounds: int, max_tokens: int,
                        max_wall_seconds: float) -> dict:
     """Run the 11-layer agent loop in-process for local team backend=v2."""
     from dgtf_super_agent.src import dgtf_arch
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_impls import build_registry
     ctx = {"engine": "agent_loop", "root": str(ROOT),
            "session_id": "agent-console-team",
            "max_tokens": max(0, int(max_tokens or 0)),
@@ -1478,7 +1478,7 @@ def _local_result_weak(snap: dict) -> bool:
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Compatibility facade over the 11-layer pipeline (old chain removed)."""
     from dgtf_super_agent.src import dgtf_arch
-    from dgtf_super_agent.src.backend_impls import build_registry
+    from dgtf_engine.sa.backend_impls import build_registry
     task = str(task or "").strip()
     ctx = {"engine": "auto", "mode": str(mode or "auto"),
            "root": str(ROOT), "session_id": "v2main-compat"}

@@ -593,7 +593,7 @@ def run(task: str, ctx: dict = None, registry=None, root=None,
     try:
         return _run_impl(task, ctx, registry, root, emit, feedback)
     except Exception as exc:  # noqa: BLE001
-        from .. import backend_dispatch as bd
+        from dgtf_engine.sa import backend_dispatch as bd
         rid = contracts.sanitize_run_id((ctx or {}).get("run_id")
                                         or contracts.new_run_id())
         arch = contracts.new_arch(rid, str(task or ""))

@@ -561,7 +561,7 @@ def apply_action(root, action: dict, detail: dict = None,
         if not _q_la:
             return False, "local_answer 需要 question"
         try:
-            from .backend_impls import LocalHybridBackend as _LHB_la
+            from dgtf_engine.sa.backend_impls import LocalHybridBackend as _LHB_la
             _r_la = _LHB_la().run(_q_la, {})
             _ans_la = str(getattr(_r_la, "answer", "") or "").strip()
             _ok_la = bool(getattr(_r_la, "ok", False) and _ans_la)
@@ -1363,8 +1363,8 @@ def run_step(state: dict, timeout_s: float = 90.0) -> StepResult:
     旧的 `pick()` 与六种 ExecutorPort 保留给外部调用与判据，但驱动不再
     自己维护第二套决策——新增后端只需在 backend_impls 注册一次。
     """
-    from . import backend_dispatch as bd
-    from .backend_impls import build_registry
+    from dgtf_engine.sa import backend_dispatch as bd
+    from dgtf_engine.sa.backend_impls import build_registry
     import time as _t_step
     _t0_step = _t_step.time()
     ctx = _state_to_ctx(state, timeout_s)

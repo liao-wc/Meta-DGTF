@@ -536,7 +536,7 @@ def preferred_backend(root=".", min_n: int = 3) -> str:
 def trace_route(root, task: str, ctx: dict, registry) -> dict:
     """记录 backend/DAG/native 路由候选与选择（不执行）。"""
     try:
-        from .. import backend_dispatch as _bd
+        from dgtf_engine.sa import backend_dispatch as _bd
         p = _bd.plan(str(task or ""), dict(ctx or {}), registry)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300], "trace_id": ""}
@@ -589,7 +589,7 @@ def route_preference(root, task: str, ctx: dict, registry,
                      min_n: int = 2) -> str:
     """在本次 plan 候选链内，用 ActionStats 的 backend|name 选动态最优。"""
     try:
-        from .. import backend_dispatch as _bd
+        from dgtf_engine.sa import backend_dispatch as _bd
         p = _bd.plan(str(task or ""), dict(ctx or {}), registry)
     except Exception:
         return ""
@@ -617,7 +617,7 @@ def route_preference(root, task: str, ctx: dict, registry,
 def task_class(task: str) -> str:
     """粗粒度任务类别，用于分层熔断：chat / tool / write。"""
     try:
-        from ..backend_dispatch import needs_tools as _nt, write_intent as _wi
+        from dgtf_engine.sa.backend_dispatch import needs_tools as _nt, write_intent as _wi
         if _wi(task):
             return "write"
         if _nt(task):

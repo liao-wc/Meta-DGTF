@@ -11,8 +11,8 @@ import concurrent.futures as cf
 import re
 import time
 
-from . import backend_dispatch as bd
-from .backend_impls import build_registry
+from dgtf_engine.sa import backend_dispatch as bd
+from dgtf_engine.sa.backend_impls import build_registry
 
 
 _BAD_MARKERS = ("dsh 执行失败", "traceback", "无法回答", "抱歉，我不能",
@@ -9301,7 +9301,7 @@ def _agent_loop_task(text, session_id="", verify=False):
         return {"ok": False, "backend": "local_agent",
                 "error": "question_missing"}
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         r = agent_loop.run(q, max_steps=5, session_id=session_id, verify=verify)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
@@ -9318,7 +9318,7 @@ def _agent_sessions_task(text):
     if not re.search(r"Agent\s*会话|会话记忆|agent\s*sessions", t, re.I):
         return None
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         rows = agent_loop.list_sessions(10)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
@@ -9343,7 +9343,7 @@ def _long_task_task(text):
                     "error": "task_id_missing"}
         tid = m.group(1)
         try:
-            from . import agent_loop
+            from dgtf_engine.sa import agent_loop
             if re.search(r"恢复", t):
                 r = agent_loop.resume_task(tid, max_steps=8)
             else:
@@ -9366,7 +9366,7 @@ def _long_task_task(text):
                 "error": "question_missing"}
     tid = hashlib.sha1((q + str(time.time())).encode()).hexdigest()[:12]
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         r = agent_loop.run(q, max_steps=8,
                            session_id="long-" + tid, task_id=tid)
     except Exception as exc:
@@ -9438,7 +9438,7 @@ def _agent_audit_task(text):
     if not re.search(r"Agent\s*审计|agent\s*audit|工具审计", t, re.I):
         return None
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         rows = agent_loop.list_audit(50)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
@@ -9459,7 +9459,7 @@ def _tool_catalog_task(text):
     if not re.search(r"工具清单|tool\s*catalog|工具注册表", t, re.I):
         return None
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         rows = agent_loop.tool_catalog()
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
@@ -9488,7 +9488,7 @@ def _engineering_task(text, session_id="", test_path="", max_steps=16):
         return {"ok": False, "backend": "local_agent",
                 "error": "empty_engineering_prompt"}
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
@@ -9561,7 +9561,7 @@ def _multi_agent_task(text, session_id=""):
         return {"ok": False, "backend": "local_agent",
                 "error": "empty_multi_agent_prompt"}
     try:
-        from . import agent_loop
+        from dgtf_engine.sa import agent_loop
         r = agent_loop.multi_agent_run(q)
     except Exception as exc:
         return {"ok": False, "backend": "local_agent",

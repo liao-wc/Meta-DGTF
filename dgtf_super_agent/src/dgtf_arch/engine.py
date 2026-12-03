@@ -71,7 +71,7 @@ def _lane(lane: str, status: str = "done", output: str = "",
 
 """纯对话/后端链执行面：并入 dgtf_native 的 chat intent。"""
 def _run_backend_chain(registry, exec_plan: dict, ctx: dict, emit=None) -> dict:
-    from .. import backend_dispatch as bd
+    from dgtf_engine.sa import backend_dispatch as bd
     t0 = time.time()
     req = dict(exec_plan.get("request") or {})
     task = str(req.get("task") or "")
@@ -461,7 +461,7 @@ class DryEngine:
         self.registry = registry
 
     def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
-        from .. import backend_dispatch as bd
+        from dgtf_engine.sa import backend_dispatch as bd
         t0 = time.time()
         req = dict(exec_plan.get("request") or {})
         task = str(req.get("task") or "")

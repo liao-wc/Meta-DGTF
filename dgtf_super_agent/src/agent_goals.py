@@ -21,7 +21,7 @@ def verify_step(answer, spec):
     sp = str(spec)
     lower = a.lower()
     try:
-        from dgtf_super_agent.src import agent_loop as _al
+        from dgtf_engine.sa import agent_loop as _al
         if sp.startswith("file_exists:"):
             p = _al._safe_work_path(sp[len("file_exists:"):].strip())
             return bool(p and p.is_file())
@@ -385,7 +385,7 @@ def claim_goal(gid):
 
 def run_goal_loop(gid="", max_steps=5, retry=1):
     """Claim a goal and execute unfinished steps with the agent loop."""
-    from dgtf_super_agent.src import agent_loop as al
+    from dgtf_engine.sa import agent_loop as al
     if not gid:
         n = next_goal()
         if not n.get("goal"):

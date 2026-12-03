@@ -11,7 +11,7 @@ import re
 import time
 from pathlib import Path
 
-from . import backend_dispatch as bd
+from dgtf_engine.sa import backend_dispatch as bd
 
 _ROOT = Path(__file__).resolve().parents[2]
 _LOG = _ROOT / "dgtf_memory" / "orchestrator_decisions.jsonl"

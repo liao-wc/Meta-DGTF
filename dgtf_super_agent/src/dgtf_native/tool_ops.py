@@ -87,8 +87,8 @@ def run_backend_capability(name: str, task: str, ctx: dict = None,
     try:
         if name in ("remote", "dsh", "local", "workbuddy_chat",
                     "workbuddy_tools"):
-            from ..backend_impls import build_registry
-            from .. import backend_dispatch as bd
+            from dgtf_engine.sa.backend_impls import build_registry
+            from dgtf_engine.sa import backend_dispatch as bd
             c["backend"] = name
             out = bd.dispatch(str(task or ""), c, build_registry(c))
             return {"ok": bool(out.get("ok")),

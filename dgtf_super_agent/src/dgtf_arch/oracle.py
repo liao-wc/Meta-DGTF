@@ -75,7 +75,7 @@ def _budget(task: str, ctx: dict, engine: str) -> dict:
 
 def decide(request: dict, registry, feedback=None) -> dict:
     """返回 Decision dict（contracts.decision_record 的形状 + plan）。"""
-    from .. import backend_dispatch as bd
+    from dgtf_engine.sa import backend_dispatch as bd
 
     task = str((request or {}).get("task") or "")
     ctx = dict((request or {}).get("ctx") or {})

@@ -18,7 +18,7 @@ import re
 import time
 from pathlib import Path
 
-from .backend_dispatch import (BackendPort, BackendResult, KIND_CHAT, COST_FREE)
+from dgtf_engine.sa.backend_dispatch import (BackendPort, BackendResult, KIND_CHAT, COST_FREE)
 
 WORKBUDDY_URL = "https://www.workbuddy.cn/app"
 POLL_S = 1.5

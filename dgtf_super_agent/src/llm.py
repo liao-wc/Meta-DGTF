@@ -337,7 +337,7 @@ class WorkBuddyLLM:
         self._backend = None
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
-        from .backend_impls import WorkBuddyChatBackend
+        from dgtf_engine.sa.backend_impls import WorkBuddyChatBackend
         b = self._backend or WorkBuddyChatBackend(
             model=self.model, timeout_s=self.timeout_s)
         self._backend = b

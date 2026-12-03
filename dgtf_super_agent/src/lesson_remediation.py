@@ -75,8 +75,8 @@ def open_remediation(lesson, evidence=''):
 
 def _verify_unknown_backend():
     sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src import backend_dispatch as bd
-    from dgtf_super_agent.src import backend_impls as bi
+    from dgtf_engine.sa import backend_dispatch as bd
+    from dgtf_engine.sa import backend_impls as bi
     reg = bi.build_registry({})
     r = bd.dispatch('remediation verify', {'root': '.', 'backend_timeout_s': 5},
                     registry=reg,
