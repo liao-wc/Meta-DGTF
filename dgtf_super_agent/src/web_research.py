@@ -883,12 +883,23 @@ return Array.prototype.slice.call(
                         drv.switch_to.window(handles[-1])
                     time.sleep(0.5)
                 elif act == "switch_frame":
-                    sel = str(st.get("selector") or "").strip()
-                    if sel:
-                        el = drv.find_element(By.CSS_SELECTOR, sel)
-                        drv.switch_to.frame(el)
+                    chain = st.get("chain")
+                    if isinstance(chain, list) and chain:
+                        for item in chain:
+                            if isinstance(item, int):
+                                drv.switch_to.frame(item)
+                            else:
+                                el = drv.find_element(
+                                    By.CSS_SELECTOR, str(item))
+                                drv.switch_to.frame(el)
+                            time.sleep(0.2)
                     else:
-                        drv.switch_to.frame(int(st.get("index") or 0))
+                        sel = str(st.get("selector") or "").strip()
+                        if sel:
+                            el = drv.find_element(By.CSS_SELECTOR, sel)
+                            drv.switch_to.frame(el)
+                        else:
+                            drv.switch_to.frame(int(st.get("index") or 0))
                     time.sleep(0.3)
                 elif act == "default_content":
                     drv.switch_to.default_content()

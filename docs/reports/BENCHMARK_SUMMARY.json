@@ -585,6 +585,17 @@
    ]
   },
   {
+   "name": "browser_nested_frame",
+   "file": "browser_nested_frame_20261203_152441.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_frame",
    "file": "browser_frame_20261203_152250.json",
    "n": 1,

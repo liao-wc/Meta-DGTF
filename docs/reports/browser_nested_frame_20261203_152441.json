@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.browser_nested_frame.v1",
+ "ts": "2026-12-03T15:24:41",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "nested_frame",
+   "ok": true,
+   "elapsed_s": 13.0,
+   "in_inner": "HELLO:SA_NEST",
+   "top": "OUTER",
+   "done": [
+    "switch_frame",
+    "type",
+    "click",
+    "wait",
+    "probe",
+    "default_content",
+    "probe"
+   ],
+   "error": null
+  }
+ ]
+}
