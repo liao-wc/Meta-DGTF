@@ -85,3 +85,22 @@ class TestChatDispatch(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTaskAnswerHumanize(unittest.TestCase):
+    def test_strips_task_prefix_and_robot(self):
+        raw = "任务完成：作为一个AI，我已写好文件。\n\n希望以上回答对你有帮助"
+        out = cs.humanize_task_answer(raw)
+        self.assertTrue(out.startswith("我已写好文件"))
+        self.assertNotIn("作为一个AI", out)
+        self.assertNotIn("希望以上回答", out)
+
+    def test_keeps_code_fence(self):
+        raw = "执行结果：\n" + _FENCE + "python\nprint(1)\n" + _FENCE
+        out = cs.humanize_task_answer(raw)
+        self.assertIn("print(1)", out)
+        self.assertEqual(out.count(_FENCE), 2)
+
+    def test_empty_safe(self):
+        self.assertEqual(cs.humanize_task_answer(""), "")
+

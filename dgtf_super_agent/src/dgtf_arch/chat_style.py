@@ -98,12 +98,15 @@ def _outside_fence_clean(s: str) -> str:
         if in_fence:
             out.append(line)
             continue
-        low = line.strip().lower()
-        if any(m.lower() in low for m in ROBOTIC_MARKERS):
+        _ln = line
+        for _m in ROBOTIC_MARKERS:
+            _ln = re.sub(re.escape(_m), "", _ln, flags=re.I)
+        for _e in CANNED_ENDINGS:
+            _ln = _ln.replace(_e, "")
+        _ln = re.sub(r"^[\s，,。;；:：!！?？]+", "", _ln)
+        if not _ln.strip():
             continue
-        if any(e.lower() in low for e in CANNED_ENDINGS):
-            continue
-        out.append(line)
+        out.append(_ln.rstrip())
     return "\n".join(out)
 
 
@@ -120,3 +123,38 @@ def humanize(answer: str, tone: str = "casual") -> str:
     if tone == "casual":
         s = re.sub(r"^(答案|回答|结论)[:：]\s*", "", s)
     return s
+
+TASK_META_PREFIXES = ("任务完成", "已完成", "完成情况", "执行过程",
+                      "执行结果", "任务结果", "处理过程")
+
+
+def humanize_task_answer(answer: str) -> str:
+    """任务类最终答复去机器人腔：保留结构/代码，只清理模板话。"""
+    s = _outside_fence_clean(str(answer or "").strip())
+    if not s:
+        return s
+    lines = s.splitlines()
+    while lines:
+        head = lines[0].strip()
+        if not head:
+            lines.pop(0)
+            continue
+        _hit = None
+        for _p in TASK_META_PREFIXES:
+            for _sep in (":", "："):
+                if head.startswith(_p + _sep):
+                    _hit = head[len(_p) + 1:].strip()
+                    break
+            if _hit is not None:
+                break
+        if _hit is None:
+            break
+        if _hit:
+            lines[0] = _hit
+        else:
+            lines.pop(0)
+    s = "\n".join(lines)
+    s = _outside_fence_clean(s)
+    s = re.sub(r"\n{3,}", "\n\n", s).strip()
+    return s
+

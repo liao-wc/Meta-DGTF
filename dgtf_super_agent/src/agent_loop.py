@@ -2047,6 +2047,12 @@ def run(question, max_steps=5, session_id="", task_id="",
                 action = {}
         if action.get("action") == "final":
             _ans = str(action.get("answer") or "")
+            try:
+                from dgtf_super_agent.src.dgtf_arch.chat_style import (
+                    humanize_task_answer as _hta)
+                _ans = _hta(_ans)
+            except Exception:
+                pass
             if verify:
                 _vr = _verify_answer(question, _ans, obs)
                 if _vr and _vr.get("ok") is False and _vr.get("answer"):
