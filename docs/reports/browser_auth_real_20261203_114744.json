@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.browser_auth_real.v1",
+ "ts": "2026-12-03T11:47:44",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 17.0,
+ "rows": [
+  {
+   "case": "correct",
+   "ok": true,
+   "url": "https://user:passwd@httpbin.org/basic-auth/user/passwd",
+   "text": "{\n  \"authenticated\": true,\n  \"user\": \"user\",\n  \"authorized\": true\n}\n",
+   "error": null
+  },
+  {
+   "case": "wrong",
+   "ok": true,
+   "url": "https://user:wrong@httpbin.org/basic-auth/user/passwd",
+   "text": "",
+   "error": null
+  }
+ ]
+}
