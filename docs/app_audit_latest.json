@@ -1,14 +1,12 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1796318004.0360703,
+ "ts": 1796319791.7462761,
  "n": 65,
  "fails": [
-  "App 版本一致性: MING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.602\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.602\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ���",
   "UI 自动化回归: 屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name"
  ],
  "warnings": [
-  "SA 延迟守卫: ard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 113, \"coverage_ms\": 28, \"action_ms\": 90}, \"rows\": [{\"i\": 0, \"health_ms\": 23",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -20,47 +18,47 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 1342ms"
+   "detail": "code=200 1092ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 2387ms"
+   "detail": "code=200 1437ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 37ms"
+   "detail": "code=200 68ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 122ms"
+   "detail": "code=200 139ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 98ms"
+   "detail": "code=200 82ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 64ms"
+   "detail": "code=200 58ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
@@ -70,12 +68,12 @@
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 302ms"
+   "detail": "code=200 40ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 16ms"
+   "detail": "code=200 7ms"
   },
   {
    "name": "GET /api/dsh/guard",
@@ -85,17 +83,17 @@
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 85ms"
+   "detail": "code=200 63ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.602-ui"
+   "detail": "2.16.603-ui"
   },
   {
    "name": "GET /static/index.html",
@@ -265,17 +263,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 280706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 113358,\n   \"error\": \"\",\n   \"sha256\": \"14b3be62e5d285e760760f2d5fc82c7fbcfb4cac"
+   "detail": "  \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 113358,\n   \"error\": \"\",\n   \"sha256\": \"536a11595381142e1616d3dcf52f541c60c8d4adbdc7887949ac44e6958c28fb\"\n  },\n  {\n   \"file\": \"dgtf"
   },
   {
    "name": "App 版本一致性",
-   "ok": false,
-   "detail": "MING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.602\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.602\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE.md\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE ����״̬��һ��\",\n   \"ok\":"
+   "ok": true,
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.603\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.603\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.603\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=6.26s"
+   "detail": "startup=5.66s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -285,7 +283,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1205122B/32.3ms"
+   "detail": "app.js=1205122B/30.4ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -319,8 +317,8 @@
   },
   {
    "name": "SA 延迟守卫",
-   "ok": false,
-   "detail": "ard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 113, \"coverage_ms\": 28, \"action_ms\": 90}, \"rows\": [{\"i\": 0, \"health_ms\": 233, \"coverage_ms\": 24, \"action_ms\": 150, \"health_warnings\": [], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"heal"
+   "ok": true,
+   "detail": "1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 15, \"coverage_ms\": 29, \"action_ms\": 77}, \"rows\": [{\"i\": 0, \"health_ms\": 64, \"coverage_ms\": 9, \"action_ms\": 72, \"health_warnings\": [], \"coverage_active\": null, \"action_ok\": true}, {\"i\": 1, \"health_ms\":"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

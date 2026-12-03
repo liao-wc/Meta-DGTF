@@ -2486,12 +2486,12 @@ def main() -> int:
           and not any(k in _cfg_ids for k in ("sa-mission-sec", "sa-console-sec",
               "sa-sessions-sec", "sa-goal-sec", "sa-learning-sec", "sa-dgtf-sec")),
           _cfg_ids.strip()[:80])
-    # ★ 2026-12-04 判据重锚：开关控件在 28f2f32c（2.16.593「remove 9 redundant
-    #   blocks」）随 9 个冗余块一起从 html 删除，js 里只剩 $() 查不到节点的挂载
-    #   代码。断言改成守「保存链路与回显行接线仍在」，UI 是否恢复控件另行决定。
-    check("DSH 接管保存链路仍在（控件块 2.16.593 起下线，接线代码保留）",
-          "insertAdjacentElement('afterend', label)" in js
+    # ★ 2026-12-04 恢复控件：28f2f32c 误删的 4 个执行器状态块已放回 html，
+    #   断言恢复「UI 可见 + 接线仍在」的严格口径。
+    check("DSH 接管开关并进配置页（切换即保存的接线仍在）",
+          'id="dgtf-agent-dsh-takeover-toggle"' in html
           and "dgtf-agent-dsh-takeover-toggle" in js
+          and "insertAdjacentElement('afterend', label)" in js
           and 'dsh_takeover' in srv_src,
           "")
     check("「本地自主 / 四者闭环」按钮已移除（后端接口保留）",
@@ -2605,11 +2605,9 @@ def main() -> int:
     check("SA 后台工作流 job 在运行视图可见",
           "workflow_job" in js and "后台工作流" in js,
           "")
-    # ★ 2026-12-04 判据重锚：三个状态容器（sa-wf-jobs / sa-dsh-reuse-status /
-    #   sa-jobs-status）在 28f2f32c（2.16.593）随冗余块从 html 删除，后端接口
-    #   与前端取数仍在。断言改成守「接口 + 前端仍取该接口」，不再要求已删的 DOM。
-    check("SA 后台工作流历史接口与取数仍在（状态块 2.16.593 起下线）",
-          "/api/super_agent/workflow_jobs" in srv_src
+    # ★ 2026-12-04 恢复容器：三个状态块已放回 html，断言恢复「UI 可见」严格口径。
+    check("SA 后台工作流历史可查询",
+          "sa-wf-jobs" in html
           and "/api/super_agent/workflow_jobs" in js,
           "")
     check("SA 后台工作流完成可通知",
@@ -2635,12 +2633,12 @@ def main() -> int:
     check("SA MCP 测试展示资源/提示数量",
           "/api/super_agent/mcp/inventory" in js and "资源" in js,
           "")
-    check("SA DSH 复用验收接口与取数仍在（状态块 2.16.593 起下线）",
-          "/api/super_agent/acceptance" in srv_src
+    check("SA DSH 复用验收状态可见",
+          'id="sa-dsh-reuse-status"' in html
           and "/api/super_agent/acceptance" in js,
           "")
-    check("SA 统一后台任务接口与取数仍在（状态块 2.16.593 起下线）",
-          "/api/super_agent/jobs" in srv_src
+    check("SA 统一后台任务状态可见",
+          'id="sa-jobs-status"' in html
           and "/api/super_agent/jobs" in js,
           "")
     check("SA 待批计划恢复入口可见",

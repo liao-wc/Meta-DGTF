@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.603-ui">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.603-ui">
-<link rel="stylesheet" href="/static/style.css?v=2.16.603-ui">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.604-ui">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.604-ui">
+<link rel="stylesheet" href="/static/style.css?v=2.16.604-ui">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -671,6 +671,16 @@
             <button id="dsh-health-rediscover" class="ghost">重新发现</button>
             <button id="dsh-health-restart" class="ghost">重启 DSH</button>
           </div>
+          <!-- ★ 2026-12-04 恢复：28f2f32c「remove 9 redundant blocks」误删的 4 个执行器状态块
+               （SA 接管开关 + 回显 + 后台工作流/DSH 复用/统一后台任务）。后端接口与前端更新函数
+               一直都在，只是查不到 DOM 节点而静默失效。 -->
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t2);margin:0 0 4px;min-height:26px">
+            <input type="checkbox" id="dgtf-agent-dsh-takeover-toggle"> 启用 SA 接管：DSH 本对话入口任务先交给 SA 分配
+          </label>
+          <div id="dgtf-agent-dsh-takeover-out" style="font-size:10.5px;color:var(--t3);margin:0 0 8px;white-space:pre-wrap"></div>
+          <div id="sa-wf-jobs" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:5px">最近后台工作流：载入中…</div>
+          <div id="sa-dsh-reuse-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">DSH 复用状态：载入中…</div>
+          <div id="sa-jobs-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">统一后台任务：载入中…</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t3)">
             <select id="dgtf-agent-sa-dsh-model" class="pill"><option value="deepseek-flash">Flash</option><option value="deepseek-reasoner">Reasoner</option></select>
             <select id="dgtf-agent-sa-dsh-effort" class="pill"><option value="default">默认推理</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option></select>
@@ -1513,7 +1523,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.603-ui"></script>
+<script src="/static/app.js?v=2.16.604-ui"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
