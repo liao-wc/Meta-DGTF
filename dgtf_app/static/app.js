@@ -25189,3 +25189,57 @@ document.addEventListener('click', function (e) {
   });
   load();
 })();
+
+
+/* 小SA：SA 自主行为总开关（自主循环 / 守护自检 / 学习 / 自我迭代） */
+(function initSaMasterSwitch() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  let enabled = false;
+  function btn() { return q('#sa-master-toggle'); }
+  function render(d) {
+    enabled = !!(d && d.enabled);
+    const b = btn();
+    if (!b) return;
+    b.textContent = 'SA 自主：' + (enabled ? '开' : '关');
+    b.classList.toggle('primary', enabled);
+    const p = (d && d.parts) || {};
+    const ap = p.autopilot || {}, au = p.autonomy || {}, la = p.learning || {};
+    b.title = '自治循环 ' + (au.running ? '运行中' : '已停止')
+      + ' · 守护自检 ' + (ap.enabled ? '开' : '关')
+      + ' · 学习 ' + (la.enabled ? '开' : '关');
+  }
+  async function load() {
+    try {
+      render(await api('/api/sa/autonomy/master'));
+    } catch (e) {
+      const b = btn();
+      if (b) b.textContent = 'SA 自主：读取失败';
+    }
+  }
+  const b = btn();
+  if (b) b.addEventListener('click', async function () {
+    const target = !enabled;
+    if (target && !confirm('开启 SA 自主行为？将启动自主循环、守护自检、自主学习与自我迭代（仍受权限与审批约束）。')) return;
+    if (!target && !confirm('关闭 SA 自主行为？将停止自主循环、守护自检、学习与迭代。')) return;
+    const old = b.textContent;
+    b.disabled = true;
+    b.textContent = '切换中…';
+    try {
+      render(await api('/api/sa/autonomy/master', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: target })
+      }));
+    } catch (e) {
+      b.textContent = old;
+      alert('切换失败：' + String(e.message || e).slice(0, 120));
+    } finally {
+      b.disabled = false;
+    }
+  });
+  load();
+  setInterval(function () {
+    const sec = q('#sa-mission-sec');
+    if (sec && sec.offsetParent && document.visibilityState !== 'hidden') load();
+  }, 20000);
+})();

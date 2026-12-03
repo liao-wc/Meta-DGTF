@@ -2426,6 +2426,83 @@ def _autopilot_stop():
     return _autopilot_status() | {"ok": True, "stopped": True}
 
 
+def _sa_autonomy_flags():
+    auto = Path(__file__).resolve().parent.parent / "dgtf_memory" / "autonomy"
+    return {"pause": (auto / "PAUSE").exists(), "stop": (auto / "STOP").exists()}
+
+
+def _sa_autonomy_master_state():
+    ap = _autopilot_status()
+    try:
+        from dgtf_app import autonomy_api as _aa
+        au = _aa.status()
+    except Exception:
+        au = {"running": False, "state": "unknown"}
+    fl = _sa_autonomy_flags()
+    try:
+        import json as _json
+        la = _json.loads((Path(__file__).resolve().parent.parent / "dgtf_memory"
+                          / "self" / "learning_agenda.json").read_text(
+                              encoding="utf-8"))
+    except Exception:
+        la = {}
+    learning_on = bool(la.get("enabled", True))
+    enabled = (bool(ap.get("enabled")) and not fl["pause"]
+               and not fl["stop"] and learning_on)
+    return {
+        "ok": True, "enabled": enabled,
+        "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "parts": {
+            "autopilot": {"enabled": bool(ap.get("enabled")),
+                          "running": bool(ap.get("thread_running")),
+                          "interval": ap.get("interval")},
+            "autonomy": {"running": bool(au.get("running")),
+                         "state": au.get("state")},
+            "self": fl,
+            "learning": {"enabled": learning_on,
+                         "runs": int(la.get("runs") or 0)},
+        },
+    }
+
+
+def _sa_autonomy_master_set(enabled):
+    enabled = bool(enabled)
+    out = {"ok": True, "enabled": enabled, "actions": [], "errors": []}
+    try:
+        from dgtf_engine.sa import learning_agenda as _la
+        _la.set_enabled(enabled)
+        out["actions"].append("learning:" + ("on" if enabled else "off"))
+    except Exception as exc:
+        out["errors"].append("learning: " + str(exc)[:160])
+    try:
+        from dgtf_app import autonomy_api as _aa
+        if enabled:
+            _aa.post("resume")
+            _aa.post("start")
+        else:
+            _aa.post("stop")
+        out["actions"].append("autonomy:" + ("on" if enabled else "off"))
+    except Exception as exc:
+        out["errors"].append("autonomy: " + str(exc)[:160])
+    try:
+        from dgtf_engine.sa import self_kernel as _sk
+        (_sk.resume() if enabled else _sk.pause())
+        out["actions"].append("self:" + ("resume" if enabled else "pause"))
+    except Exception as exc:
+        out["errors"].append("self: " + str(exc)[:160])
+    try:
+        if enabled:
+            _autopilot_start()
+        else:
+            _autopilot_stop()
+        out["actions"].append("autopilot:" + ("on" if enabled else "off"))
+    except Exception as exc:
+        out["errors"].append("autopilot: " + str(exc)[:160])
+    out.update(_sa_autonomy_master_state())
+    out["ok"] = not out["errors"]
+    return out
+
+
 def _git(args, timeout=60, stdin_text=None, limit=4000):
     import subprocess as _sp
     root = Path(__file__).resolve().parent.parent
@@ -24101,6 +24178,9 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _ppe:
                 return self._json({"ok": False, "error": str(_ppe)[:300]}, 500)
 
+        if p == "/api/sa/autonomy/master":
+            return self._json(_sa_autonomy_master_state())
+
         if p == "/api/sa/self/learning_detail":
             try:
                 from dgtf_engine.sa import learning_detail as _ld
@@ -32156,6 +32236,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/autonomy/master":
+            try:
+                if not self._guard():
+                    return
+                _m = self._read_json() or {}
+                return self._json(_sa_autonomy_master_set(
+                    bool(_m.get("enabled"))))
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(exc)[:300]}, 500)
         if p == "/api/sa/control":
             try:
                 _c = self._read_json() or {}

@@ -7,7 +7,7 @@
 <title>Meta-DGTF · 个人工作台</title>
 <link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
 <link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.599-ui">
+<link rel="stylesheet" href="/static/style.css?v=2.16.600-ui">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -329,7 +329,7 @@
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
 
-        <button id="agent-autopilot-btn" class="ghost" data-tip="SA守护自检：本地 120 秒自检 + DSH 深度巡检；所有反馈写入 SA 发给我的消息">SA守护自检：关</button>
+        <button id="agent-autopilot-btn" class="ghost" style="display:none" data-tip="SA守护自检：本地 120 秒自检 + DSH 深度巡检；所有反馈写入 SA 发给我的消息">SA守护自检：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
         <button id="sa-autonomy-outbox" class="ghost" data-tip="查看最近外部投递结果与通道状态（本地文件 / GitHub / 飞书 / Webhook）">外部投递</button>
         <span class="search-wrap">
@@ -460,6 +460,7 @@
           <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
           <span class="muted" id="sa-mission-meta">未开始</span>
           <span class="sa-mission-head-tools">
+            <button id="sa-master-toggle" class="ghost" data-tip="SA 自主行为总开关：自主循环 / 守护自检 / 学习 / 自我迭代">SA 自主：读取中…</button>
             <button id="sa-brief-jump" class="ghost" data-tip="跳到 SA 日报">日报</button>
             <button id="sa-learn-jump" class="ghost" data-tip="跳到学习与反馈明细">学习</button>
             <button id="sa-self-jump" class="ghost" data-tip="跳到自我状态">自我状态</button>
@@ -611,8 +612,8 @@
             <div class="sa-inline" style="flex-wrap:wrap;gap:6px">
               <span class="muted" id="sa-autonomy-state" style="font-size:10.5px">状态：读取中…</span>
               <button id="sa-autonomy-refresh" class="ghost">刷新</button>
-              <button id="sa-autonomy-start" class="ghost primary">启动自主</button>
-              <button id="sa-autonomy-stop" class="ghost">停止自主</button>
+              <button id="sa-autonomy-start" class="ghost primary" style="display:none">启动自主</button>
+              <button id="sa-autonomy-stop" class="ghost" style="display:none">停止自主</button>
               <button id="sa-autonomy-once" class="ghost">单次</button>
               <button id="sa-autonomy-human" class="ghost">处理待答</button>
               <button id="sa-autonomy-approval" class="ghost">处理审批</button>
@@ -635,9 +636,10 @@
           <div class="sa-sec-h">小SA · 自我状态 <span class="muted" id="sa-self-state">状态：读取中…</span></div>
           <div class="sa-inline">
             <button id="sa-self-refresh" class="ghost">刷新</button>
-            <button id="sa-self-pause" class="ghost">暂停自主</button>
-            <button id="sa-self-resume" class="ghost">恢复自主</button>
-            <button id="sa-self-stop" class="ghost">停止自主</button>
+            <button id="sa-self-pause" class="ghost" style="display:none">暂停自主</button>
+            <button id="sa-self-resume" class="ghost" style="display:none">恢复自主</button>
+            <button id="sa-self-stop" class="ghost" style="display:none">停止自主</button>
+            <span class="muted" id="sa-self-master-note" style="font-size:10px">自主行为由小SA顶部「SA 自主」总开关控制</span>
           </div>
           <div id="sa-self-body" class="muted" style="padding:6px 2px;background:transparent;border:0;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:220px;overflow:auto">自我模型：载入中…</div>
           <div id="sa-self-iterations" class="muted" style="padding:4px 2px;background:transparent;border:0;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:160px;overflow:auto;margin-top:4px">自我迭代：载入中…</div>
@@ -1478,7 +1480,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.599-ui"></script>
+<script src="/static/app.js?v=2.16.600-ui"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

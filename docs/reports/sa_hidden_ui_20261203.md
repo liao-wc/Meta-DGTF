@@ -175,3 +175,24 @@ summary=183 字、notes=430 字、feedback=288 字、iterations=319 字、
 failure=358 字、report=1866 字，window.__errs=0。
 
 发布状态：余额 ¥0.85 < 守卫阈值 ¥1，2.16.599 暂未发布（充值后补发）。
+
+## SA 自主行为总开关（2026-12-04 凌晨）
+
+把分散的自主控制收敛为小SA 标题栏唯一开关「SA 自主：开 / 关」：
+
+- 开关控制四件事：自治循环 / 守护自检（autopilot+daemon）/ 自主学习
+  （learning_agenda）/ 自我迭代与自我状态（self_kernel pause/resume）；
+- 后端 GET/POST /api/sa/autonomy/master：
+  GET 返回 enabled + parts（autopilot/autonomy/self/learning）；
+  POST {enabled} 依次设置 learning、autonomy、self、autopilot 并回读状态；
+- 重复入口收编：自我状态的暂停/恢复/停止、自治循环的启动/停止、
+  Super Agent 工具栏「SA守护自检」按钮都隐藏，只保留高级细节操作
+  （单次/处理待答/处理审批/外部投递）。
+
+验证（真实浏览器点击）：
+- 点击关：按钮「SA 自主：关」，enabled=false，actions =
+  learning:off / autonomy:off / self:pause / autopilot:off；
+- 点击开：按钮「SA 自主：开」，enabled=true，四类全部恢复；
+- 6 个重复入口 offsetParent=false（已隐藏）；window.__errs=0。
+
+发布状态：余额 ¥0.55 < 守卫阈值 ¥1，2.16.600 暂未发布（充值后补发）。

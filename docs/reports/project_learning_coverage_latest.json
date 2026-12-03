@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-03T23:48:15",
+ "at": "2026-12-04T00:06:14",
  "domains": [
   {
    "domain": "app_health",
@@ -13,13 +13,13 @@
   },
   {
    "domain": "execution_backends",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "backend_total": 12,
     "backend_native_available": 11,
-    "backend_effective_available": 12,
-    "backend_active": 12,
-    "backend_unavailable": 0,
+    "backend_effective_available": 11,
+    "backend_active": 11,
+    "backend_unavailable": 1,
     "backend_native_unavailable": 1,
     "all_owned_by_sa": true,
     "conversation_unified": true,
@@ -34,7 +34,7 @@
    "ok": true,
    "evidence": {
     "cycles": 0,
-    "last_error": ""
+    "last_error": "low_balance_stop"
    },
    "gap": "autopilot not running"
   },
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 474,
-    "last_run": "2026-12-03T23:34:27"
+    "runs": 475,
+    "last_run": "2026-12-04T00:04:28"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1237
+    "runs": 1238
    },
    "gap": "no feedback runs"
   },
@@ -153,18 +153,18 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 1398.1
+    "storage_age_s": 2490.7
    },
    "gap": "health/storage recovery not current"
   },
   {
    "domain": "external_links",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "balance": {
-     "amount_cny": 1.24,
+     "amount_cny": 0.57,
      "threshold_cny": 1.0,
-     "low": false
+     "low": true
     }
    },
    "gap": "balance/external link issue"
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3697
+    "docs_md": 3698
    },
    "gap": "no docs"
   },
@@ -244,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 21,
+ "passed": 19,
  "total": 21,
- "coverage_ratio": 1.0,
+ "coverage_ratio": 0.905,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 1.0,
- "ok": true
+ "actionable_ratio": 0.905,
+ "ok": false
 }
