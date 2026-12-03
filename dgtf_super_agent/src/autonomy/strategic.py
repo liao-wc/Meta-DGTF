@@ -161,7 +161,7 @@ def propose(root=".", sensors: dict = None, goals: list = None,
         if int(state.get("count") or 0) >= MAX_PER_DAY:
             return {"ok": False, "skipped": True, "reason": "daily_cap"}
     try:
-        from ..external_api import chat as _chat
+        from dgtf_engine.sa.external_api import chat as _chat
     except Exception:
         return {"ok": False, "error": "external_api_unavailable"}
     prompt = (chr(10) * 2).join([

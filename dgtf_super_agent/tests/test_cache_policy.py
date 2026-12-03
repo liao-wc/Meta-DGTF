@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.cache_policy import (
+from dgtf_engine.sa.cache_policy import (
     cache_report, observe_prefix, prefix_hash, stable_prompt)
 
 

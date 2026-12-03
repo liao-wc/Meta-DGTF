@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 from . import contracts, philosophy, symbolic
-from .cache import (AnswerCache, cache_source_fingerprint,
+from dgtf_engine.sa.cache import (AnswerCache, cache_source_fingerprint,
                     default_cache)
 
 

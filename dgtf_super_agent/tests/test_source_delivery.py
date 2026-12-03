@@ -12,7 +12,7 @@ from dgtf_super_agent.src.autonomy.worktree import (
     _cleanup_stale_worktrees)
 from dgtf_super_agent.src.dgtf_arch.oracle import (
     _is_explain_question)
-from dgtf_super_agent.src.source_delivery import (
+from dgtf_engine.sa.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_engine.sa.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
@@ -471,7 +471,7 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue(out.get("ok"), out)
         rid = out.get("id")
         with mock.patch(
-                "dgtf_super_agent.src.source_delivery._merge_approval_policy",
+                "dgtf_engine.sa.source_delivery._merge_approval_policy",
                 return_value=(True, {"alice": "owner"})):
             bad = merge_delivery(td, rid, confirm="MERGE")
             self.assertEqual(bad.get("error"), "approval_required")

@@ -472,7 +472,7 @@ class DSHBackend(BackendPort):
 
     def available(self, ctx):
         try:
-            from dgtf_super_agent.src import dsh_client
+            from dgtf_engine.sa import dsh_client
             ok = bool(dsh_client.available(timeout=2))
             if ok:
                 # RPC 深度健康：DSH 界面在、RPC 挂住时必须快速跳过，
@@ -483,7 +483,7 @@ class DSHBackend(BackendPort):
         return ok, "" if ok else "DSH RPC 不可用（快速跳过）"
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src import dsh_client
+        from dgtf_engine.sa import dsh_client
         c = dict(ctx or {})
         # 20261130：所有 DSH 执行统一走隔离会话，不碰当前 DSH GUI 对话。
         # permission 由 SA 上下文下传；缺省只读，避免隔离会话越权。

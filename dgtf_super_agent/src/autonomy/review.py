@@ -136,7 +136,7 @@ class Reviewer:
                     "source": "deterministic"}
         if use_model:
             try:
-                from ..external_api import chat as _chat
+                from dgtf_engine.sa.external_api import chat as _chat
                 prompt = (chr(10) * 2).join([
                     "你是独立评审。只判断目标是否由证据支持，不要替被评审者辩护。",
                     "目标：" + str(goal.get("title") or ""),

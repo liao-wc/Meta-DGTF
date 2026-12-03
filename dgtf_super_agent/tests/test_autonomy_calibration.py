@@ -117,8 +117,8 @@ def t_propose_injects_calibration():
                     "model": "mock"}
 
         orig = strategic.external_api.chat if hasattr(strategic, "external_api") else None
-        # strategic.propose 内部 `from ..external_api import chat`，需 patch 模块
-        import dgtf_super_agent.src.external_api as ext
+        # strategic.propose 内部 `from dgtf_engine.sa.external_api import chat`，需 patch 模块
+        import dgtf_engine.sa.external_api as ext
         old_chat = ext.chat
         ext.chat = fake_chat
         try:

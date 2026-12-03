@@ -237,7 +237,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     # 这样 DeepSeek prefix cache 不会因为 now_line 变化而整段 miss。
     _prefix_obs = {}
     try:
-        from dgtf_super_agent.src.dgtf_arch.cache_policy import observe_prefix
+        from dgtf_engine.sa.cache_policy import observe_prefix
         _prefix_obs = observe_prefix(sys_p, _mem)
     except Exception:
         pass
@@ -254,7 +254,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     events = []
     _ck = ""
     try:
-        from dgtf_super_agent.src.dgtf_arch.cache import AnswerCache, cache_source_fingerprint, default_cache
+        from dgtf_engine.sa.cache import AnswerCache, cache_source_fingerprint, default_cache
         if c.get("answer_cache", True) and not c.get("history"):
             _ck = AnswerCache.key("sa_core_fast", str(getattr(llm, "model", "")),
                                   str(task or ""), 800,
@@ -313,7 +313,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
         pass
     try:
         if _ck and ok:
-            from dgtf_super_agent.src.dgtf_arch.cache import default_cache
+            from dgtf_engine.sa.cache import default_cache
             default_cache().put(_ck, _res)
     except Exception:
         pass
@@ -1047,7 +1047,7 @@ def _reminder_result(task, c, emit=None):
                                  "定个提醒", "设个提醒")):
         return None
     try:
-        from dgtf_super_agent.src.alarm import parse_when, set_alarm
+        from dgtf_engine.sa.alarm import parse_when, set_alarm
     except Exception as exc:  # noqa: BLE001
         return _direct_result("reminder", False,
                               "闹钟模块不可用：%s" % str(exc)[:200], [],
@@ -1672,7 +1672,7 @@ def _long_task_result(task: str, c: dict, emit=None):
                     raise ValueError("delivery_confirm_required")
                 files = step.get("files") or []
                 merge = bool(step.get("merge")) and ("确认合并" in t)
-                from dgtf_super_agent.src.source_delivery import deliver as _deliver
+                from dgtf_engine.sa.source_delivery import deliver as _deliver
                 d = _deliver(str(root), t, files, merge=merge,
                              confirm="DELIVER", cleanup_on_failure=True)
                 ok = bool(d.get("ok"))
@@ -1868,7 +1868,7 @@ def _source_deliver_result(task: str, c: dict, emit=None):
         }
     merge = bool(payload.get("merge")) or ("确认合并" in t)
     try:
-        from dgtf_super_agent.src.source_delivery import deliver as _deliver
+        from dgtf_engine.sa.source_delivery import deliver as _deliver
         out = _deliver(str(c.get("root") or "."), t, files,
                        merge=merge, confirm="DELIVER",
                        cleanup_on_failure=True)
@@ -1935,7 +1935,7 @@ def _cloud_answer_result(task: str, c: dict):
     try:
         from dgtf_super_agent.src.dgtf_arch.action_governor import _ensure_dotenv_keys
         _ensure_dotenv_keys()
-        from dgtf_super_agent.src.external_api import chat
+        from dgtf_engine.sa.external_api import chat
         _task = str(task or "")
         _obj = ""
         for _ln in _task.splitlines():
@@ -2195,7 +2195,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     evidence = []
     _ev_status = ""
     if cap in ("tools", "research"):
-        from dgtf_super_agent.src.dgtf_arch.cache import default_cache
+        from dgtf_engine.sa.cache import default_cache
     if cap == "research" and c.get("allow_web", True):
         try:
             from dgtf_super_agent.src.dgtf_native.evidence import retrieve as _retrieve

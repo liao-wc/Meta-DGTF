@@ -1657,7 +1657,7 @@ class WorkspaceTools:
 
     def _external_api(self, args):
         try:
-            from .external_api import request as _ext_request
+            from dgtf_engine.sa.external_api import request as _ext_request
             return _ext_request(
                 provider=str(args.get("provider") or ""),
                 path=str(args.get("path") or ""),

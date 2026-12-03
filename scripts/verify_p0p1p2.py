@@ -24,7 +24,7 @@ def main() -> int:
     from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
         FeedbackMemory)
     from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
-    from dgtf_super_agent.src.dgtf_arch.cache_policy import cache_report
+    from dgtf_engine.sa.cache_policy import cache_report
     from dgtf_super_agent.src.dgtf_arch.app_control import control as app_control
     from dgtf_super_agent.src.dgtf_arch.embedding import stats as _emb_stats
     from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import run as _sandbox_run

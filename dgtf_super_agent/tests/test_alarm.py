@@ -2,7 +2,7 @@
 import unittest
 from datetime import datetime
 
-from dgtf_super_agent.src import alarm
+from dgtf_engine.sa import alarm
 
 
 class TestAlarm(unittest.TestCase):

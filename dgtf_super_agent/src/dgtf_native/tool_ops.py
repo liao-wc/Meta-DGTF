@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from dgtf_engine.sa.clock import now_line
-from ..dgtf_arch.cache import AnswerCache
+from dgtf_engine.sa.cache import AnswerCache
 
 _TOOL_CACHE = AnswerCache(ttl_s=300.0, max_items=500)
 _READ_CACHE_NAMES = {"list_files", "find_files", "read_file", "search_text",

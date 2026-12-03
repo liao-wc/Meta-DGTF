@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from dgtf_super_agent.src.dgtf_arch import engine as arch_engine  # noqa: E402
-from dgtf_super_agent.src.dgtf_arch.cache import clear as clear_cache  # noqa: E402
+from dgtf_engine.sa.cache import clear as clear_cache  # noqa: E402
 from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor  # noqa: E402
 
 

@@ -1012,13 +1012,13 @@ class DSHExecutor(ExecutorPort):
 
     def available(self, state: dict) -> bool:
         try:
-            from . import dsh_client
+            from dgtf_engine.sa import dsh_client
             return bool(dsh_client.available(timeout=2))
         except Exception:
             return False
 
     def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
-        from . import dsh_client
+        from dgtf_engine.sa import dsh_client
         goal = str(state.get("goal") or "")
         try:
             r = dsh_client.submit(goal, timeout=float(timeout_s or 90))

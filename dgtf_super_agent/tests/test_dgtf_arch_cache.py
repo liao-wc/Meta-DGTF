@@ -2,7 +2,7 @@
 import time
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.cache import AnswerCache
+from dgtf_engine.sa.cache import AnswerCache
 
 
 class TestAnswerCache(unittest.TestCase):

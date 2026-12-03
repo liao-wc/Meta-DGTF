@@ -31,7 +31,7 @@ def status(root="."):
         "dsh_cancel", "runstore", "audit", "kernel",
     ]
     try:
-        from .dsh_client import status as _dsh_status
+        from dgtf_engine.sa.dsh_client import status as _dsh_status
         out["dsh"] = _dsh_status()
     except Exception as exc:  # noqa: BLE001
         out["dsh"] = {"ok": False, "error": str(exc)}

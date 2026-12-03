@@ -180,7 +180,7 @@ def env_probe_default() -> bool:
     if probe_local_model():
         return True
     try:
-        from dgtf_super_agent.src import dsh_client
+        from dgtf_engine.sa import dsh_client
         return bool(dsh_client.available(timeout=2))
     except Exception:
         return False

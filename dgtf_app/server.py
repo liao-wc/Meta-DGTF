@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.570"
+APP_VERSION = "2.16.571"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18586,7 +18586,7 @@ def _closed_loop_queue_worker_loop():
             pass
         try:
             from dgtf_super_agent.src.dgtf_arch import team_engine as _te
-            from dgtf_super_agent.src import dsh_client as _dc
+            from dgtf_engine.sa import dsh_client as _dc
             _root_te = Path(__file__).resolve().parent.parent
 
             def _loop_record(task, command, output, exit_code=0, **kw):
@@ -22784,7 +22784,7 @@ def _sd_job_start(root, payload):
 
     def _work():
         try:
-            from dgtf_super_agent.src.source_delivery import deliver as _d
+            from dgtf_engine.sa.source_delivery import deliver as _d
             _out = _d(
                 root, str(payload.get("task") or ""),
                 payload.get("files") or [],
@@ -26238,7 +26238,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_auto_job_get(m.group(1), since) or {"error": "job not found"})
         if p == "/api/dsh/isolated/sessions":
             try:
-                from dgtf_super_agent.src.dsh_client import isolated_sessions as _iso_list
+                from dgtf_engine.sa.dsh_client import isolated_sessions as _iso_list
                 return self._json({"ok": True, "sessions": _iso_list(50)})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -26246,7 +26246,7 @@ class Handler(BaseHTTPRequestHandler):
         if _m_iso:
             try:
                 import json as _json
-                from dgtf_super_agent.src.dsh_client import isolated_root as _iso_root
+                from dgtf_engine.sa.dsh_client import isolated_root as _iso_root
                 _d = _iso_root() / unquote(_m_iso.group(1))
                 _meta = {}
                 _msgs = {}
@@ -27733,7 +27733,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/cache":
             try:
-                from dgtf_super_agent.src.dgtf_arch.cache_policy import (
+                from dgtf_engine.sa.cache_policy import (
                     cache_report as _cache_report)
                 return self._json({"ok": True, "cache": _cache_report()})
             except Exception as exc:  # noqa: BLE001
@@ -27858,7 +27858,7 @@ class Handler(BaseHTTPRequestHandler):
                                "job": dict(_srec) if _srec else None})
         if p == "/api/super_agent/source/deliveries":
             try:
-                from dgtf_super_agent.src.source_delivery import (
+                from dgtf_engine.sa.source_delivery import (
                     list_deliveries as _sd_list)
                 _lim = 20
                 try:
@@ -27874,7 +27874,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/source/deliver":
             try:
                 _sd = self._read_json() or {}
-                from dgtf_super_agent.src.source_delivery import (
+                from dgtf_engine.sa.source_delivery import (
                     deliver as _sd_deliver)
                 _out_sd = _sd_deliver(
                     Path(__file__).resolve().parent.parent,
@@ -32056,7 +32056,7 @@ class Handler(BaseHTTPRequestHandler):
                         "ok": True, "async": True,
                         "job": _sd_job_start(
                             Path(__file__).resolve().parent.parent, _sd)})
-                from dgtf_super_agent.src.source_delivery import (
+                from dgtf_engine.sa.source_delivery import (
                     deliver as _sd_deliver)
                 _out_sd = _sd_deliver(
                     Path(__file__).resolve().parent.parent,
@@ -32073,7 +32073,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/source/merge":
             try:
                 _sm = self._read_json() or {}
-                from dgtf_super_agent.src.source_delivery import (
+                from dgtf_engine.sa.source_delivery import (
                     merge_delivery as _sd_merge)
                 _out_sm = _sd_merge(
                     Path(__file__).resolve().parent.parent,
@@ -34922,7 +34922,7 @@ def main() -> int:
     except Exception as _lc_e:  # noqa: BLE001
         print(f"  本地会话状态释放失败（忽略）：{_lc_e}")
     try:
-        from dgtf_super_agent.src import alarm as _alarm_mod
+        from dgtf_engine.sa import alarm as _alarm_mod
         _an = _alarm_mod.restore()
         if _an:
             print(f"  恢复未触发闹钟：{_an} 个")

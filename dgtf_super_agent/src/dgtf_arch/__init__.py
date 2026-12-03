@@ -10,7 +10,8 @@
 """
 from __future__ import annotations
 
-from . import cache, four_layer, preflight, retrieval, review, runstore, team_engine
+from dgtf_engine.sa import cache
+from . import four_layer, preflight, retrieval, review, runstore, team_engine
 from .contracts import LAYER_IDS, LAYERS, SCHEMA, STAGE_IDS
 from .external import signoff
 from .pipeline import enabled, run, wrap_terminal_run

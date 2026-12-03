@@ -65,7 +65,7 @@ def _run_script(args: dict) -> dict:
 
 
 def _sa_isolated(args: dict) -> dict:
-    from dgtf_super_agent.src import dsh_client
+    from dgtf_engine.sa import dsh_client
     r = dsh_client.submit_isolated(str(args.get('task') or ''),
                                    timeout=int(args.get('timeout') or 180),
                                    backend='super_agent', permission='read-only')

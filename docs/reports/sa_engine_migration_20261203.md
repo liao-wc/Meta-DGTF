@@ -289,9 +289,29 @@ SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、
 dgtf_v2_port：仍被 kernel_engine / eml_maintenance / feedback_memory 运行时依赖
 ~~~
 
-## 下一步 M6d
+## M6d 已落地（本轮）
 
-- 继续迁剩余依赖（executor_port / hybrid_chain / dsh_client 等）。
+- 迁入引擎：dsh_client / external_api / source_delivery / alarm / cache / cache_policy。
+- 全仓引用批量切换 23 个文件；修掉 3 处漏网的相对/跨包子路径导入。
+- 单测：65 passed（sa_core/dgtf_native/source_delivery）+ 全量回归 40/40。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生 37 个模块：chat_* / sa_core / agent_loop / backend_* / clock /
+  profiles / permission_policy / agent_goals / official_tools / remote_balance /
+  web_search / llm / vision / desktop_uia / web_research / computer_use /
+  cost_optimizer / cost_dashboard / hybrid_exec / dsh_client / external_api /
+  source_delivery / alarm / cache / cache_policy / params / tasks / bridge
+旧路径 shim：0 个
+SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、executor_port、
+  feedback_memory / action_governor / chat_orchestrator / autonomous 等
+dgtf_v2_port：仍被 kernel_engine / eml / feedback_memory 运行时依赖
+~~~
+
+## 下一步 M6e
+
+- 继续迁依赖（feedback_memory / action_governor / dynamic_orchestrator / executor_port）。
 - dgtf_native 与 dgtf_arch 11 层迁移/降级评估。
 - autonomy 迁移；kernel_engine 去 dgtf_v2_port。
-- 每步跑 40/40，发布 2.16.571。
+- 每步跑 40/40，发布 2.16.572。

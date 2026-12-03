@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from ..dgtf_arch.cache import AnswerCache
+from dgtf_engine.sa.cache import AnswerCache
 
 _EVIDENCE_CACHE = AnswerCache(ttl_s=600.0, max_items=200)
 

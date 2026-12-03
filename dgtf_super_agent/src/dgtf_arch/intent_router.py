@@ -74,7 +74,7 @@ def classify(task: str, ctx: dict = None) -> dict:
     llm = _llm(c)
     if llm is None:
         try:
-            from ..external_api import chat as _ext_chat
+            from dgtf_engine.sa.external_api import chat as _ext_chat
             _er = _ext_chat(
                 "判断以下任务需要 answer/tools/research 哪类执行，只输出 JSON："
                 + (chr(10) * 2) + str(task or "")[:2000],
