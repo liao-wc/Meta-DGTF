@@ -503,6 +503,15 @@ def main():
                                   max(1, d22.get("n") or 1), 1),
                      "ci95": wilson(int(d22.get("pass") or 0),
                                     int(d22.get("n") or 1))})
+    btb = latest("browser_target_blank_*.json")
+    if btb:
+        d94 = json.loads(btb.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_target_blank", "file": btb.name,
+                     "n": d94.get("n"), "k": d94.get("pass"),
+                     "pct": round(100 * (d94.get("pass") or 0) /
+                                  max(1, d94.get("n") or 1), 1),
+                     "ci95": wilson(int(d94.get("pass") or 0),
+                                    int(d94.get("n") or 1))})
     bmf = latest("browser_multitab_form_*.json")
     if bmf:
         d93 = json.loads(bmf.read_text(encoding="utf-8"))

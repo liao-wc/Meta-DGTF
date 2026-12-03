@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.browser_target_blank.v1",
+ "ts": "2026-12-03T15:03:26",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "target_blank_tab",
+   "ok": true,
+   "elapsed_s": 13.6,
+   "probe_text": "Tab Form",
+   "done": [
+    "click",
+    "wait",
+    "switch_tab",
+    "wait",
+    "probe",
+    "close_tab",
+    "wait"
+   ],
+   "final_text": "HOME2\nOpen Form",
+   "error": null
+  }
+ ]
+}
