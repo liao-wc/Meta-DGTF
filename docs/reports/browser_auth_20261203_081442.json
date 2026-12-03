@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.browser_auth.v1",
+ "ts": "2026-12-03T08:14:42",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "login_session_new_tab",
+   "ok": true,
+   "elapsed_s": 15.2,
+   "done": [
+    "type",
+    "type",
+    "click",
+    "wait",
+    "click",
+    "wait",
+    "switch_tab",
+    "wait"
+   ],
+   "url": "http://127.0.0.1:8902/details.html?name=SA_AGENT",
+   "title": "SA Details",
+   "text": "Details\nDETAIL:SA_AGENT",
+   "error": null
+  }
+ ]
+}

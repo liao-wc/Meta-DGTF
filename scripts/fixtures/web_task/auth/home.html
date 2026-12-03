@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Home</title></head>
+<body>
+<h1>Home</h1>
+<div id="welcome"></div>
+<button id="newtab">Open Details</button>
+<script>
+var a = localStorage.getItem('auth') || '';
+document.getElementById('welcome').textContent = 'WELCOME:' + a;
+document.getElementById('newtab').addEventListener('click', function(){
+  window.open('details.html?name=' + encodeURIComponent(a), '_blank');
+});
+</script>
+</body></html>

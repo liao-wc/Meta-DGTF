@@ -591,6 +591,28 @@ def browser_sequence(url, steps, max_chars=5000):
                     el = drv.find_element(By.CSS_SELECTOR,
                                           str(st.get("selector") or "body"))
                     el.send_keys(getattr(Keys, str(st.get("key") or "ENTER")))
+                elif act == "switch_tab":
+                    idx = int(st.get("index") or 0)
+                    handles = drv.window_handles
+                    if idx < 0 or idx >= len(handles):
+                        return {"ok": False, "error": "tab_index_invalid",
+                                "tabs": len(handles), "done": done}
+                    drv.switch_to.window(handles[idx])
+                    time.sleep(0.5)
+                elif act == "open_tab":
+                    target = str(st.get("url") or "")
+                    if target:
+                        drv.execute_script(
+                            "window.open(arguments[0], '_blank');", target)
+                    else:
+                        drv.execute_script("window.open('', '_blank');")
+                    time.sleep(1.0)
+                elif act == "close_tab":
+                    drv.close()
+                    handles = drv.window_handles
+                    if handles:
+                        drv.switch_to.window(handles[-1])
+                    time.sleep(0.5)
                 else:
                     return {"ok": False, "error": "bad_action",
                             "action": act, "done": done}

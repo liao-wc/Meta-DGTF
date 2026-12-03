@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Login</title></head>
+<body>
+<h1>Login</h1>
+<form id="f">
+  <input id="user" placeholder="user">
+  <input id="pass" type="password" placeholder="pass">
+  <button id="submit" type="submit">Login</button>
+</form>
+<div id="err"></div>
+<script>
+document.getElementById('f').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var u = document.getElementById('user').value;
+  var p = document.getElementById('pass').value;
+  if (u === 'SA_AGENT' && p === 'secret') {
+    localStorage.setItem('auth', u);
+    location.href = 'home.html';
+  } else {
+    document.getElementById('err').textContent = 'ERR:bad_credentials';
+  }
+});
+</script>
+</body></html>
