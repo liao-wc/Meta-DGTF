@@ -2238,7 +2238,7 @@ async function loadAppLiveStatus() {
       box.classList.toggle('sa-failed', qfailed);
     } catch (_) {}
     box.dataset.updatedAt = String(Date.now());
-    box.title = '状态同步于 ' + new Date().toLocaleTimeString('zh-CN', {hour12: false});
+    box.title = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour12: false});
     box.textContent = (String(window.__saCurrentRunId || window.__saCurrentSid || '').trim()
       || 'Super Agent')
       + ' [' + qlabel + ']：' + mode
@@ -13914,12 +13914,9 @@ async function refreshEnvInfoFast() {
     renderEnvInfo(c, h, lastEnv.llm, g);
     applyEnvActivity();
     const _now = new Date();
-    const _hint = document.getElementById('env-sync-hint');
-    if (_hint) _hint.textContent = '状态同步：' + _now.toLocaleTimeString('zh-CN', {hour12: false});
     const _env = document.getElementById('env-info');
     if (_env) {
       _env.dataset.updatedAt = String(_now.getTime());
-      _env.title = '侧栏状态同步于 ' + _now.toLocaleTimeString('zh-CN', {hour12: false});
     }
   } catch (_) {
     /* 静默失败：保留上一轮读数，不把侧栏刷成错误 */
