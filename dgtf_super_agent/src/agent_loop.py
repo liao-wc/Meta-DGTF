@@ -1009,6 +1009,30 @@ def _pid_alive(pid):
         return None
 
 
+def _exec_write_file(args):
+    import time as _t
+    try:
+        retries = int(args.get("lock_retry") or 0)
+    except Exception:
+        retries = 0
+    retries = max(0, min(retries, 50))
+    try:
+        base_wait = float(args.get("lock_retry_wait_s") or 0.05)
+    except Exception:
+        base_wait = 0.05
+    attempt = 0
+    while True:
+        r = _exec_write_file_once(args)
+        if (r or {}).get("error") != "write_locked" or attempt >= retries:
+            return r
+        attempt += 1
+        wait = min(2.0, base_wait * (2 ** min(attempt - 1, 6)))
+        try:
+            _t.sleep(wait)
+        except Exception:
+            pass
+
+
 def _exec_lock_status(args):
     p = _safe_work_path(args.get("path"))
     if p is None:
@@ -1152,7 +1176,7 @@ def lock_audit_verify(path=None, cp_path=None):
             "broken": broken}
 
 
-def _exec_write_file(args):
+def _exec_write_file_once(args):
     p = _safe_work_path(args.get("path"))
     if p is None:
         return {"ok": False, "error": "path_denied"}
@@ -1229,29 +1253,6 @@ def _exec_write_file(args):
                 return {"ok": False, "error": "write_locked",
                         "lock": str(lock)}
         else:
-            try:
-                _retry = int(args.get("lock_retry") or 0)
-            except Exception:
-                _retry = 0
-            _retry = max(0, min(_retry, 50))
-            if _retry > 0:
-                try:
-                    _attempt = int(args.get("lock_retry_attempt") or 0)
-                except Exception:
-                    _attempt = 0
-                try:
-                    _base = float(args.get("lock_retry_wait_s") or 0.05)
-                except Exception:
-                    _base = 0.05
-                _wait = min(2.0, _base * (2 ** min(_attempt, 6)))
-                try:
-                    _time.sleep(_wait)
-                except Exception:
-                    pass
-                _args2 = dict(args)
-                _args2["lock_retry"] = _retry - 1
-                _args2["lock_retry_attempt"] = _attempt + 1
-                return _exec_write_file(_args2)
             return {"ok": False, "error": "write_locked",
                     "lock": str(lock), "age_s": round(_age, 1),
                     "timeout_s": lock_timeout_s, "owner_pid": _opid,
