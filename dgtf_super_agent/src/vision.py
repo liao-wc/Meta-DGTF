@@ -49,9 +49,12 @@ def _parse_bbox(raw):
             return None
         a, b, c, e = [float(x) for x in box]
         if d.get("bbox_2d"):
-            x, y, w, h = a, b, c - a, e - b
+            x, y = min(a, c), min(b, e)
+            w, h = abs(c - a), abs(e - b)
         else:
             x, y, w, h = a, b, c, e
+        if w <= 0 or h <= 0:
+            return None
         return {"bbox": {"x": x, "y": y, "width": w, "height": h},
                 "center": [round(x + w / 2, 1), round(y + h / 2, 1)],
                 "label": d.get("label") or ""}

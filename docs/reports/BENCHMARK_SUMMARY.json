@@ -629,8 +629,19 @@
    ]
   },
   {
+   "name": "parse_bbox",
+   "file": "parse_bbox_20261203_133851.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "bbox_iou_independent",
-   "file": "bbox_iou_independent_20261203_133702.json",
+   "file": "bbox_iou_independent_20261203_133852.json",
    "n": 2,
    "k": 2,
    "pct": 100.0,

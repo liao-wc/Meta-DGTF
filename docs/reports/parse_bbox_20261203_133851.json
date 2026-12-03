@@ -1,0 +1,53 @@
+{
+ "schema": "dgtf.parse_bbox.v1",
+ "ts": "2026-12-03T13:38:51",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "raw": "{\"bbox_2d\":[116,208,209,231],\"label\":\"Submit\"}",
+   "ok": true,
+   "expect": {
+    "x": 116,
+    "y": 208,
+    "width": 93,
+    "height": 23
+   },
+   "got": {
+    "x": 116.0,
+    "y": 208.0,
+    "width": 93.0,
+    "height": 23.0
+   }
+  },
+  {
+   "raw": "{\"bbox_2d\":[209,231,116,208],\"label\":\"Submit\"}",
+   "ok": true,
+   "expect": {
+    "x": 116,
+    "y": 208,
+    "width": 93,
+    "height": 23
+   },
+   "got": {
+    "x": 116.0,
+    "y": 208.0,
+    "width": 93.0,
+    "height": 23.0
+   }
+  },
+  {
+   "raw": "{\"bbox_2d\":[100,100,100,100],\"label\":\"x\"}",
+   "ok": true,
+   "expect": null,
+   "got": null
+  },
+  {
+   "raw": "{\"foo\":1}",
+   "ok": true,
+   "expect": null,
+   "got": null
+  }
+ ]
+}

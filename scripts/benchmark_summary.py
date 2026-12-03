@@ -557,6 +557,15 @@ def main():
                                   max(1, d43.get("n") or 1), 1),
                      "ci95": wilson(int(d43.get("pass") or 0),
                                     int(d43.get("n") or 1))})
+    pbx = latest("parse_bbox_*.json")
+    if pbx:
+        d64 = json.loads(pbx.read_text(encoding="utf-8"))
+        rows.append({"name": "parse_bbox", "file": pbx.name,
+                     "n": d64.get("n"), "k": d64.get("pass"),
+                     "pct": round(100 * (d64.get("pass") or 0) /
+                                  max(1, d64.get("n") or 1), 1),
+                     "ci95": wilson(int(d64.get("pass") or 0),
+                                    int(d64.get("n") or 1))})
     bii = latest("bbox_iou_independent_*.json")
     if bii:
         d63 = json.loads(bii.read_text(encoding="utf-8"))
