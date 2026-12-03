@@ -1037,9 +1037,9 @@ def probe_wb_login(force: bool = False, timeout_s: float = 45.0) -> dict:
 def build_registry(ctx: dict = None) -> BackendRegistry:
     """构建唯一注册表。只注册，不做网络探测（探测留给 available/dispatch）。"""
     r = BackendRegistry()
-    from dgtf_super_agent.src.deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
+    from dgtf_engine.sa.deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
     from dgtf_super_agent.src.planned_actions_backend import PlannedActionsBackend
-    from dgtf_super_agent.src.workbuddy_web_backend import WorkBuddyWebBackend
+    from dgtf_engine.sa.workbuddy_web_backend import WorkBuddyWebBackend
     _wait = float((ctx or {}).get("web_wait_s") or DEFAULT_WAIT_S)
     r.register(DryBackend())
     r.register(ActionsBackend())

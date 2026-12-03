@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import recorder
+from dgtf_engine.sa import recorder
 
 
 class TestRecorder(unittest.TestCase):

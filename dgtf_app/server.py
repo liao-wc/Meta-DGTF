@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.576"
+APP_VERSION = "2.16.577"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23524,13 +23524,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_st)[:200]}, 500)
         if p == "/api/desktop/windows":
             try:
-                from dgtf_super_agent.src import desktop as _desk
+                from dgtf_engine.sa import desktop as _desk
                 return self._json(_desk.list_windows(40))
             except Exception as _exc_dw:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dw)[:300]}, 500)
         if p == "/api/desktop/recordings":
             try:
-                from dgtf_super_agent.src import recorder as _rec
+                from dgtf_engine.sa import recorder as _rec
                 return self._json(_rec.list_recordings())
             except Exception as _exc_rl:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rl)[:300]}, 500)
@@ -23662,13 +23662,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_dy)[:300]}, 500)
         if p == "/api/self/uia":
             try:
-                from dgtf_super_agent.src import uia_ops as _uia
+                from dgtf_engine.sa import uia_ops as _uia
                 return self._json(_uia.status())
             except Exception as _exc_uia:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_uia)[:300]}, 500)
         if p == "/api/self/win32":
             try:
-                from dgtf_super_agent.src import win32_ops as _w32
+                from dgtf_engine.sa import win32_ops as _w32
                 return self._json(_w32.status())
             except Exception as _exc_w32:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_w32)[:300]}, 500)
@@ -23707,7 +23707,7 @@ class Handler(BaseHTTPRequestHandler):
                 import os as _os_hb
                 from dgtf_super_agent.src import self_feedback as _sfb_hb
                 from dgtf_super_agent.src import deepseek_sa as _dsa_hb
-                from dgtf_super_agent.src import local_vision as _lv_hb
+                from dgtf_engine.sa import local_vision as _lv_hb
                 from dgtf_super_agent.src import learning_agenda as _la_hb
                 try:
                     from dgtf_app.autonomy_api import status as _auto_status_hb
@@ -23851,7 +23851,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_fb)[:300]}, 500)
         if p == "/api/self/vision":
             try:
-                from dgtf_super_agent.src import local_vision as _lv
+                from dgtf_engine.sa import local_vision as _lv
                 return self._json(_lv.status())
             except Exception as _exc_lv:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lv)[:300]}, 500)
@@ -23909,20 +23909,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_sc)[:300]}, 500)
         if p == "/api/browser/status":
             try:
-                from dgtf_super_agent.src import browser_auto as _ba
+                from dgtf_engine.sa import browser_auto as _ba
                 return self._json(_ba.status())
             except Exception as _exc_bs:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_bs)[:300]}, 500)
         if p == "/api/browser/snapshot":
             try:
-                from dgtf_super_agent.src import browser_auto as _ba
+                from dgtf_engine.sa import browser_auto as _ba
                 _mc = int((q.get("max_chars") or ["8000"])[0] or 8000)
                 return self._json(_ba.snapshot(_mc))
             except Exception as _exc_bn:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_bn)[:300]}, 500)
         if p == "/api/desktop/vision_locate":
             try:
-                from dgtf_super_agent.src import desktop as _desk
+                from dgtf_engine.sa import desktop as _desk
                 _target = str((q.get("target") or [""])[0] or "")
                 if not _target:
                     return self._json({"ok": False, "error": "target_required"}, 400)
@@ -23939,7 +23939,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_vl)[:300]}, 500)
         if p == "/api/desktop/ui_tree":
             try:
-                from dgtf_super_agent.src import desktop as _desk
+                from dgtf_engine.sa import desktop as _desk
                 _w = str((q.get("window") or [""])[0] or "")
                 return self._json(_desk.ui_tree(_w, 5, 300))
             except Exception as _exc_ut:  # noqa: BLE001
@@ -23947,7 +23947,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/desktop/screenshot":
             try:
                 import base64 as _b64d
-                from dgtf_super_agent.src import desktop as _desk
+                from dgtf_engine.sa import desktop as _desk
                 _path = str((q.get("path") or [""])[0] or "")
                 _r = _desk.capture(_path)
                 if not _r.get("ok"):
@@ -25063,7 +25063,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import (load_session as _tm_hist,
                                            trace_path as _tm_trace)
-                from dgtf_super_agent.src.token_meter import meter as _tm_meter
+                from dgtf_engine.sa.token_meter import meter as _tm_meter
                 _sid = str((q.get("session_id") or [""])[0] or "")
                 _hist = _tm_hist(_sid) if _sid else []
                 _tr = str(_tm_trace(_sid)) if _sid else ""
@@ -25134,7 +25134,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/mcp/inventory":
             try:
                 from agent_console import load_config as _mcp_cfg
-                from dgtf_super_agent.src.mcp_client import (
+                from dgtf_engine.sa.mcp_client import (
                     load_mcp_servers as _mcp_load,
                     inventory as _mcp_inv)
                 _path = str((q.get("path") or [""])[0] or "").strip()
@@ -28890,7 +28890,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import local_vision as _lv2
+                from dgtf_engine.sa import local_vision as _lv2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "practice").lower()
                 if _a in ("practice", "look", "run"):
@@ -29050,7 +29050,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_vis
                     if _re_vis.search(r"(用眼睛|看看屏幕|本地OCR|本地视觉|眼睛看看|手动一下)", _text):
-                        from dgtf_super_agent.src import local_vision as _lv_c
+                        from dgtf_engine.sa import local_vision as _lv_c
                         _vr = _lv_c.practice()
                         _vision_msg = {"handled": True,
                                        "answer": "我用本地眼睛/手做了一轮：截图%s，本地OCR %s，鼠标动作%s。"
@@ -29292,7 +29292,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_uia
                     if _re_uia.search(r"(UIA|控件树|控件\s*Invoke|UIAutomation)", _text, re.I):
-                        from dgtf_super_agent.src import uia_ops as _uia_c
+                        from dgtf_engine.sa import uia_ops as _uia_c
                         _ur = _uia_c.practice()
                         _uia_msg = {"handled": True,
                                     "answer": "UIA 控件级操作：%s；控件树 %s 个节点"
@@ -29304,7 +29304,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_w32
                     if _re_w32.search(r"(底层代码操作|底层操作窗口|用\s*win32|Win32\s*操作|原生窗口操作)", _text):
-                        from dgtf_super_agent.src import win32_ops as _w32c
+                        from dgtf_engine.sa import win32_ops as _w32c
                         _wr = _w32c.practice(force=True)
                         _win32_msg = {"handled": True,
                                       "answer": "底层 Win32 操作：%s；窗口 %s；回读 %s"
@@ -29312,14 +29312,14 @@ class Handler(BaseHTTPRequestHandler):
                                          (_wr.get("window") or {}).get("title"),
                                          str(_wr.get("readback") or "")[:60])}
                     elif _re_w32.search(r"(发.*窗口消息|底层发送消息|SendMessage|控件消息)", _text):
-                        from dgtf_super_agent.src import win32_ops as _w32d
+                        from dgtf_engine.sa import win32_ops as _w32d
                         _wr2 = _w32d.control_practice()
                         _win32_msg = {"handled": True,
                                       "answer": "Win32 SendMessage：%s；回读 %s"
                                       % ("通过" if _wr2.get("ok") else "失败",
                                          str(_wr2.get("readback") or "")[:80])}
                     elif _re_w32.search(r"(底层.*点击|鼠标点击|控件点击|BM_CLICK)", _text):
-                        from dgtf_super_agent.src import win32_ops as _w32e
+                        from dgtf_engine.sa import win32_ops as _w32e
                         _wr3 = _w32e.click_practice()
                         _win32_msg = {"handled": True,
                                       "answer": "Win32 点击：%s；检查 %s"
@@ -29520,7 +29520,7 @@ class Handler(BaseHTTPRequestHandler):
                 _tool = str(_rp_mcp.get("tool") or "sa_status")
                 _args = dict(_rp_mcp.get("args") or {})
                 import subprocess as _sp_mcp
-                from dgtf_super_agent.src.mcp_client import MCPClient as _MC
+                from dgtf_engine.sa.mcp_client import MCPClient as _MC
                 _root_mcp = Path(__file__).resolve().parent.parent
                 _c_mcp = _MC("sa", [sys.executable, "-m",
                                      "dgtf_super_agent.src.sa_mcp_server"],
@@ -29571,7 +29571,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import uia_ops as _uia2
+                from dgtf_engine.sa import uia_ops as _uia2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "practice").lower()
                 if _a == "tree":
@@ -29587,7 +29587,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import win32_ops as _w32b
+                from dgtf_engine.sa import win32_ops as _w32b
                 _rp = self._read_json() or {}
                 _act = str(_rp.get("action") or "practice").lower()
                 if _act in ("run", "practice"):
@@ -31736,7 +31736,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/mcp/manager":
             try:
                 from agent_console import load_config as _mcp_cfg
-                from dgtf_super_agent.src.mcp_client import (
+                from dgtf_engine.sa.mcp_client import (
                     load_mcp_servers as _mcp_load)
                 from dgtf_super_agent.src.mcp_manager import manager as _mcp_mgr
                 _payload = self._read_json() or {}

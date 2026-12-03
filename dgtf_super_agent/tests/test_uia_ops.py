@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import uia_ops as u
+from dgtf_engine.sa import uia_ops as u
 
 
 class TestUIAOps(unittest.TestCase):

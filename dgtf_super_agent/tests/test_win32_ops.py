@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import win32_ops as w
+from dgtf_engine.sa import win32_ops as w
 
 
 class TestWin32Ops(unittest.TestCase):

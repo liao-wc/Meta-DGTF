@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import local_vision as lv  # noqa: E402
+from dgtf_engine.sa import local_vision as lv  # noqa: E402
 
 OUT = ROOT / 'docs' / 'reports' / 'perception_eval_latest.json'
 SHOT = ROOT / 'dgtf_memory' / 'self' / 'practice' / 'screen_eye.png'

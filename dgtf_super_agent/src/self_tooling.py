@@ -195,7 +195,7 @@ def exercise() -> dict:
 
     # 4) low-level Win32 (window enum + SendInput + cursor)
     try:
-        from . import win32_ops
+        from dgtf_engine.sa import win32_ops
         w = win32_ops.practice()
         checks.append({"name": "win32_native", "ok": bool(w.get("ok")),
                        "cached": bool(w.get("cached")),

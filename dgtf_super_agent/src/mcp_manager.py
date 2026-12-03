@@ -9,7 +9,7 @@ from __future__ import annotations
 import threading
 import time
 
-from .mcp_client import MCPClient, command_of, load_mcp_servers
+from dgtf_engine.sa.mcp_client import MCPClient, command_of, load_mcp_servers
 
 
 class MCPManager:

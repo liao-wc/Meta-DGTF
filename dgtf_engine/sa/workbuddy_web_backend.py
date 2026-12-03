@@ -101,7 +101,7 @@ class WorkBuddyWebBackend(BackendPort):
         self.poll_s = max(0.5, float(poll_s or POLL_S))
 
     def available(self, ctx: dict) -> tuple:
-        from .deepseek_web_backend import mcp_exe
+        from dgtf_engine.sa.deepseek_web_backend import mcp_exe
         if not mcp_exe().is_file():
             return False, "WorkBuddy browser-mcp 不存在"
         if (ctx or {}).get("allow_workbuddy_web") is False:
@@ -184,8 +184,8 @@ class WorkBuddyWebBackend(BackendPort):
         sent = str(task or "").strip()
         if not sent:
             return BackendResult(False, note="任务为空")
-        from .mcp_client import MCPClient
-        from .deepseek_web_backend import mcp_exe
+        from dgtf_engine.sa.mcp_client import MCPClient
+        from dgtf_engine.sa.deepseek_web_backend import mcp_exe
         client = MCPClient("browser", [str(mcp_exe())], timeout=60)
         browser_id = tab_id = 0
         created = False

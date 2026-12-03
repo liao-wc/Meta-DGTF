@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from dgtf_engine.sa import backend_dispatch as bd
-from dgtf_super_agent.src.workbuddy_web_backend import (WorkBuddyWebBackend,
+from dgtf_engine.sa.workbuddy_web_backend import (WorkBuddyWebBackend,
                                                          extract_reply)
 
 

@@ -58,7 +58,7 @@ class PlannedActionsBackend(BackendPort):
     def _planner_for(self, ctx: dict):
         if self._planner is not None:
             return self._planner
-        from .deepseek_web_backend import DeepSeekWebBackend
+        from dgtf_engine.sa.deepseek_web_backend import DeepSeekWebBackend
         return DeepSeekWebBackend(wait_s=float(
             (ctx or {}).get("web_wait_s") or self.wait_s))
 

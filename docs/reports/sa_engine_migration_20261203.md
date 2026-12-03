@@ -402,9 +402,26 @@ SA 侧仍是实现：chat_orchestrator、autonomous、browser_auto/desktop/recor
   等约 130 个顶层模块；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6j
+## M6j 已落地（本轮）
 
-- chat_orchestrator（435KB）与 autonomous（215KB）迁移方案：拆分 or 保留兼容层。
-- 顶层小模块批量迁移（browser_auto/desktop/recorder/win32_ops 等）。
+- 批量迁 10 个顶层模块：browser_auto / desktop / recorder / win32_ops / uia_ops /
+  local_vision / deepseek_web_backend / workbuddy_web_backend / mcp_client / token_meter。
+- 通用迁移器：复制 → 解析相对导入（引擎/SA 分流）→ 全仓切引用 → 删旧文件。
+- 修引擎内部漏改引用 2 个文件（backend_impls / backend_dispatch 对 deepseek_web_backend 等）。
+- 单测：58 passed（browser/uia/desktop/vision/token/backend/engine mount）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch(52) / native(12) / autonomy(23) + 约 50 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim
+SA 侧仍是实现：chat_orchestrator（435KB）、autonomous（215KB）、
+  dsh_reuse / deep_code / win32_ops 等剩余顶层模块；dgtf_v2_port
+~~~
+
+## 下一步 M6k
+
+- chat_orchestrator 迁移方案：拆分对话编排子模块 or 保留兼容层。
+- autonomous（215KB）迁移方案。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 余额恢复前保持静态迁移 + 单测；发布 2.16.577。
+- 40/40 回归后发布 2.16.578。

@@ -17,7 +17,7 @@ def _local_context():
 
 
 def _mcp_windows():
-    from dgtf_super_agent.src.mcp_client import MCPClient
+    from dgtf_engine.sa.mcp_client import MCPClient
     cfg = json.loads((ROOT / "configs" / "mcp_desktop.json").read_text(
         encoding="utf-8"))["servers"]["sa-desktop"]
     c = MCPClient("desktop", [cfg["command"], *cfg["args"]],
@@ -131,7 +131,7 @@ def run() -> dict:
 
 
 def _mcp_read_file(path: Path):
-    from dgtf_super_agent.src.mcp_client import MCPClient
+    from dgtf_engine.sa.mcp_client import MCPClient
     cfg = json.loads((ROOT / "configs" / "mcp_desktop.json").read_text(
         encoding="utf-8"))["servers"]["sa-desktop"]
     c = MCPClient("desktop", [cfg["command"], *cfg["args"]],

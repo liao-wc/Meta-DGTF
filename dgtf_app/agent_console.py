@@ -900,7 +900,7 @@ def load_agent_skill(name: str) -> dict:
 
 def test_mcp_config(path: str) -> dict:
     _ensure_path()
-    from dgtf_super_agent.src.mcp_client import build_external_tools, load_mcp_servers
+    from dgtf_engine.sa.mcp_client import build_external_tools, load_mcp_servers
     p = Path(str(path or "")).resolve()
     root = ROOT.resolve()
     if not str(p).startswith(str(root)) or not p.is_file():

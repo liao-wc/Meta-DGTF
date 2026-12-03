@@ -1449,7 +1449,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
     if tool == "browser_flow":
-        from dgtf_super_agent.src import browser_auto as _ba
+        from dgtf_engine.sa import browser_auto as _ba
         ev = []
         try:
             if str(os.getenv("DGTF_BROWSER_SUBPROCESS", "")).strip() == "1":
@@ -1503,7 +1503,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 return False, "browser_flow 异常：%s: %s" % (
                     type(exc).__name__, str(exc)[:200] + "; fallback=" + str(exc2)[:200]), ev, [], risk
     if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("record_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
-        from dgtf_super_agent.src import desktop as _desk
+        from dgtf_engine.sa import desktop as _desk
         if tool == "screen_capture":
             r = _desk.capture(str(args.get("path") or ""))
             if not r.get("ok"):
@@ -1618,13 +1618,13 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 "type": "click_target", "method": r.get("method"),
                 "target": args.get("target")}], [], risk
         if tool == "record_start":
-            from dgtf_super_agent.src import recorder as _rec
+            from dgtf_engine.sa import recorder as _rec
             r = _rec.start(str(args.get("name") or ""))
             return bool(r.get("ok")), ("开始录制" if r.get("ok")
                     else str(r.get("error") or "record_failed")), [{
                     "type": "record_start"}], [], risk
         if tool == "record_stop":
-            from dgtf_super_agent.src import recorder as _rec
+            from dgtf_engine.sa import recorder as _rec
             r = _rec.stop(str(args.get("name") or ""))
             if not r.get("ok"):
                 return False, str(r.get("error") or "record_stop_failed"), [], [], risk
@@ -1633,7 +1633,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 "type": "record_stop", "path": r.get("path"),
                 "events": r.get("events")}], [], risk
         if tool == "record_replay":
-            from dgtf_super_agent.src import recorder as _rec
+            from dgtf_engine.sa import recorder as _rec
             _name = str(args.get("path") or args.get("name") or "")
             r = _rec.replay(_name, float(args.get("speed") or 1.0))
             if not r.get("ok"):
@@ -1643,7 +1643,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 "type": "record_replay", "path": r.get("path"),
                 "events": r.get("events")}], [], risk
         if tool == "record_list":
-            from dgtf_super_agent.src import recorder as _rec
+            from dgtf_engine.sa import recorder as _rec
             r = _rec.list_recordings()
             txt = chr(10).join("- %s（%s 事件, %ss）" % (
                 x.get("name"), x.get("events"), x.get("duration_s"))
@@ -1671,7 +1671,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 "type": "vision_click", "x": r["x"], "y": r["y"],
                 "target": args.get("target")}], [], risk
         if tool.startswith("browser_"):
-            from dgtf_super_agent.src import browser_auto as _ba
+            from dgtf_engine.sa import browser_auto as _ba
             if tool == "browser_open":
                 r = _ba.open_browser(str(args.get("url") or ""),
                                      bool(args.get("headless")))
@@ -1710,7 +1710,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 r.get("title"), r.get("url"))), [{
                 "type": tool, "url": r.get("url"), "ok": True}], [], risk
     if tool == "mcp_call":
-        from dgtf_super_agent.src.mcp_client import build_external_tools, load_mcp_servers, _safe
+        from dgtf_engine.sa.mcp_client import build_external_tools, load_mcp_servers, _safe
         _cfgs = []
         if args.get("config"):
             _cfgs.append(str(args.get("config")))

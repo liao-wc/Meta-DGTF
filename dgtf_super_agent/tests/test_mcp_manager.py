@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.mcp_manager import MCPManager
-from dgtf_super_agent.src.mcp_client import load_mcp_servers
+from dgtf_engine.sa.mcp_client import load_mcp_servers
 
 ROOT = Path(__file__).resolve().parents[2]
 MOCK = ROOT / "dgtf_super_agent" / "tests" / "mock_mcp_server.py"

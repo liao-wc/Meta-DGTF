@@ -9,7 +9,7 @@ except Exception:  # noqa: BLE001
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.mcp_client import MCPClient
+from dgtf_engine.sa.mcp_client import MCPClient
 
 CFG = json.loads((ROOT / "configs" / "mcp_desktop.json").read_text(encoding="utf-8"))["servers"]["sa-desktop"]
 TOKEN = "MCP_CHAIN_SCRIPT_OK_20261129"

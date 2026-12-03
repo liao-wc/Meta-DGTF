@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from . import local_vision, win32_ops
+from dgtf_engine.sa import local_vision, win32_ops
 
 UPLOAD_URL = "https://creator.douyin.com/creator-micro/content/upload"
 HOME_URL = "https://creator.douyin.com/creator-micro/home?enter_from=dou_web"

@@ -95,7 +95,7 @@ def screenshot(tok: str) -> dict:
     rec = validate(tok)
     if not rec:
         return {"ok": False, "error": "invalid_or_expired"}
-    from . import desktop
+    from dgtf_engine.sa import desktop
     r = desktop.capture("")
     if not r.get("ok"):
         return r
@@ -118,7 +118,7 @@ def input_actions(tok: str, actions: list) -> dict:
     rec = validate(tok)
     if not rec:
         return {"ok": False, "error": "invalid_or_expired"}
-    from . import desktop
+    from dgtf_engine.sa import desktop
     if not isinstance(actions, list):
         return {"ok": False, "error": "actions_required"}
     actions = actions[:80]

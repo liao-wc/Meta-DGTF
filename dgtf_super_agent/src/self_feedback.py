@@ -155,7 +155,7 @@ def practice() -> dict:
                               "error": str(exc)[:200]})
     # 4. local eyes/hands: screenshot + local OCR test + short mouse move
     try:
-        from . import local_vision
+        from dgtf_engine.sa import local_vision
         lh = local_vision.practice()
         out["eyes_hands"] = lh
         out["checks"].append({"name": "local_eyes",

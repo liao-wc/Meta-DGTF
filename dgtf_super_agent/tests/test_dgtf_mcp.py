@@ -52,7 +52,7 @@ class TestDgtfMcp(unittest.TestCase):
                 p.kill()
 
     def test_inventory_lists_tools(self):
-        from dgtf_super_agent.src.mcp_client import inventory
+        from dgtf_engine.sa.mcp_client import inventory
         mock = ROOT / "dgtf_super_agent" / "tests" / "mock_mcp_server.py"
         out = inventory({"mock": {"command": [sys.executable, str(mock)]}},
                         timeout=10)

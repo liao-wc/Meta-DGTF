@@ -2,7 +2,7 @@
 import json
 import unittest
 from pathlib import Path
-from dgtf_super_agent.src.mcp_client import MCPClient
+from dgtf_engine.sa.mcp_client import MCPClient
 
 ROOT = Path(__file__).resolve().parents[2]
 

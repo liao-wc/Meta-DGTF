@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import browser_auto
+from dgtf_engine.sa import browser_auto
 
 
 def main() -> int:

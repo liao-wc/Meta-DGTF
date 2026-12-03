@@ -220,7 +220,7 @@ def _has_module(name: str) -> bool:
 def capabilities() -> list:
     try:
         # ensure local eyes/OCR target is on sys.path before probing modules
-        from . import local_vision as _lv_caps  # noqa: F401
+        from dgtf_engine.sa import local_vision as _lv_caps  # noqa: F401
     except Exception:
         pass
     try:

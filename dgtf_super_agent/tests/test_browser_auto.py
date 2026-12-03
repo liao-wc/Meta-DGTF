@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest import mock
 
-from dgtf_super_agent.src import browser_auto
+from dgtf_engine.sa import browser_auto
 
 
 class TestBrowserAuto(unittest.TestCase):

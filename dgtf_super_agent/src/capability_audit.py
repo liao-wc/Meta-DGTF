@@ -164,7 +164,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["douyin_publisher_state"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from . import local_vision
+        from dgtf_engine.sa import local_vision
         checks["local_ocr"] = local_vision.available()
     except Exception as exc:  # noqa: BLE001
         checks["local_ocr"] = {"ok": False, "error": str(exc)[:200]}

@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from .mcp_client import MCPClient
+from dgtf_engine.sa.mcp_client import MCPClient
 
 EXE = Path(os.path.expanduser(
     "~/.workbuddy/plugins/cache/workbuddy-browser-use/browser-use/"

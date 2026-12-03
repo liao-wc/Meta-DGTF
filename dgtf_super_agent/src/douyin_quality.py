@@ -52,7 +52,7 @@ def _load_frames(path: str, fps_sample: float = 2.0):
 
 def _ocr_label(frame_gray) -> str:
     try:
-        from . import local_vision
+        from dgtf_engine.sa import local_vision
         # write an enlarged frame for OCR
         img = cv2.resize(frame_gray, None, fx=2.0, fy=2.0,
                          interpolation=cv2.INTER_CUBIC)

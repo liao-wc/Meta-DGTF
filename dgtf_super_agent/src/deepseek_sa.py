@@ -108,7 +108,7 @@ def screenshot_data_url(path: str = "", max_side: int = 1600,
     try:
         from PIL import Image
         if not path:
-            from . import local_vision
+            from dgtf_engine.sa import local_vision
             shot = local_vision.screenshot("official")
             path = shot.get("path") or ""
         p = Path(str(path))

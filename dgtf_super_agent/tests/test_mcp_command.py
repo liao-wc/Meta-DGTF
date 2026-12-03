@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src.mcp_client import command_of
+from dgtf_engine.sa.mcp_client import command_of
 
 
 class TestMCPCommand(unittest.TestCase):

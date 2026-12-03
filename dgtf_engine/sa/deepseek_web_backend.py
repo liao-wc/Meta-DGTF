@@ -203,7 +203,7 @@ class DeepSeekWebBackend(BackendPort):
         sent = str(task or "").strip()
         if not sent:
             return BackendResult(False, note="任务为空")
-        from .mcp_client import MCPClient
+        from dgtf_engine.sa.mcp_client import MCPClient
         client = MCPClient("browser", [str(mcp_exe())], timeout=60)
         browser_id = 0
         tab_id = 0

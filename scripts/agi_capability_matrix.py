@@ -58,7 +58,7 @@ def main() -> int:
     cap_ids = {str(c.get('id')) for c in caps if c.get('available')}
     fb = _feedback()
     try:
-        from dgtf_super_agent.src import local_vision as _lv
+        from dgtf_engine.sa import local_vision as _lv
         lv_av = _lv.available()
     except Exception:  # noqa: BLE001
         lv_av = {}

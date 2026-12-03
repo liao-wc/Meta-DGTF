@@ -2,7 +2,7 @@
 import unittest
 
 from dgtf_engine.sa.arch import action_governor as ag
-from dgtf_super_agent.src import desktop
+from dgtf_engine.sa import desktop
 
 
 class TestDesktopTakeover(unittest.TestCase):

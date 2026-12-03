@@ -4,7 +4,7 @@ from __future__ import annotations
 import json, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dgtf_super_agent.src import browser_auto
+from dgtf_engine.sa import browser_auto
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "tmp" / "browser_click_test.html"
 HTML.write_text("""<!doctype html>

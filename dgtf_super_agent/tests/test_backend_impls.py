@@ -12,7 +12,7 @@ from unittest import mock
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_engine.sa import backend_impls as bi
-from dgtf_super_agent.src.deepseek_web_backend import (DeepSeekWebBackend,
+from dgtf_engine.sa.deepseek_web_backend import (DeepSeekWebBackend,
                                                         _unwrap)
 
 
@@ -144,7 +144,7 @@ class TestBackendImpls(unittest.TestCase):
     def test_ds_web_always_fresh_session(self):
         """抠 _find_or_open_tab 函数体：必须新建标签，不得复用用户标签。"""
         import inspect
-        from dgtf_super_agent.src.deepseek_web_backend import DeepSeekWebBackend as D
+        from dgtf_engine.sa.deepseek_web_backend import DeepSeekWebBackend as D
         src = inspect.getsource(D._find_or_open_tab)
         names = calls_in(src, "_find_or_open_tab")
         self.assertIn("tabs_new", names, "必须新建标签（每次全新会话）")
@@ -153,7 +153,7 @@ class TestBackendImpls(unittest.TestCase):
     def test_ds_web_poll_scrolls_to_reveal_answer(self):
         """抠 run 函数体：轮询必须滚动，否则回复区在可视区外永远抓空。"""
         import inspect
-        from dgtf_super_agent.src.deepseek_web_backend import DeepSeekWebBackend as D
+        from dgtf_engine.sa.deepseek_web_backend import DeepSeekWebBackend as D
         src = inspect.getsource(D.run)
         names = calls_in(src, "run")
         self.assertIn("cua_scroll", names, "轮询必须滚动让回复正文进入可见 DOM")

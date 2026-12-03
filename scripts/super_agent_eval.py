@@ -180,7 +180,7 @@ def run():
     check("image", image)
 
     def mcp():
-        from dgtf_super_agent.src.mcp_client import build_external_tools, load_mcp_servers
+        from dgtf_engine.sa.mcp_client import build_external_tools, load_mcp_servers
         servers = load_mcp_servers(ROOT / "configs" / "mcp_filesystem.json")
         ext, clients = build_external_tools(servers)
         try:

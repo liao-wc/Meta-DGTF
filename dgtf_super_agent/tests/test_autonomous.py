@@ -944,7 +944,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_mcp_sampling(self):
         import sys
-        from dgtf_super_agent.src.mcp_client import MCPClient
+        from dgtf_engine.sa.mcp_client import MCPClient
         root = Path(tempfile.mkdtemp())
         srv = root / "srv.py"
         srv.write_text("""import sys, json
@@ -979,7 +979,7 @@ for line in sys.stdin:
 
     def test_mcp_elicitation(self):
         import sys
-        from dgtf_super_agent.src.mcp_client import MCPClient
+        from dgtf_engine.sa.mcp_client import MCPClient
         root = Path(tempfile.mkdtemp())
         srv = root / "srv.py"
         srv.write_text("""import sys, json
@@ -1040,7 +1040,7 @@ for line in sys.stdin:
 
     def test_mcp_client(self):
         import sys as _sys
-        from dgtf_super_agent.src.mcp_client import MCPClient
+        from dgtf_engine.sa.mcp_client import MCPClient
         srv = Path(__file__).parent / "mock_mcp_server.py"
         c = MCPClient("mock", [_sys.executable, str(srv)])
         try:
@@ -1059,7 +1059,7 @@ for line in sys.stdin:
 
     def test_mcp_external_tools(self):
         import sys as _sys
-        from dgtf_super_agent.src.mcp_client import build_external_tools
+        from dgtf_engine.sa.mcp_client import build_external_tools
         srv = Path(__file__).parent / "mock_mcp_server.py"
         ext, clients = build_external_tools(
             {"mock": {"command": [_sys.executable, str(srv)]}})

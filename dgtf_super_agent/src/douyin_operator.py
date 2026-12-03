@@ -12,7 +12,7 @@ import re
 import time
 from pathlib import Path
 
-from . import local_vision, win32_ops
+from dgtf_engine.sa import local_vision, win32_ops
 
 ROOT = Path(__file__).resolve().parents[2]
 PRACTICE = ROOT / "dgtf_memory" / "self" / "practice"
