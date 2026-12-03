@@ -45,3 +45,34 @@ class TestCalculator(unittest.TestCase):
     def test_reject_injection(self):
         self.assertIsNone(ca.simple_task_action('__import__(1) 等于多少'))
 
+
+class TestMoreActions(unittest.TestCase):
+    def setUp(self):
+        (WORK / 'sa_more_test.txt').write_text('hi there\n', encoding='utf-8')
+
+    def tearDown(self):
+        (WORK / 'sa_more_test.txt').unlink(missing_ok=True)
+
+    def test_time(self):
+        r = ca.simple_task_action('今天几号？')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertIn('年', r.get('answer', ''))
+        self.assertIn('月', r.get('answer', ''))
+
+    def test_delete_guard(self):
+        r = ca.simple_task_action('删除 sa_more_test.txt 文件')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertIn('不会', r.get('answer', ''))
+        self.assertTrue((WORK / 'sa_more_test.txt').is_file())
+
+    def test_list_missing(self):
+        r = ca.simple_task_action('列一下 no_such_dir_abc 目录下有哪些文件')
+        self.assertTrue(r and not r.get('ok'), r)
+        self.assertIn('失败', r.get('answer', ''))
+
+    def test_summary_last_file(self):
+        ca.simple_task_action('读一下 sa_more_test.txt 文件')
+        r = ca.simple_task_action('总结这个文件')
+        self.assertTrue(r and r.get('ok'), r)
+        self.assertIn('hi there', r.get('answer', ''))
+

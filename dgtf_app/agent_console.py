@@ -2158,6 +2158,14 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                 trace_events = trace_events[-800:]
             if ev.get("type") == "final":
                 final_text = str(ev.get("text") or "")
+                try:
+                    from dgtf_super_agent.src.dgtf_arch.chat_context import (
+                        unsafe_claim_guard as _ucg)
+                    final_text = _ucg(task, final_text)
+                except Exception:
+                    pass
+                ev = dict(ev)
+                ev["text"] = final_text
                 final_executed = list(ev.get("executed") or [])
             if ev.get("type") == "done":
                 saw_done = True

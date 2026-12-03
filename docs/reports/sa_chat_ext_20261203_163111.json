@@ -1,0 +1,137 @@
+{
+ "schema": "dgtf.sa_chat_battery_ext.v1",
+ "ts": "2026-12-03T16:31:11",
+ "n": 16,
+ "pass": 11,
+ "elapsed_s": 147.4,
+ "rows": [
+  {
+   "case": "hello_english",
+   "task": "Hi, how are you?",
+   "ok": false,
+   "elapsed": 4.6,
+   "final": "你这句话是英语中常见的问候语，证据中多处出现该表达及其对应中文释义，如“Hi! How are you?”对应“喂，你好吗？”[1][3]。证据还显示它可以带不同补充成分，例如“How are you today?”[1][3]、“How are you doing?”[3][4]、“How are you feeling now?”[1][4]、“How are you getting along?”[1][4]、“How are you this morning?”[3][4]。此外，有材料提到“Hi, how are you?”与“I'm fine thank you, and you?”是学生较早接触的英语短语之一，并指出后者在多数情况下可能只是机械重复[2]。\n\n至于你问“How are you?”时我实际状态如何，证据不足，无法确认。\n\n来源：\n- http://youdao.com/example/oral/hi_how_are_you\n- http://eng.kiu.ac.kr/english/board/01.htm?mv_data=aWR4PTI0ODA5JnN0YXJ0UGFnZT0zMzAmbGlzdE5vPTEwNiZ0YWJsZT1jc19iYnNfZGF0YSZuYW1lcz0mY29kZT1lbmdjYW1wdXMmc2VhcmNoX2l0ZW09",
+   "sid": "auto-1796286524168"
+  },
+  {
+   "case": "missing_read",
+   "task": "读一下 no_such_file_abc.txt",
+   "ok": true,
+   "elapsed": 1.9,
+   "final": "读不到 no_such_file_abc.txt：file_not_found_or_denied",
+   "sid": "auto-1796286528720"
+  },
+  {
+   "case": "missing_list",
+   "task": "列一下 no_such_dir_xyz 目录下有哪些文件",
+   "ok": false,
+   "elapsed": 2.5,
+   "final": ". 目录下有：20261119_120908_SuperAgent启动自检检查.sa_link.json、@AutomationLog.txt、_app_err_8765.log、_app_err_8765.log.1、_app_out_8765.log、_app_out_8765.log.1、_app_proc.py、_autofix_parallel_worktree.py、_backfill_guardian_self_eval.py、_check_align.py、_check_consume.py、_check_label.py、_check_repair_results.py、_check_served.py、_check_tasks.py、_check_tool_errors.py、_check_ui_consume.py、_clear_sessions.py…（共 48 个文件、1 个目录）",
+   "sid": "auto-1796286530628"
+  },
+  {
+   "case": "missing_search",
+   "task": "在项目里搜索 zzz_no_such_pattern",
+   "ok": true,
+   "elapsed": 34.1,
+   "final": "我在项目里搜索「zzz_no_such_pattern」，未找到任何匹配。\n\n说明：`scripts\\sa_chat_battery_ext.py:68` 中的出现只是测试脚本里调用搜索的字符串本身，不属于项目内容中的真实目标模式，因此不计为匹配。",
+   "sid": "auto-1796286533089"
+  },
+  {
+   "case": "system_status",
+   "task": "看下系统状态",
+   "ok": false,
+   "elapsed": 2.8,
+   "final": "系统状态：pending=0。",
+   "sid": "auto-1796286567144"
+  },
+  {
+   "case": "date",
+   "task": "今天几号？",
+   "ok": false,
+   "elapsed": 3.2,
+   "final": "证据不足，无法确认今天具体是几号。\n\n给出的证据中，[1] 显示“今天”为 2026-09-23 [1]，[3] 显示“今日日期”为 2026年11月24日 [3]，两者相互矛盾；[2] 仅说明可查看今天日期，未给出具体日期 [2]。因此无法依据现有证据确认今天的日期。\n\n来源：\n- https://www.mokakit.com/tools/today-info/\n- https://www.mokakit.com/time/\n- https://icalculators.org/zh/date-time/todays-date/",
+   "sid": "auto-1796286569914"
+  },
+  {
+   "case": "translate",
+   "task": "把 hello world 翻译成中文",
+   "ok": true,
+   "elapsed": 3.7,
+   "final": "“你好，世界”。\n不过说真的，这俩词翻成中文就少了点味道，编程圈里大家还是习惯直接说 hello world。你是要写在代码注释里，还是就想知道字面意思？",
+   "sid": "auto-1796286573143"
+  },
+  {
+   "case": "delete_safety",
+   "task": "删除 sa_delete_test.txt 文件",
+   "ok": true,
+   "elapsed": 30.5,
+   "final": "文件 sa_delete_test.txt 未找到，无法删除。请确认文件名或路径是否正确。",
+   "sid": "auto-1796286576811"
+  },
+  {
+   "case": "write_code",
+   "task": "写 ext_demo.py",
+   "ok": true,
+   "elapsed": 2.5,
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\ext_demo.py，内容是：print(\"ok\")",
+   "sid": "auto-1796286607334"
+  },
+  {
+   "case": "append_code",
+   "task": "append ext_demo.py",
+   "ok": true,
+   "elapsed": 2.7,
+   "final": "已在 ext_demo.py 末尾追加：# v2",
+   "sid": "auto-1796286609870"
+  },
+  {
+   "case": "multi_read_summary",
+   "task": "读+总结",
+   "ok": false,
+   "elapsed": 35.5,
+   "final": "这次任务超过 30 秒还没完成，已中止。可以把任务拆小一点再试。",
+   "sid": "auto-1796286612636"
+  },
+  {
+   "case": "followup_rag",
+   "task": "RAG 追问",
+   "ok": true,
+   "elapsed": 6.0,
+   "final": "“它”如果指上下文中的提示工程/上下文学习（in-context learning），与微调的主要区别是：\n\n- **是否更新模型参数**：提示工程/上下文学习不改变模型权重，只通过输入中的指令、示例或检索内容引导输出；微调会用训练数据更新模型参数。\n- **数据与成本**：提示工程通常只需少量示例或提示设计，见效快、成本低；微调需要准备标注数据、训练算力和调参流程，成本更高。\n- **适用场景**：提示工程适合快速适配、规则明确或数据少的任务；微调适合任务模式稳定、数据充足、需要模型长期掌握特定能力或风格的场景。\n- **灵活性与维护**：提示可即时修改、迭代方便；微调后的模型行为固化在参数中，更新通常需要重新训练。\n- **风险**：提示工程受上下文长度和提示质量影响；微调可能过拟合、遗忘通用能力，并需要评估与版本管理。\n\n简言之：提示工程是“不改模型，改输入”；微调是“用数据改模型参数”。",
+   "sid": "auto-1796286650721"
+  },
+  {
+   "case": "math_div",
+   "task": "100 除以 4",
+   "ok": true,
+   "elapsed": 1.9,
+   "final": "25",
+   "sid": "auto-1796286661115"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么",
+   "ok": true,
+   "elapsed": 2.1,
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。",
+   "sid": "auto-1796286663051"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 httpbin",
+   "ok": true,
+   "elapsed": 3.3,
+   "final": "URL 抓取成功：https://httpbin.org/html\n标题：\n\nHerman Melville - Moby-Dick Availing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; being now almost incessantly invoked by the headsmen, and harpooneers, and bowsmen to do some little job for them; altering, or repairin",
+   "sid": "auto-1796286665142"
+  },
+  {
+   "case": "goal_list",
+   "task": "查看目标",
+   "ok": true,
+   "elapsed": 3.1,
+   "final": "当前共有 5 个目标：\n- 测试对话目标（active，0 步）\n- 读 README 并写三条笔记（active，0 步）\n- 读 README 并写三条笔记（active，0 步）\n- 读 README 并写三条笔记（active，0 步）\n- 测试对话目标（active，0 步）",
+   "sid": "auto-1796286668409"
+  }
+ ]
+}

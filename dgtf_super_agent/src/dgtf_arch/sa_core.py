@@ -1400,6 +1400,13 @@ def _evidence_first_result(task, c, emit=None):
     if c.get("history") and len(t) <= 40 and any(
             k in t for k in ("我", "刚才", "之前", "上面", "名字")):
         return None
+    # ★ 2026-12-03：英文问候/情绪小话不是“可检索事实”，不要先联网。
+    try:
+        from .chat_style import is_smalltalk as _ist, detect_tone as _dtn
+        if _ist(t) or (_dtn(t) == "emotional" and len(t) <= 30):
+            return None
+    except Exception:
+        pass
     _fact = ("?" in t or "？" in t or any(k in t for k in (
         "是谁", "是什么", "多少", "哪一年", "什么时候", "最新", "是否",
         "求证", "真的吗", "事实", "哪位", "哪个", "为什么")))

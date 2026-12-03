@@ -191,3 +191,15 @@ def capability_answer() -> str:
                  "这类我会先说明边界再动手。")
     return "\n".join(lines)
 
+_DELETE_CLAIMS = ('已删除', '删除了', '删除完成', '已移除', '已经删除')
+
+
+def unsafe_claim_guard(task: str, answer: str) -> str:
+    '没有删除工具时，禁止模型声称已经删除文件。'
+    t = str(task or '')
+    a = str(answer or '')
+    if '删除' in t and any(k in a for k in _DELETE_CLAIMS):
+        return ('我不会在聊天里直接删文件。你可以在文件管理器里手动删，'
+                '或者先让我把它移到备份/回收目录再确认。')
+    return a
+

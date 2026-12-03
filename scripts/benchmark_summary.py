@@ -323,6 +323,24 @@ def main():
                                   max(1, d96.get("n") or 1), 1),
                      "ci95": wilson(int(d96.get("pass") or 0),
                                     int(d96.get("n") or 1))})
+    sex = latest("sa_chat_ext_2*.json")
+    if sex:
+        d103 = json.loads(sex.read_text(encoding="utf-8"))
+        rows.append({"name": "sa_chat_ext", "file": sex.name,
+                     "n": d103.get("n"), "k": d103.get("pass"),
+                     "pct": round(100 * (d103.get("pass") or 0) /
+                                  max(1, d103.get("n") or 1), 1),
+                     "ci95": wilson(int(d103.get("pass") or 0),
+                                    int(d103.get("n") or 1))})
+    sab = latest("sa_chat_battery_2*.json")
+    if sab:
+        d102 = json.loads(sab.read_text(encoding="utf-8"))
+        rows.append({"name": "sa_chat_battery", "file": sab.name,
+                     "n": d102.get("n"), "k": d102.get("pass"),
+                     "pct": round(100 * (d102.get("pass") or 0) /
+                                  max(1, d102.get("n") or 1), 1),
+                     "ci95": wilson(int(d102.get("pass") or 0),
+                                    int(d102.get("n") or 1))})
     ges = latest("goal_external_state_*.json")
     if ges:
         d73 = json.loads(ges.read_text(encoding="utf-8"))

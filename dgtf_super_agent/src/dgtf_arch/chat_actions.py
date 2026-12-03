@@ -59,6 +59,7 @@ def simple_file_action(task: str):
                     'answer': '写文件失败了：%s' % str(r.get('error') or '未知错误')[:200],
                     'evidence': [{'type': 'write_file', 'ok': False}]}
         rel = str(r.get('path') or name)
+        _remember_file(rel)
         return {'ok': True, 'tool': 'write_file', 'path': rel,
                 'answer': '写好了，文件在 %s，内容是：%s' % (rel, content),
                 'evidence': [{'type': 'write_file', 'ok': True, 'path': rel}]}
@@ -94,6 +95,7 @@ def simple_file_action(task: str):
         if len(text) > 1500:
             text = text[:1500] + '…'
         rel = str(r.get('path') or name)
+        _remember_file(rel)
         return {'ok': True, 'tool': 'read_file', 'path': rel,
                 'answer': '读到了，%s 的内容是：\n%s' % (rel, text or '(空文件)'),
                 'evidence': [{'type': 'read_file', 'ok': True, 'path': rel}]}
@@ -181,12 +183,19 @@ def _status_action(task: str):
             return {'ok': False, 'tool': 'system_status' if label == '系统' else 'repo_status',
                     'answer': '%s状态读取失败：%s' % (label, str(r.get('error') or '')[:200]),
                     'evidence': [{'type': 'status', 'ok': False}]}
-        keep = []
-        for k in ('branch', 'last_commit', 'dirty_files', 'dirty_sample',
-                  'version', 'balance_cny', 'pending'):
-            if k in r and r.get(k) not in (None, ''):
-                keep.append('%s=%s' % (k, r.get(k)))
-        body = '；'.join(keep)[:500] or '已读取'
+        if label == '系统':
+            _app = r.get('app') or {}
+            _bal = r.get('balance') or {}
+            body = 'App %s，警告 %d 个，余额 ¥%s，pending=%s' % (
+                _app.get('version') or '?',
+                len(r.get('warnings') or []),
+                _bal.get('amount_cny'), r.get('pending'))
+        else:
+            keep = []
+            for k in ('branch', 'last_commit', 'dirty_files', 'dirty_sample'):
+                if k in r and r.get(k) not in (None, ''):
+                    keep.append('%s=%s' % (k, r.get(k)))
+            body = '；'.join(keep)[:500] or '已读取'
         return {'ok': True, 'tool': 'status',
                 'answer': '%s状态：%s。' % (label, body),
                 'evidence': [{'type': 'status', 'ok': True}]}
@@ -213,6 +222,10 @@ def _list_action(task: str):
         if d in t:
             target = d
             break
+    else:
+        _dm = re.search(r'([A-Za-z0-9_./\\-]{2,60})\s*(?:目录|文件夹)', t)
+        if _dm and _dm.group(1) not in _KNOWN_DIRS:
+            target = _dm.group(1)
     try:
         from ..agent_loop import _exec_tool
         r = _exec_tool('list_files', {'path': target, 'max': 60})
@@ -364,9 +377,87 @@ def _calc_action(task: str):
                           'expr': expr, 'value': val}]}
 
 
+
+
+_TIME_WORDS = ('今天几号', '今天日期', '今天星期', '现在几点', '当前时间',
+               '几月几号', '今天多少号', '今天是几号', '星期几', '日期')
+
+_DELETE_RE = re.compile(
+    r'删除\s*([^\s，,。]+\.(?:%s))' % _EXTS)
+
+
+def _time_action(task: str):
+    t = str(task or '')
+    if not any(k in t for k in _TIME_WORDS):
+        return None
+    import datetime as _dt
+    now = _dt.datetime.now()
+    _wd = ('星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日')
+    if '星期' in t or '周几' in t or '礼拜' in t:
+        ans = '今天是 %d年%d月%d日，%s。' % (now.year, now.month, now.day,
+                                            _wd[now.weekday()])
+    elif '几点' in t or '时间' in t:
+        ans = '现在是 %d年%d月%d日 %02d:%02d。' % (
+            now.year, now.month, now.day, now.hour, now.minute)
+    else:
+        ans = '今天是 %d年%d月%d日，%s。' % (now.year, now.month, now.day,
+                                            _wd[now.weekday()])
+    return {'ok': True, 'tool': 'clock', 'answer': ans,
+            'evidence': [{'type': 'clock', 'ok': True}]}
+
+
+def _delete_guard(task: str):
+    t = str(task or '')
+    m = _DELETE_RE.search(t)
+    if not m:
+        return None
+    name = m.group(1)
+    return {'ok': True, 'tool': 'delete_guard',
+            'answer': '我不会在聊天里直接删文件。你可以在文件管理器里手动删，'
+                      '或者先让我把它移到备份/回收目录再确认。',
+            'evidence': [{'type': 'delete_guard', 'ok': True,
+                          'path': name}]}
+
+
+def _remember_file(rel: str):
+    try:
+        from .chat_context import load_profile, save_profile
+        d = load_profile()
+        d['last_file'] = str(rel)
+        save_profile(d)
+    except Exception:
+        pass
+
+
+def _summary_action(task: str):
+    t = str(task or '')
+    if not any(k in t for k in ('总结', '概括', '讲了什么', '内容是什么',
+                                '上面那个文件', '这个文件')):
+        return None
+    if re.search(r'\.(?:%s)' % _EXTS, t):
+        return None
+    try:
+        from .chat_context import load_profile
+        name = str((load_profile() or {}).get('last_file') or '').strip()
+    except Exception:
+        name = ''
+    if not name:
+        return None
+    r, text = _read_text(name)
+    if not r.get('ok'):
+        return None
+    body = (text or '').strip()
+    head = body[:300]
+    lines = body.count('\n') + 1 if body else 0
+    return {'ok': True, 'tool': 'summarize',
+            'answer': '这个文件共 %d 行，主要内容是：\n%s' % (lines, head),
+            'evidence': [{'type': 'summarize', 'ok': True, 'path': name}]}
+
+
 def simple_task_action(task: str):
-    for fn in (simple_file_action, _calc_action, _search_action,
-               _list_action, _goal_action, _status_action):
+    for fn in (simple_file_action, _calc_action, _time_action,
+               _delete_guard, _search_action, _list_action,
+               _summary_action, _goal_action, _status_action):
         try:
             r = fn(task)
         except Exception:

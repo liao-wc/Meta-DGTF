@@ -73,3 +73,12 @@ class TestCapabilityCard(unittest.TestCase):
         self.assertIn("网页与浏览器", a)
         self.assertIn("还不会的", a)
 
+
+class TestHonestyGuard(unittest.TestCase):
+    def test_delete_claim_rewritten(self):
+        out = cc.unsafe_claim_guard('删除 a.txt', '已删除 a.txt 文件。')
+        self.assertIn('不会', out)
+
+    def test_normal_answer_kept(self):
+        self.assertEqual(cc.unsafe_claim_guard('你好', '你好呀'), '你好呀')
+
