@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.goal.long.v1",
+ "ts": "2026-12-03T11:48:59",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_long_3steps",
+   "ok": true,
+   "goal_id": "g-20261203_114853-321",
+   "status": "done",
+   "steps_done": 3,
+   "steps_total": 3,
+   "elapsed_s": 6.6,
+   "run": {
+    "ok": true,
+    "status": null,
+    "error": null,
+    "attempts": null
+   },
+   "artifact": "GOAL_LONG_OK\nSTEP2_OK\n"
+  }
+ ]
+}

@@ -125,6 +125,15 @@ def main():
                                   max(1, d13.get("n") or 1), 1),
                      "ci95": wilson(int(d13.get("pass") or 0),
                                     int(d13.get("n") or 1))})
+    gl = latest("goal_long_*.json")
+    if gl:
+        d23 = json.loads(gl.read_text(encoding="utf-8"))
+        rows.append({"name": "goal_long_3steps", "file": gl.name,
+                     "n": d23.get("n"), "k": d23.get("pass"),
+                     "pct": round(100 * (d23.get("pass") or 0) /
+                                  max(1, d23.get("n") or 1), 1),
+                     "ci95": wilson(int(d23.get("pass") or 0),
+                                    int(d23.get("n") or 1))})
     mae = latest("multi_agent_eval_*.json")
     if mae:
         d18 = json.loads(mae.read_text(encoding="utf-8"))
