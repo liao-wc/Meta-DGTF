@@ -47,12 +47,20 @@ def images():
     d.rectangle((420, 140, 680, 340), fill="blue")
     d.polygon([(820, 340), (900, 160), (980, 340)], fill="green")
     img.save(p4)
-    return p1, p2, p3, boxes, p4
+
+    p5 = OUT / "icons2.png"
+    img = Image.new("RGB", (1000, 450), "white")
+    d = ImageDraw.Draw(img)
+    d.ellipse((80, 120, 320, 360), fill="#7b2cbf")
+    d.rectangle((420, 140, 680, 340), fill="#ffd60a")
+    d.polygon([(760, 340), (870, 130), (980, 340)], fill="#00b050")
+    img.save(p5)
+    return p1, p2, p3, boxes, p4, p5
 
 
 def main():
     from dgtf_super_agent.src import vision
-    p1, p2, p3, boxes, p4 = images()
+    p1, p2, p3, boxes, p4, p5 = images()
     rows = []
 
     def add(name, ok, detail):
@@ -113,6 +121,24 @@ def main():
         inside = (exp[0] - 20 <= cx <= exp[2] + 20 and
                   exp[1] - 20 <= cy <= exp[3] + 20)
         add("ground_icon_" + target.replace(" ", "_"), inside,
+            {"target": target, "bbox": box, "center": [cx, cy],
+             "expected": exp, "inside": inside,
+             "elapsed_s": round(time.time() - t, 2),
+             "provider": g.get("provider")})
+
+    icon2_boxes = {"purple circle": (80, 120, 320, 360),
+                   "yellow square": (420, 140, 680, 340),
+                   "green triangle": (760, 130, 980, 340)}
+    for target in ("purple circle", "yellow square", "green triangle"):
+        t = time.time()
+        g = vision.ground_image(str(p5), target)
+        box = g.get("bbox") or {}
+        exp = icon2_boxes[target]
+        cx = float(box.get("x", 0)) + float(box.get("width", 0)) / 2
+        cy = float(box.get("y", 0)) + float(box.get("height", 0)) / 2
+        inside = (exp[0] - 25 <= cx <= exp[2] + 25 and
+                  exp[1] - 25 <= cy <= exp[3] + 25)
+        add("ground_icon2_" + target.replace(" ", "_"), inside,
             {"target": target, "bbox": box, "center": [cx, cy],
              "expected": exp, "inside": inside,
              "elapsed_s": round(time.time() - t, 2),
