@@ -1307,6 +1307,53 @@ def _far_bbox_target_bind(answer, subtasks):
             "evidence_map": src, "errors": errors}
 
 
+def _far_bbox_multi_map(text):
+    import re as _re
+    t = str(text or "")
+    out = {}
+    pats = [
+        r"bbox\s*[:：]?\s*x\s*=\s*([-0-9.]+)[^\n]*?y\s*=\s*([-0-9.]+)"
+        r"[^\n]*?(?:w|width)\s*=\s*([-0-9.]+)[^\n]*?"
+        r"(?:h|height)\s*=\s*([-0-9.]+)",
+        r"bbox\s*[:：]?\s*\(\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)"
+        r"\s*[,，]\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)\s*\)",
+    ]
+    for pat in pats:
+        for m in _re.finditer(pat, t, _re.I):
+            pre = t[:m.start()]
+            targets = _re.findall(
+                r"[“\"「']([^”\"」']{1,40})[”\"」']", pre)
+            if not targets:
+                continue
+            label = _norm_label(targets[-1])
+            if not label:
+                continue
+            bb = tuple(round(float(v), 3) for v in m.groups()[:4])
+            out.setdefault(label, [])
+            if bb not in out[label]:
+                out[label].append(bb)
+    return out
+
+
+def _far_bbox_multi_bind(answer, subtasks):
+    src = {}
+    for s in (subtasks or []):
+        for k, v in _far_bbox_multi_map((s or {}).get("answer") or "").items():
+            src.setdefault(k, [])
+            for bb in v:
+                if bb not in src[k]:
+                    src[k].append(bb)
+    fin = _far_bbox_multi_map(answer)
+    errors = []
+    for k, v in fin.items():
+        if k not in src:
+            errors.append("unknown_label:" + k)
+        elif set(v) != set(src[k]):
+            errors.append("bbox_set_mismatch:" + k)
+    return {"ok": not errors, "final_map": fin,
+            "evidence_map": src, "errors": errors}
+
+
 def _coord_map(text):
     import re as _re
     out = {}
@@ -1483,6 +1530,7 @@ def multi_agent_run(question, max_subtasks=3):
     _bxe = _bbox_evidence(answer, results)
     _bxt = _bbox_target_bind(answer, results)
     _fbx = _far_bbox_target_bind(answer, results)
+    _fbm = _far_bbox_multi_bind(answer, results)
     if not _num.get("ok"):
         _audit("multi_numeric_warn", _rid, q, tool="verifier",
                result={"ok": False,
@@ -1501,6 +1549,8 @@ def multi_agent_run(question, max_subtasks=3):
             "bbox_target_errors": _bxt.get("errors"),
             "far_bbox_target_ok": _fbx.get("ok"),
             "far_bbox_target_errors": _fbx.get("errors"),
+            "far_bbox_multi_ok": _fbm.get("ok"),
+            "far_bbox_multi_errors": _fbm.get("errors"),
             "run_id": _rid}
 
 

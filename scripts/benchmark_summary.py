@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    otm = latest("one_target_multi_bbox_*.json")
+    if otm:
+        d60 = json.loads(otm.read_text(encoding="utf-8"))
+        rows.append({"name": "one_target_multi_bbox", "file": otm.name,
+                     "n": d60.get("n"), "k": d60.get("pass"),
+                     "pct": round(100 * (d60.get("pass") or 0) /
+                                  max(1, d60.get("n") or 1), 1),
+                     "ci95": wilson(int(d60.get("pass") or 0),
+                                    int(d60.get("n") or 1))})
     mbo = latest("multi_bbox_order_*.json")
     if mbo:
         d59 = json.loads(mbo.read_text(encoding="utf-8"))

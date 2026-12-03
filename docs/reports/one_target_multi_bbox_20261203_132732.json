@@ -1,0 +1,50 @@
+{
+ "schema": "dgtf.one_target_multi_bbox.v1",
+ "ts": "2026-12-03T13:27:32",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "“Submit”\nbbox: x=0,y=0,width=10,height=10\nbbox: x=116,y=208,width=93,height=23",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "“Submit”\nbbox: x=116,y=208,width=93,height=23\nbbox: x=0,y=0,width=10,height=10\nbbox: x=1,y=1,width=2,height=2",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "bbox_set_mismatch:submit"
+   ]
+  },
+  {
+   "answer": "“Submit”\nbbox: x=116,y=208,width=93,height=23",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "bbox_set_mismatch:submit"
+   ]
+  },
+  {
+   "answer": "“Delete”\nbbox: x=1,y=1,width=2,height=2",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:delete"
+   ]
+  },
+  {
+   "answer": "没有 bbox",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  }
+ ]
+}
