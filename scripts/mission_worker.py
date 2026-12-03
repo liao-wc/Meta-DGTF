@@ -423,7 +423,7 @@ def main():
                     _check_lines.append("本地检查：ERROR %s" % _exc_chk)
 
                 try:
-                    from dgtf_super_agent.src.code_gate import (
+                    from dgtf_engine.sa.code_gate import (
                         list_proposals as _cg_list)
                     _latest_cg = {}
                     for _x_cg in _cg_list(ROOT, 200):
@@ -452,7 +452,7 @@ def main():
                                     _remain.append(_cand)
                                     continue
                                 try:
-                                    from dgtf_super_agent.src.code_gate import (
+                                    from dgtf_engine.sa.code_gate import (
                                         propose as _cg_prop2)
                                     _prow = _cg_prop2(
                                         ROOT,
@@ -481,7 +481,7 @@ def main():
                 _cg_apply_result = None
                 if _pending_patches:
                     try:
-                        from dgtf_super_agent.src.code_gate import (
+                        from dgtf_engine.sa.code_gate import (
                             apply as _cg_apply2)
                         _cg_apply_result = _cg_apply2(
                             ROOT, _pending_patches[0].get("id"),

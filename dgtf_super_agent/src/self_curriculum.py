@@ -140,7 +140,7 @@ def _skills() -> dict:
 
 def _environment() -> dict:
     try:
-        from . import runtime_deps, self_budget
+        from dgtf_engine.sa import runtime_deps, self_budget
         rd = runtime_deps.status()
         b = self_budget.status()
         paths = rd.get("paths") or {}

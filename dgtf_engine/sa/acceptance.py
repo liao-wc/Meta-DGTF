@@ -57,7 +57,7 @@ def report(root=None) -> dict:
 
     approval = {}
     try:
-        from .approval_audit import summary as _ap_sum
+        from dgtf_super_agent.src.approval_audit import summary as _ap_sum
         approval = _ap_sum(base)
     except Exception:
         pass

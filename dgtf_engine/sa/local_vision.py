@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 try:
-    from dgtf_super_agent.src.runtime_deps import install_path as _install_path
+    from dgtf_engine.sa.runtime_deps import install_path as _install_path
     _install_path()
 except Exception:
     pass

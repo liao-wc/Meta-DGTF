@@ -508,7 +508,7 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("budget", {})
     try:
-        from dgtf_super_agent.src.runtime_deps import status as _deps_status
+        from dgtf_engine.sa.runtime_deps import status as _deps_status
         data["deps"] = _deps_status()
     except Exception:
         data.setdefault("deps", {})

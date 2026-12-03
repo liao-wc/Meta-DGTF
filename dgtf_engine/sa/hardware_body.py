@@ -140,7 +140,7 @@ def tick(force: bool = False) -> dict:
     p["_measured_epoch"] = time.time()
     STATE_PATH.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "body_profile",
                                     "cpu": p.get("cpu_count"),
                                     "memory_gb": p.get("memory_gb"),

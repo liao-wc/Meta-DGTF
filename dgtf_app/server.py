@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.586"
+APP_VERSION = "2.16.587"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6593,7 +6593,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         _decision = None
         _prompt_text = text
         try:
-            from dgtf_super_agent.src import sa_orchestrator as _orch
+            from dgtf_engine.sa import sa_orchestrator as _orch
             _decision = _orch.decide(text, [], allow_remote=True)
             if (_decision.get("route") == "local_tool"
                     and not _orch.can_local_task(text)):
@@ -14257,7 +14257,7 @@ def _sa_guard_session_id(force: bool = False) -> str:
                 pass
         _sa_apply_full_access(sid, "sa_guard_session")
         try:
-            from dgtf_super_agent.src import external_sessions as _es_g
+            from dgtf_engine.sa import external_sessions as _es_g
             _es_g.adopt(sid, title="小SA守护（系统）", source="sa-guard")
         except Exception:  # noqa: BLE001
             pass
@@ -23514,7 +23514,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"csrf": _CSRF_TOKEN})
         if p == "/api/sa/asr/status":
             try:
-                from dgtf_super_agent.src import local_asr as _lasr
+                from dgtf_engine.sa import local_asr as _lasr
                 _st = _lasr.status()
                 _st["official_fallback"] = str(os.getenv(
                     "DGTF_ASR_FALLBACK", "1")).lower() not in (
@@ -23536,14 +23536,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_rl)[:300]}, 500)
         if p == "/api/desktop/remote/status":
             try:
-                from dgtf_super_agent.src import remote_control as _rc
+                from dgtf_engine.sa import remote_control as _rc
                 _tok = str((q.get("control_token") or [""])[0] or "")
                 return self._json(_rc.status(_tok))
             except Exception as _exc_rs:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rs)[:300]}, 500)
         if p == "/api/desktop/remote/screenshot":
             try:
-                from dgtf_super_agent.src import remote_control as _rc
+                from dgtf_engine.sa import remote_control as _rc
                 _tok = str((q.get("control_token") or [""])[0] or "")
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
@@ -23674,13 +23674,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_w32)[:300]}, 500)
         if p == "/api/self/compute":
             try:
-                from dgtf_super_agent.src import hardware_scheduler as _hcs
+                from dgtf_engine.sa import hardware_scheduler as _hcs
                 return self._json(_hcs.status())
             except Exception as _exc_hc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_hc)[:300]}, 500)
         if p == "/api/self/body_profile":
             try:
-                from dgtf_super_agent.src import hardware_body as _hb
+                from dgtf_engine.sa import hardware_body as _hb
                 return self._json(_hb.status())
             except Exception as _exc_hb:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
@@ -23742,13 +23742,13 @@ class Handler(BaseHTTPRequestHandler):
                                            "speedup": _c.get("speedup"),
                                            "serial_s": _c.get("serial_s"),
                                            "parallel_s": _c.get("parallel_s")})(
-                        (__import__("dgtf_super_agent.src.hardware_scheduler", fromlist=["status"]).status().get("last") or {})),
+                        (__import__("dgtf_engine.sa.hardware_scheduler", fromlist=["status"]).status().get("last") or {})),
                     "body": (lambda _b: {"cpu": _b.get("cpu_count"),
                                          "memory_gb": _b.get("memory_gb"),
                                          "recommended_workers": _b.get("recommended_workers"),
                                          "gpu": ((_b.get("primary_gpu") or (max(_b.get("gpu") or [{}], key=lambda x: int(x.get("vram_mb") or 0)) if _b.get("gpu") else {})).get("name")),
                                          "screen": _b.get("screen")})(
-                        (__import__("dgtf_super_agent.src.hardware_body", fromlist=["status"]).status().get("profile") or {})),
+                        (__import__("dgtf_engine.sa.hardware_body", fromlist=["status"]).status().get("profile") or {})),
                     "learning": {"facts": _la_hb.status().get("facts_count")},
                 })
             except Exception as _exc_hb:  # noqa: BLE001
@@ -23825,7 +23825,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/self/body":
             try:
                 from dgtf_super_agent.src import self_kernel as _skb
-                from dgtf_super_agent.src import runtime_deps as _rdb
+                from dgtf_engine.sa import runtime_deps as _rdb
                 from dgtf_super_agent.src import self_budget as _sbb
                 _stb = _skb.refresh_state()
                 return self._json({"ok": True,
@@ -25155,7 +25155,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/mcp/manager":
             try:
-                from dgtf_super_agent.src.mcp_manager import manager as _mcp_mgr
+                from dgtf_engine.sa.mcp_manager import manager as _mcp_mgr
                 return self._json(_mcp_mgr().list())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -25169,7 +25169,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/acceptance":
             try:
-                from dgtf_super_agent.src.acceptance import report as _acc_report
+                from dgtf_engine.sa.acceptance import report as _acc_report
                 return self._json(_acc_report())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -25386,7 +25386,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "budget": _b6})
         if p == "/api/agent/code_gate/propose":
             try:
-                from dgtf_super_agent.src.code_gate import propose as _cg_prop
+                from dgtf_engine.sa.code_gate import propose as _cg_prop
                 data = self._read_json() or {}
                 _row = _cg_prop(
                     Path(__file__).resolve().parent.parent,
@@ -25399,7 +25399,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/code_gate":
             try:
-                from dgtf_super_agent.src.code_gate import (
+                from dgtf_engine.sa.code_gate import (
                     list_proposals as _cg_list2)
                 _rows_cg = _cg_list2(Path(__file__).resolve().parent.parent, 100)
                 _latest_cg = {}
@@ -25452,7 +25452,7 @@ class Handler(BaseHTTPRequestHandler):
                     workers_status as _ws2)
                 from dgtf_engine.sa.guard import (
                     status as _gs2, tick as _gt2)
-                from dgtf_super_agent.src.code_gate import (
+                from dgtf_engine.sa.code_gate import (
                     list_proposals as _cg2)
                 _ms2 = _lm2(_root, 100)
                 _need2 = sum(1 for m in _ms2
@@ -26699,7 +26699,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/chats":
             _chats = _conv_list_cached(50)
             try:
-                from dgtf_super_agent.src import external_sessions as _es0
+                from dgtf_engine.sa import external_sessions as _es0
                 _chats = _es0.adopt_rows(_chats)
             except Exception:  # noqa: BLE001
                 pass
@@ -26727,7 +26727,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_e_ta)[:200]})
         if p == "/api/agent/orchestrator/status":
             try:
-                from dgtf_super_agent.src import sa_orchestrator as _orch_st
+                from dgtf_engine.sa import sa_orchestrator as _orch_st
                 return self._json(_orch_st.status(limit=30))
             except Exception as _e_orch:
                 return self._json({"ok": False, "error": str(_e_orch)[:200]})
@@ -27396,7 +27396,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_cov_exc)[:300]}, 500)
         if p == "/api/sa/external/sessions":
             try:
-                from dgtf_super_agent.src import external_sessions as _es
+                from dgtf_engine.sa import external_sessions as _es
                 _rows = _es.adopt_rows(_conv_list_cached(50))
                 return self._json({"ok": True, "owner": "SA",
                                    "managed_by": "sa",
@@ -28855,7 +28855,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import remote_control as _rc
+                from dgtf_engine.sa import remote_control as _rc
                 _rp = self._read_json() or {}
                 return self._json(_rc.create_session(
                     float(_rp.get("ttl") or 900),
@@ -28867,7 +28867,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import remote_control as _rc
+                from dgtf_engine.sa import remote_control as _rc
                 _rp = self._read_json() or {}
                 return self._json(_rc.input_actions(
                     str(_rp.get("control_token") or ""),
@@ -28879,7 +28879,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import remote_control as _rc
+                from dgtf_engine.sa import remote_control as _rc
                 _rp = self._read_json() or {}
                 return self._json(_rc.close(
                     str(_rp.get("control_token") or "")))
@@ -29604,7 +29604,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import hardware_scheduler as _hcs2
+                from dgtf_engine.sa import hardware_scheduler as _hcs2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
                 if _a in ("run", "benchmark", "tick"):
@@ -29676,7 +29676,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import runtime_deps as _rd
+                from dgtf_engine.sa import runtime_deps as _rd
                 from dgtf_super_agent.src import self_budget as _sb
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
@@ -30044,7 +30044,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
         if p == "/api/sa/asr/status":
             try:
-                from dgtf_super_agent.src import local_asr as _lasr
+                from dgtf_engine.sa import local_asr as _lasr
                 _st = _lasr.status()
                 _st["official_fallback"] = str(os.getenv(
                     "DGTF_ASR_FALLBACK", "1")).lower() not in (
@@ -30073,7 +30073,7 @@ class Handler(BaseHTTPRequestHandler):
                                               "sensevoice-local")).strip().lower()
                     if _provider not in ("official", "remote"):
                         try:
-                            from dgtf_super_agent.src import local_asr as _lasr
+                            from dgtf_engine.sa import local_asr as _lasr
                             _lr = _lasr.transcribe_file(_tmp)
                             if _lr.get("ok") and str(_lr.get("text") or "").strip():
                                 return self._json({
@@ -31738,7 +31738,7 @@ class Handler(BaseHTTPRequestHandler):
                 from agent_console import load_config as _mcp_cfg
                 from dgtf_engine.sa.mcp_client import (
                     load_mcp_servers as _mcp_load)
-                from dgtf_super_agent.src.mcp_manager import manager as _mcp_mgr
+                from dgtf_engine.sa.mcp_manager import manager as _mcp_mgr
                 _payload = self._read_json() or {}
                 _act = str(_payload.get("action") or "list").strip().lower()
                 mgr = _mcp_mgr()
@@ -33305,7 +33305,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "budget": _b})
         if p == "/api/agent/code_gate/propose":
             try:
-                from dgtf_super_agent.src.code_gate import propose as _cg_prop
+                from dgtf_engine.sa.code_gate import propose as _cg_prop
                 data = self._read_json() or {}
                 _row = _cg_prop(
                     Path(__file__).resolve().parent.parent,
@@ -33318,7 +33318,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/code_gate/apply":
             try:
-                from dgtf_super_agent.src.code_gate import apply as _cg_apply
+                from dgtf_engine.sa.code_gate import apply as _cg_apply
                 data = self._read_json() or {}
                 _res = _cg_apply(Path(__file__).resolve().parent.parent,
                                  str(data.get("id") or ""),
@@ -33519,7 +33519,7 @@ class Handler(BaseHTTPRequestHandler):
                         new_session=bool(data.get("new_session")),
                         force_new=bool(data.get("force_new")))
                 try:
-                    from dgtf_super_agent.src import external_sessions as _es1
+                    from dgtf_engine.sa import external_sessions as _es1
                     _es1.adopt(_c.get("session_id") or "",
                                title=str(_c.get("title") or ""),
                                source="dsh-current",

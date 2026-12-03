@@ -208,12 +208,12 @@ class AutonomyLoop:
                     self.last_feedback = {"ok": False,
                                           "error": str(_fe)[:200]}
                 try:
-                    from dgtf_super_agent.src.hardware_body import tick as _body_tick
+                    from dgtf_engine.sa.hardware_body import tick as _body_tick
                     self.last_body = _body_tick()
                 except Exception as _be:
                     self.last_body = {"ok": False, "error": str(_be)[:200]}
                 try:
-                    from dgtf_super_agent.src.hardware_scheduler import tick as _compute_tick
+                    from dgtf_engine.sa.hardware_scheduler import tick as _compute_tick
                     self.last_compute = _compute_tick()
                 except Exception as _ce:
                     self.last_compute = {"ok": False, "error": str(_ce)[:200]}

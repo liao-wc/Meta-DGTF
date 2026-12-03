@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import hardware_scheduler as hs
+from dgtf_engine.sa import hardware_scheduler as hs
 
 
 class TestHardwareScheduler(unittest.TestCase):

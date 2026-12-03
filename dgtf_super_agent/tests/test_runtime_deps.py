@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src import runtime_deps as rd
+from dgtf_engine.sa import runtime_deps as rd
 
 
 class TestRuntimeDeps(unittest.TestCase):

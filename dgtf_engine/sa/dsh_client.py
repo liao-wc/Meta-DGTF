@@ -244,7 +244,7 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
     if not text:
         raise ValueError("task_required")
     if str(backend or "super_agent") != "dsh":
-        from dgtf_super_agent.src.isolated_worker import run_isolated
+        from dgtf_engine.sa.isolated_worker import run_isolated
         return run_isolated(text, _root(), timeout=timeout,
                             permission=permission)
     try:
@@ -267,7 +267,7 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
     sid = str(ns.get("session_id"))
     # 隔离会话也归 SA 托管，不因由 DSH 执行而产生独立 owner。
     try:
-        from . import external_sessions as _es
+        from dgtf_engine.sa import external_sessions as _es
         _es.adopt(sid, title=text[:120], source="dsh-isolated",
                   conversation_id=sid)
     except Exception:  # noqa: BLE001

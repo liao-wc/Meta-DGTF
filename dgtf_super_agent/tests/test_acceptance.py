@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src.acceptance import report
+from dgtf_engine.sa.acceptance import report
 
 
 class TestAcceptance(unittest.TestCase):

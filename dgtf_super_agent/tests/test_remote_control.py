@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import remote_control as rc
+from dgtf_engine.sa import remote_control as rc
 
 
 class TestRemoteControl(unittest.TestCase):

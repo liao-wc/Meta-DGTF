@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import local_asr
+from dgtf_engine.sa import local_asr
 
 
 class TestLocalASR(unittest.TestCase):

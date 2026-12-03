@@ -584,9 +584,27 @@ SA 侧仍是实现：约 30 个顶层模块（hardware_* / github_desktop_guard 
   sa_orchestrator / code_gate / remote_control 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6t
+## M6t 已落地（本轮）
 
-- 继续批量迁剩余模块（hardware_* / sa_orchestrator / code_gate / remote_control /
-  mcp_manager / local_asr 等）。
+- 批量迁 12 个模块：hardware_body / hardware_scheduler / sa_orchestrator / code_gate /
+  remote_control / mcp_manager / local_asr / isolated_worker / external_sessions /
+  planned_actions_backend / acceptance / runtime_deps。
+- 全仓引用切换 19 个文件；旧文件删除；旧路径残留仅测试模块路径（非实现引用）。
+- 单测：51 passed（acceptance/code_gate/hardware/asr/mcp/planned_actions/remote_control/
+  runtime_deps/sa_orchestrator/engine/chat）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous
+  + 约 128 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 18 个顶层模块（github_desktop_guard / audit_recorder /
+  self_voice / self_budget / worker_audit 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6u
+
+- 批量迁剩余约 18 个小模块。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.587。
+- 40/40 回归后发布 2.16.588。

@@ -12,7 +12,7 @@ from pathlib import Path
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_engine.sa import backend_impls as bi
 from dgtf_engine.sa.backend_dispatch import BackendResult
-from dgtf_super_agent.src.planned_actions_backend import (PlannedActionsBackend,
+from dgtf_engine.sa.planned_actions_backend import (PlannedActionsBackend,
                                                            parse_actions)
 
 

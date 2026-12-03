@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.mcp_manager import MCPManager
+from dgtf_engine.sa.mcp_manager import MCPManager
 from dgtf_engine.sa.mcp_client import load_mcp_servers
 
 ROOT = Path(__file__).resolve().parents[2]
