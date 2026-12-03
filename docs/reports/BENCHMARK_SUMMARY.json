@@ -189,6 +189,17 @@
    ]
   },
   {
+   "name": "write_stress",
+   "file": "write_stress_20261203_143734.json",
+   "n": 5,
+   "k": 5,
+   "pct": 100.0,
+   "ci95": [
+    56.6,
+    100.0
+   ]
+  },
+  {
    "name": "write_crossprocess",
    "file": "write_crossproc_20261203_143624.json",
    "n": 2,

@@ -197,6 +197,15 @@ def main():
                                   max(1, d82.get("n") or 1), 1),
                      "ci95": wilson(int(d82.get("pass") or 0),
                                     int(d82.get("n") or 1))})
+    wst2 = latest("write_stress_*.json")
+    if wst2:
+        d90 = json.loads(wst2.read_text(encoding="utf-8"))
+        rows.append({"name": "write_stress", "file": wst2.name,
+                     "n": d90.get("n"), "k": d90.get("pass"),
+                     "pct": round(100 * (d90.get("pass") or 0) /
+                                  max(1, d90.get("n") or 1), 1),
+                     "ci95": wilson(int(d90.get("pass") or 0),
+                                    int(d90.get("n") or 1))})
     wcp = latest("write_crossproc_*.json")
     if wcp:
         d89 = json.loads(wcp.read_text(encoding="utf-8"))

@@ -1,0 +1,63 @@
+{
+ "schema": "dgtf.write_stress.v1",
+ "ts": "2026-12-03T14:37:34",
+ "threads": 20,
+ "trials": 5,
+ "n": 5,
+ "pass": 5,
+ "successes": [
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "elapsed_s": 0.3,
+ "rows": [
+  {
+   "trial": 0,
+   "ok": true,
+   "successes": 1,
+   "final": "S0-00",
+   "errors_unique": [
+    "write_locked"
+   ]
+  },
+  {
+   "trial": 1,
+   "ok": true,
+   "successes": 1,
+   "final": "S1-00",
+   "errors_unique": [
+    "write_locked"
+   ]
+  },
+  {
+   "trial": 2,
+   "ok": true,
+   "successes": 1,
+   "final": "S2-00",
+   "errors_unique": [
+    "write_locked"
+   ]
+  },
+  {
+   "trial": 3,
+   "ok": true,
+   "successes": 1,
+   "final": "S3-00",
+   "errors_unique": [
+    "write_locked"
+   ]
+  },
+  {
+   "trial": 4,
+   "ok": true,
+   "successes": 1,
+   "final": "S4-01",
+   "errors_unique": [
+    "write_locked"
+   ]
+  }
+ ]
+}
