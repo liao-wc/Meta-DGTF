@@ -1229,6 +1229,19 @@ def _exec_write_file(args):
                 return {"ok": False, "error": "write_locked",
                         "lock": str(lock)}
         else:
+            try:
+                _retry = int(args.get("lock_retry") or 0)
+            except Exception:
+                _retry = 0
+            if _retry > 0:
+                try:
+                    _time.sleep(float(
+                        args.get("lock_retry_wait_s") or 0.05))
+                except Exception:
+                    pass
+                _args2 = dict(args)
+                _args2["lock_retry"] = _retry - 1
+                return _exec_write_file(_args2)
             return {"ok": False, "error": "write_locked",
                     "lock": str(lock), "age_s": round(_age, 1),
                     "timeout_s": lock_timeout_s, "owner_pid": _opid,

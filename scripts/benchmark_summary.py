@@ -197,6 +197,15 @@ def main():
                                   max(1, d82.get("n") or 1), 1),
                      "ci95": wilson(int(d82.get("pass") or 0),
                                     int(d82.get("n") or 1))})
+    wrt = latest("write_retry_*.json")
+    if wrt:
+        d91 = json.loads(wrt.read_text(encoding="utf-8"))
+        rows.append({"name": "write_retry", "file": wrt.name,
+                     "n": d91.get("n"), "k": d91.get("pass"),
+                     "pct": round(100 * (d91.get("pass") or 0) /
+                                  max(1, d91.get("n") or 1), 1),
+                     "ci95": wilson(int(d91.get("pass") or 0),
+                                    int(d91.get("n") or 1))})
     wst2 = latest("write_stress_*.json")
     if wst2:
         d90 = json.loads(wst2.read_text(encoding="utf-8"))
