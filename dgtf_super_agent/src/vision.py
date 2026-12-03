@@ -314,14 +314,19 @@ def _find_color_shape(path, target):
         return None
 
 
-def _ocr_ground(path, target):
-    o = ocr_image(path)
-    if not o.get("ok"):
-        return None
+def _ocr_match(o, target, scale=1.0):
     low = str(target or "").replace(" ", "").lower()
+    import difflib as _difflib
     for ln in o.get("lines") or []:
-        if low and low in str(ln["text"]).replace(" ", "").lower():
-            r = ln["rect"]
+        cand = str(ln["text"]).replace(" ", "").lower()
+        exact = bool(low and low in cand)
+        fuzzy = bool(low and len(low) >= 4 and
+                     _difflib.SequenceMatcher(None, low, cand).ratio() >= 0.8)
+        if exact or fuzzy:
+            r = dict(ln["rect"])
+            if scale != 1.0:
+                for k in ("x", "y", "width", "height"):
+                    r[k] = round(float(r.get(k, 0)) / scale, 2)
             return {"ok": True, "provider": "ocr_anchor",
                     "text": ln["text"], "bbox": r,
                     "center": [round(float(r.get("x", 0)) +
@@ -329,6 +334,38 @@ def _ocr_ground(path, target):
                                round(float(r.get("y", 0)) +
                                      float(r.get("height", 0)) / 2, 1)],
                     "latency": "fast"}
+    return None
+
+
+def _ocr_ground(path, target):
+    o = ocr_image(path)
+    if o.get("ok"):
+        hit = _ocr_match(o, target)
+        if hit:
+            return hit
+    # retry at 2x scale: small/noisy text is often missed at native size
+    tmp = None
+    try:
+        import tempfile
+        from PIL import Image
+        im = Image.open(path).convert("RGB")
+        big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        tmp = Path(tempfile.gettempdir()) / "dgtf_ocr_2x.png"
+        big.save(tmp, "PNG")
+        o2 = ocr_image(str(tmp))
+        if o2.get("ok"):
+            hit = _ocr_match(o2, target, scale=2.0)
+            if hit:
+                hit["retry"] = "ocr_2x"
+                return hit
+    except Exception:
+        pass
+    finally:
+        if tmp is not None:
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
     return None
 
 
