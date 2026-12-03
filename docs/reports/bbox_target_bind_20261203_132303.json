@@ -1,0 +1,81 @@
+{
+ "schema": "dgtf.bbox_target_bind.v1",
+ "ts": "2026-12-03T13:23:03",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "Submit bbox (116,208,93,23)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {
+    "submit": [
+     116.0,
+     208.0,
+     93.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "Submit bbox (376,208,85,23)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "bbox_mismatch:submit"
+   ],
+   "final_map": {
+    "submit": [
+     376.0,
+     208.0,
+     85.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "Cancel bbox (376,208,85,23)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {
+    "cancel": [
+     376.0,
+     208.0,
+     85.0,
+     23.0
+    ]
+   }
+  },
+  {
+   "answer": "Delete bbox (1,2,3,4)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:delete"
+   ],
+   "final_map": {
+    "delete": [
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ]
+   }
+  },
+  {
+   "answer": "no bbox here",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {}
+  }
+ ]
+}

@@ -1204,6 +1204,63 @@ def _bbox_evidence(answer, subtasks):
             "evidence": [list(x) for x in sorted(src)[:20]]}
 
 
+def _norm_label(label):
+    import re as _re
+    key = str(label or "").strip().lower()
+    for _w in ("的中心", "的坐标", "中心", "坐标", "位置", "bbox"):
+        key = key.replace(_w, " ")
+    key = key.replace("_", " ").replace("-", " ")
+    key = _re.sub(r"[^a-z0-9\u4e00-\u9fa5 ]", " ", key)
+    _parts = key.split()
+    while _parts and _parts[-1] in ("center", "centre", "position",
+                                    "is", "at", "=", "为", "是", "bbox"):
+        _parts = _parts[:-1]
+    while _parts and _parts[0] in ("png", "jpg", "jpeg", "gif", "webp",
+                                    "image", "buttons", "button",
+                                    "图片", "截图"):
+        _parts = _parts[1:]
+    return " ".join(_parts)
+
+
+def _bbox_target_map(text):
+    import re as _re
+    out = {}
+    pat = (r"([A-Za-z][A-Za-z0-9 _\-!]{0,60}|[\u4e00-\u9fa5]{2,30})"
+           r"\s*[:：]?\s*bbox\s*[:：]?\s*"
+           r"(?:x\s*=\s*([-0-9.]+)[^\n]*?y\s*=\s*([-0-9.]+)[^\n]*?"
+           r"(?:w|width)\s*=\s*([-0-9.]+)[^\n]*?"
+           r"(?:h|height)\s*=\s*([-0-9.]+)"
+           r"|\(\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)\s*[,，]"
+           r"\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)\s*\))")
+    for m in _re.findall(pat, str(text or ""), _re.I):
+        label = _norm_label(m[0])
+        if m[4]:
+            nums = m[1:5]
+        else:
+            nums = m[5:9]
+        try:
+            out[label] = tuple(round(float(v), 3) for v in nums)
+        except Exception:
+            pass
+    return out
+
+
+def _bbox_target_bind(answer, subtasks):
+    src = {}
+    for s in (subtasks or []):
+        for k, v in _bbox_target_map((s or {}).get("answer") or "").items():
+            src.setdefault(k, v)
+    fin = _bbox_target_map(answer)
+    errors = []
+    for k, v in fin.items():
+        if k not in src:
+            errors.append("unknown_label:" + k)
+        elif tuple(v) != tuple(src[k]):
+            errors.append("bbox_mismatch:" + k)
+    return {"ok": not errors, "final_map": fin,
+            "evidence_map": src, "errors": errors}
+
+
 def _coord_map(text):
     import re as _re
     out = {}
@@ -1378,6 +1435,7 @@ def multi_agent_run(question, max_subtasks=3):
     _num = _numeric_evidence(answer, results)
     _ntb = _numeric_target_bind(answer, results)
     _bxe = _bbox_evidence(answer, results)
+    _bxt = _bbox_target_bind(answer, results)
     if not _num.get("ok"):
         _audit("multi_numeric_warn", _rid, q, tool="verifier",
                result={"ok": False,
@@ -1392,6 +1450,8 @@ def multi_agent_run(question, max_subtasks=3):
             "numeric_target_errors": _ntb.get("errors"),
             "bbox_ok": _bxe.get("ok"),
             "bbox_missing": _bxe.get("missing"),
+            "bbox_target_ok": _bxt.get("ok"),
+            "bbox_target_errors": _bxt.get("errors"),
             "run_id": _rid}
 
 
