@@ -19,6 +19,7 @@
 | lock_api_audit | 2 | 2 | 100.0% | 34.2-100.0% | lock_api_audit_20261203_142728.json |
 | lock_api_endpoint | 3 | 3 | 100.0% | 43.8-100.0% | lock_api_endpoint_20261203_142530.json |
 | lock_api | 5 | 5 | 100.0% | 56.6-100.0% | lock_api_20261203_142236.json |
+| write_concurrency | 3 | 3 | 100.0% | 43.8-100.0% | write_concurrency_20261203_143511.json |
 | write_reuse | 4 | 4 | 100.0% | 51.0-100.0% | write_reuse_20261203_142048.json |
 | write_pidlock | 3 | 3 | 100.0% | 43.8-100.0% | write_pidlock_20261203_141808.json |
 | write_timeout | 3 | 3 | 100.0% | 43.8-100.0% | write_timeout_20261203_141534.json |

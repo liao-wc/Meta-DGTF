@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.write_concurrency.v1",
+ "ts": "2026-12-03T14:35:11",
+ "n": 3,
+ "pass": 3,
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "trial": 0,
+   "ok": true,
+   "successes": 1,
+   "final_content": "T0-W0",
+   "errors": [
+    "write_locked",
+    "write_locked",
+    "write_locked",
+    "write_locked"
+   ],
+   "lock_left": false
+  },
+  {
+   "trial": 1,
+   "ok": true,
+   "successes": 1,
+   "final_content": "T1-W0",
+   "errors": [
+    "write_locked",
+    "write_locked",
+    "write_locked",
+    "write_locked"
+   ],
+   "lock_left": false
+  },
+  {
+   "trial": 2,
+   "ok": true,
+   "successes": 1,
+   "final_content": "T2-W0",
+   "errors": [
+    "write_locked",
+    "write_locked",
+    "write_locked",
+    "write_locked"
+   ],
+   "lock_left": false
+  }
+ ]
+}

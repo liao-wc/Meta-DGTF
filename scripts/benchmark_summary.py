@@ -197,6 +197,15 @@ def main():
                                   max(1, d82.get("n") or 1), 1),
                      "ci95": wilson(int(d82.get("pass") or 0),
                                     int(d82.get("n") or 1))})
+    wcc = latest("write_concurrency_*.json")
+    if wcc:
+        d88 = json.loads(wcc.read_text(encoding="utf-8"))
+        rows.append({"name": "write_concurrency", "file": wcc.name,
+                     "n": d88.get("n"), "k": d88.get("pass"),
+                     "pct": round(100 * (d88.get("pass") or 0) /
+                                  max(1, d88.get("n") or 1), 1),
+                     "ci95": wilson(int(d88.get("pass") or 0),
+                                    int(d88.get("n") or 1))})
     wru = latest("write_reuse_*.json")
     if wru:
         d81 = json.loads(wru.read_text(encoding="utf-8"))
