@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T08:45:36",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-1963",
+ "repo": "psf/requests",
+ "version": "2.10.0-ish",
+ "base_commit": "110048f9837f8441ea536804115e80b69f400277",
+ "problem": "SessionRedirectMixin.resolve_redirects must update response.request method after redirects (303/307 -> GET)",
+ "fail_to_pass": [
+  "test_requests.py::RequestsTestCase::test_DIGESTAUTH_QUOTES_QOP_VALUE"
+ ],
+ "offline_test": "test_requests_are_updated_each_time (derived, no network)",
+ "setup_note": "Python 3.13 shims; agent also fixed vendored ssl_match_hostname relative import",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 11,
+ "elapsed_s": 43.3,
+ "rolled_back": false,
+ "agent_fix": "requests/sessions.py resolve_redirects: req = prepared_request after send; ssl_match_hostname relative import",
+ "direct_after_test": true
+}

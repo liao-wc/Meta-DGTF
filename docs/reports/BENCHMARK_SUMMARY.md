@@ -10,7 +10,7 @@
 | browser_auth | 1 | 1 | 100.0% | 20.7-100.0% | browser_auth_20261203_081442.json |
 | browser_multipage | 1 | 1 | 100.0% | 20.7-100.0% | browser_multipage_20261203_075447.json |
 | browser_dynamic | 1 | 1 | 100.0% | 20.7-100.0% | browser_dynamic_20261203_075600.json |
-| swebench_real_lite | 2 | 2 | 100.0% | 34.2-100.0% | swebench_real_summary_20261203.json |
+| swebench_real_lite | 3 | 3 | 100.0% | 43.8-100.0% | swebench_real_summary_20261203.json |
 | browser_task_local | 1 | 1 | 100.0% | 20.7-100.0% | browser_task_20261203_075340.json |
 | second_repo_refactor | 1 | 1 | 100.0% | 20.7-100.0% | second_repo_refactor_20261203_071224.json |
 | multi_file_refactor | 13 | 13 | 100.0% | 77.2-100.0% | multi_file_refactor_20261203_081318.json |
