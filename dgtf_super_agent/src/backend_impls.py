@@ -499,6 +499,15 @@ class DSHBackend(BackendPort):
                                  if r.get("workspace") else ""))
 
 
+def _engine_chat_model() -> str:
+    """对话模型沿用 Meta-DGTF 引擎参数（api.default_model）。"""
+    try:
+        from dgtf_engine.sa.params import llm_model
+        return llm_model()
+    except Exception:
+        return "deepseek-flash"
+
+
 class RemoteBackend(BackendPort):
     """远端 OpenAI 兼容 API，按 token 计费。"""
     name = "remote"
@@ -609,7 +618,7 @@ class RemoteBackend(BackendPort):
             try:
                 llm = OpenAICompatibleClient(
                     base_url="https://api.deepseek.com/v1",
-                    model="deepseek-flash",   # 官方推荐名（deepseek-chat 是旧别名）
+                    model=_engine_chat_model(),   # 模型名沿用 Meta-DGTF 引擎参数
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 # ★ 2026-12-03：纯对话人味层（语气/人设/去机器人腔）。
                 from .dgtf_arch.chat_style import (

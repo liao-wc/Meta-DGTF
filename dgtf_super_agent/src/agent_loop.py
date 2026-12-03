@@ -748,7 +748,7 @@ def _llm(messages):
     key = _key()
     if not key:
         return None
-    body = json.dumps({"model": "deepseek-chat", "messages": messages,
+    body = json.dumps({"model": _engine_model(), "messages": messages,
                        "temperature": 0.2,
                        "response_format": {"type": "json_object"},
                        "max_tokens": 1200}).encode("utf-8")
@@ -776,6 +776,15 @@ def _llm(messages):
 
 
 
+def _engine_model() -> str:
+    """模型名沿用 Meta-DGTF 引擎参数（api.default_model）。"""
+    try:
+        from dgtf_engine.sa.params import llm_model
+        return llm_model()
+    except Exception:
+        return "deepseek-flash"
+
+
 def _extract_short_llm(question, answer):
     key = _key()
     if not key:
@@ -783,7 +792,7 @@ def _extract_short_llm(question, answer):
     prompt = ("Extract only the shortest factual answer (person/date/number/place) "
               "from the answer. Output only the answer, no explanation.\n"
               "Question: " + str(question)[:300] + "\nAnswer: " + str(answer)[:1000])
-    body = json.dumps({"model": "deepseek-chat",
+    body = json.dumps({"model": _engine_model(),
                        "messages": [{"role": "user", "content": prompt}],
                        "temperature": 0, "max_tokens": 40}).encode()
     req = urllib.request.Request(
@@ -2257,7 +2266,7 @@ def _llm_text(messages, max_tokens=800):
     key = _key()
     if not key:
         return ""
-    body = json.dumps({"model": "deepseek-chat", "messages": messages,
+    body = json.dumps({"model": _engine_model(), "messages": messages,
                        "temperature": 0.4,
                        "max_tokens": int(max_tokens)}).encode("utf-8")
     req = urllib.request.Request(

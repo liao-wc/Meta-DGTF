@@ -1,0 +1,66 @@
+# SA → Meta-DGTF 引擎融合迁移方案
+
+## 方向
+
+SA 不再作为并列的第二套系统；拆解为 Meta-DGTF 引擎上的模块，
+参数、任务、产物、审计、健康统一走引擎现有系统。
+
+## 现状盘点
+
+| SA 资产 | 当前职责 | 与 Meta-DGTF 的重叠 | 迁移动作 |
+|---|---|---|---|
+| dgtf_super_agent/src/dgtf_arch 11 层 | 对话/任务编排 | 引擎自身有 stage/四层/审计 | 降级为 DeepEngine 内部，M3 后移除对话入口职责 |
+| dgtf_super_agent/src/dgtf_v2_port | V2 内核移植副本 | 与 dgtf_engine/dgtf_v2 重复 | M5 删除（先确认无引用） |
+| backend_impls / backend_dispatch | 多后端路由 | 引擎 + hybrid_chain 已有链路 | M1/M2 改成引擎后端与引擎参数 |
+| chat_style | 人味/语气 | 无（纯对话层） | **M0 已迁到 dgtf_engine/sa/chat_style.py** |
+| chat_context / chat_actions / sa_core / agent_loop | 对话、动作、工具循环 | 引擎任务/工具执行 | M1–M3 逐个迁到 dgtf_engine/sa/ |
+| dgtf_memory/agent/config.json | SA 自己的参数 | dgtf_config.yaml + user.yaml | M1 只保留 UI 级偏好，模型/联网/思考读引擎参数 |
+| SA agent run 记录 | 自己的运行记录 | engine_runner 任务 + outputs_index | M2 deep 任务统一入引擎队列/产物索引 |
+| autonomy / release guard | 自治与发布 | 引擎/App 已有发布链路 | 保留为引擎侧 supervisor，不再单独一套 |
+
+## 阶段
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| M0（本轮完成） | 引擎侧包 dgtf_engine/sa/；chat_style 迁入 + 旧路径 shim；引擎参数单源 params.py；SA 对话模型改读 api.default_model | 旧导入不破；参数与 dgtf_config.yaml 一致；对话回归保持 |
+| M1 | agent_console.load_config 的模型/联网/思考默认值改为引擎参数；SA 自己只留 UI 偏好 | 改 /api/params 能影响 SA 对话模型 |
+| M2 | deep 任务统一走 engine_runner.start_task + outputs_index，SA 不再自建任务/产物目录 | 一个任务队列、一个产物索引 |
+| M3 | 把 chat_context / chat_actions / sa_core / agent_loop 迁入 dgtf_engine/sa/，旧路径 shim | 所有 import 走引擎包 |
+| M4 | App /api/agent/* 变成引擎任务 API 的投影；健康/参数/产物统一 | UI 无感知，接口减少 |
+| M5 | 删除 shim、dgtf_v2_port、重复后端；补 ADR 与回归 | 代码量下降，40/40 保持 |
+
+## 参数单源（M0 已实现）
+
+~~~text
+dgtf_config.yaml（出厂） + dgtf_config.user.yaml（用户）
+  → dgtf_engine.sa.params.engine_flat()
+  → llm_model() / llm_thinking() / llm_effort() / web_enabled()
+  → SA agent_loop、RemoteBackend 使用同一模型名
+~~~
+
+实测：288 个参数键；model=deepseek-flash，thinking=enabled，effort=high，web_backend=deepseek。
+
+## 风险
+
+- 引擎是单文件 V2.4.5 CLI 契约，改造必须保持参数/产物契约不变。
+- 对话延迟不能靠引擎子进程解决：conversation 必须进程内完成，deep 才入引擎。
+- dgtf_v2_port 可能与引擎 V2 版本漂移，删除前必须做 import/测试扫描。
+- 迁移期间旧 shim 必须保留，避免 App/脚本/测试同时改。
+
+## 验收
+
+~~~text
+参数来源：1 个（引擎 YAML）
+任务队列：1 个（engine_runner）
+产物索引：1 个（outputs_index）
+SA 包位置：dgtf_engine/sa/
+对话回归：40/40
+health=[]，pending=0，余额≥1
+~~~
+
+## 本轮已落地（M0）
+
+- 新增 dgtf_engine/sa/{__init__,chat_style,params}.py。
+- dgtf_super_agent/src/dgtf_arch/chat_style.py 改成兼容 shim。
+- agent_loop._engine_model()、backend_impls._engine_chat_model() 读引擎 api.default_model。
+- 参数读取与 dgtf_app/params.py 同一合并规则（用户配置优先）。
