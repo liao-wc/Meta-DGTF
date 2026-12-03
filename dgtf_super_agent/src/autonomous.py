@@ -3617,7 +3617,7 @@ class AutonomousPhaseExecutor:
         return {"ok": True, "output": rows, "count": len(rows)}
 
     def execute(self, step, state):
-        from .dgtf_arch.four_layer import StepResult
+        from dgtf_engine.sa.arch.four_layer import StepResult
         phase = str(step.step_id)
         self.emit({"type": "phase", "phase": phase, "status": "start",
                    "title": PHASE_TITLES.get(phase, phase),
@@ -3893,7 +3893,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    approval_fn=None, route=None, target_route=None,
                    subroutes=None, policy="autonomous", profile=None,
                    plan_only=False, approval_mode="never"):
-    from .dgtf_arch.four_layer import StatefulChainTeam
+    from dgtf_engine.sa.arch.four_layer import StatefulChainTeam
 
     _profile = _profiles.normalize(profile or _profiles.active(root))
     _instructions = str(instructions or "")

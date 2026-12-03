@@ -104,7 +104,7 @@ def screenshot(tok: str) -> dict:
         return _rl
     rec["calls"] = int(rec.get("calls") or 0) + 1
     try:
-        from .dgtf_arch.action_governor import _audit
+        from dgtf_engine.sa.arch.action_governor import _audit
         _audit({"event": "remote_screenshot", "calls": rec["calls"]})
     except Exception:
         pass
@@ -152,7 +152,7 @@ def input_actions(tok: str, actions: list) -> dict:
                                                str(exc)[:160])})
     rec["calls"] = int(rec.get("calls") or 0) + len(done)
     try:
-        from .dgtf_arch.action_governor import _audit
+        from dgtf_engine.sa.arch.action_governor import _audit
         _audit({"event": "remote_input", "n": len(done),
                 "ops": [{"op": x.get("op"), "ok": x.get("ok")} for x in done]})
     except Exception:

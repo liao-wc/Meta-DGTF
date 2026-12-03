@@ -5,7 +5,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.command_policy import execute
+from dgtf_engine.sa.arch.command_policy import execute
 
 
 class TestCommandPolicy(unittest.TestCase):

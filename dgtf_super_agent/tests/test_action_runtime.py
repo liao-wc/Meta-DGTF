@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from dgtf_super_agent.src.dgtf_arch.action_runtime import ActionRuntime, trace_arch
+from dgtf_engine.sa.arch.action_runtime import ActionRuntime, trace_arch
 
 
 class _FakeLLM:
@@ -119,7 +119,7 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertTrue(t["acks"][0].get("approved"))
 
     def test_preferred_backend_from_stats(self):
-        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        from dgtf_engine.sa.arch.action_runtime import (
             ActionStats, preferred_backend)
         with tempfile.TemporaryDirectory() as td:
             st = ActionStats(td)
@@ -216,7 +216,7 @@ class TestMoreRuntime(unittest.TestCase):
     def test_route_preference_candidate_chain(self):
         from dgtf_engine.sa.backend_dispatch import (
             BackendPort, BackendRegistry, KIND_CHAT, COST_PAID)
-        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        from dgtf_engine.sa.arch.action_runtime import (
             ActionStats, route_preference)
         class B(BackendPort):
             def __init__(self, name, quality):
@@ -234,7 +234,7 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(pref, "a")
 
     def test_failing_backends(self):
-        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        from dgtf_engine.sa.arch.action_runtime import (
             ActionStats, failing_backends)
         with tempfile.TemporaryDirectory() as td:
             st = ActionStats(td)
@@ -247,7 +247,7 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertNotIn("good", bad)
 
     def test_backend_circuit_cooldown(self):
-        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        from dgtf_engine.sa.arch.action_runtime import (
             ActionStats, failing_backends, reset_circuit)
         with tempfile.TemporaryDirectory() as td:
             st = ActionStats(td)
@@ -288,7 +288,7 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(out["actions"][0]["path"], "/api/agent/status")
 
     def test_class_circuit(self):
-        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        from dgtf_engine.sa.arch.action_runtime import (
             ActionStats, failing_backends, task_class)
         with tempfile.TemporaryDirectory() as td:
             st = ActionStats(td)

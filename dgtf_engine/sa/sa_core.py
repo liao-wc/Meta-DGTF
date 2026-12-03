@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 
-from dgtf_super_agent.src.dgtf_arch import contracts, symbolic
+from dgtf_engine.sa.arch import contracts, symbolic
 from dgtf_engine.sa.clock import now_line
 
 def _llm(ctx):
@@ -1933,7 +1933,7 @@ def _fast_write_result(task: str, c: dict, emit=None):
 def _cloud_answer_result(task: str, c: dict):
     """没有主 LLM 时，用 .env 云端 Key 回答总结/问答类任务。"""
     try:
-        from dgtf_super_agent.src.dgtf_arch.action_governor import _ensure_dotenv_keys
+        from dgtf_engine.sa.arch.action_governor import _ensure_dotenv_keys
         _ensure_dotenv_keys()
         from dgtf_engine.sa.external_api import chat
         _task = str(task or "")
@@ -2066,7 +2066,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             if _ca is not None:
                 return _ca
     try:
-        from dgtf_super_agent.src.dgtf_arch.action_governor import handle as _gov_handle
+        from dgtf_engine.sa.arch.action_governor import handle as _gov_handle
         _gov = _gov_handle(task, c)
         if _gov is not None:
             return _gov

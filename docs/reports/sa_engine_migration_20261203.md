@@ -328,10 +328,30 @@ SA 侧仍是实现：dgtf_arch 11 层、dgtf_native、autonomy、executor_port�
 dgtf_v2_port：仍被 kernel_engine / eml 运行时依赖（feedback_memory 已改绝对引用）
 ~~~
 
-## 下一步 M6f
+## M6f 已落地（本轮）
 
-- 迁 action_governor（114KB，依赖 11 层模块，需先做依赖图）。
-- executor_port（64KB）迁移评估。
-- dgtf_native 与 dgtf_arch 11 层迁移/降级方案。
-- autonomy 迁移；kernel_engine 去 dgtf_v2_port。
-- 每步跑 40/40，发布 2.16.573。
+- dgtf_arch 11 层整包（52 个文件，含 coordination）迁入 dgtf_engine/sa/arch/。
+- 旧路径 dgtf_super_agent/src/dgtf_arch/ 只剩包级 shim。
+- 机械改写：52 个文件相对导入按原绝对目标解析；105 个外部文件引用切换；
+  路径深度与旧目录一致，ROOT 常量无需改。
+- 修 3 处迁移后问题：arch/coordination/profile 的 backend_dispatch 映射、
+  kernel 的 dgtf_v2_port 路径、arch __init__ 自引用。
+- 单测：176 passed + 32 subtests（17 个 dgtf_arch 测试 + chat/engine/sa_core）。
+
+## 迁移现状
+
+~~~text
+引擎侧已原生：dgtf_engine/sa/arch（11 层 52 文件）+ 40 个 SA 模块
+旧路径：dgtf_arch 仅包级 shim
+SA 侧仍是实现：dgtf_native、autonomy、executor_port、chat_orchestrator、
+  autonomous、browser_auto/desktop/recorder 等顶层模块
+dgtf_v2_port：kernel_engine 依赖，路径已修正，仍保留
+~~~
+
+## 下一步 M6g
+
+- dgtf_native 包迁移评估（依赖 dgtf_v2_port / 工具层，需先依赖图）。
+- executor_port 迁移。
+- autonomy 与顶层大模块（chat_orchestrator/autonomous）迁移方案。
+- kernel_engine 去 dgtf_v2_port 方案。
+- 每步跑 40/40，发布 2.16.574。

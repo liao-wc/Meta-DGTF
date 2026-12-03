@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.dgtf_arch import team_engine
+from dgtf_engine.sa.arch import team_engine
 
 
 def main() -> int:

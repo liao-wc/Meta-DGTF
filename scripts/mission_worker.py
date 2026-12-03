@@ -205,7 +205,7 @@ def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
         # ★ 动作类目标先过 action_governor：TODO 扫描、DSH 巡检等有确定性
         #   快计划，不能交给 11 层管线后把 git diff 当成任务结果。
         try:
-            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+            from dgtf_engine.sa.arch.action_governor import (
                 handle as _gov_handle)
             _gov = _gov_handle(str(task or ""), ctx)
             if _gov is not None:

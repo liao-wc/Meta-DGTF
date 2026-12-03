@@ -2,7 +2,7 @@
 import unittest
 from unittest import mock
 
-from dgtf_super_agent.src.dgtf_arch import intent_router
+from dgtf_engine.sa.arch import intent_router
 
 
 class FakeLLM:

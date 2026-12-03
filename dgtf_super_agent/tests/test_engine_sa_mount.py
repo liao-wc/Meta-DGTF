@@ -131,11 +131,11 @@ class TestEngineBackends(unittest.TestCase):
 
 class TestNoLegacyImports(unittest.TestCase):
     PATTERNS = (
-        'dgtf_super_agent.src.dgtf_arch.chat_style',
-        'dgtf_super_agent.src.dgtf_arch.chat_context',
-        'dgtf_super_agent.src.dgtf_arch.chat_actions',
+        'dgtf_engine.sa.arch.chat_style',
+        'dgtf_engine.sa.arch.chat_context',
+        'dgtf_engine.sa.arch.chat_actions',
         'from .chat_style', 'from .chat_context', 'from .chat_actions',
-        'dgtf_super_agent.src.dgtf_arch.sa_core',
+        'dgtf_engine.sa.arch.sa_core',
         'dgtf_super_agent.src.agent_loop',
         'dgtf_super_agent.src.backend_impls',
         'dgtf_super_agent.src.backend_dispatch',

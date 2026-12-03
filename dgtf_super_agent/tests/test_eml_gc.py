@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
+from dgtf_engine.sa.arch.eml_maintenance import gc_memory
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 
 

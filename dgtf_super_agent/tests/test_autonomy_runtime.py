@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.autonomy_runtime import run_dynamic
+from dgtf_engine.sa.arch.autonomy_runtime import run_dynamic
 
 
 class TestDynamicRuntime(unittest.TestCase):

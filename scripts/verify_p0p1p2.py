@@ -23,18 +23,18 @@ def check(name: str, ok, detail=""):
 def main() -> int:
     from dgtf_engine.sa.feedback_memory import (
         FeedbackMemory)
-    from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
+    from dgtf_engine.sa.arch.context_policy import stable_prefix
     from dgtf_engine.sa.cache_policy import cache_report
-    from dgtf_super_agent.src.dgtf_arch.app_control import control as app_control
-    from dgtf_super_agent.src.dgtf_arch.embedding import stats as _emb_stats
-    from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import run as _sandbox_run
-    from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+    from dgtf_engine.sa.arch.app_control import control as app_control
+    from dgtf_engine.sa.arch.embedding import stats as _emb_stats
+    from dgtf_engine.sa.arch.dsec_sandbox import run as _sandbox_run
+    from dgtf_engine.sa.arch.action_runtime import (
         ActionRuntime as _ART, trace_arch as _trace_arch,
         preferred_backend as _pref_be)
-    from dgtf_super_agent.src.dgtf_arch.command_policy import (
+    from dgtf_engine.sa.arch.command_policy import (
         execute as _cmd_exec)
-    from dgtf_super_agent.src.dgtf_arch import app_ops as _app_ops
-    from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
+    from dgtf_engine.sa.arch import app_ops as _app_ops
+    from dgtf_engine.sa.arch.eml_maintenance import gc_memory
     from dgtf_super_agent.src.integrations.external_channels import notify
     from scripts.complex_live import TASKS
 

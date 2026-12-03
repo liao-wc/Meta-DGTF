@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dgtf_super_agent.src.autonomy.worktree import (
     _cleanup_stale_worktrees)
-from dgtf_super_agent.src.dgtf_arch.oracle import (
+from dgtf_engine.sa.arch.oracle import (
     _is_explain_question)
 from dgtf_engine.sa.source_delivery import (
     deliver, list_deliveries, merge_delivery)

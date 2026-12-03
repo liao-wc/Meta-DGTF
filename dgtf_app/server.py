@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.572"
+APP_VERSION = "2.16.573"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7522,7 +7522,7 @@ def _unified_route_plan(text: str) -> dict:
 
 
 def _agent_route(payload: dict) -> dict:
-    from dgtf_super_agent.src.dgtf_arch.preflight import classify_executor
+    from dgtf_engine.sa.arch.preflight import classify_executor
     text = str((payload or {}).get("text") or "").strip()
     if not text:
         return {"ok": False, "error": "text_required"}
@@ -9303,7 +9303,7 @@ def _sa_direct_capability_run(payload: dict):
         if r is None:
             r = _direct_capability_result(task, c)
         if r is None:
-            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+            from dgtf_engine.sa.arch.action_governor import (
                 handle as _gov_handle)
             r = _gov_handle(task, c)
     except Exception as exc:  # noqa: BLE001
@@ -9378,7 +9378,7 @@ def _permission_guard(text: str, out: dict, ctx: dict) -> dict:
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+            from dgtf_engine.sa.arch.action_governor import (
                 handle as _gov)
             _g = _gov(text, ctx)
             if _g is not None and bool(_g.get("ok")) and str(
@@ -9421,7 +9421,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             pass
     # 1) deterministic App-control preflight
     try:
-        from dgtf_super_agent.src.dgtf_arch import preflight as _pre
+        from dgtf_engine.sa.arch import preflight as _pre
         _act = _pre.app_action(text)
     except Exception:
         _act = None
@@ -9897,7 +9897,7 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
             _unified_control_save({"latest": latest})
             return {"ok": True, "already_running": True, "run": latest}
         try:
-            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+            from dgtf_engine.sa.arch import team_engine as _te
             req = _te.enqueue(Path(__file__).resolve().parent.parent, task)
             latest.update({"status": "queued", "queue_id": str((req or {}).get("id") or ""),
                            "goal_resume": True,
@@ -18585,7 +18585,7 @@ def _closed_loop_queue_worker_loop():
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+            from dgtf_engine.sa.arch import team_engine as _te
             from dgtf_engine.sa import dsh_client as _dc
             _root_te = Path(__file__).resolve().parent.parent
 
@@ -18782,7 +18782,7 @@ def _closed_loop_queue_worker_loop():
                             pass
                 # 架构契约：把编排计划写入队列/证据，保证执行与预览同源。
                 try:
-                    from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                    from dgtf_engine.sa.arch import team_engine as _te
                     _plan = _te.plan(task, children)
                     req["plan"] = {
                         "schema": _plan.get("schema"),
@@ -18885,7 +18885,7 @@ def _closed_loop_queue_worker_loop():
             _plan_step(3)
             if not results:
                 raise RuntimeError("all_child_sessions_timeout")
-            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+            from dgtf_engine.sa.arch import team_engine as _te
             _loop_unify = _te.unify
             _plan_step(4)
             _unify_results = results
@@ -19196,7 +19196,7 @@ def _app_health_playbook_stats():
 
     def _run():
         try:
-            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+            from dgtf_engine.sa.arch.action_governor import (
                 playbook_stats as _pb_f)
             _v = _pb_f() or {}
             _APP_PB_HEALTH_CACHE["val"] = dict(_v)
@@ -23928,7 +23928,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": "target_required"}, 400)
                 _vr = _desk.vision_locate(_target, str((q.get("path") or [""])[0] or ""))
                 try:
-                    from dgtf_super_agent.src.dgtf_arch.action_governor import _audit as _aud
+                    from dgtf_engine.sa.arch.action_governor import _audit as _aud
                     _aud({"event": "api_vision_locate", "target": _target[:200],
                           "found": bool(_vr.get("found")),
                           "client": str(self.client_address)})
@@ -23953,7 +23953,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not _r.get("ok"):
                     return self._json(_r, 500)
                 try:
-                    from dgtf_super_agent.src.dgtf_arch.action_governor import _audit as _aud
+                    from dgtf_engine.sa.arch.action_governor import _audit as _aud
                     _aud({"event": "api_screen_capture", "path": _r["path"],
                           "client": str(self.client_address)})
                 except Exception:
@@ -24833,7 +24833,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True, "rows": _rows,
                                        "pending": len([r for r in _rows
                                                        if r.get("status") == "pending"])})
-                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                from dgtf_engine.sa.arch import team_engine as _te
                 _root_q = Path(__file__).resolve().parent.parent
                 _req = _te.enqueue(_root_q, _task)
                 return self._json({"ok": True, "request": _req})
@@ -24841,7 +24841,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/architecture":
             try:
-                from dgtf_super_agent.src.dgtf_arch import (
+                from dgtf_engine.sa.arch import (
                     architecture_model as _arch_model)
                 return self._json({"ok": True,
                                    "architecture": _arch_model()})
@@ -24849,7 +24849,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/plan":
             try:
-                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                from dgtf_engine.sa.arch import team_engine as _te
                 _task = str((q.get("task") or [""])[0] or "").strip()
                 _children = []
                 try:
@@ -24922,7 +24922,7 @@ class Handler(BaseHTTPRequestHandler):
                     _cache.update({"t": time.time(), "key": _ckey,
                                    "val": list(_live)})
                 try:
-                    from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                    from dgtf_engine.sa.arch import team_engine as _te
                     _policy = _te.policy()
                 except Exception:
                     _policy = {"mode": "parallel", "max_children": 3,
@@ -24974,7 +24974,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa.profiles import (
                     normalize as _dyn_norm,
                     recommendations as _dyn_rec)
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     circuit_status as _dyn_circuit,
                     ActionStats as _dyn_stats)
                 _c = _dyn_cfg() or {}
@@ -25086,7 +25086,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p.startswith("/api/super_agent/action_audit"):
             try:
-                from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
+                from dgtf_engine.sa.arch import action_governor as _ag
                 _verify = _ag.verify_audit()
                 if p.rstrip("/").endswith("/verify"):
                     return self._json(_verify)
@@ -25213,8 +25213,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_engine.sa.llm import (cache_stats as _llm_cache_stats,
                                                      budget_stats as _llm_budget_stats)
-                from dgtf_super_agent.src.dgtf_arch import cache as _sa_cache
-                from dgtf_super_agent.src.dgtf_arch import runstore as _sa_store
+                from dgtf_engine.sa.arch import cache as _sa_cache
+                from dgtf_engine.sa.arch import runstore as _sa_store
                 _root_c = Path(__file__).resolve().parent.parent
                 return self._json({"ok": True,
                                    "llm": _llm_cache_stats(),
@@ -25246,7 +25246,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dgtf/status":
             try:
-                from dgtf_super_agent.src.dgtf_arch import kernel as _kern
+                from dgtf_engine.sa.arch import kernel as _kern
                 return self._json(_kern.status())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -27740,7 +27740,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/backends/circuit":
             try:
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     circuit_status as _cs, ActionStats as _AS)
                 return self._json({"ok": True, "circuit": _cs(
                     Path(__file__).resolve().parent.parent),
@@ -27750,7 +27750,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/approvals":
             try:
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART_aps)
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
                 _off = int((q.get("offset") or ["0"])[0] or 0)
@@ -27764,7 +27764,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/trace":
             try:
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART)
                 _tid = str((q.get("trace_id") or [""])[0] or "")
                 return self._json({"ok": True, "trace": _ART(
@@ -27774,7 +27774,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/exec":
             try:
                 _e = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                from dgtf_engine.sa.arch.dsec_sandbox import (
                     run as _sandbox_run)
                 _out = _sandbox_run(
                     str(_e.get("command") or ""),
@@ -27788,7 +27788,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/exec":
             try:
                 _e = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                from dgtf_engine.sa.arch.dsec_sandbox import (
                     run as _sandbox_run)
                 _out = _sandbox_run(
                     str(_e.get("command") or ""),
@@ -27891,7 +27891,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/action/run":
             try:
                 _ar = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART)
                 _llm = None
                 if _ar.get("app_tools", True) is not False:
@@ -27945,7 +27945,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/control":
             try:
                 _c = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.app_control import (
+                from dgtf_engine.sa.arch.app_control import (
                     control as _sa_control)
                 _out = _sa_control(
                     str(_c.get("task") or ""),
@@ -28429,7 +28429,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=False):
                 return
             try:
-                from dgtf_super_agent.src.dgtf_arch import dnt_phase as _dnt
+                from dgtf_engine.sa.arch import dnt_phase as _dnt
                 _dd = self._read_json() or {}
                 _task = str(_dd.get("task") or _dd.get("question") or "")
                 _ev = _dd.get("evidence") or []
@@ -28722,7 +28722,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 _sg = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch import signoff as _arch_sign
+                from dgtf_engine.sa.arch import signoff as _arch_sign
                 _sgo = _arch_sign(
                     Path(__file__).resolve().parent.parent,
                     str(_sg.get("run_id") or ""),
@@ -30567,7 +30567,7 @@ class Handler(BaseHTTPRequestHandler):
                 if _re_w2.search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
                                  r"查看.{0,12}窗口|有哪些窗口|可见窗口)",
                                  _task_w2):
-                    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                    from dgtf_engine.sa.arch.action_governor import (
                         handle as _h_w2)
                     _rw2 = _h_w2("看看当前有哪些窗口", {
                         "permission": str(_payload_ur.get("permission")
@@ -30603,7 +30603,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_dir_run)
             # 确定性窗口列举：长句/短句都不该落到 LLM 工具链等 25s。
             try:
-                from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                from dgtf_engine.sa.arch.action_governor import (
                     fast_plan as _fp_win, handle as _h_win)
                 _task_win = str(_payload_ur.get("task") or "").strip()
                 _pl_win = _fp_win(_task_win)
@@ -30647,7 +30647,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART_ur, looks_like_control as _looks_ctrl)
                 _task_ctrl = str(_payload_ur.get("task") or "")
                 if (_payload_ur.get("app_runtime", True) is not False
@@ -30737,7 +30737,7 @@ class Handler(BaseHTTPRequestHandler):
             # App 控制意图必须在进入 LLM/调度前确定性处理；否则模型只会
             # 回答“我无法操作界面”。这条路径正是前端 unified/run 主入口。
             try:
-                from dgtf_super_agent.src.dgtf_arch import preflight as _pre_ur
+                from dgtf_engine.sa.arch import preflight as _pre_ur
                 _act_ur = _pre_ur.app_action(
                     str(_payload_ur.get("task") or ""))
             except Exception:
@@ -30763,7 +30763,7 @@ class Handler(BaseHTTPRequestHandler):
             # 模糊/复合 App 控制：不是固定句式时，让 LLM 通过受限工具选择动作。
             # 精确短语仍走上面的 deterministic fast path，零成本且不幻觉。
             try:
-                from dgtf_super_agent.src.dgtf_arch.app_tools import (
+                from dgtf_engine.sa.arch.app_tools import (
                     looks_like_app_control as _looks_ur,
                     plan_with_llm as _plan_ur)
                 _task_ur = str(_payload_ur.get("task") or "")
@@ -30951,7 +30951,7 @@ class Handler(BaseHTTPRequestHandler):
                         if (not bool(_payload_ur.get("dry_run"))
                                 and not bool(_payload_ur.get("perf_probe"))
                                 and not _payload_ur.get("prefer_backend")):
-                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                            from dgtf_engine.sa.arch.action_runtime import (
                                 route_preference as _route_pref)
                             _rp = _route_pref(
                                 Path(__file__).resolve().parent.parent,
@@ -30960,7 +30960,7 @@ class Handler(BaseHTTPRequestHandler):
                                 _d_ctx["prefer_backend"] = _rp
                         if not bool(_payload_ur.get("dry_run")) and not bool(
                                 _payload_ur.get("perf_probe")):
-                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                            from dgtf_engine.sa.arch.action_runtime import (
                                 failing_backends as _bad_be,
                                 task_class as _task_cls)
                             _d_cls = _task_cls(_d_task)
@@ -30972,7 +30972,7 @@ class Handler(BaseHTTPRequestHandler):
                                 _ex0 = list(_d_ctx.get("exclude_backends") or [])
                                 _d_ctx["exclude_backends"] = sorted(
                                     set([str(x) for x in _ex0] + _bad))
-                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                            from dgtf_engine.sa.arch.action_runtime import (
                                 trace_route as _trace_route)
                             _rt = _trace_route(
                                 Path(__file__).resolve().parent.parent,
@@ -31331,7 +31331,7 @@ class Handler(BaseHTTPRequestHandler):
                 _task = str(_p.get("task") or "").strip()
                 if not _task:
                     return self._json({"ok": False, "error": "task_required"}, 400)
-                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                from dgtf_engine.sa.arch import team_engine as _te
                 _root_q = Path(__file__).resolve().parent.parent
                 _req = _te.enqueue(_root_q, _task)
                 return self._json({"ok": True, "request": _req})
@@ -31339,7 +31339,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/run":
             try:
-                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                from dgtf_engine.sa.arch import team_engine as _te
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()
                 if not _task:
@@ -31965,7 +31965,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/exec":
             try:
                 _e = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                from dgtf_engine.sa.arch.dsec_sandbox import (
                     run as _sandbox_run)
                 _out = _sandbox_run(
                     str(_e.get("command") or ""),
@@ -31979,7 +31979,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/backends/circuit/reset":
             try:
                 _rc = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     reset_circuit as _reset)
                 _out = _reset(Path(__file__).resolve().parent.parent,
                               str(_rc.get("backend") or ""))
@@ -31989,7 +31989,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/action/approve":
             try:
                 _ap = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART_ap)
                 _approver = str(_ap.get("approver") or "").strip()
                 _role = str(_ap.get("role") or "").lower()
@@ -32021,7 +32021,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/action/ack":
             try:
                 _ak = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART_ack)
                 _approved = _ak.get("approved")
                 _tr = _ART_ack(Path(__file__).resolve().parent.parent).ack(
@@ -32088,7 +32088,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/action/run":
             try:
                 _ar = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                from dgtf_engine.sa.arch.action_runtime import (
                     ActionRuntime as _ART)
                 _llm = None
                 if _ar.get("app_tools", True) is not False:
@@ -32142,7 +32142,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/control":
             try:
                 _c = self._read_json() or {}
-                from dgtf_super_agent.src.dgtf_arch.app_control import (
+                from dgtf_engine.sa.arch.app_control import (
                     control as _sa_control)
                 _out = _sa_control(
                     str(_c.get("task") or ""),
@@ -33440,7 +33440,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cache_clear":
             try:
-                from dgtf_super_agent.src.dgtf_arch import cache as _sa_cache
+                from dgtf_engine.sa.arch import cache as _sa_cache
                 _sa_cache.clear()
                 return self._json({"ok": True})
             except Exception as _exc:  # noqa: BLE001

@@ -5,8 +5,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import app_ops
-from dgtf_super_agent.src.dgtf_arch.app_tools import validate_tool_call
+from dgtf_engine.sa.arch import app_ops
+from dgtf_engine.sa.arch.app_tools import validate_tool_call
 
 
 class TestAppOps(unittest.TestCase):
@@ -61,7 +61,7 @@ class TestAppOps(unittest.TestCase):
         self.assertEqual(r["action"].get("risk"), "critical")
 
     def test_app_read_whitelist(self):
-        from dgtf_super_agent.src.dgtf_arch.app_tools import validate_tool_call
+        from dgtf_engine.sa.arch.app_tools import validate_tool_call
         r = validate_tool_call("app_read", {"path": "/api/agent/status"})
         self.assertTrue(r.get("ok"))
         self.assertEqual(r["action"]["name"], "app_read")

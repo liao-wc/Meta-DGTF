@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 
 
 class TestActionGovernor(unittest.TestCase):

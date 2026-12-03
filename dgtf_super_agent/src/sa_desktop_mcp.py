@@ -24,7 +24,7 @@ def _out(text):
 
 
 def _sa(task):
-    from .dgtf_arch import action_governor as ag
+    from dgtf_engine.sa.arch import action_governor as ag
     from pathlib import Path
     r = ag.handle(task, {"permission": "danger-full-access",
                         "session_id": "mcp-desktop",
@@ -60,7 +60,7 @@ def _type(args):
 
 
 def _exec(tool, tool_args):
-    from .dgtf_arch import action_governor as ag
+    from dgtf_engine.sa.arch import action_governor as ag
     from pathlib import Path
     ok, text, _ev, _a, _r = ag._exec(
         tool, tool_args, {"permission": "danger-full-access",

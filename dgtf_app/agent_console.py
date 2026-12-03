@@ -407,7 +407,7 @@ def _build_team(backend: str, rounds: int, max_tokens: int = 0,
                 max_wall_seconds: float = 0.0):
     """Dry four-layer team for App local selftests (old chain deleted)."""
     _ensure_path()
-    from dgtf_super_agent.src.dgtf_arch.four_layer import (
+    from dgtf_engine.sa.arch.four_layer import (
         StatefulChainTeam, StepResult)
 
     class _DryExec:
@@ -1455,12 +1455,12 @@ def _is_workspace_task(task: str) -> bool:
 
 
 def _v2main_workspace_context(task: str) -> str:
-    from dgtf_super_agent.src.dgtf_arch import retrieval
+    from dgtf_engine.sa.arch import retrieval
     return retrieval.workspace_context(task, ROOT)
 
 
 def _v2main_answer_grounded(answer: str) -> bool:
-    from dgtf_super_agent.src.dgtf_arch import retrieval
+    from dgtf_engine.sa.arch import retrieval
     return retrieval.answer_grounded(answer)
 
 
@@ -1504,7 +1504,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
 
 
 def v2main_history(limit: int = 30) -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     rows = runstore.list_runs(ROOT, limit=max(1, int(limit or 30)))
     return {"ok": True, "runs": rows, "items": rows}
 
@@ -1520,7 +1520,7 @@ def v2main_llm_status() -> dict:
 
 
 def v2main_export(limit: int = 20) -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     rows = runstore.list_runs(ROOT, limit=max(1, int(limit or 20)))
     return {"ok": True, "runs": rows, "cost": v2main_cost()}
 
@@ -1539,13 +1539,13 @@ def v2main_cost_report() -> dict:
 
 
 def v2main_health() -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     return {"ok": True, "store": runstore.health(ROOT),
             "stats": runstore.stats(ROOT)}
 
 
 def v2main_cost() -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     s = runstore.stats(ROOT)
     return {"ok": True, "runs": s.get("total", 0),
             "legacy": s.get("legacy", 0), "chars": s.get("avg_chars", 0),
@@ -1553,12 +1553,12 @@ def v2main_cost() -> dict:
 
 
 def v2main_stats() -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     return {"ok": True, **runstore.stats(ROOT)}
 
 
 def v2main_detail(run_id: str) -> dict:
-    from dgtf_super_agent.src.dgtf_arch import runstore
+    from dgtf_engine.sa.arch import runstore
     out = runstore.detail(ROOT, str(run_id or ""))
     return {"ok": bool(out.get("ok")), "run": out.get("run") or {},
             "error": out.get("error") or ""}

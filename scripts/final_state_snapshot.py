@@ -37,7 +37,7 @@ except Exception as exc:  # noqa: BLE001
     out["autonomy"] = {"ok": False, "error": str(exc)[:200]}
 
 try:
-    from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+    from dgtf_engine.sa.arch import action_governor as ag
     out["audit"] = ag.verify_audit()
 except Exception as exc:  # noqa: BLE001
     out["audit"] = {"ok": False, "error": str(exc)[:200]}

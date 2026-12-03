@@ -3,7 +3,7 @@ import unittest
 from unittest import mock
 
 from dgtf_engine.sa import backend_dispatch as bd
-from dgtf_super_agent.src.dgtf_arch import engine as engine_mod
+from dgtf_engine.sa.arch import engine as engine_mod
 from dgtf_super_agent.src.executor_port import StepResult
 
 
@@ -55,7 +55,7 @@ class TestAgentLoopEngine(unittest.TestCase):
 
 class TestAdapterSet(unittest.TestCase):
     def test_only_three_adapters_registered(self):
-        from dgtf_super_agent.src.dgtf_arch import contracts
+        from dgtf_engine.sa.arch import contracts
         self.assertEqual(tuple(contracts.ADAPTER_NAMES),
                          ("dgtf_native", "kernel_engine", "dry"))
 

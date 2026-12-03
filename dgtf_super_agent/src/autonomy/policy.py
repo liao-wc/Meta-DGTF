@@ -201,7 +201,7 @@ class Policy:
                      (_rt.get("critical_missing") or []) if isinstance(x, dict)]
         if _crit:
             try:
-                from ..dgtf_arch.dnt_layer_actions import hints as _layer_hints
+                from dgtf_engine.sa.arch.dnt_layer_actions import hints as _layer_hints
                 _hints = _layer_hints(_crit)
             except Exception:  # noqa: BLE001
                 _hints = []

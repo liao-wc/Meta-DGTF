@@ -9,7 +9,7 @@ try:
 except Exception:
     pass
 
-from .dgtf_arch.four_layer import (
+from dgtf_engine.sa.arch.four_layer import (
     AgentGoal, AgentPlan, AgentState, AgentStatus, AgentStep, OutputComposer,
     Phase, StatefulChainTeam, StepResult, TeamStateMachine, TeamSynthesizer,
 )

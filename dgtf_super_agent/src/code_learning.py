@@ -25,7 +25,7 @@ CORE_MODULES = [
     "dgtf_super_agent/src/autonomy/safety.py",
     "dgtf_super_agent/src/autonomy/worktree.py",
     "dgtf_super_agent/src/autonomy/policy.py",
-    "dgtf_super_agent/src/dgtf_arch/action_governor.py",
+    "dgtf_engine/sa/arch/action_governor.py",
     "dgtf_super_agent/src/xiaosa.py",
     "dgtf_super_agent/src/self_kernel.py",
     "dgtf_super_agent/src/self_iteration.py",

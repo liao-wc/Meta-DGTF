@@ -6,7 +6,7 @@ from pathlib import Path
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import dgtf_arch
-from dgtf_super_agent.src.dgtf_arch import publication
+from dgtf_engine.sa.arch import publication
 
 
 class Stub(bd.BackendPort):
@@ -99,7 +99,7 @@ class TestPipeline(unittest.TestCase):
 
     def test_engine_fallback_to_backend_chain(self):
         from unittest import mock
-        from dgtf_super_agent.src.dgtf_arch import engine as engine_mod
+        from dgtf_engine.sa.arch import engine as engine_mod
         r = bd.BackendRegistry()
         r.register(Stub(name="remote", answer="remote"))
         r.register(Stub(name="mission", answer="mission"))

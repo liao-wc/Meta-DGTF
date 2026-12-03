@@ -71,7 +71,7 @@ def main() -> int:
     import dgtf_app.hybrid_chain as hc
     import dgtf_app.hybrid_ecosystem as we
     from dgtf_super_agent.src import workbuddy_skills as ws
-    from dgtf_super_agent.src.dgtf_arch import app_tools
+    from dgtf_engine.sa.arch import app_tools
 
     old = {k: os.environ.get(k) for k in
            ("DGTF_LOCAL_CHAIN", "DGTF_HYBRID_AUTO", "DGTF_HYBRID_UPSTREAM",

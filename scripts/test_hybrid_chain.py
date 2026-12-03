@@ -128,7 +128,7 @@ def main():
     check("S6 开关隔离（legacy 零覆盖）", s6)
 
     def s7():
-        from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp, engine
+        from dgtf_engine.sa.arch import dnt_phase as dp, engine
         old = os.environ.get("DNT_SA")
         try:
             assert dp.decide("激活参数是多少", [])["state"] == dp.ST_UNDECIDED
@@ -150,7 +150,7 @@ def main():
     check("S7 DNT 三态 + L5 隔离", s7)
 
     def s8():
-        from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
+        from dgtf_engine.sa.arch import dnt_phase as dp
         p = dp.plan("激活参数",
                     ["证据A 3B 激活", "证据B 35B 总参", "证据C MoE", "证据D 多模态"],
                     cfg={"n_slots": 2})
@@ -164,7 +164,7 @@ def main():
     check("S8 DNT (all) 广播瓶颈", s8)
 
     def s9():
-        from dgtf_super_agent.src.dgtf_arch import micro_agents_bridge as mab
+        from dgtf_engine.sa.arch import micro_agents_bridge as mab
         snap = mab.snapshot()
         assert snap["available"], "microAgents 不可用"
         assert snap["n_sa_tools"] >= 1, "SA 工具清单为空"
@@ -176,7 +176,7 @@ def main():
 
     def s10():
         """真实入口：L5 engine.run_engine 必须产出 meta.dnt（不是纯函数自嗨）。"""
-        from dgtf_super_agent.src.dgtf_arch import engine
+        from dgtf_engine.sa.arch import engine
         old = os.environ.get("DNT_SA")
         try:
             os.environ["DNT_SA"] = "1"

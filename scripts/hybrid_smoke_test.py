@@ -102,9 +102,9 @@ def s3_lodedb() -> str:
 
 def s4_orchestration() -> str:
     import microAgents  # noqa: F401
-    from dgtf_super_agent.src.dgtf_arch import contracts
-    from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
-    from dgtf_super_agent.src.dgtf_arch import micro_agents_bridge as mab
+    from dgtf_engine.sa.arch import contracts
+    from dgtf_engine.sa.arch import dnt_phase as dp
+    from dgtf_engine.sa.arch import micro_agents_bridge as mab
     snap = mab.snapshot()
     assert snap.get("available"), "microAgents bridge unavailable"
     assert snap.get("n_sa_tools", 0) >= 1, "SA 工具清单为空"

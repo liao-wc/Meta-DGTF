@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import hybrid_board as hb  # noqa: E402
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag  # noqa: E402
+from dgtf_engine.sa.arch import action_governor as ag  # noqa: E402
 
 
 def _local_context():

@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from types import SimpleNamespace
 
-from dgtf_super_agent.src.dgtf_arch.app_tools import (
+from dgtf_engine.sa.arch.app_tools import (
     looks_like_app_control, plan_with_llm, validate_tool_call)
 
 

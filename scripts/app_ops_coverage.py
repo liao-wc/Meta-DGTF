@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import app_ops
-from dgtf_super_agent.src.dgtf_arch.action_runtime import ActionRuntime
+from dgtf_engine.sa.arch import app_ops
+from dgtf_engine.sa.arch.action_runtime import ActionRuntime
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -8,7 +8,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa import backend_dispatch as bd
-from dgtf_super_agent.src.dgtf_arch import (audit, external, kernel, oracle,
+from dgtf_engine.sa.arch import (audit, external, kernel, oracle,
                                              output)
 
 
@@ -43,7 +43,7 @@ class TestKernelPort(unittest.TestCase):
 
     def test_kernel_engine_adapter(self):
         from unittest import mock
-        from dgtf_super_agent.src.dgtf_arch import engine as engine_mod
+        from dgtf_engine.sa.arch import engine as engine_mod
         plan = {"request": {"task": "研究问题", "root": "."},
                 "route": ["0", "1", "both", "all"],
                 "dispatch_plan": {"chain": ["engine"], "chosen": "engine"},

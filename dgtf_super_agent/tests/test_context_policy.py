@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.context_policy import (
+from dgtf_engine.sa.arch.context_policy import (
     compact_text, memory_budget, select_by_budget, stable_prefix)
 
 

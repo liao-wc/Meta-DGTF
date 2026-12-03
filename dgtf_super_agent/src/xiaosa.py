@@ -229,7 +229,7 @@ def capabilities() -> list:
         def _official_available():
             return False
     try:
-        from .dgtf_arch.action_governor import TOOLS
+        from dgtf_engine.sa.arch.action_governor import TOOLS
         tool_count = len(TOOLS)
         tool_names = sorted(TOOLS)
     except Exception:

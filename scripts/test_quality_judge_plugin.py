@@ -34,7 +34,7 @@ def check(name, cond, detail=""):
 
 
 def _quality():
-    from dgtf_super_agent.src.dgtf_arch import review
+    from dgtf_engine.sa.arch import review
     return review
 
 
@@ -77,7 +77,7 @@ def l2_real_entry():
     """
     from dgtf_engine.sa import backend_dispatch as bd
     from dgtf_super_agent.src import dgtf_arch
-    from dgtf_super_agent.src.dgtf_arch import review
+    from dgtf_engine.sa.arch import review
     from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
 
     class FakeBackend(bd.BackendPort):
@@ -131,7 +131,7 @@ import sys
 from pathlib import Path
 root = Path(sys.argv[1])
 sys.path.insert(0, str(root))
-from dgtf_super_agent.src.dgtf_arch import review
+from dgtf_engine.sa.arch import review
 
 q = {"score": 90, "checks": {"not_process": True}}
 c = {"decision": 1, "actions": 1, "not_do": 1,

@@ -52,7 +52,7 @@ def b_graph_reason():
 
 
 def c_deterministic_fastpath():
-    from dgtf_super_agent.src.dgtf_arch import review
+    from dgtf_engine.sa.arch import review
 
     good_q = {"score": 90, "checks": {"not_process": True}}
     good_c = {"decision": 1, "actions": 1, "not_do": 1,

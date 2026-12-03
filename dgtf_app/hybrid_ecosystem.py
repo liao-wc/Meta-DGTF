@@ -79,7 +79,7 @@ def _models(probe: dict) -> list:
 
 def _contract() -> dict:
     try:
-        from dgtf_super_agent.src.dgtf_arch import contracts
+        from dgtf_engine.sa.arch import contracts
         layers = list(getattr(contracts, "LAYERS", []) or [])
         return {"ok": len(layers) == 11, "n_layers": len(layers)}
     except Exception as exc:  # noqa: BLE001
@@ -181,7 +181,7 @@ def readings() -> dict:
     h = _hybrid()
     sel = h.get("selection") or {}
     try:
-        from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
+        from dgtf_engine.sa.arch import dnt_phase as dp
         dnt = {"enabled": dp.enabled(), "available": True}
     except Exception as exc:  # noqa: BLE001
         dnt = {"enabled": False, "available": False,

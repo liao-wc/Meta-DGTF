@@ -5,7 +5,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import run
+from dgtf_engine.sa.arch.dsec_sandbox import run
 
 
 class TestDSecSandbox(unittest.TestCase):

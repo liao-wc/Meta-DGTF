@@ -8,7 +8,7 @@ import json, os, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag  # noqa: E402
+from dgtf_engine.sa.arch import action_governor as ag  # noqa: E402
 from dgtf_engine.sa.llm import OpenAICompatibleClient  # noqa: E402
 
 OUT = ROOT / "docs" / "reports" / "cloud_arm_verify_20261129.json"

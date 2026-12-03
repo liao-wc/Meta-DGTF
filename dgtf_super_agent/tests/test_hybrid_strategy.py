@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 from unittest import mock
-from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as hs
+from dgtf_engine.sa.arch import hybrid_strategy as hs
 
 
 class TestHybridStrategy(unittest.TestCase):

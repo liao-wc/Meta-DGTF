@@ -52,7 +52,7 @@ def main() -> int:
     ck("watchdog clears live task", not wd._live_tasks())
 
     # 2a0) runtime layer coverage
-    from dgtf_super_agent.src.dgtf_arch.sa_layer_runtime import evaluate as _lrt
+    from dgtf_engine.sa.arch.sa_layer_runtime import evaluate as _lrt
     _lr_ok = _lrt({"ok": True, "answer": "done",
                    "evidence": [{"type": "shell", "returncode": 0}]},
                   {"ok": True, "evidence": []}, {"trace": {}})
@@ -64,7 +64,7 @@ def main() -> int:
            for x in (_lr_bad.get("critical_missing") or [])))
 
     # 2a) engine 11-layer contract coverage
-    from dgtf_super_agent.src.dgtf_arch.sa_layer_map import coverage as _cov
+    from dgtf_engine.sa.arch.sa_layer_map import coverage as _cov
     _c = _cov()
     ck("sa layer map covers 11 layers",
        _c.get("total") == 11 and _c.get("mapped") == 11,
@@ -159,7 +159,7 @@ def main() -> int:
         _dgm.layer_runtime = _orig_lr
     ck("dnt layer runtime fail-closed", _dg_lr.get("ok") is False,
        json.dumps(_dg_lr, ensure_ascii=False)[:300])
-    from dgtf_super_agent.src.dgtf_arch.sa_layer_runtime import (
+    from dgtf_engine.sa.arch.sa_layer_runtime import (
         evaluate as _lr_eval)
     _lr = _lr_eval({"answer": "done", "result": {
         "evidence": [{"type": "shell", "returncode": 0}],
@@ -195,12 +195,12 @@ def main() -> int:
     ck("dnt gate attributes failed layer",
        bool((_bad_layer.get("layer_attribution") or {}).get("failed_layers"))
        and "失败层" in str(_bad_layer.get("reason") or ""))
-    from dgtf_super_agent.src.dgtf_arch.dnt_number_evidence import check as _num_check
+    from dgtf_engine.sa.arch.dnt_number_evidence import check as _num_check
     ck("dnt number evidence supported",
        _num_check("3B 激活，35B 总参数", ["35B 总参数、3B 激活"])["ok"] is True)
     ck("dnt number evidence unsupported",
        _num_check("答案是 7", ["2+3=5"])["ok"] is False)
-    from dgtf_super_agent.src.dgtf_arch.dnt_calibration import calibrate as _cal
+    from dgtf_engine.sa.arch.dnt_calibration import calibrate as _cal
     _c = _cal({"state": "commit", "support": 0.9, "phase": "hard"})
     ck("dnt commit head downgraded", _c.get("effective_state") == "pending",
        json.dumps(_c, ensure_ascii=False)[:300])
@@ -323,7 +323,7 @@ def main() -> int:
     # 2d2a0000) audit chain append+verify
     import tempfile as _tf2
     from pathlib import Path as _P2
-    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag3
+    from dgtf_engine.sa.arch import action_governor as _ag3
     with _tf2.TemporaryDirectory() as _td2:
         _orig = _ag3.AUDIT_FILE
         _ag3.AUDIT_FILE = _P2(_td2) / "audit.jsonl"
@@ -366,14 +366,14 @@ def main() -> int:
             ck("autonomy tick guard reacquire", bool(_c), str(_c))
 
     # 2d2a000) hybrid evidence-first priority
-    from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
+    from dgtf_engine.sa.arch import hybrid_strategy as _hys
     _hp = _hys.plan("运行命令：echo A", {},
                     {"dnt": {"state": "undecided"}, "evidence": []})
     ck("hybrid evidence-first priority", _hp.get("mode") == "evidence_first",
        json.dumps(_hp, ensure_ascii=False)[:300])
 
     # 2d2a00) two-step followup predicate
-    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+    from dgtf_engine.sa.arch.action_governor import (
         _needs_followup as _nf)
     ck("followup after read for replace",
        _nf("将 tmp/a.txt 里的 A 替换为 B，并确认", "file_read"))
@@ -382,7 +382,7 @@ def main() -> int:
 
     # 2d2a00) full-access workspace overwrite is allowed
     import tempfile as _tf
-    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag2
+    from dgtf_engine.sa.arch import action_governor as _ag2
     with _tf.TemporaryDirectory() as _td:
         _p = Path(_td) / "tmp" / "ow.txt"
         _p.parent.mkdir(parents=True, exist_ok=True)
@@ -403,13 +403,13 @@ def main() -> int:
            json.dumps(_ow2 or {}, ensure_ascii=False)[:300])
 
     # 2d2a0) planner receives DNT retry hints
-    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+    from dgtf_engine.sa.arch.action_governor import (
         _retry_hint_lines as _rhl)
     _hint_task = "目标\n运行时关键层缺失：5,7\n补证据动作：L5 工具执行证据\n其他"
     ck("planner extracts retry hints", len(_rhl(_hint_task)) == 2)
 
     # 2d2a) Windows PATH refresh from registry
-    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+    from dgtf_engine.sa.arch.action_governor import (
         _refresh_env_path as _rpath)
     _rpath()
     import os as _os
@@ -417,7 +417,7 @@ def main() -> int:
        any("Python" in x for x in _os.environ.get("PATH", "").split(_os.pathsep)))
 
     # 2d2b) multi-command fast plan keeps all steps
-    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
+    from dgtf_engine.sa.arch import action_governor as _ag
     _mp = _ag.fast_plan("运行命令：echo A; echo B")
     ck("multi-command plan keeps steps",
        _mp.get("tool") == "shell" and ";" in str((_mp.get("args") or {}).get("command") or ""),

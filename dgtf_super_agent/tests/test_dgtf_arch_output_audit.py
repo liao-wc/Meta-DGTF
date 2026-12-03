@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import audit, contracts, output, publication
+from dgtf_engine.sa.arch import audit, contracts, output, publication
 
 
 class TestOutput(unittest.TestCase):

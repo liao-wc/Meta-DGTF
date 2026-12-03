@@ -6,14 +6,14 @@ from pathlib import Path
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import dgtf_arch
-from dgtf_super_agent.src.dgtf_arch.coordination import (build_profile,
+from dgtf_engine.sa.arch.coordination import (build_profile,
                                                          build_plan,
                                                          select_engine)
-from dgtf_super_agent.src.dgtf_arch.coordination.coordinator import run_plan
+from dgtf_engine.sa.arch.coordination.coordinator import run_plan
 from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
 from dgtf_super_agent.src.dgtf_native.tool_broker import collect as tool_collect
 from dgtf_super_agent.src.dgtf_native.tool_broker import read_file as tool_read
-from dgtf_super_agent.src.dgtf_arch.coordination import feedback
+from dgtf_engine.sa.arch.coordination import feedback
 
 
 class FakeBackend(bd.BackendPort):

@@ -65,7 +65,7 @@ class H(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    from dgtf_super_agent.src.dgtf_arch import retrieval
+    from dgtf_engine.sa.arch import retrieval
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = "http://127.0.0.1:%d" % srv.server_address[1]

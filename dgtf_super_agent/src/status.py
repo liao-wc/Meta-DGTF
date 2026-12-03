@@ -36,7 +36,7 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["dsh"] = {"ok": False, "error": str(exc)}
     try:
-        from .dgtf_arch import kernel as _kern
+        from dgtf_engine.sa.arch import kernel as _kern
         out["dgtf"] = _kern.status(root)
     except Exception as exc:  # noqa: BLE001
         out["dgtf"] = {"ok": False, "error": str(exc)}
@@ -52,7 +52,7 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["feedback"] = {"error": str(exc)}
     try:
-        from .dgtf_arch import runstore as _store
+        from dgtf_engine.sa.arch import runstore as _store
         out["runstore"] = _store.stats(root)
     except Exception as exc:  # noqa: BLE001
         out["runstore"] = {"error": str(exc)}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch import embedding
+from dgtf_engine.sa.arch import embedding
 
 
 class TestEmbedding(unittest.TestCase):

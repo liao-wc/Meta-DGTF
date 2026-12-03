@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import unittest
 
-from dgtf_super_agent.src.dgtf_arch import review
+from dgtf_engine.sa.arch import review
 
 
 class TestReview(unittest.TestCase):

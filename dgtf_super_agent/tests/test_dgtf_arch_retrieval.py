@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import retrieval
+from dgtf_engine.sa.arch import retrieval
 
 
 class TestRetrieval(unittest.TestCase):

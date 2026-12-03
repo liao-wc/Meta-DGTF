@@ -5,7 +5,7 @@ import json, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 
 N_WORKERS = 6
 N_EACH = 30

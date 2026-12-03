@@ -383,11 +383,11 @@ class AutonomyLoop:
 
         # ★ 重试提示类空转目标：直接失败，不能交给 planner 随手执行无关命令。
         try:
-            from ..dgtf_arch.action_governor import is_air_spin_text as _air
+            from dgtf_engine.sa.arch.action_governor import is_air_spin_text as _air
             if _air(str(goal.get("title") or "") + " "
                     + str(goal.get("objective") or "")):
                 try:
-                    from ..dgtf_arch.action_governor import _audit as _ag_audit
+                    from dgtf_engine.sa.arch.action_governor import _audit as _ag_audit
                     _ag_audit({"event": "air_spin_rejected",
                                "goal_id": goal.get("id"),
                                "title": str(goal.get("title") or "")[:200],

@@ -49,7 +49,7 @@ except Exception as exc:  # noqa: BLE001
     out["lesson_index"] = {"ok": False, "error": str(exc)[:200]}
 
 try:
-    from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+    from dgtf_engine.sa.arch import action_governor as ag
     v = ag.verify_audit()
     out["audit"] = {"ok": bool(v.get("ok")), "rows": v.get("rows"),
                     "broken": v.get("broken")}

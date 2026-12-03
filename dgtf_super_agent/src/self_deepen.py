@@ -51,7 +51,7 @@ FLOWS = {
         "question": "事实缺口如何变成学习目标、验证和技能？"},
     "tool_flow": {
         "title": "工具执行与治理闭环",
-        "files": ["dgtf_super_agent/src/dgtf_arch/action_governor.py",
+        "files": ["dgtf_engine/sa/arch/action_governor.py",
                   "dgtf_app/server.py",
                   "dgtf_app/super_agent_governor.py"],
         "question": "请求如何经过路由、治理、工具、审计返回结果？"},

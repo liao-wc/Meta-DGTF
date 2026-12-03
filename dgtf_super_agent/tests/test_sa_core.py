@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from dgtf_engine.sa import sa_core
-from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
+from dgtf_engine.sa.arch import action_governor as _ag
 
 
 class FakeLLM:
@@ -282,7 +282,7 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
             self.assertFalse((Path(td) / "evil.txt").exists())
 
     def test_close_sheet_alias_recognized(self):
-        from dgtf_super_agent.src.dgtf_arch import app_ops
+        from dgtf_engine.sa.arch import app_ops
         self.assertEqual(app_ops.detect_operation("回到主对话")[0],
                          "close_sheet")
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch.app_control import control
+from dgtf_engine.sa.arch.app_control import control
 
 ROOT = Path(__file__).resolve().parents[2]
 

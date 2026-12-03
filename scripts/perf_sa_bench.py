@@ -166,7 +166,7 @@ def bench(n_chat: int = 30, n_plan: int = 200, app_n: int = 5) -> dict:
         "run_json_bytes": _summ(run_json_bytes, 0),
         "artifact_files": _summ(files_n, 1),
         "artifact_bytes": _summ(artifact_bytes, 0),
-        "cold_import_dgtf_arch_ms": _cold_import_ms("dgtf_super_agent.src.dgtf_arch"),
+        "cold_import_dgtf_arch_ms": _cold_import_ms("dgtf_engine.sa.arch"),
         "cold_import_backend_impls_ms": _cold_import_ms("dgtf_engine.sa.backend_impls"),
         "app_dry_run_ms": _app_dry_ms(app_n),
     }

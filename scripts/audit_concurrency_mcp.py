@@ -26,7 +26,7 @@ for out, _err in outs:
             ok_calls += 1
     except Exception:  # noqa: BLE001
         pass
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 v = ag.verify_audit()
 out = {"ok": ok_calls == WORKERS and bool(v.get("ok")),
        "workers": WORKERS, "mcp_ok": ok_calls,

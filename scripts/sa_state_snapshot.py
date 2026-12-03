@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src.autonomy.goal_store import GoalStore
 from dgtf_super_agent.src.autonomy.memory import MemoryStore
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 
 def app_health():
     try:

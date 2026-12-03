@@ -578,7 +578,7 @@ def _probe_tools_detail() -> dict:
     from . import self_kernel
     caps = self_kernel.capabilities()
     try:
-        from .dgtf_arch.action_governor import TOOLS
+        from dgtf_engine.sa.arch.action_governor import TOOLS
         action_tools = sorted(TOOLS)
     except Exception:
         action_tools = []

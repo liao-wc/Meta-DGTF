@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src.dgtf_arch.action_governor import _needs_followup
+from dgtf_engine.sa.arch.action_governor import _needs_followup
 
 
 class TestTwoStep(unittest.TestCase):

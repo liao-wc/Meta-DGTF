@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 ag.AUDIT_FILE = Path(sys.argv[1])
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 20
 for i in range(n):

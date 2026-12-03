@@ -95,7 +95,7 @@ def run_backend_capability(name: str, task: str, ctx: dict = None,
                     "answer": str(out.get("answer") or ""),
                     "note": "backend:" + name}
         if name == "kernel_engine":
-            from ..dgtf_arch import engine as _engine
+            from dgtf_engine.sa.arch import engine as _engine
             plan = {"engine": "kernel_engine",
                     "request": {"task": str(task or "")},
                     "route": ["0", "1", "both", "all"],

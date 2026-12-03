@@ -90,7 +90,7 @@ def _fire(rec):
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.dgtf_arch.action_governor import _audit  # type: ignore
+            from dgtf_engine.sa.arch.action_governor import _audit  # type: ignore
             _audit({"event": "alarm_fired", "alarm_id": rec.get("id"),
                     "text": rec.get("text"), "target": rec.get("target_iso")})
         except Exception:

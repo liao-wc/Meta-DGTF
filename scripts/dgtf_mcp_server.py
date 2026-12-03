@@ -64,7 +64,7 @@ def _call_tool(name, args):
         answer = str(args.get("answer") or "").strip()
         if not task:
             return _tool_result("task_required", True)
-        from dgtf_super_agent.src.dgtf_arch import kernel as _kern
+        from dgtf_engine.sa.arch import kernel as _kern
         _pack = _kern.pack(task, answer)
         _audit = _kern.audit_pack(_pack)
         gates = {"block": (not answer.strip()) or _audit.get("status") == "fail",

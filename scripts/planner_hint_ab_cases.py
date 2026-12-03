@@ -4,7 +4,7 @@ from __future__ import annotations
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+from dgtf_engine.sa.arch import action_governor as ag
 
 ROOT = Path(__file__).resolve().parent.parent
 (ROOT / "tmp" / "planner_ab.txt").write_text("A", encoding="utf-8")

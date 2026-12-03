@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import state_io as _state
+from dgtf_engine.sa.arch import state_io as _state
 
 FEEDBACK_CATEGORIES = (
     "quality", "tool", "speed", "ui", "bug", "other",
@@ -138,7 +138,7 @@ class FeedbackMemory:
         texts = [str(ep.get("task") or "") for ep in eps]
         bge = None
         try:
-            from dgtf_super_agent.src.dgtf_arch.embedding import embed_cached
+            from dgtf_engine.sa.arch.embedding import embed_cached
             _v = embed_cached([task] + texts)
             if _v and len(_v) == len(eps) + 1:
                 bge = _v

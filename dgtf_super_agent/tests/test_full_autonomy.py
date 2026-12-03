@@ -6,7 +6,7 @@ from pathlib import Path
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import executor_port
 from dgtf_super_agent.src import full_autonomy
-from dgtf_super_agent.src.dgtf_arch import oracle
+from dgtf_engine.sa.arch import oracle
 
 
 class Fake(bd.BackendPort):

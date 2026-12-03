@@ -48,7 +48,7 @@ def _engine(args):
         _emit({"ok": False, "error": "task_required"})
         return 2
     try:
-        from dgtf_super_agent.src.dgtf_arch import kernel as _kern
+        from dgtf_engine.sa.arch import kernel as _kern
         _pack = _kern.pack(task, answer)
         _audit = _kern.audit_pack(_pack)
         gates = {"block": (not answer.strip()) or _audit.get("status") == "fail",

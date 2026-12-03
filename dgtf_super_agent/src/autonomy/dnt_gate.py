@@ -6,11 +6,11 @@ machine-checkable evidence; DNT trace is attached in all cases.
 """
 from __future__ import annotations
 
-from ..dgtf_arch import dnt_phase
-from ..dgtf_arch.dnt_calibration import calibrate
-from ..dgtf_arch.dnt_number_evidence import check as number_check
-from ..dgtf_arch.dnt_layer_attribution import attribute as layer_attribute
-from ..dgtf_arch.sa_layer_runtime import evaluate as layer_runtime
+from dgtf_engine.sa.arch import dnt_phase
+from dgtf_engine.sa.arch.dnt_calibration import calibrate
+from dgtf_engine.sa.arch.dnt_number_evidence import check as number_check
+from dgtf_engine.sa.arch.dnt_layer_attribution import attribute as layer_attribute
+from dgtf_engine.sa.arch.sa_layer_runtime import evaluate as layer_runtime
 
 
 _SUBSTANTIVE = {

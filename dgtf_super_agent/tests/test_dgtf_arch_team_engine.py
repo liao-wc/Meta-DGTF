@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import team_engine
+from dgtf_engine.sa.arch import team_engine
 
 
 class TestTeamEngine(unittest.TestCase):

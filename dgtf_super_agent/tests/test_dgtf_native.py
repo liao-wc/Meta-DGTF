@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.dgtf_arch import engine as arch_engine
+from dgtf_engine.sa.arch import engine as arch_engine
 from dgtf_engine.sa.cache import clear as clear_arch_cache
 from dgtf_super_agent.src.dgtf_native import run_native
 from dgtf_super_agent.src.dgtf_native.executor import (

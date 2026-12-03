@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa import backend_dispatch as bd  # noqa: E402
 from dgtf_super_agent.src import dgtf_arch  # noqa: E402
-from dgtf_super_agent.src.dgtf_arch import oracle  # noqa: E402
+from dgtf_engine.sa.arch import oracle  # noqa: E402
 
 
 class Fake(bd.BackendPort):

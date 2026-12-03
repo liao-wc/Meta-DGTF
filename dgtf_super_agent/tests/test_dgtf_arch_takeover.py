@@ -7,7 +7,7 @@ from unittest import mock
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_super_agent.src import dgtf_arch
-from dgtf_super_agent.src.dgtf_arch import audit, oracle
+from dgtf_engine.sa.arch import audit, oracle
 
 
 class FakeBackend(bd.BackendPort):
