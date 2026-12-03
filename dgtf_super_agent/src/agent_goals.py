@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Durable agent goal board (SQLite)."""
+import hashlib
 import json
 import sqlite3
 import time
@@ -51,15 +52,67 @@ def verify_step(answer, spec):
 
 
 
+def _last_hash():
+    try:
+        lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        return ""
+    for ln in reversed(lines):
+        try:
+            return str(json.loads(ln).get("hash") or "")
+        except Exception:
+            continue
+    return ""
+
+
 def _audit(event, **fields):
     try:
         row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "event": event}
         row.update(fields)
+        prev = _last_hash()
+        payload = json.dumps(row, ensure_ascii=False, sort_keys=True)
+        row["prev"] = prev
+        row["hash"] = hashlib.sha256(
+            (prev + payload).encode("utf-8")).hexdigest()
         AUDIT_LOG.parent.mkdir(parents=True, exist_ok=True)
         with AUDIT_LOG.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     except Exception:
         pass
+
+
+def verify_audit():
+    """Verify the append-only audit hash chain."""
+    try:
+        lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        return {"ok": True, "checked": 0, "legacy": 0, "broken": []}
+    prev = ""
+    checked = 0
+    legacy = 0
+    broken = []
+    for idx, ln in enumerate(lines):
+        try:
+            row = json.loads(ln)
+        except Exception:
+            broken.append({"line": idx + 1, "error": "invalid_json"})
+            continue
+        h = row.get("hash")
+        if not h:
+            legacy += 1
+            continue
+        payload = {k: v for k, v in row.items() if k not in ("hash", "prev")}
+        payload_text = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+        expect = hashlib.sha256(
+            (str(row.get("prev") or "") + payload_text).encode(
+                "utf-8")).hexdigest()
+        if row.get("prev") != prev or h != expect:
+            broken.append({"line": idx + 1, "event": row.get("event"),
+                           "error": "hash_mismatch"})
+        prev = str(h)
+        checked += 1
+    return {"ok": not broken, "checked": checked, "legacy": legacy,
+            "broken": broken}
 
 
 def list_audit(limit=100, goal_id="", event=""):
