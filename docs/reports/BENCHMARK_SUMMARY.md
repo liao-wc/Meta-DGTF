@@ -59,6 +59,7 @@
 | vision_gate_stress | 7 | 7 | 100.0% | 64.6-100.0% | vision_gate_stress_20261203_124916.json |
 | visual_gate_real | 2 | 2 | 100.0% | 34.2-100.0% | visual_gate_real_20261203_124700.json |
 | visual_gate | 2 | 2 | 100.0% | 34.2-100.0% | visual_gate_20261203_124432.json |
+| ground_verify_tolerance | 5 | 5 | 100.0% | 56.6-100.0% | ground_verify_tolerance_20261203_134300.json |
 | ground_verify | 4 | 4 | 100.0% | 51.0-100.0% | ground_verify_20261203_134054.json |
 | parse_bbox | 4 | 4 | 100.0% | 51.0-100.0% | parse_bbox_20261203_133851.json |
 | bbox_iou_independent | 2 | 2 | 100.0% | 34.2-100.0% | bbox_iou_independent_20261203_133852.json |

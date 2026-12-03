@@ -557,7 +557,16 @@ def main():
                                   max(1, d43.get("n") or 1), 1),
                      "ci95": wilson(int(d43.get("pass") or 0),
                                     int(d43.get("n") or 1))})
-    gvf = latest("ground_verify_*.json")
+    gvt = latest("ground_verify_tolerance_*.json")
+    if gvt:
+        d66 = json.loads(gvt.read_text(encoding="utf-8"))
+        rows.append({"name": "ground_verify_tolerance", "file": gvt.name,
+                     "n": d66.get("n"), "k": d66.get("pass"),
+                     "pct": round(100 * (d66.get("pass") or 0) /
+                                  max(1, d66.get("n") or 1), 1),
+                     "ci95": wilson(int(d66.get("pass") or 0),
+                                    int(d66.get("n") or 1))})
+    gvf = latest("ground_verify_2*.json")
     if gvf:
         d65 = json.loads(gvf.read_text(encoding="utf-8"))
         rows.append({"name": "ground_verify", "file": gvf.name,

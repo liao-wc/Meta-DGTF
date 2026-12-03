@@ -6,7 +6,7 @@
 
 ## 当前能力
 
-- P4：grounding 裁剪自校验 + OCR 回退
+- P4：裁剪验证容忍度/自校验
 - P4：bbox_2d 归一化 + OCR 模糊修复
 - P5：bbox 像素校验 + 文本证据绑定
 - P2：真实 SWE-bench 14/14 + Django 迁移 1/1
@@ -15,7 +15,7 @@
 
 ## 下一步
 
-- P4：verified 纳入证据链/更多独立 GT
+- P4：verified 纳入证据链
 - P2：更多真实 issue / 第四仓库
 - P5：长任务
 - P1：按用户要求不做全量

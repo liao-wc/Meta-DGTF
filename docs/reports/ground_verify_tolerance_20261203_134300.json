@@ -1,0 +1,39 @@
+{
+ "schema": "dgtf.ground_verify_tolerance.v1",
+ "ts": "2026-12-03T13:43:00",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 37.6,
+ "rows": [
+  {
+   "case": "correct_submit",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "cancel_bbox_as_submit",
+   "ok": true,
+   "expect": false,
+   "got": false
+  },
+  {
+   "case": "shifted_40px",
+   "ok": true,
+   "expect": true,
+   "got": true
+  },
+  {
+   "case": "empty_region",
+   "ok": true,
+   "expect": false,
+   "got": false
+  },
+  {
+   "case": "expanded",
+   "ok": true,
+   "expect": true,
+   "got": true
+  }
+ ]
+}
