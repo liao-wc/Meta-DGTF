@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.browser_multitab_form.v1",
+ "ts": "2026-12-03T14:54:42",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "multi_tab_form",
+   "ok": true,
+   "elapsed_s": 15.6,
+   "probe_text": "HELLO:SA_TAB",
+   "done": [
+    "open_tab",
+    "switch_tab",
+    "wait",
+    "type",
+    "click",
+    "wait",
+    "probe",
+    "close_tab",
+    "wait"
+   ],
+   "final_text": "Home\nWELCOME:\nOpen Details",
+   "error": null
+  }
+ ]
+}

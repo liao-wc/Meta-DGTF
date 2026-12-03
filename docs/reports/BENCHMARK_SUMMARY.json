@@ -563,6 +563,17 @@
    ]
   },
   {
+   "name": "browser_multitab_form",
+   "file": "browser_multitab_form_20261203_145442.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_multitab",
    "file": "browser_multitab_20261203_134848.json",
    "n": 1,

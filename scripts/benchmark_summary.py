@@ -503,7 +503,16 @@ def main():
                                   max(1, d22.get("n") or 1), 1),
                      "ci95": wilson(int(d22.get("pass") or 0),
                                     int(d22.get("n") or 1))})
-    bmt = latest("browser_multitab_*.json")
+    bmf = latest("browser_multitab_form_*.json")
+    if bmf:
+        d93 = json.loads(bmf.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_multitab_form", "file": bmf.name,
+                     "n": d93.get("n"), "k": d93.get("pass"),
+                     "pct": round(100 * (d93.get("pass") or 0) /
+                                  max(1, d93.get("n") or 1), 1),
+                     "ci95": wilson(int(d93.get("pass") or 0),
+                                    int(d93.get("n") or 1))})
+    bmt = latest("browser_multitab_2*.json")
     if bmt:
         d69 = json.loads(bmt.read_text(encoding="utf-8"))
         rows.append({"name": "browser_multitab", "file": bmt.name,

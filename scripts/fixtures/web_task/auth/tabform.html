@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SA Tab Form</title></head>
+<body>
+<h1>Tab Form</h1>
+<input id="name" placeholder="name">
+<button id="submit">Submit</button>
+<div id="out"></div>
+<script>
+document.getElementById('submit').onclick = function () {
+  var v = document.getElementById('name').value;
+  document.getElementById('out').textContent = 'HELLO:' + v;
+};
+</script>
+</body></html>
