@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "goal_long5_recover",
+   "file": "goal_long5_recover_20261203_135445.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "goal_long_5steps",
    "file": "goal_long5_20261203_135305.json",
    "n": 1,

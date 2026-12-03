@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.goal.long5_recover.v1",
+ "ts": "2026-12-03T13:54:45",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_long5_recover",
+   "ok": true,
+   "goal_id": "g-20261203_135432-580",
+   "blocked_at_step2_done": true,
+   "after_block_done": 2,
+   "final_status": "done",
+   "steps_done": 5,
+   "a": "STEP1STEP2\n",
+   "b": "STEP3STEP4\n",
+   "elapsed_s": 12.7,
+   "run2": {
+    "ok": true,
+    "detail": "goal_loop_completed"
+   }
+  }
+ ]
+}
