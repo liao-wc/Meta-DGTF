@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T11:37:52",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-2674",
+ "repo": "psf/requests",
+ "base_commit": "0be38a0c37c59c4b66ce908731da15b401655113",
+ "problem": "HTTPAdapter.send leaks urllib3 ClosedPoolError; should wrap as requests ConnectionError",
+ "fail_to_pass": [
+  "tests/test_requests.py::RequestsTestCase::test_HTTP_200_OK_GET_WITH_PARAMS"
+ ],
+ "offline_test": "mock pool raising ClosedPoolError; assert requests.exceptions.ConnectionError",
+ "setup_note": "Python 3.13 collections shim",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 9,
+ "elapsed_s": 35.4,
+ "rolled_back": false,
+ "agent_fix": "requests/adapters.py: import ClosedPoolError; except ClosedPoolError -> ConnectionError",
+ "direct_after_test": true
+}
