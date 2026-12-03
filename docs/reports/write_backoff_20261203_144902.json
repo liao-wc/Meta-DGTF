@@ -1,0 +1,39 @@
+{
+ "schema": "dgtf.write_backoff.v1",
+ "ts": "2026-12-03T14:49:02",
+ "n": 3,
+ "pass": 3,
+ "elapsed_s": 2.1,
+ "rows": [
+  {
+   "case": "backoff_success",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_backoff_test.txt",
+    "bytes": 2,
+    "stale_lock_recovered": false,
+    "owner_dead_recovered": false
+   }
+  },
+  {
+   "case": "content_ok",
+   "ok": true
+  },
+  {
+   "case": "retry_capped",
+   "ok": true,
+   "elapsed_s": 0.35,
+   "result": {
+    "ok": false,
+    "error": "write_locked",
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\write_backoff_test.txt.agent.lock",
+    "age_s": 0.4,
+    "timeout_s": 600.0,
+    "owner_pid": 16348,
+    "owner_alive": true,
+    "owner_reused": false
+   }
+  }
+ ]
+}

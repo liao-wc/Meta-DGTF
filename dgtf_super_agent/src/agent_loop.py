@@ -1028,6 +1028,11 @@ def _exec_write_file(args):
         attempt += 1
         wait = min(2.0, base_wait * (2 ** min(attempt - 1, 6)))
         try:
+            import random as _rnd
+            wait = wait * (0.5 + _rnd.random())
+        except Exception:
+            pass
+        try:
             _t.sleep(wait)
         except Exception:
             pass
