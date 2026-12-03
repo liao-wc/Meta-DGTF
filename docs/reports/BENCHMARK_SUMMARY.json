@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "read_baseline",
+   "file": "read_baseline_20261203_140016.json",
+   "n": 4,
+   "k": 4,
+   "pct": 100.0,
+   "ci95": [
+    51.0,
+    100.0
+   ]
+  },
+  {
    "name": "write_guard",
    "file": "write_guard_20261203_135832.json",
    "n": 4,

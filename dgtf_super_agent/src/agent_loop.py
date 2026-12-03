@@ -334,6 +334,11 @@ def _exec_read_file(args):
         return {"ok": False, "error": "file_not_found_or_denied"}
     try:
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        try:
+            if p.is_file() and not _ledger_get(p):
+                _ledger_set(p)
+        except Exception:
+            pass
         n = max(1, min(int(args.get("max_lines") or 200), 2500))
         off = max(0, int(args.get("offset") or 0))
         return {"ok": True, "path": str(p.relative_to(ROOT)),

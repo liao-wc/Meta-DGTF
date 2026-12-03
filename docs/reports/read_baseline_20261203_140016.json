@@ -1,0 +1,35 @@
+{
+ "schema": "dgtf.read_baseline.v1",
+ "ts": "2026-12-03T14:00:16",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "case": "read_baseline",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\read_baseline_test.txt"
+   }
+  },
+  {
+   "case": "blocked_after_external",
+   "ok": true,
+   "result": {
+    "ok": false,
+    "error": "external_change_detected",
+    "hint": "file changed outside the agent; pass force=true to overwrite"
+   }
+  },
+  {
+   "case": "content_preserved",
+   "ok": true,
+   "text": "ORIGEXT"
+  },
+  {
+   "case": "force_ok",
+   "ok": true
+  }
+ ]
+}

@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    rbl = latest("read_baseline_*.json")
+    if rbl:
+        d75 = json.loads(rbl.read_text(encoding="utf-8"))
+        rows.append({"name": "read_baseline", "file": rbl.name,
+                     "n": d75.get("n"), "k": d75.get("pass"),
+                     "pct": round(100 * (d75.get("pass") or 0) /
+                                  max(1, d75.get("n") or 1), 1),
+                     "ci95": wilson(int(d75.get("pass") or 0),
+                                    int(d75.get("n") or 1))})
     wgd = latest("write_guard_*.json")
     if wgd:
         d74 = json.loads(wgd.read_text(encoding="utf-8"))
