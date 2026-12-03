@@ -641,7 +641,7 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
-def browser_probe(url, selector, max_chars=2000):
+def browser_probe(url, selector, max_chars=2000, screenshot=False):
     u = str(url or "").strip()
     sel = str(selector or "").strip()
     if not u.startswith(("http://", "https://")):
@@ -674,18 +674,48 @@ def browser_probe(url, selector, max_chars=2000):
                     attrs[k] = str(v)[:200]
             body = str(drv.execute_script(
                 "return document.body ? document.body.innerText : ''"))
-            return {"ok": True, "url": drv.current_url,
-                    "title": str(drv.title or ""), "selector": sel,
-                    "tag": str(el.tag_name or ""),
-                    "text": str(el.text or "")[:500],
-                    "rect": {"x": rect.get("x"), "y": rect.get("y"),
-                             "width": rect.get("width"),
-                             "height": rect.get("height")},
-                    "displayed": bool(el.is_displayed()),
-                    "enabled": bool(el.is_enabled()),
-                    "attrs": attrs,
-                    "text_body": body[:max_chars],
-                    "engine": "selenium_probe"}
+            out = {"ok": True, "url": drv.current_url,
+                   "title": str(drv.title or ""), "selector": sel,
+                   "tag": str(el.tag_name or ""),
+                   "text": str(el.text or "")[:500],
+                   "rect": {"x": rect.get("x"), "y": rect.get("y"),
+                            "width": rect.get("width"),
+                            "height": rect.get("height")},
+                   "displayed": bool(el.is_displayed()),
+                   "enabled": bool(el.is_enabled()),
+                   "attrs": attrs,
+                   "text_body": body[:max_chars],
+                   "engine": "selenium_probe"}
+            if screenshot:
+                try:
+                    import io as _io
+                    from PIL import Image as _PILImage
+                    from datetime import datetime as _dt
+                    png = drv.get_screenshot_as_png()
+                    im = _PILImage.open(_io.BytesIO(png)).convert("RGB")
+                    x = max(0, int(rect.get("x") or 0))
+                    y = max(0, int(rect.get("y") or 0))
+                    w = max(1, int(rect.get("width") or 1))
+                    h = max(1, int(rect.get("height") or 1))
+                    x2 = min(im.width, x + w)
+                    y2 = min(im.height, y + h)
+                    crop = im.crop((x, y, x2, y2))
+                    import hashlib as _hl
+                    tag = _hl.md5((u + sel).encode("utf-8")).hexdigest()[:8]
+                    outdir = (Path(__file__).resolve().parents[2] /
+                              "dgtf_memory" / "evals" / "work" /
+                              "probe_crops")
+                    outdir.mkdir(parents=True, exist_ok=True)
+                    fp = outdir / ("probe_" + _dt.now().strftime(
+                        "%Y%m%d_%H%M%S_%f") + "_" + tag + ".png")
+                    crop.save(fp, "PNG")
+                    out["screenshot_path"] = str(fp)
+                    out["crop_width"] = crop.width
+                    out["crop_height"] = crop.height
+                except Exception as _se:
+                    out["screenshot_error"] = "%s: %s" % (
+                        type(_se).__name__, str(_se)[:200])
+            return out
         finally:
             drv.quit()
     except Exception as exc:

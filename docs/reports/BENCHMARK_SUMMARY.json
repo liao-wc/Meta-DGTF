@@ -200,6 +200,17 @@
    ]
   },
   {
+   "name": "visual_probe",
+   "file": "visual_probe_20261203_121719.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_probe_real",
    "file": "browser_probe_real_20261203_113905.json",
    "n": 1,

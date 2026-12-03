@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.visual_probe.v1",
+ "ts": "2026-12-03T12:17:19",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "visual_probe_button_crop",
+   "ok": true,
+   "elapsed_s": 16.8,
+   "probe": {
+    "ok": true,
+    "tag": "button",
+    "text": "Login",
+    "rect": {
+     "x": 369.1875,
+     "y": 92.875,
+     "width": 49,
+     "height": 21
+    },
+    "screenshot_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\probe_crops\\probe_20261203_121707_244882_83c6cd7f.png",
+    "crop_width": 49,
+    "crop_height": 21,
+    "screenshot_error": null
+   },
+   "vision": {
+    "text": "Login",
+    "provider": "llama_mtmd"
+   }
+  }
+ ]
+}

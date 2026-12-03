@@ -511,7 +511,8 @@ def _exec_tool(name, args):
         if name == "browser_probe":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_probe(str(args.get("url") or ""),
-                                     str(args.get("selector") or ""))
+                                     str(args.get("selector") or ""),
+                                     screenshot=bool(args.get("screenshot")))
         if name == "browser_type":
             from dgtf_super_agent.src import web_research as _wr
             return _wr.browser_type(str(args.get("url") or ""),

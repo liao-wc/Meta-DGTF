@@ -206,6 +206,15 @@ def main():
                                   max(1, d21.get("n") or 1), 1),
                      "ci95": wilson(int(d21.get("pass") or 0),
                                     int(d21.get("n") or 1))})
+    vp = latest("visual_probe_*.json")
+    if vp:
+        d29 = json.loads(vp.read_text(encoding="utf-8"))
+        rows.append({"name": "visual_probe", "file": vp.name,
+                     "n": d29.get("n"), "k": d29.get("pass"),
+                     "pct": round(100 * (d29.get("pass") or 0) /
+                                  max(1, d29.get("n") or 1), 1),
+                     "ci95": wilson(int(d29.get("pass") or 0),
+                                    int(d29.get("n") or 1))})
     bpre = latest("browser_probe_real_*.json")
     if bpre:
         d19 = json.loads(bpre.read_text(encoding="utf-8"))
