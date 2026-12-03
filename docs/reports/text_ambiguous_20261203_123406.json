@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.text_ambiguous.v1",
+ "ts": "2026-12-03T12:34:06",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "ambiguous_text_index",
+   "ok": true,
+   "elapsed_s": 9.3,
+   "probe": {
+    "selector": "text:Buy",
+    "tag": "button",
+    "id": "b3",
+    "match_count": 3,
+    "match_index": 2,
+    "text": "Buy",
+    "rect": {
+     "x": 93.15625,
+     "y": 92.875,
+     "width": 39,
+     "height": 21
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "text": "Ambiguous buttons\nBuy Buy Buy\nclicked:b3",
+   "error": null
+  }
+ ]
+}

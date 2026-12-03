@@ -566,6 +566,28 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
             done = []
             probes = []
             probe_errors = []
+
+            def _text_elements(tc):
+                tc = str(tc or "").replace('"', "'")
+                for tag in ("button", "a", "*"):
+                    try:
+                        cands = drv.find_elements(
+                            By.XPATH,
+                            '//%s[contains(normalize-space(.), "%s")]'
+                            % (tag, tc))
+                    except Exception:
+                        cands = []
+                    hit = []
+                    for c in cands:
+                        try:
+                            if c.is_displayed():
+                                hit.append(c)
+                        except Exception:
+                            pass
+                    if hit:
+                        return hit
+                return []
+
             for st in steps:
                 act = str((st or {}).get("action") or "")
                 if act == "type":
@@ -596,24 +618,11 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                             find_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
                     if found is None and st.get("text_contains"):
-                        _tc = str(st.get("text_contains") or "").replace('"', "'")
-                        for _tag in ("button", "a", "*"):
-                            try:
-                                _cands = drv.find_elements(
-                                    By.XPATH,
-                                    '//%s[contains(normalize-space(.), "%s")]'
-                                    % (_tag, _tc))
-                            except Exception:
-                                _cands = []
-                            for _c in _cands:
-                                try:
-                                    if _c.is_displayed():
-                                        found = _c
-                                        break
-                                except Exception:
-                                    continue
-                            if found is not None:
-                                break
+                        _hit_list = _text_elements(st.get("text_contains"))
+                        if _hit_list:
+                            _idx = int(st.get("index") or 0)
+                            _idx = max(0, min(_idx, len(_hit_list) - 1))
+                            found = _hit_list[_idx]
                     if found is None:
                         return {"ok": False, "error": "click_not_found",
                                 "selectors": sels, "detail": find_err,
@@ -666,28 +675,16 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         except Exception as exc:
                             last_err = "%s: %s" % (
                                 type(exc).__name__, str(exc)[:120])
+                    match_info = {}
                     if found is None and st.get("text_contains"):
                         _tc = str(st.get("text_contains") or "")
-                        _tc = _tc.replace('"', "'")
-                        for _tag in ("button", "a", "*"):
-                            try:
-                                _cands = drv.find_elements(
-                                    By.XPATH,
-                                    '//%s[contains(normalize-space(.), "%s")]'
-                                    % (_tag, _tc))
-                            except Exception:
-                                _cands = []
-                            _hit = None
-                            for _c in _cands:
-                                try:
-                                    if _c.is_displayed():
-                                        _hit = _c
-                                        break
-                                except Exception:
-                                    continue
-                            if _hit is not None:
-                                found = ("text:" + _tc, _hit)
-                                break
+                        _hit_list = _text_elements(_tc)
+                        if _hit_list:
+                            _idx = int(st.get("index") or 0)
+                            _idx = max(0, min(_idx, len(_hit_list) - 1))
+                            found = ("text:" + _tc, _hit_list[_idx])
+                            match_info = {"match_count": len(_hit_list),
+                                          "match_index": _idx}
                     if found is None:
                         if st.get("optional"):
                             probe_errors.append({"selectors": sels,
@@ -701,6 +698,9 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                         probes.append({
                             "selector": sel,
                             "tag": str(el.tag_name or ""),
+                            "id": str(el.get_attribute("id") or ""),
+                            "match_count": match_info.get("match_count"),
+                            "match_index": match_info.get("match_index"),
                             "text": str(el.text or "")[:300],
                             "rect": {"x": rect.get("x"), "y": rect.get("y"),
                                      "width": rect.get("width"),

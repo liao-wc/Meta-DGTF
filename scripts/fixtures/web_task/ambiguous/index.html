@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ambiguous</title></head>
+<body>
+<h1>Ambiguous buttons</h1>
+<button id="b1">Buy</button>
+<button id="b2">Buy</button>
+<button id="b3">Buy</button>
+<div id="status">none</div>
+<script>
+document.querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.getElementById('status').textContent = 'clicked:' + b.id;
+  });
+});
+</script>
+</body></html>
