@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa.guard import (  # noqa: E402
     extract_delegation, needs_resume, needs_turn_retry, remember_delegation)
-from dgtf_super_agent.src.global_memory import GlobalMemory  # noqa: E402
+from dgtf_engine.sa.global_memory import GlobalMemory  # noqa: E402
 
 
 class TestGuardTurnRetry(unittest.TestCase):

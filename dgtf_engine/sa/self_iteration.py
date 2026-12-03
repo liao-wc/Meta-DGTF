@@ -34,7 +34,7 @@ def _now() -> str:
 def _push_feedback(text: str, kind: str = "self_iteration", refs=None) -> None:
     """所有自我迭代反馈统一进入 SA 发给用户的消息框。"""
     try:
-        from dgtf_super_agent.src import self_messages
+        from dgtf_engine.sa import self_messages
         self_messages.push_sa(str(text or "")[:4000], kind=kind,
                               refs=refs or [])
     except Exception:  # noqa: BLE001
@@ -142,7 +142,7 @@ def propose(root=None, hypothesis: str = "", changes=None,
         except Exception:  # noqa: BLE001
             pass
     try:
-        from dgtf_super_agent.src.self_budget import consume as _budget_consume
+        from dgtf_engine.sa.self_budget import consume as _budget_consume
         _b = _budget_consume("self_iterations", 1, root)
         if not _b.get("ok"):
             return {"ok": False, "error": "budget_exceeded", "budget": _b}
@@ -209,7 +209,7 @@ def propose(root=None, hypothesis: str = "", changes=None,
                    + hypothesis[:200] + "（" + iid + "）",
                    refs=[iid, "pending_approval"])
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "self_iteration",
                                     "iteration_id": iid,
                                     "status": "pending_approval",
@@ -263,7 +263,7 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
                    + "（merge " + str(head)[:12] + "）",
                    refs=[iteration_id, "merged"])
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "self_iteration", "iteration_id": iteration_id,
                                     "status": "merged", "hypothesis": str(rec.get("hypothesis") or "")[:300],
                                     "merge_head": head})

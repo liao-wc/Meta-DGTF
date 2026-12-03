@@ -399,7 +399,7 @@ def learn(session_id, events, root=None, state_path=None, log_path=None,
                 "blocked": blocked, "remembered": False, "gates": gates,
                 "dry_run": True}
     try:
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         remembered = bool(GlobalMemory(root or PROJECT_ROOT).remember(
             turn["task"], turn["answer"], channel="content",
             context="DSH 完成轮次自动学习；DGTF answer_gates block=%s" % blocked,

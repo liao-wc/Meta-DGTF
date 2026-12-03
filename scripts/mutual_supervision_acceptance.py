@@ -5,7 +5,7 @@ import json, subprocess, sys, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import mutual_watch as mw  # noqa: E402
+from dgtf_engine.sa import mutual_watch as mw  # noqa: E402
 
 # 1) Agent checks backend and writes signed receipt.
 p = subprocess.run([sys.executable, "-u", str(ROOT / "scripts" /

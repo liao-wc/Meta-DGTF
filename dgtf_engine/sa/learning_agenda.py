@@ -472,7 +472,7 @@ def _probe_dgtf() -> dict:
 
 
 def _probe_tools() -> dict:
-    from dgtf_super_agent.src import self_kernel
+    from dgtf_engine.sa import self_kernel
     caps = self_kernel.capabilities()
     names = [c.get("label") or c.get("id") for c in (caps or [])
              if c.get("available")]
@@ -575,7 +575,7 @@ def _probe_docs_inventory() -> dict:
 
 
 def _probe_tools_detail() -> dict:
-    from dgtf_super_agent.src import self_kernel
+    from dgtf_engine.sa import self_kernel
     caps = self_kernel.capabilities()
     try:
         from dgtf_engine.sa.arch.action_governor import TOOLS
@@ -763,7 +763,7 @@ def _probe_env_profile() -> dict:
 
 
 def _probe_memory() -> dict:
-    from dgtf_super_agent.src import memory_maintenance
+    from dgtf_engine.sa import memory_maintenance
     from dgtf_engine.sa import memory_search
     from dgtf_engine.sa import memory_graph
     m = memory_maintenance.report(write=False)
@@ -999,7 +999,7 @@ def run_once(force: bool = False) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "autonomous_learning",
                                     "goal": goal.get("title"),
                                     "reason": goal.get("reason"),
@@ -1010,7 +1010,7 @@ def run_once(force: bool = False) -> dict:
     next_title = str((nxt.get("selected") or {}).get("title") or "继续寻找知识缺口")
     topic_label = str((DOMAINS.get(domain) or {}).get("label") or goal.get("title"))
     try:
-        from dgtf_super_agent.src import self_voice
+        from dgtf_engine.sa import self_voice
         msg = self_voice.learning_message(
             topic=topic_label, summary=str(got.get("summary") or ""),
             facts=list(facts), next_title=next_title, run=d["runs"],
@@ -1021,7 +1021,7 @@ def run_once(force: bool = False) -> dict:
                + chr(10) + str(got.get("summary") or "")[:500]
                + chr(10) + "接下来我想去" + next_title + "。")
     try:
-        from dgtf_super_agent.src import self_messages
+        from dgtf_engine.sa import self_messages
         self_messages.push_sa(msg, kind="learning_chat",
                               refs=got.get("evidence") or [])
     except Exception:

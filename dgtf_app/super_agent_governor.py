@@ -47,7 +47,7 @@ def classify(task):
 
 def _memory_block(task):
     try:
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         rows = GlobalMemory(PROJECT_ROOT).recall(task, limit=3)
     except Exception:
         rows = []

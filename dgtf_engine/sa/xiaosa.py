@@ -244,7 +244,7 @@ def capabilities() -> list:
          "evidence": "action_governor.http"},
         {"id": "desktop", "label": "截屏/鼠标/键盘/窗口",
          "available": all(_has_module(m) for m in ("pyautogui", "PIL")),
-         "evidence": "dgtf_super_agent/src/desktop.py"},
+         "evidence": "dgtf_engine/sa/desktop.py"},
         {"id": "ocr", "label": "屏幕/图片 OCR", "available": True,
          "evidence": "official_tools.ocr"},
         {"id": "uia", "label": "按控件名操作应用",
@@ -426,7 +426,7 @@ def limits_snapshot() -> dict:
         "balance": {
             "limit": "余额低/欠费时远端自动降级本地；真实 402 用注入演练",
             "evidence": ["scripts/cloud_402_drill.py",
-                         "dgtf_super_agent/src/remote_balance.py"]},
+                         "dgtf_engine/sa/remote_balance.py"]},
         "douyin": {
             "limit": "Douyin day2/day3 内容按用户约束未操作",
             "evidence": ["docs/reports/SA_FINAL_ACCEPTANCE_20261130.md"]},
@@ -474,7 +474,7 @@ def refresh_state() -> dict:
     data["health"] = _health()
     data["body"] = _body_info()
     try:
-        from dgtf_super_agent.src import local_trust as _trust
+        from dgtf_engine.sa import local_trust as _trust
         data["permissions"] = _trust.status()
     except Exception:
         data.setdefault("permissions", {})
@@ -488,7 +488,7 @@ def refresh_state() -> dict:
         data["learning"] = _agenda.status()
     except Exception:
         try:
-            from dgtf_super_agent.src import self_curriculum as _curr
+            from dgtf_engine.sa import self_curriculum as _curr
             data["learning"] = _curr.status()
         except Exception:
             data.setdefault("learning", {})
@@ -503,7 +503,7 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("host", {})
     try:
-        from dgtf_super_agent.src.self_budget import status as _budget_status
+        from dgtf_engine.sa.self_budget import status as _budget_status
         data["budget"] = _budget_status(ROOT)
     except Exception:
         data.setdefault("budget", {})
@@ -608,7 +608,7 @@ def answer_query(text: str) -> dict:
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
-        from dgtf_super_agent.src import learning_recall as _recall
+        from dgtf_engine.sa import learning_recall as _recall
         _rc = _recall.answer(t)
         if _rc.get("handled"):
             return {"handled": True, "kind": "learning_recall",
@@ -780,7 +780,7 @@ def answer_query(text: str) -> dict:
             "边界：本地模型能力有限，复杂任务仍应允许云端兜底。")
         return {"handled": True, "kind": "local_first_concept",
                 "answer": _ans_lf,
-                "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
+                "evidence": ["dgtf_engine/sa/backend_dispatch.py"]}
     if re.search(r"(混合系统打法|混合系统|混合打法|混合分工)", t):
         _ans_hy = (
             "混合系统打法是 SA 的执行架构：先跑本地确定性/本地模型/本地引擎，"
@@ -789,7 +789,7 @@ def answer_query(text: str) -> dict:
             "和 DGTF_LOCAL_BONUS 提高本地权重。")
         return {"handled": True, "kind": "hybrid_concept",
                 "answer": _ans_hy,
-                "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
+                "evidence": ["dgtf_engine/sa/backend_dispatch.py"]}
     try:
         from dgtf_engine.sa import host_profile as _host_ans
         _h = _host_ans.answer(t)

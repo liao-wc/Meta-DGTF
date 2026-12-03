@@ -170,7 +170,7 @@ def _extract_actions(content, limit=3):
 
 def sync_actions_to_memory(root):
     try:
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         gm = GlobalMemory(root)
         rows = gm._load()
         known = {str(r.get("task") or "") for r in rows}

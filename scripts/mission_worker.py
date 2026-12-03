@@ -255,7 +255,7 @@ def main():
     pidfile.parent.mkdir(parents=True, exist_ok=True)
     pidfile.write_text(str(os.getpid()), encoding="utf-8")
     try:
-        from dgtf_super_agent.src.worker_audit import log as _wa_log
+        from dgtf_engine.sa.worker_audit import log as _wa_log
         _wa_log(ROOT, "mission_worker_up", slot=_slot, pid=os.getpid())
     except Exception:
         pass
@@ -283,7 +283,7 @@ def main():
         _last_work = time.time()
         mid = row["id"]
         try:
-            from dgtf_super_agent.src.worker_audit import log as _wa_log
+            from dgtf_engine.sa.worker_audit import log as _wa_log
             _wa_log(ROOT, "mission_claimed", mission=mid,
                     slot=_slot, attempt=row.get("attempts"))
         except Exception:
@@ -938,7 +938,7 @@ def main():
                     if (_cur.get("status") == "failed"
                             and str((_cur.get("config") or {}).get("source")
                                     or "") != "critique"):
-                        from dgtf_super_agent.src.improve_loop import maybe_queue as _auto_imp
+                        from dgtf_engine.sa.improve_loop import maybe_queue as _auto_imp
                         _ai = _auto_imp(ROOT, _cur)
                         if _ai.get("queued"):
                             add_step(ROOT, mid, "auto_improve_queued", "done",
@@ -998,7 +998,7 @@ def main():
         if a.once:
             break
     try:
-        from dgtf_super_agent.src.worker_audit import log as _wa_log
+        from dgtf_engine.sa.worker_audit import log as _wa_log
         _wa_log(ROOT, "mission_worker_down", slot=_slot, pid=os.getpid())
     except Exception:
         pass

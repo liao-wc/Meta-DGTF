@@ -27,7 +27,7 @@ CORE_MODULES = [
     "dgtf_engine/sa/autonomy/policy.py",
     "dgtf_engine/sa/arch/action_governor.py",
     "dgtf_engine/sa/xiaosa.py",
-    "dgtf_super_agent/src/self_kernel.py",
+    "dgtf_engine/sa/self_kernel.py",
     "dgtf_engine/sa/self_iteration.py",
     "dgtf_engine/sa/learning_agenda.py",
     "dgtf_engine/sa/host_profile.py",
@@ -176,7 +176,7 @@ def learn() -> dict:
     k = scan()
     saved = save(k)
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "code_learning",
                                     "files": k.get("file_count"),
                                     "classes": k.get("classes"),

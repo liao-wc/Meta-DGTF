@@ -104,7 +104,7 @@ def _add_action(root, text):
 def remember_delegation(root, task, answer):
     """Write a delegated DSH result into Super Agent long-term memory."""
     try:
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         gm = GlobalMemory(root)
         task = "DSH委派：" + str(task or "").strip()[:300]
         ans = "DSH 执行结果：" + str(answer or "").strip()[:1800]

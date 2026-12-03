@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src import self_budget as sb
+from dgtf_engine.sa import self_budget as sb
 
 
 class TestSelfBudget(unittest.TestCase):

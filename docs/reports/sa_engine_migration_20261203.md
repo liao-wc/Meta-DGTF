@@ -603,8 +603,31 @@ SA 侧仍是实现：约 18 个顶层模块（github_desktop_guard / audit_recor
   self_voice / self_budget / worker_audit 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6u
+## M6u 已落地（本轮）
 
-- 批量迁剩余约 18 个小模块。
+- 批量迁 27 个模块：self_curriculum / github_desktop_guard / autonomy_templates /
+  learning_recall / global_memory / audit_recorder / worker_audit / mutual_watch /
+  self_voice / test_tab_guard / self_budget / approval_audit / improve_loop /
+  partner_loop / memory_maintenance / status / subagent_store / agent_instructions /
+  self_messages / full_autonomy / hybrid_board / spill / eml_bridge / local_trust /
+  version / soul / self_kernel。
+- 全仓引用切换 56 个文件；旧文件删除；移动文件内旧路径字符串修复 4 处。
+- 修 dgtf_super_agent/__init__.py 的 version 导入（改为从引擎取，失败回退）。
+- 单测：54 passed（engine/chat/backend/self_kernel/self_budget/full_autonomy/audit）。
+
+## 迁移现状
+
+~~~text
+dgtf_super_agent/src 顶层实现：已无（仅剩 __init__.py + 若干 smoke/demo 小文件）
+目录：adapters / autonomy( shim) / dgtf_arch(shim) / dgtf_memory / dgtf_native(shim) /
+  dgtf_v2_port / integrations / web
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous + 约 155 个 SA 模块
+SA 侧仍是实现：dgtf_v2_port（kernel_engine 依赖）；adapters/integrations/web/dgtf_memory 待盘点
+~~~
+
+## 下一步 M6v
+
+- 清理 smoke/demo 小文件；盘点 adapters/integrations/web/dgtf_memory。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.588。
+- 参数单源 / 任务队列 / 产物索引验收核对。
+- 40/40 回归后发布 2.16.589。

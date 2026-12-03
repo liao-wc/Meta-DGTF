@@ -77,7 +77,7 @@ def _engine(args):
 
 def _memory(args):
     try:
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         root = Path(args.root or ROOT)
         mem = GlobalMemory(root)
         if args.action == "recall":

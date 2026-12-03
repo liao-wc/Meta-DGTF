@@ -2,12 +2,12 @@
 import unittest
 from unittest import mock
 
-from dgtf_super_agent.src import github_desktop_guard as g
+from dgtf_engine.sa import github_desktop_guard as g
 
 
 class TestGithubDesktopGuard(unittest.TestCase):
     def test_safe_allowlist_rejects_autopilot_junk(self):
-        self.assertTrue(g._safe("dgtf_super_agent/src/self_kernel.py"))
+        self.assertTrue(g._safe("dgtf_engine/sa/self_kernel.py"))
         self.assertTrue(g._safe("dgtf_app/server.py"))
         self.assertFalse(g._safe("_autofix.py"))
         self.assertFalse(g._safe("output/report.md"))

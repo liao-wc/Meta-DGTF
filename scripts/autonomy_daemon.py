@@ -157,7 +157,7 @@ def main() -> int:
         from dgtf_engine.sa.autonomy.guard import (
             next_interval as _next_interval, supervise as _sup)
         from dgtf_engine.sa.autonomy.sensors import collect as _collect
-        from dgtf_super_agent.src import mutual_watch as _mw
+        from dgtf_engine.sa import mutual_watch as _mw
         n = 0
         interval = max(3.0, float(a.interval or 15.0))
         while True:

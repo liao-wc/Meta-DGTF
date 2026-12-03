@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from dgtf_super_agent.src import self_kernel as sk
+from dgtf_engine.sa import self_kernel as sk
 from dgtf_engine.sa import xiaosa as xk
 
 

@@ -82,14 +82,14 @@ def _call_tool(name, args):
             "report": report if name == "dgtf_engine" else None,
         }, ensure_ascii=False))
     if name == "dgtf_memory_recall":
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         q = str(args.get("query") or "").strip()
         n = int(args.get("limit") or 3)
         rows = GlobalMemory(ROOT).recall(q, limit=n)
         return _tool_result(json.dumps({"ok": True, "query": q, "rows": rows},
                                        ensure_ascii=False))
     if name == "dgtf_memory_remember":
-        from dgtf_super_agent.src.global_memory import GlobalMemory
+        from dgtf_engine.sa.global_memory import GlobalMemory
         task = str(args.get("task") or "").strip()
         answer = str(args.get("answer") or "").strip()
         if not task or not answer:

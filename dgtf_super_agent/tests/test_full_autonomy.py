@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dgtf_engine.sa import backend_dispatch as bd
 from dgtf_engine.sa import executor_port
-from dgtf_super_agent.src import full_autonomy
+from dgtf_engine.sa import full_autonomy
 from dgtf_engine.sa.arch import oracle
 
 

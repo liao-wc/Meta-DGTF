@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import audit_recorder as ar  # noqa: E402
+from dgtf_engine.sa import audit_recorder as ar  # noqa: E402
 
 FAILS = []
 

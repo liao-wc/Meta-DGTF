@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.spill import maybe_spill
+from dgtf_engine.sa.spill import maybe_spill
 
 
 class TestSpill(unittest.TestCase):

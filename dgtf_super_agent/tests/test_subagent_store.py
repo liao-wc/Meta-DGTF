@@ -2,7 +2,7 @@
 import tempfile
 import unittest
 
-from dgtf_super_agent.src.subagent_store import load, list_recent, save
+from dgtf_engine.sa.subagent_store import load, list_recent, save
 
 
 class TestSubagentStore(unittest.TestCase):
@@ -69,7 +69,7 @@ class TestResumeSubagent(unittest.TestCase):
             resumed = ex._delegate_task({"task": "第二段", "subagent_id": sid})
             self.assertTrue(resumed.get("ok"))
             self.assertEqual(resumed.get("output"), "resumed")
-            from dgtf_super_agent.src.subagent_store import load
+            from dgtf_engine.sa.subagent_store import load
             row = load(td, sid)
             self.assertGreaterEqual(len(row.get("messages") or []), 4)
 

@@ -170,7 +170,7 @@ def exercise() -> dict:
     # 2) tabulate: render SA capability table locally
     try:
         from tabulate import tabulate
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         caps = self_kernel.capabilities()
         rows = [(c.get("id"), "yes" if c.get("available") else "no")
                 for c in caps[:8]]
@@ -292,7 +292,7 @@ def tick(force: bool = False) -> dict:
               "updated": time.strftime("%Y-%m-%dT%H:%M:%S")})
     _save(d)
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "tooling_practice",
                                     "ok": ex.get("ok"),
                                     "checks": [(c.get("name"), c.get("ok"))

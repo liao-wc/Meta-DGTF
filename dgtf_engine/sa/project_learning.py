@@ -120,7 +120,7 @@ def learn() -> dict:
     k = scan()
     saved = save(k)
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "project_learning",
                                     "files": (k.get("architecture") or {}).get("python_files"),
                                     "api": (k.get("api_map") or {}).get("count"),

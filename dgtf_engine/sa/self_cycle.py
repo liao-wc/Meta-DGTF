@@ -6,7 +6,7 @@ import time
 
 from dgtf_engine.sa import capability_audit, learning_agenda, self_feedback
 from dgtf_engine.sa import next_actions
-from dgtf_super_agent.src import self_kernel
+from dgtf_engine.sa import self_kernel
 
 
 def run(light: bool = True) -> dict:
@@ -37,7 +37,7 @@ def run(light: bool = True) -> dict:
         except Exception as exc:  # noqa: BLE001
             summary = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import self_messages
+        from dgtf_engine.sa import self_messages
         _acts = [str(a.get("title") or a.get("id") or "")
                  for a in (actions.get("actions") or [])][:5]
         self_messages.push_sa(

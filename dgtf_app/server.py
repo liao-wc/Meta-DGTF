@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.587"
+APP_VERSION = "2.16.588"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1481,7 +1481,7 @@ def _autopilot_self_propose():
 def _sa_guard_feedback(summary, refs=None, kind="SA守护"):
     """把 SA 守护/autopilot 的活动反馈到 SA 消息窗口。"""
     try:
-        from dgtf_super_agent.src import self_messages, self_voice
+        from dgtf_engine.sa import self_messages, self_voice
         _ks = str(kind or "")
         if "深度巡检" in _ks:
             _mk = "dsh_patrol"
@@ -1987,7 +1987,7 @@ def _autopilot_cycle(force=False):
     # 0) GitHub Desktop 暂存区护栏：自动生成的临时文件被误 stage 时清掉，
     #    避免用户点 Commit 被 release-gate/临时产物反复卡住。
     try:
-        from dgtf_super_agent.src import github_desktop_guard as _gdh
+        from dgtf_engine.sa import github_desktop_guard as _gdh
         _gp = _gdh.preview()
         if int(_gp.get("staged") or 0) > 0 and (_gp.get("gh") or {}).get("running"):
             _gdh.unstage_junk()
@@ -2164,7 +2164,7 @@ def _autopilot_loop():
         try:
             _now_p = _t.time()
             if _now_p - float(_AUTOPILOT.get("last_partner") or 0) > 1800:
-                from dgtf_super_agent.src import partner_loop as _pl
+                from dgtf_engine.sa import partner_loop as _pl
                 _pres = _pl.tick(Path(__file__).resolve().parent.parent)
                 _AUTOPILOT["last_partner_result"] = _pres
                 _AUTOPILOT["last_partner"] = _now_p
@@ -9167,14 +9167,14 @@ def _sa_self_query_run(payload: dict):
     if not task:
         return None
     try:
-        from dgtf_super_agent.src.self_kernel import answer_query as _self_q
+        from dgtf_engine.sa.self_kernel import answer_query as _self_q
         _q = _self_q(task)
     except Exception:
         return None
     if not isinstance(_q, dict) or not _q.get("handled"):
         return None
     try:
-        from dgtf_super_agent.src.self_kernel import append_journal as _sj
+        from dgtf_engine.sa.self_kernel import append_journal as _sj
         _sj({"type": "self_query", "kind": str(_q.get("kind") or ""),
              "task": task[:300], "outcome": "answered"})
     except Exception:
@@ -9573,7 +9573,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             "session_id": _sid,
             "history_turns": (len(_ctx.get("history") or []) // 2)}
     try:
-        from dgtf_super_agent.src import self_kernel as _sk_run
+        from dgtf_engine.sa import self_kernel as _sk_run
         _sk_run.reflect_run(_run, verdict=_out, tool_events=_out.get("evidence") or [])
     except Exception:
         pass
@@ -11927,7 +11927,7 @@ def _sa_link_coverage() -> dict:
     except Exception as exc:  # noqa: BLE001
         out["conversation"]["dsh_current"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import self_messages as _sm_cov
+        from dgtf_engine.sa import self_messages as _sm_cov
         _rows = (_sm_cov.listing(0, 5) or {}).get("messages") or []
         out["xiaosa"]["messages"] = {"ok": bool(_rows), "count": len(_rows)}
     except Exception as exc:  # noqa: BLE001
@@ -12060,7 +12060,7 @@ def _sa_test_tabs_status(limit: int = 20) -> dict:
     """测试标签闭环回执状态：只读 dgtf_memory/test_tabs，不操作任何浏览器标签。"""
     import json as _json_t
     try:
-        from dgtf_super_agent.src.test_tab_guard import RECEIPT_DIR as _rd
+        from dgtf_engine.sa.test_tab_guard import RECEIPT_DIR as _rd
     except Exception as _exc_imp:  # noqa: BLE001
         return {"ok": False, "error": str(_exc_imp)[:200]}
     rows = []
@@ -12144,7 +12144,7 @@ def _sa_autonomy_status():
     _ap = _autopilot_status()
     _self = {}
     try:
-        from dgtf_super_agent.src import self_kernel as _sk_auto
+        from dgtf_engine.sa import self_kernel as _sk_auto
         _self = _sk_auto.refresh_state() or {}
     except Exception:  # noqa: BLE001
         _self = {}
@@ -19302,7 +19302,7 @@ def _app_health():
     _pb_stats = _app_health_playbook_stats()
     _mutual = {}
     try:
-        from dgtf_super_agent.src import mutual_watch as _mw
+        from dgtf_engine.sa import mutual_watch as _mw
         _agent_sup = _mw.verify_agent_checkin(max_age=900.0)
         _bok, _brec, _berr = _mw.read_verified("backend")
         _mutual = {"agent": _agent_sup,
@@ -22431,7 +22431,7 @@ def _supervisor_loop():
                                        ensure_mission_worker as _em)
             from dgtf_engine.sa.task_queue import TaskQueue as _TQ
             from dgtf_engine.sa.mission import list_missions as _lm
-            from dgtf_super_agent.src.worker_audit import cleanup_stale as _wc
+            from dgtf_engine.sa.worker_audit import cleanup_stale as _wc
             _root = Path(__file__).resolve().parent.parent
             _q = _TQ(_root / "dgtf_memory" / "super_agent_queue.json")
             if int(_q.stats().get("queued") or 0) > 0:
@@ -22450,7 +22450,7 @@ def _supervisor_loop():
             elif _t.time() - _AUTO_IMPROVE_LAST[0] >= 120:
                 _AUTO_IMPROVE_LAST[0] = _t.time()
                 try:
-                    from dgtf_super_agent.src.improve_loop import maybe_queue as _mq
+                    from dgtf_engine.sa.improve_loop import maybe_queue as _mq
                     _mq(_root)
                 except Exception:
                     pass
@@ -23568,7 +23568,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_mg)[:300]}, 500)
         if p == "/api/self/memory_health":
             try:
-                from dgtf_super_agent.src import memory_maintenance as _mmh
+                from dgtf_engine.sa import memory_maintenance as _mmh
                 return self._json(_mmh.report())
             except Exception as _exc_mmh:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_mmh)[:300]}, 500)
@@ -23817,16 +23817,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ll)[:300]}, 500)
         if p == "/api/self/journal":
             try:
-                from dgtf_super_agent.src import self_kernel as _sk
+                from dgtf_engine.sa import self_kernel as _sk
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
                 return self._json({"ok": True, "journal": _sk.journal(_lim)})
             except Exception as _exc_sj:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sj)[:300]}, 500)
         if p == "/api/self/body":
             try:
-                from dgtf_super_agent.src import self_kernel as _skb
+                from dgtf_engine.sa import self_kernel as _skb
                 from dgtf_engine.sa import runtime_deps as _rdb
-                from dgtf_super_agent.src import self_budget as _sbb
+                from dgtf_engine.sa import self_budget as _sbb
                 _stb = _skb.refresh_state()
                 return self._json({"ok": True,
                                    "capabilities": _stb.get("capabilities") or [],
@@ -23839,7 +23839,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
         if p == "/api/self/permissions":
             try:
-                from dgtf_super_agent.src import local_trust as _lt
+                from dgtf_engine.sa import local_trust as _lt
                 return self._json({"ok": True, "permissions": _lt.status()})
             except Exception as _exc_lp2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp2)[:300]}, 500)
@@ -23857,7 +23857,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_lv)[:300]}, 500)
         if p == "/api/self/knowledge":
             try:
-                from dgtf_super_agent.src import learning_recall as _lr
+                from dgtf_engine.sa import learning_recall as _lr
                 return self._json({"ok": True, "snapshot": _lr.snapshot()})
             except Exception as _exc_kn:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_kn)[:300]}, 500)
@@ -23881,7 +23881,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_hp)[:300]}, 500)
         if p == "/api/self/messages":
             try:
-                from dgtf_super_agent.src import self_messages as _sm
+                from dgtf_engine.sa import self_messages as _sm
                 _after = int((q.get("after") or ["0"])[0] or 0)
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
                 return self._json(_sm.listing(_after, _lim))
@@ -23902,7 +23902,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ssk)[:300]}, 500)
         if p == "/api/self/capabilities":
             try:
-                from dgtf_super_agent.src import self_kernel as _sk
+                from dgtf_engine.sa import self_kernel as _sk
                 return self._json({"ok": True, "capabilities": _sk.capabilities(),
                                    "health": _sk.refresh_state().get("health") or {}})
             except Exception as _exc_sc:  # noqa: BLE001
@@ -24139,7 +24139,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/sa/autonomy/partner_tick":
             try:
-                from dgtf_super_agent.src import partner_loop as _co_pt
+                from dgtf_engine.sa import partner_loop as _co_pt
                 return self._json(_co_pt.tick(Path(__file__).resolve().parent.parent) or {"ok": False})
             except Exception as _pte:
                 return self._json({"ok": False, "error": str(_pte)[:300]}, 500)
@@ -25110,7 +25110,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/approvals/history":
             try:
-                from dgtf_super_agent.src.approval_audit import (
+                from dgtf_engine.sa.approval_audit import (
                     history as _ap_hist, summary as _ap_sum)
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
                 _st = str((q.get("status") or [""])[0] or "")
@@ -25225,7 +25225,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/status":
             try:
-                from dgtf_super_agent.src.status import status as _sa_status
+                from dgtf_engine.sa.status import status as _sa_status
                 _root_st = Path(__file__).resolve().parent.parent
                 return self._json(_perf_cached(
                     ("agent_status",), 1.0,
@@ -25358,7 +25358,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/eml":
             try:
-                from dgtf_super_agent.src.eml_bridge import status as _eml_status
+                from dgtf_engine.sa.eml_bridge import status as _eml_status
                 return self._json(_swr_cached(
                     "agent_eml", 30.0,
                     lambda: _eml_status(Path(__file__).resolve().parent.parent)))
@@ -25374,7 +25374,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/workers":
             try:
-                from dgtf_super_agent.src.worker_audit import workers_status as _ws
+                from dgtf_engine.sa.worker_audit import workers_status as _ws
                 return self._json(_fast_cached(
                     "workers_status", 5.0,
                     lambda: _ws(Path(__file__).resolve().parent.parent)))
@@ -25448,7 +25448,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa.sa_eml import summary as _sas2
                 from dgtf_engine.sa.skill_library import (
                     summary as _sk_sum2)
-                from dgtf_super_agent.src.worker_audit import (
+                from dgtf_engine.sa.worker_audit import (
                     workers_status as _ws2)
                 from dgtf_engine.sa.guard import (
                     status as _gs2, tick as _gt2)
@@ -26943,7 +26943,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_ws)}, 500)
         if p == "/api/self/audit_recorder":
             try:
-                from dgtf_super_agent.src import audit_recorder as _ar
+                from dgtf_engine.sa import audit_recorder as _ar
                 return self._json(_ar.status())
             except Exception as _exc_ar:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -27357,7 +27357,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_tl)}, 500)
         if p == "/api/sa/self/continuity":
             try:
-                from dgtf_super_agent.src import self_kernel as _sk_c
+                from dgtf_engine.sa import self_kernel as _sk_c
                 return self._json({"ok": True,
                                    "continuity": _sk_c.continuity_snapshot(),
                                    "task_stats": _sk_c.task_stats(1000),
@@ -28917,7 +28917,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                from dgtf_super_agent.src import local_trust as _lt2
+                from dgtf_engine.sa import local_trust as _lt2
                 return self._json({"ok": True, "permissions": _lt2.enable()})
             except Exception as _exc_lp3:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp3)[:300]}, 500)
@@ -28948,7 +28948,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 from dgtf_engine.sa import host_profile as _hp
-                from dgtf_super_agent.src import self_kernel as _skh
+                from dgtf_engine.sa import self_kernel as _skh
                 _res = _hp.refresh(record=True)
                 _skh.refresh_state()
                 return self._json({"ok": bool(_res.get("ok")),
@@ -28963,7 +28963,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_messages as _sm
+                from dgtf_engine.sa import self_messages as _sm
                 _rp = self._read_json() or {}
                 _res = _sm.push_sa(str(_rp.get("text") or ""),
                                    str(_rp.get("kind") or "proactive"),
@@ -29031,8 +29031,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_messages as _sm
-                from dgtf_super_agent.src import self_kernel as _skc
+                from dgtf_engine.sa import self_messages as _sm
+                from dgtf_engine.sa import self_kernel as _skc
                 _rp = self._read_json() or {}
                 _text = str(_rp.get("text") or "").strip()
                 if not _text:
@@ -29126,7 +29126,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_memh
                     if _re_memh.search(r"(记忆健康|记忆体检|memory health)", _text, _re_memh.I):
-                        from dgtf_super_agent.src import memory_maintenance as _mmh2
+                        from dgtf_engine.sa import memory_maintenance as _mmh2
                         _mhr = _mmh2.report()
                         _memhealth_msg = {"handled": True,
                                           "answer": "记忆健康：%s 条事实，%s 个域，%s 条缺证据，%s 组重复值。"
@@ -29677,7 +29677,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 self._post_body_read = False
                 from dgtf_engine.sa import runtime_deps as _rd
-                from dgtf_super_agent.src import self_budget as _sb
+                from dgtf_engine.sa import self_budget as _sb
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
                 if _a == "status":
@@ -29690,7 +29690,7 @@ class Handler(BaseHTTPRequestHandler):
                     _r = _rd.ensure_install(_rp.get("specs") or [],
                                              int(_rp.get("timeout") or 600))
                     try:
-                        from dgtf_super_agent.src import self_kernel as _skd
+                        from dgtf_engine.sa import self_kernel as _skd
                         _skd.append_journal({"type": "dependency_install",
                                              "specs": _rp.get("specs") or [],
                                              "ok": bool(_r.get("ok")),
@@ -29766,7 +29766,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_kernel as _sk
+                from dgtf_engine.sa import self_kernel as _sk
                 _rp = self._read_json() or {}
                 return self._json(_sk.reflect_run(_rp.get("run") or _rp,
                                                    _rp.get("verdict") or {},
@@ -29778,7 +29778,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_kernel as _sk
+                from dgtf_engine.sa import self_kernel as _sk
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "").lower()
                 if _a == "pause":
@@ -30120,7 +30120,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 _payload_tk = {}
             try:
-                from dgtf_super_agent.src import full_autonomy as _fa
+                from dgtf_engine.sa import full_autonomy as _fa
                 _goal_tk = str(_payload_tk.get("goal") or "").strip()
                 _root_tk = Path(__file__).resolve().parent.parent
                 _row_tk = _fa.start_takeover(
@@ -31835,7 +31835,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/approvals/clear":
             try:
-                from dgtf_super_agent.src.approval_audit import (
+                from dgtf_engine.sa.approval_audit import (
                     clear_decided as _ap_clear)
                 _payload = self._read_json() or {}
                 return self._json(_ap_clear(
@@ -35300,7 +35300,7 @@ def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.eml_bridge import status as _eml_pre
+                from dgtf_engine.sa.eml_bridge import status as _eml_pre
                 _root_pre = Path(__file__).resolve().parent.parent
                 _swr_cached("agent_eml", 30.0, lambda: _eml_pre(_root_pre))
             except Exception:  # noqa: BLE001
@@ -35436,7 +35436,7 @@ def main() -> int:
     # ★ 全本地权限模式：owner 已授权时应用 full access。
     #   [性能] DSH 全量授权应用可能要 30-60s，绝不能在 serve 前阻塞；后台线程执行。
     try:
-        from dgtf_super_agent.src.local_trust import status as _lt_status
+        from dgtf_engine.sa.local_trust import status as _lt_status
         if (_lt_status() or {}).get("enabled"):
             def _warm_sa_access():
                 try:

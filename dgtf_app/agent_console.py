@@ -95,7 +95,7 @@ def _ensure_path():
 def _version() -> str:
     _ensure_path()
     try:
-        from dgtf_super_agent.src.version import VERSION
+        from dgtf_engine.sa.version import VERSION
         return str(VERSION)
     except Exception:  # noqa: BLE001
         return "unknown"
@@ -1213,7 +1213,7 @@ def fullchain_status(app_version: str = "") -> dict:
         ok = False
         components["v2_engine"] = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
     try:
-        from dgtf_super_agent.src.version import SEMVER as _agent_ver
+        from dgtf_engine.sa.version import SEMVER as _agent_ver
         components["agent"] = {"ok": True, "version": "V" + str(_agent_ver)}
     except Exception as exc:  # noqa: BLE001
         ok = False
@@ -1938,7 +1938,7 @@ def ensure_mission_worker(slot=0) -> dict:
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.worker_audit import log as _wa_log
+            from dgtf_engine.sa.worker_audit import log as _wa_log
             _wa_log(root, "mission_worker_start", slot=_slot, pid=proc.pid)
         except Exception:
             pass
@@ -2287,7 +2287,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
         except Exception:  # noqa: BLE001
             pass
         try:
-            from dgtf_super_agent.src import self_kernel as _sk_reflect
+            from dgtf_engine.sa import self_kernel as _sk_reflect
             _sk_reflect.reflect_run({
                 "id": rid, "task": task,
                 "status": "done" if run_ok else "failed",

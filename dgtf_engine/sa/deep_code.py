@@ -27,9 +27,9 @@ MODULES = {
     "worktree": "dgtf_engine/sa/autonomy/worktree.py",
     "policy": "dgtf_engine/sa/autonomy/policy.py",
     "action_governor": "dgtf_engine/sa/arch/action_governor.py",
-    "self_kernel": "dgtf_super_agent/src/xiaosa.py",
+    "self_kernel": "dgtf_engine/sa/xiaosa.py",
     "self_iteration": "dgtf_engine/sa/self_iteration.py",
-    "learning_agenda": "dgtf_super_agent/src/learning_agenda.py",
+    "learning_agenda": "dgtf_engine/sa/learning_agenda.py",
     "host_profile": "dgtf_engine/sa/host_profile.py",
     "server": "dgtf_app/server.py",
     "governor": "dgtf_app/super_agent_governor.py",
@@ -226,7 +226,7 @@ def learn(module_id: str) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "deep_code_learning", "module": module_id,
                                     "file": k.get("file"), "compiled": k.get("compiled"),
                                     "report": str(p)})

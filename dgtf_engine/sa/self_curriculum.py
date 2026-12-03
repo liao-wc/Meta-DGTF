@@ -75,7 +75,7 @@ def _host() -> dict:
 
 def _tools() -> dict:
     try:
-        from . import self_kernel
+        from dgtf_engine.sa import self_kernel
         caps = self_kernel.capabilities()
         names = [(x.get("label") or x.get("name") or x.get("id"))
                  for x in (caps or []) if x.get("available")]
@@ -107,7 +107,7 @@ def _code() -> dict:
 
 def _memory() -> dict:
     try:
-        from . import self_kernel
+        from dgtf_engine.sa import self_kernel
         jr = self_kernel.journal(12)
         kinds = {}
         for x in jr:
@@ -206,13 +206,13 @@ def run_once(force: bool = False) -> dict:
     msg = "【自主学习】第 %d 次 · %s\n%s" % (
         d["runs"], topic, d["last_summary"])
     try:
-        from . import self_messages
+        from dgtf_engine.sa import self_messages
         self_messages.push_sa(msg, kind="learning",
                               refs=got.get("evidence") or [])
     except Exception:
         pass
     try:
-        from . import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "autonomous_learning",
                                     "topic": topic, "run": d["runs"],
                                     "summary": d["last_summary"][:1000]})

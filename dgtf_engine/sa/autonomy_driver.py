@@ -24,7 +24,7 @@ from pathlib import Path
 
 from dgtf_engine.sa import autonomy_loop as loop
 from dgtf_engine.sa import executor_port
-from dgtf_super_agent.src import autonomy_templates as tpl
+from dgtf_engine.sa import autonomy_templates as tpl
 from dgtf_engine.sa import goal_rounds as gr
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -256,7 +256,7 @@ def _rearm_if_recurring(st: dict, now: float) -> dict:
 def _record_mission_outcome(st: dict) -> None:
     """Append terminal mission outcome to SA self journal (one-shot)."""
     try:
-        from dgtf_super_agent.src import self_kernel as _sk
+        from dgtf_engine.sa import self_kernel as _sk
         _sk.append_journal({
             "type": "autonomy_mission",
             "mission_id": str(st.get("mission_id") or ""),
@@ -267,7 +267,7 @@ def _record_mission_outcome(st: dict) -> None:
             "permission": str(st.get("permission") or ""),
         })
         try:
-            from dgtf_super_agent.src import self_messages
+            from dgtf_engine.sa import self_messages
             self_messages.push_sa(
                 "小SA Mission 结果：" + str(st.get("goal") or "")[:160]
                 + " → " + str(st.get("status") or "")

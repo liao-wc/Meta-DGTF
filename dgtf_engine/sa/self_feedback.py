@@ -101,7 +101,7 @@ def _remediate(question: str) -> dict:
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}
         if domain == "memory":
-            from dgtf_super_agent.src import self_kernel
+            from dgtf_engine.sa import self_kernel
             self_kernel.refresh_state()
             return {"domain": domain, "ok": True,
                     "summary": "已刷新自我状态与记忆快照"}
@@ -197,7 +197,7 @@ QUIZ = [
 
 
 def quiz() -> dict:
-    from dgtf_super_agent.src import self_kernel
+    from dgtf_engine.sa import self_kernel
     rows = []
     for q, expected in QUIZ:
         try:
@@ -229,8 +229,8 @@ def remediate_failures(qz: dict) -> list:
 
 def consolidate() -> dict:
     from dgtf_engine.sa import learning_agenda as la
-    from dgtf_super_agent.src import learning_recall as lr
-    from dgtf_super_agent.src import self_kernel
+    from dgtf_engine.sa import learning_recall as lr
+    from dgtf_engine.sa import self_kernel
     snap = lr.snapshot()
     facts = la.get_facts().get("facts") or {}
     journal = self_kernel.journal(30)
@@ -268,7 +268,7 @@ def tick(force: bool = False) -> dict:
     d["updated"] = _now()
     _save(d)
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "self_feedback",
                                     "practice_ok": pr.get("ok"),
                                     "quiz": "%s/%s" % (qz.get("score"), qz.get("total")),
@@ -277,7 +277,7 @@ def tick(force: bool = False) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import self_messages
+        from dgtf_engine.sa import self_messages
         failed = [x["q"] for x in qz.get("rows") or [] if not x.get("ok")]
         text = ("我刚在本机做了一轮操作练习和记忆自测：%d 项操作%s，"
                 "知识自测 %d/%d 通过；%s。"

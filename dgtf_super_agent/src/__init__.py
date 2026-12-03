@@ -14,7 +14,7 @@ from dgtf_engine.sa.arch.four_layer import (
     Phase, StatefulChainTeam, StepResult, TeamStateMachine, TeamSynthesizer,
 )
 from dgtf_engine.sa.llm import OpenAICompatibleClient
-from .version import VERSION
+from dgtf_engine.sa.version import VERSION
 
 __all__ = [
     "AgentGoal", "AgentPlan", "AgentState", "AgentStatus", "AgentStep",

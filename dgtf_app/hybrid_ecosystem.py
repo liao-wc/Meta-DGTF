@@ -165,7 +165,7 @@ def _ecc() -> dict:
 
 def _audit() -> dict:
     try:
-        from dgtf_super_agent.src import audit_recorder as ar
+        from dgtf_engine.sa import audit_recorder as ar
         s = ar.status()
         return {"ok": True, "enabled": s.get("enabled"),
                 "ffmpeg": s.get("ffmpeg")}

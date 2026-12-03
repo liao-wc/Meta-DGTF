@@ -242,7 +242,7 @@ def _root_path(value: str) -> Path:
 
 
 def _tool_dgtf_status(args=None):
-    from dgtf_super_agent.src import self_kernel
+    from dgtf_engine.sa import self_kernel
     from dgtf_engine.sa import learning_agenda
     from dgtf_engine.sa import self_feedback
     try:

@@ -19,7 +19,7 @@ def _load(p: str) -> dict:
 
 def build(write: bool = True) -> dict:
     from dgtf_engine.sa import outcomes
-    from dgtf_super_agent.src import memory_maintenance
+    from dgtf_engine.sa import memory_maintenance
     from dgtf_engine.sa import capability_audit
     from dgtf_engine.sa import next_actions
     out = outcomes.summary()

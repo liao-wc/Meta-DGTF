@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.agent_instructions import (
+from dgtf_engine.sa.agent_instructions import (
     discover, load, merge, summary)
 
 

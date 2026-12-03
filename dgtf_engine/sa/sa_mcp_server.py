@@ -244,7 +244,7 @@ def _douyin() -> dict:
 
 def _trust() -> dict:
     try:
-        from dgtf_super_agent.src import local_trust
+        from dgtf_engine.sa import local_trust
         return {"ok": True, "permissions": local_trust.status()}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -302,7 +302,7 @@ def _memory_graph() -> dict:
 
 def _memory_health() -> dict:
     try:
-        from dgtf_super_agent.src import memory_maintenance
+        from dgtf_engine.sa import memory_maintenance
         return memory_maintenance.report()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -365,7 +365,7 @@ def _next_actions() -> dict:
 
 def _journal(limit=50) -> dict:
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         return {"ok": True, "entries": self_kernel.journal(int(limit or 50))}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

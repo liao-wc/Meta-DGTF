@@ -31,9 +31,9 @@ FLOWS = {
         "question": "目标如何从选择、审批、执行、校验走到完成？"},
     "self_model_flow": {
         "title": "自我模型闭环",
-        "files": ["dgtf_super_agent/src/self_kernel.py",
-                  "dgtf_super_agent/src/self_messages.py",
-                  "dgtf_super_agent/src/self_voice.py",
+        "files": ["dgtf_engine/sa/self_kernel.py",
+                  "dgtf_engine/sa/self_messages.py",
+                  "dgtf_engine/sa/self_voice.py",
                   "dgtf_engine/sa/host_profile.py"],
         "question": "状态/记忆/消息/本机档案如何形成可回答的自我？"},
     "iteration_flow": {
@@ -45,9 +45,9 @@ FLOWS = {
     "learning_flow": {
         "title": "自主学习闭环",
         "files": ["dgtf_engine/sa/learning_agenda.py",
-                  "dgtf_super_agent/src/code_learning.py",
+                  "dgtf_engine/sa/code_learning.py",
                   "dgtf_engine/sa/deep_code.py",
-                  "dgtf_super_agent/src/skill_lifecycle.py"],
+                  "dgtf_engine/sa/skill_lifecycle.py"],
         "question": "事实缺口如何变成学习目标、验证和技能？"},
     "tool_flow": {
         "title": "工具执行与治理闭环",

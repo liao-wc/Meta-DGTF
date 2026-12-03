@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
-from dgtf_super_agent.src import mutual_watch as mw
+from dgtf_engine.sa import mutual_watch as mw
 
 class TestMutualWatch(unittest.TestCase):
     def test_signed_checkin_and_tamper(self):

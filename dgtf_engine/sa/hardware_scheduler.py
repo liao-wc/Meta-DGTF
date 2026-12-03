@@ -84,7 +84,7 @@ def benchmark(tasks: int = 8, rounds: int = 120000) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "compute_benchmark",
                                     "workers": workers, "speedup": round(speedup, 2),
                                     "serial_s": round(serial_s, 3),

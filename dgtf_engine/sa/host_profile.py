@@ -304,7 +304,7 @@ def refresh(record: bool = True) -> dict:
               "summary": profile["summary"]}
     if record:
         try:
-            from dgtf_super_agent.src import self_kernel
+            from dgtf_engine.sa import self_kernel
             self_kernel.append_journal({"type": "host_learning",
                                         "scans": profile["scans"],
                                         "summary": profile["summary"][:1000]})

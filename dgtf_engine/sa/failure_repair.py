@@ -140,7 +140,7 @@ def repair(error: str, command: str = "", auto_install: bool = True) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import self_kernel
+        from dgtf_engine.sa import self_kernel
         self_kernel.append_journal({"type": "failure_repair",
                                     "diagnosis": d, "ok": result.get("ok"),
                                     "installed": result.get("installed")})
