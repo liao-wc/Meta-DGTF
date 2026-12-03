@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T12:10:30",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "pytest-dev__pytest-8906",
+ "repo": "pytest-dev/pytest",
+ "base_commit": "69356d20cfee9a81972dcbf93d8caf9eabe113e8",
+ "problem": "module-level pytest.skip error message outdated; should explain allow_module_level",
+ "fail_to_pass": [
+  "testing/test_skipping.py::test_skip_outside_test"
+ ],
+ "offline_test": "subprocess old pytest on module with pytest.skip(); expect 'will skip the entire module'",
+ "setup_note": "pytest7.0 repo; py==1.11.0 + atomicwrites; generated _version.py",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 7,
+ "elapsed_s": 48.4,
+ "rolled_back": false,
+ "agent_fix": "_pytest/python.py _importtestmodule: updated CollectError message",
+ "direct_after_test": true
+}
