@@ -521,6 +521,15 @@ def main():
                                   max(1, d22.get("n") or 1), 1),
                      "ci95": wilson(int(d22.get("pass") or 0),
                                     int(d22.get("n") or 1))})
+    bcf = latest("browser_cross_frame_*.json")
+    if bcf:
+        d101 = json.loads(bcf.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_cross_frame", "file": bcf.name,
+                     "n": d101.get("n"), "k": d101.get("pass"),
+                     "pct": round(100 * (d101.get("pass") or 0) /
+                                  max(1, d101.get("n") or 1), 1),
+                     "ci95": wilson(int(d101.get("pass") or 0),
+                                    int(d101.get("n") or 1))})
     bnf = latest("browser_nested_frame_*.json")
     if bnf:
         d100 = json.loads(bnf.read_text(encoding="utf-8"))

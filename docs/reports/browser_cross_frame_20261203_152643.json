@@ -1,0 +1,16 @@
+{
+ "schema": "dgtf.browser_cross_frame.v1",
+ "ts": "2026-12-03T15:26:43",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "cross_origin_frame",
+   "ok": true,
+   "elapsed_s": 13.1,
+   "in_frame": "HELLO:CROSS",
+   "top": "CROSS PARENT",
+   "error": null
+  }
+ ]
+}

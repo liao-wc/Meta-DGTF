@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cross Inner</title></head>
+<body>
+<h1 id="ctitle">CROSS INNER</h1>
+<input id="cname" placeholder="name">
+<button id="csubmit">Submit</button>
+<div id="cout"></div>
+<script>
+document.getElementById('csubmit').onclick = function () {
+  document.getElementById('cout').textContent =
+    'HELLO:' + document.getElementById('cname').value;
+};
+</script>
+</body></html>
