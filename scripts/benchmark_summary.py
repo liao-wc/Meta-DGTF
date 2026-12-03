@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    ntb = latest("numeric_target_bind_*.json")
+    if ntb:
+        d53 = json.loads(ntb.read_text(encoding="utf-8"))
+        rows.append({"name": "numeric_target_bind", "file": ntb.name,
+                     "n": d53.get("n"), "k": d53.get("pass"),
+                     "pct": round(100 * (d53.get("pass") or 0) /
+                                  max(1, d53.get("n") or 1), 1),
+                     "ci95": wilson(int(d53.get("pass") or 0),
+                                    int(d53.get("n") or 1))})
     ne = latest("numeric_evidence_*.json")
     if ne:
         d52 = json.loads(ne.read_text(encoding="utf-8"))

@@ -1,0 +1,51 @@
+{
+ "schema": "dgtf.numeric_target_bind.v1",
+ "ts": "2026-12-03T13:08:18",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "Submit (162.5,219.5); Cancel (418.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Submit (418.5,219.5); Cancel (162.5,219.5)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "coord_mismatch:submit",
+    "coord_mismatch:cancel"
+   ]
+  },
+  {
+   "answer": "Submit (162.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Delete (1,2)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:delete"
+   ]
+  },
+  {
+   "answer": "提交 (162.5,219.5)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:提交"
+   ]
+  }
+ ]
+}

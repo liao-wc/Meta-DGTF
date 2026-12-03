@@ -1175,6 +1175,48 @@ def _numeric_evidence(answer, subtasks):
             "missing": missing[:20]}
 
 
+def _coord_map(text):
+    import re as _re
+    out = {}
+    pat = (r"([A-Za-z][A-Za-z0-9 _-]{0,20}|[\u4e00-\u9fa5]{2,10})"
+           r"\s*(?:为|是|:|：)?\s*\(([-0-9.]+)\s*[,，]\s*([-0-9.]+)\)")
+    for label, x, y in _re.findall(pat, str(text or "")):
+        key = label.strip().lower()
+        _parts = key.split()
+        while _parts and _parts[-1] in ("center", "centre", "position",
+                                        "坐标", "中心"):
+            _parts = _parts[:-1]
+        key = _parts[-1] if _parts else key
+        for _suf in ("坐标", "中心"):
+            if key.endswith(_suf) and len(key) > len(_suf):
+                key = key[:-len(_suf)]
+        if key:
+            out[key] = (x, y)
+    return out
+
+
+def _numeric_target_bind(answer, subtasks):
+    """Final coordinate claims must bind to the same target as evidence."""
+    src = {}
+    for s in (subtasks or []):
+        for k, v in _coord_map((s or {}).get("answer") or "").items():
+            src.setdefault(k, v)
+    fin = _coord_map(answer)
+    errors = []
+    for k, v in fin.items():
+        if k not in src:
+            errors.append("unknown_label:" + k)
+            continue
+        try:
+            if (abs(float(v[0]) - float(src[k][0])) > 1e-6 or
+                    abs(float(v[1]) - float(src[k][1])) > 1e-6):
+                errors.append("coord_mismatch:" + k)
+        except Exception:
+            errors.append("coord_unparsed:" + k)
+    return {"ok": not errors, "final_map": fin,
+            "evidence_map": src, "errors": errors}
+
+
 def multi_agent_run(question, max_subtasks=3):
     q = str(question or "").strip()
     if not q:
@@ -1297,6 +1339,7 @@ def multi_agent_run(question, max_subtasks=3):
     except Exception:
         pass
     _num = _numeric_evidence(answer, results)
+    _ntb = _numeric_target_bind(answer, results)
     if not _num.get("ok"):
         _audit("multi_numeric_warn", _rid, q, tool="verifier",
                result={"ok": False,
@@ -1307,6 +1350,8 @@ def multi_agent_run(question, max_subtasks=3):
             "subtask_count": len(results), "step_count": total_steps,
             "numeric_ok": _num.get("ok"),
             "numeric_missing": _num.get("missing"),
+            "numeric_target_ok": _ntb.get("ok"),
+            "numeric_target_errors": _ntb.get("errors"),
             "run_id": _rid}
 
 

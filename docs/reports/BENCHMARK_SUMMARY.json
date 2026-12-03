@@ -145,6 +145,17 @@
    ]
   },
   {
+   "name": "numeric_target_bind",
+   "file": "numeric_target_bind_20261203_130818.json",
+   "n": 5,
+   "k": 5,
+   "pct": 100.0,
+   "ci95": [
+    56.6,
+    100.0
+   ]
+  },
+  {
    "name": "numeric_evidence",
    "file": "numeric_evidence_20261203_130458.json",
    "n": 4,
