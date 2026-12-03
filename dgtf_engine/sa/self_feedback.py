@@ -91,17 +91,17 @@ def _remediate(question: str) -> dict:
     domain = _domain_for(question)
     try:
         if domain == "hardware":
-            from . import host_profile
+            from dgtf_super_agent.src import host_profile
             r = host_profile.refresh(record=True)
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}
         if domain == "code_deep":
-            from . import code_learning
+            from dgtf_super_agent.src import code_learning
             r = code_learning.learn()
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}
         if domain == "memory":
-            from . import self_kernel
+            from dgtf_super_agent.src import self_kernel
             self_kernel.refresh_state()
             return {"domain": domain, "ok": True,
                     "summary": "已刷新自我状态与记忆快照"}
@@ -170,7 +170,7 @@ def practice() -> dict:
                                   "ok": bool((_typing or {}).get("ok")),
                                   "readback": str((_typing or {}).get("readback") or "")[:80]})
         try:
-            from . import self_tooling
+            from dgtf_super_agent.src import self_tooling
             _tool = self_tooling.tick(force=True)
             out["tooling"] = _tool.get("exercise") or _tool
             out["checks"].append({"name": "local_tool_task",
@@ -197,7 +197,7 @@ QUIZ = [
 
 
 def quiz() -> dict:
-    from . import self_kernel
+    from dgtf_super_agent.src import self_kernel
     rows = []
     for q, expected in QUIZ:
         try:
@@ -228,9 +228,9 @@ def remediate_failures(qz: dict) -> list:
 
 
 def consolidate() -> dict:
-    from . import learning_agenda as la
-    from . import learning_recall as lr
-    from . import self_kernel
+    from dgtf_super_agent.src import learning_agenda as la
+    from dgtf_super_agent.src import learning_recall as lr
+    from dgtf_super_agent.src import self_kernel
     snap = lr.snapshot()
     facts = la.get_facts().get("facts") or {}
     journal = self_kernel.journal(30)
@@ -268,7 +268,7 @@ def tick(force: bool = False) -> dict:
     d["updated"] = _now()
     _save(d)
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "self_feedback",
                                     "practice_ok": pr.get("ok"),
                                     "quiz": "%s/%s" % (qz.get("score"), qz.get("total")),
@@ -277,7 +277,7 @@ def tick(force: bool = False) -> dict:
     except Exception:
         pass
     try:
-        from . import self_messages
+        from dgtf_super_agent.src import self_messages
         failed = [x["q"] for x in qz.get("rows") or [] if not x.get("ok")]
         text = ("我刚在本机做了一轮操作练习和记忆自测：%d 项操作%s，"
                 "知识自测 %d/%d 通过；%s。"

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.580"
+APP_VERSION = "2.16.581"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1676,7 +1676,7 @@ def _autopilot_apply_rules():
         act = "noop"
         try:
             if rid.startswith("rule-feedback-stall"):
-                from dgtf_super_agent.src import self_feedback as _sf_rl
+                from dgtf_engine.sa import self_feedback as _sf_rl
                 from dgtf_super_agent.src import self_cycle as _sc_rl
                 _sf_rl.tick(force=True)
                 _sc_rl.run(light=True)
@@ -12165,7 +12165,7 @@ def _sa_autonomy_status():
     except Exception:  # noqa: BLE001
         pass
     try:
-        from dgtf_super_agent.src import outcomes as _oc_g
+        from dgtf_engine.sa import outcomes as _oc_g
         _oc = _oc_g.summary() or {}
         _d3 = _oc.get("day3") or {}
         if str(_d3.get("status") or "") == "ready_not_published":
@@ -22226,7 +22226,7 @@ def _goal_open_next_action(root):
 def _goal_close_plan(rows):
     """Close the plan action attached to a finished goal mission."""
     try:
-        from dgtf_super_agent.src.proposals import resolve_action as _ra_plan
+        from dgtf_engine.sa.proposals import resolve_action as _ra_plan
         for m in rows:
             if str((m.get("config") or {}).get("source") or "") != "goal":
                 continue
@@ -23550,7 +23550,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
         if p == "/api/self/daily_brief":
             try:
-                from dgtf_super_agent.src import daily_brief as _db
+                from dgtf_engine.sa import daily_brief as _db
                 return self._json(_db.build())
             except Exception as _exc_db:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_db)[:300]}, 500)
@@ -23574,7 +23574,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_mmh)[:300]}, 500)
         if p == "/api/self/memory_search":
             try:
-                from dgtf_super_agent.src import memory_search as _ms
+                from dgtf_engine.sa import memory_search as _ms
                 _q = str((q.get("q") or q.get("query") or [""])[0] or "")
                 return self._json(_ms.search(_q))
             except Exception as _exc_ms:  # noqa: BLE001
@@ -23587,7 +23587,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_sn)[:300]}, 500)
         if p == "/api/self/outcomes":
             try:
-                from dgtf_super_agent.src import outcomes as _oc
+                from dgtf_engine.sa import outcomes as _oc
                 return self._json(_oc.summary())
             except Exception as _exc_oc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_oc)[:300]}, 500)
@@ -23705,7 +23705,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/self/heartbeat":
             try:
                 import os as _os_hb
-                from dgtf_super_agent.src import self_feedback as _sfb_hb
+                from dgtf_engine.sa import self_feedback as _sfb_hb
                 from dgtf_super_agent.src import deepseek_sa as _dsa_hb
                 from dgtf_engine.sa import local_vision as _lv_hb
                 from dgtf_super_agent.src import learning_agenda as _la_hb
@@ -23845,7 +23845,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_lp2)[:300]}, 500)
         if p == "/api/self/feedback":
             try:
-                from dgtf_super_agent.src import self_feedback as _sfb
+                from dgtf_engine.sa import self_feedback as _sfb
                 return self._json(_sfb.status())
             except Exception as _exc_fb:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_fb)[:300]}, 500)
@@ -23889,7 +23889,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_msgs)[:300]}, 500)
         if p == "/api/self/iterations":
             try:
-                from dgtf_super_agent.src import self_iteration as _si
+                from dgtf_engine.sa import self_iteration as _si
                 _lim = int((q.get("limit") or ["30"])[0] or 30)
                 return self._json(_si.list_iterations(limit=_lim))
             except Exception as _exc_sit:  # noqa: BLE001
@@ -25161,7 +25161,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/plans":
             try:
-                from dgtf_engine.sa.autonomy_driver import (
+                from dgtf_super_agent.src.autonomy_driver import (
                     plans as _plans_list)
                 return self._json(_plans_list(
                     limit=int((q.get("limit") or ["30"])[0] or 30)))
@@ -25234,7 +25234,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/model_health":
             try:
-                from dgtf_engine.sa.autonomy_driver import (
+                from dgtf_super_agent.src.autonomy_driver import (
                     probe_local_model as _plm)
                 _base = "http://127.0.0.1:8773/v1"
                 _ok_lm = bool(_plm(_base + "/models"))
@@ -25293,14 +25293,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/proposals":
             try:
-                from dgtf_super_agent.src.proposals import list_proposals as _prop_list
+                from dgtf_engine.sa.proposals import list_proposals as _prop_list
                 return self._json(_prop_list(
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/improvement_actions":
             try:
-                from dgtf_super_agent.src.proposals import (list_actions as _act_list,
+                from dgtf_engine.sa.proposals import (list_actions as _act_list,
                                                            ensure_actions as _act_ensure)
                 _root = Path(__file__).resolve().parent.parent
 
@@ -25316,7 +25316,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/critiques":
             try:
-                from dgtf_super_agent.src.critique import summary as _crit_sum
+                from dgtf_engine.sa.critique import summary as _crit_sum
                 return self._json(_fast_cached(
                     "critiques", 5.0,
                     lambda: _crit_sum(
@@ -25366,7 +25366,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/learning":
             try:
-                from dgtf_super_agent.src.self_learning import summary as _sl_sum
+                from dgtf_engine.sa.self_learning import summary as _sl_sum
                 _root_sl = Path(__file__).resolve().parent.parent
                 return self._json(_swr_cached(
                     "agent_learning", 60.0, lambda: _sl_sum(_root_sl)))
@@ -25443,7 +25443,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _root = Path(__file__).resolve().parent.parent
                 from dgtf_super_agent.src.mission import list_missions as _lm2
-                from dgtf_super_agent.src.proposals import (
+                from dgtf_engine.sa.proposals import (
                     list_proposals as _lp2, list_actions as _la2)
                 from dgtf_super_agent.src.sa_eml import summary as _sas2
                 from dgtf_super_agent.src.skill_library import (
@@ -25544,7 +25544,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomy":
             try:
-                from dgtf_super_agent.src.feedback import FeedbackStore
+                from dgtf_engine.sa.feedback import FeedbackStore
                 _root = Path(__file__).resolve().parent.parent
                 return self._json({"ok": True,
                                    "items": [],
@@ -25565,7 +25565,7 @@ class Handler(BaseHTTPRequestHandler):
             # 自主循环：一条任务在 App 进程内自己往下走（plan→act→observe→decide）。
             # 内核是纯状态机 dgtf_engine/sa/autonomy_loop.py，可用仿真台批量验证。
             try:
-                from dgtf_engine.sa import autonomy_driver as _drv
+                from dgtf_super_agent.src import autonomy_driver as _drv
                 _d = {}
                 try:
                     _d = self._read_json() or {}
@@ -28461,7 +28461,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                from dgtf_engine.sa import autonomy_driver as _drv
+                from dgtf_super_agent.src import autonomy_driver as _drv
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "templates":
@@ -28905,7 +28905,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_feedback as _sfb
+                from dgtf_engine.sa import self_feedback as _sfb
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "run").lower()
                 if _a in ("run", "run_now", "tick"):
@@ -29081,7 +29081,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_fb
                     if _re_fb.search(r"(操作练习|记忆自测|自测一下|反馈学习|做一次自测)", _text):
-                        from dgtf_super_agent.src import self_feedback as _sfb_c
+                        from dgtf_engine.sa import self_feedback as _sfb_c
                         _fr = _sfb_c.tick(force=True)
                         _feedback_msg = {"handled": True,
                                          "answer": "我刚做了一轮本机操作+记忆自测：%s；自测 %s/%s。"
@@ -29094,7 +29094,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_daily
                     if _re_daily.search(r"(日报|今天怎么样|今日简报|daily brief)", _text, _re_daily.I):
-                        from dgtf_super_agent.src import daily_brief as _db2
+                        from dgtf_engine.sa import daily_brief as _db2
                         _dbr = _db2.build()
                         _daily_msg = {"handled": True, "answer": (_dbr.get("text") or "")[:1500]}
                 except Exception:
@@ -29139,7 +29139,7 @@ class Handler(BaseHTTPRequestHandler):
                     import re as _re_mem
                     _mm = _re_mem.search(r"(?:还记得|记得|搜索记忆|记忆搜索|memory\s*search)[:：\s]*(.*)", _text, _re_mem.I)
                     if _mm:
-                        from dgtf_super_agent.src import memory_search as _ms2
+                        from dgtf_engine.sa import memory_search as _ms2
                         _mq = (_mm.group(1) or _text).strip()[:80]
                         _mr = _ms2.search(_mq, 6)
                         _top = _mr.get("results") or []
@@ -29161,7 +29161,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_outcome
                     if _re_outcome.search(r"(运营结果|发布数据|业务结果|outcomes)", _text, _re_outcome.I):
-                        from dgtf_super_agent.src import outcomes as _oc3
+                        from dgtf_engine.sa import outcomes as _oc3
                         _okp = _oc3.summary()
                         _okk = _okp.get("kpi") or {}
                         _outcomes_msg = {"handled": True,
@@ -29706,7 +29706,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_iteration as _si
+                from dgtf_engine.sa import self_iteration as _si
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "").lower()
                 if _a == "propose":
@@ -31605,7 +31605,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/self_improve":
             try:
-                from dgtf_super_agent.src.critique import improvement_goal as _imp
+                from dgtf_engine.sa.critique import improvement_goal as _imp
                 from dgtf_super_agent.src.mission import create as _m_create
                 from agent_console import ensure_mission_worker as _em
                 _g = _imp(Path(__file__).resolve().parent.parent)
@@ -31684,7 +31684,7 @@ class Handler(BaseHTTPRequestHandler):
         _m_act = re.match(r"^/api/agent/improvement_actions/([^/]+)/resolve$", p)
         if _m_act:
             try:
-                from dgtf_super_agent.src.proposals import resolve_action as _act_res
+                from dgtf_engine.sa.proposals import resolve_action as _act_res
                 _root = Path(__file__).resolve().parent.parent
                 _res = _act_res(_root, unquote(_m_act.group(1)))
                 return self._json(_res if _res.get("ok") else
@@ -31695,7 +31695,7 @@ class Handler(BaseHTTPRequestHandler):
         _m_prop = re.match(r"^/api/agent/proposals/([^/]+)/resolve$", p)
         if _m_prop:
             try:
-                from dgtf_super_agent.src.proposals import resolve as _prop_resolve
+                from dgtf_engine.sa.proposals import resolve as _prop_resolve
                 _row = _prop_resolve(
                     Path(__file__).resolve().parent.parent,
                     unquote(_m_prop.group(1)), "resolved")
@@ -35313,7 +35313,7 @@ def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_super_agent.src.self_learning import summary as _sl_pre
+                from dgtf_engine.sa.self_learning import summary as _sl_pre
                 _root_pre3 = Path(__file__).resolve().parent.parent
                 _swr_cached("agent_learning", 60.0,
                             lambda: _sl_pre(_root_pre3))

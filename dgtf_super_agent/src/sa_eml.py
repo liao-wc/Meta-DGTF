@@ -5,7 +5,7 @@ import json
 import time
 from pathlib import Path
 
-from .self_learning import category
+from dgtf_engine.sa.self_learning import category
 
 
 def _path(root):
@@ -315,7 +315,7 @@ def auto_mode(root):
 
 
 def recommend(root, goal):
-    from .self_learning import category as _cat
+    from dgtf_engine.sa.self_learning import category as _cat
     cat = _cat(goal)
     if cat == "general":
         # general 任务路由差异大（普通任务 state，改进任务 forced answer），

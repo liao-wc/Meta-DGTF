@@ -5,7 +5,7 @@ import argparse, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import evolution  # noqa: E402
+from dgtf_engine.sa import evolution  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--apply", action="store_true")

@@ -124,7 +124,7 @@ def test_memory_injected_into_ctx(monkeypatch):
     monkeypatch.setattr(co.bd, 'dispatch', fake)
     monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
     monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
-    from dgtf_super_agent.src import memory_search as ms
+    from dgtf_engine.sa import memory_search as ms
     monkeypatch.setattr(ms, 'search', lambda q, limit=8: {
         'ok': True, 'results': [{'source': 'fact', 'score': 30,
                                  'key': 'user.code', 'text': '蓝鲸七号'}]})
@@ -148,7 +148,7 @@ def test_memory_cache_reused(monkeypatch):
         calls['n'] += 1
         return {'ok': True, 'results': [{'source': 'fact', 'score': 30,
                                           'key': 'k', 'text': 'v'}]}
-    from dgtf_super_agent.src import memory_search as ms
+    from dgtf_engine.sa import memory_search as ms
     monkeypatch.setattr(ms, 'search', fake_search)
     co._MEM_CACHE.clear()
     assert 'k' in co._mem_cached('test-cache-q')
@@ -180,7 +180,7 @@ def test_memory_write_and_recall(tmp_path, monkeypatch):
     r = co.maybe_remember('请记住：我的项目代号是蓝鲸七号。')
     assert r and r['ok'] and '蓝鲸七号' in r['answer']
     assert (tmp_path / 'facts.json').is_file()
-    from dgtf_super_agent.src import memory_search as ms
+    from dgtf_engine.sa import memory_search as ms
     # 真实 search 指向生产 facts；这里直接验证写入结构
     import json
     d = json.loads((tmp_path / 'facts.json').read_text(encoding='utf-8'))

@@ -797,7 +797,7 @@ def _mem_cached(text: str) -> str:
         return str(rec.get("block") or "")
     block = ""
     try:
-        from dgtf_super_agent.src import memory_search as _ms
+        from dgtf_engine.sa import memory_search as _ms
         _mr = _ms.search(text, limit=3)
         _facts = [r for r in (_mr.get("results") or [])
                   if r.get("source") == "fact"

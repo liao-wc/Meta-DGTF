@@ -23,7 +23,7 @@ def _status():
 
 
 def _feedback():
-    from dgtf_super_agent.src import self_feedback
+    from dgtf_engine.sa import self_feedback
     return self_feedback.status()
 
 
@@ -43,7 +43,7 @@ def _receipts():
 
 
 def _iterations():
-    from dgtf_super_agent.src import self_iteration
+    from dgtf_engine.sa import self_iteration
     return self_iteration.list_iterations(limit=50).get('iterations') or []
 
 

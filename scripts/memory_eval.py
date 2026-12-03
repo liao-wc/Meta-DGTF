@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import memory_search  # noqa: E402
+from dgtf_engine.sa import memory_search  # noqa: E402
 
 OUT_JSON = ROOT / 'docs' / 'reports' / 'memory_eval_latest.json'
 OUT_MD = ROOT / 'docs' / 'reports' / 'memory_eval_latest.md'

@@ -38,7 +38,7 @@ FLOWS = {
         "question": "状态/记忆/消息/本机档案如何形成可回答的自我？"},
     "iteration_flow": {
         "title": "受控自我迭代闭环",
-        "files": ["dgtf_super_agent/src/self_iteration.py",
+        "files": ["dgtf_engine/sa/self_iteration.py",
                   "dgtf_engine/sa/autonomy/worktree.py",
                   "dgtf_engine/sa/autonomy/safety.py"],
         "question": "修改如何被隔离、测试、审批、合并或回滚？"},

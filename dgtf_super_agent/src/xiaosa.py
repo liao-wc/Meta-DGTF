@@ -479,7 +479,7 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("permissions", {})
     try:
-        from . import self_feedback as _feedback
+        from dgtf_engine.sa import self_feedback as _feedback
         data["feedback"] = _feedback.status()
     except Exception:
         data.setdefault("feedback", {})
@@ -955,18 +955,18 @@ def mission_stop(mid: str = "") -> dict:
 
 
 def iteration_list(root=None, limit: int = 30) -> dict:
-    from .self_iteration import list_iterations as _list
+    from dgtf_engine.sa.self_iteration import list_iterations as _list
     return _list(root, limit)
 
 
 def iteration_propose(root=None, **kwargs) -> dict:
-    from .self_iteration import propose as _propose
+    from dgtf_engine.sa.self_iteration import propose as _propose
     return _propose(root, **kwargs)
 
 
 def iteration_decide(root=None, iteration_id: str = "",
                      approve: bool = False, **kwargs) -> dict:
-    from .self_iteration import decide as _decide
+    from dgtf_engine.sa.self_iteration import decide as _decide
     return _decide(root, iteration_id, approve, **kwargs)
 
 

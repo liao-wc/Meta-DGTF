@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import memory_search as ms  # noqa: E402
+from dgtf_engine.sa import memory_search as ms  # noqa: E402
 
 
 def test_memory_python_version():

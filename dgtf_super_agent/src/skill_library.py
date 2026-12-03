@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from .self_learning import category
+from dgtf_engine.sa.self_learning import category
 
 
 def _path(root):

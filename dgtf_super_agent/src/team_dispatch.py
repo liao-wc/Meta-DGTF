@@ -83,7 +83,7 @@ WORKERS = {
 
 
 def _memory_lookup(args: dict):
-    from dgtf_super_agent.src import memory_search
+    from dgtf_engine.sa import memory_search
     q = str(args.get('query') or '')
     r = memory_search.ask(q)
     return {'ok': bool(r.get('answered')), 'query': q,

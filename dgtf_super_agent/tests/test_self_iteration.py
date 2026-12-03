@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src import self_iteration as si
+from dgtf_engine.sa import self_iteration as si
 
 
 def _repo():

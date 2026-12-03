@@ -28,7 +28,7 @@ CORE_MODULES = [
     "dgtf_engine/sa/arch/action_governor.py",
     "dgtf_super_agent/src/xiaosa.py",
     "dgtf_super_agent/src/self_kernel.py",
-    "dgtf_super_agent/src/self_iteration.py",
+    "dgtf_engine/sa/self_iteration.py",
     "dgtf_super_agent/src/learning_agenda.py",
     "dgtf_super_agent/src/host_profile.py",
     "dgtf_app/server.py",

@@ -41,14 +41,14 @@ def maybe_queue(root, mission=None):
     except Exception:
         pass
     try:
-        from .proposals import list_proposals
+        from dgtf_engine.sa.proposals import list_proposals
         if any(p.get("status") == "open"
                for p in list_proposals(root, 50).get("proposals") or []):
             return {"ok": True, "queued": False, "reason": "open_proposal"}
     except Exception:
         pass
     try:
-        from .critique import improvement_goal
+        from dgtf_engine.sa.critique import improvement_goal
         goal = improvement_goal(root)
     except Exception:
         goal = None

@@ -202,7 +202,7 @@ class AutonomyLoop:
             if Path(self.root).resolve() == _CROOT:
                 self.last_learning = _learn_tick()
                 try:
-                    from dgtf_super_agent.src.self_feedback import tick as _feedback_tick
+                    from dgtf_engine.sa.self_feedback import tick as _feedback_tick
                     self.last_feedback = _feedback_tick()
                 except Exception as _fe:
                     self.last_feedback = {"ok": False,

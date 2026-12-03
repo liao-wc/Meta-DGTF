@@ -47,7 +47,7 @@ def status(root="."):
     except Exception as exc:  # noqa: BLE001
         out["queue"] = {"error": str(exc)}
     try:
-        from .feedback import FeedbackStore
+        from dgtf_engine.sa.feedback import FeedbackStore
         out["feedback"] = FeedbackStore(root).stats()
     except Exception as exc:  # noqa: BLE001
         out["feedback"] = {"error": str(exc)}

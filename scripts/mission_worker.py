@@ -306,7 +306,7 @@ def main():
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
                                                      should_apply as _sa_should)
-            from dgtf_super_agent.src.self_learning import category as _sa_cat
+            from dgtf_engine.sa.self_learning import category as _sa_cat
             _rec = _sa_rec(ROOT, row.get("goal"))
             _rec_row = _rec.get("recommendation") or {}
             _rr = str(_rec_row.get("route") or "")
@@ -333,7 +333,7 @@ def main():
             except Exception:
                 pass
         try:
-            from dgtf_super_agent.src.self_learning import (summary as _sl_sum,
+            from dgtf_engine.sa.self_learning import (summary as _sl_sum,
                                                             category as _sl_cat)
             _cfg0 = row.get("config") or {}
             if _cfg0.get("adaptive_retry", True):
@@ -374,14 +374,14 @@ def main():
                 _failed = [m for m in _ms if m.get("status") == "failed"]
                 _running = [m for m in _ms if m.get("status") in ("queued", "running")]
                 try:
-                    from dgtf_super_agent.src.proposals import list_actions as _la_det
+                    from dgtf_engine.sa.proposals import list_actions as _la_det
                     _open_actions = [a for a in (_la_det(ROOT, 50).get("actions") or [])
                                      if str(a.get("status")) == "open"]
                 except Exception:
                     _open_actions = []
                 _resolved_actions = 0
                 try:
-                    from dgtf_super_agent.src.proposals import (
+                    from dgtf_engine.sa.proposals import (
                         resolve_action as _ra_det)
                     for _a in list(_open_actions):
                         _aid = str(_a.get("id") or "")
@@ -392,7 +392,7 @@ def main():
                             except Exception:
                                 pass
                     if _resolved_actions:
-                        from dgtf_super_agent.src.proposals import (
+                        from dgtf_engine.sa.proposals import (
                             list_actions as _la_det2)
                         _open_actions = [
                             a for a in (_la_det2(ROOT, 50).get("actions") or [])
@@ -525,7 +525,7 @@ def main():
                     _plan_id = str((row.get("config") or {}).get(
                         "plan_action_id") or "")
                     if _plan_id:
-                        from dgtf_super_agent.src.proposals import (
+                        from dgtf_engine.sa.proposals import (
                             resolve_action as _resolve_plan)
                         _resolve_plan(ROOT, _plan_id)
                 except Exception:
@@ -701,7 +701,7 @@ def main():
             continue
         events = []
         try:
-            from dgtf_super_agent.src.self_learning import category as _ctx_cat
+            from dgtf_engine.sa.self_learning import category as _ctx_cat
             _ctx_category = _ctx_cat(row.get("goal"))
         except Exception:
             _ctx_category = "general"
@@ -720,7 +720,7 @@ def main():
         except Exception:
             _skills = []
         try:
-            from dgtf_super_agent.src.critique import hint as _crit_hint
+            from dgtf_engine.sa.critique import hint as _crit_hint
             _ch = _crit_hint(ROOT, row.get("goal"))
             if _ch:
                 _na = str(_ch.get("next_action") or "")
@@ -734,7 +734,7 @@ def main():
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.proposals import list_actions as _act_list
+            from dgtf_engine.sa.proposals import list_actions as _act_list
             _acts = [x for x in (_act_list(ROOT, 50).get("actions") or [])
                      if str(x.get("status")) == "done"]
             if _acts:
@@ -913,7 +913,7 @@ def main():
                 finish(ROOT, mid, "failed", error=err)
         try:
             from dgtf_super_agent.src.mission import get as _m_get
-            from dgtf_super_agent.src.self_learning import record as _sl_record
+            from dgtf_engine.sa.self_learning import record as _sl_record
             from dgtf_super_agent.src.sa_eml import observe as _sa_observe
             _cur = _m_get(ROOT, mid) or {}
             if _cur.get("status") in ("done", "failed"):
@@ -925,12 +925,12 @@ def main():
                 except Exception:
                     pass
                 try:
-                    from dgtf_super_agent.src.critique import record as _crit_record
+                    from dgtf_engine.sa.critique import record as _crit_record
                     _crit_record(ROOT, _cur)
                 except Exception:
                     pass
                 try:
-                    from dgtf_super_agent.src.proposals import record_from_mission as _prop_rec
+                    from dgtf_engine.sa.proposals import record_from_mission as _prop_rec
                     _prop_rec(ROOT, _cur)
                 except Exception:
                     pass

@@ -2312,7 +2312,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                 if run_ok:
                     from dgtf_super_agent.src.sa_eml import observe as _sa_obs
                     _sa_obs(ROOT, _m)
-                    from dgtf_super_agent.src.self_learning import record as _sl_rec
+                    from dgtf_engine.sa.self_learning import record as _sl_rec
                     _sl_rec(ROOT, _m)
                     try:
                         if "direct" not in final_executed:
@@ -2321,7 +2321,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                     except Exception:
                         pass
                     try:
-                        from dgtf_super_agent.src.critique import record as _cr_rec
+                        from dgtf_engine.sa.critique import record as _cr_rec
                         _cr_rec(ROOT, _m)
                     except Exception:
                         pass

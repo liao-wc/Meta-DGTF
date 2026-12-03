@@ -93,7 +93,7 @@ def summary(root, limit=20):
 
 
 def hint(root, goal):
-    from .self_learning import category as _cat
+    from dgtf_engine.sa.self_learning import category as _cat
     cat = _cat(goal)
     for r in reversed(summary(root, 200).get("critiques") or []):
         if _cat(r.get("goal")) != cat:

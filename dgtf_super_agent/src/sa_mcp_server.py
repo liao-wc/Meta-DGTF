@@ -178,7 +178,7 @@ def _app_version() -> str:
 
 def _status() -> dict:
     try:
-        from . import self_feedback
+        from dgtf_engine.sa import self_feedback
         from . import learning_agenda
         from . import next_actions as _na
         facts = learning_agenda.get_facts().get("facts") or {}
@@ -278,7 +278,7 @@ def _self_cycle(light=True) -> dict:
 
 def _daily_brief() -> dict:
     try:
-        from . import daily_brief
+        from dgtf_engine.sa import daily_brief
         return daily_brief.build()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -333,7 +333,7 @@ def _file_write(path: str, content: str, append: bool = False) -> dict:
 
 def _memory_search(query: str) -> dict:
     try:
-        from . import memory_search
+        from dgtf_engine.sa import memory_search
         return memory_search.search(str(query))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -349,7 +349,7 @@ def _self_narrative() -> dict:
 
 def _outcomes() -> dict:
     try:
-        from . import outcomes
+        from dgtf_engine.sa import outcomes
         return outcomes.summary()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

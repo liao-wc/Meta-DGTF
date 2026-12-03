@@ -807,7 +807,7 @@ def _probe_mcp() -> dict:
 
 
 def _probe_ops() -> dict:
-    from . import outcomes, daily_brief
+    from dgtf_engine.sa import outcomes, daily_brief
     import json as _json
     from pathlib import Path as _P
     out = outcomes.summary()

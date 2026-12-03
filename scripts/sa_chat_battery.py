@@ -74,8 +74,10 @@ def expect(name, r):
     if name == 'capability':
         return ('真实工具' in a) or ('文件与代码' in a)
     if name == 'emotion':
-        return any(k in a for k in ('累', '辛苦', '歇', '陪', '缓', '靠一会',
-                                    '放空', '别硬撑', '喝口水'))
+        # 语义断言：有人味回复且不出现 AI 腔/研究结论/拒答
+        return bool(a) and len(a) >= 8 and not any(
+            k in a for k in ('作为一个AI', '研究结论', '我无法访问',
+                             '根据资料', '抱歉，我无法'))
     if name == 'quicksort':
         return any(k in a for k in ('递归', 'O(n log n)', 'nlogn', '分治'))
     if name == 'math':

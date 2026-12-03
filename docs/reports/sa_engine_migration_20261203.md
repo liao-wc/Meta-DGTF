@@ -472,8 +472,27 @@ SA 侧仍是实现：约 90 个顶层模块（dsh_reuse / deep_code / learning_a
   project_memory / xiaosa 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6n
+## M6n 已落地（本轮）
 
-- 继续批量迁中等模块（memory_search / project_memory / self_feedback / evolution 等）。
+- 批量迁 10 个中等模块：memory_search / self_feedback / evolution / proposals /
+  self_iteration / self_learning / feedback / critique / outcomes / daily_brief。
+- 全仓引用切换 27 个文件；旧文件删除。
+- 修前缀误伤：早期 `import autonomy` 替换把 autonomy_driver/autonomy_loop/
+  autonomy_templates 也改到引擎侧（6 个文件 24 处），已恢复 SA 绝对导入。
+- 单测：76 + 16 passed（feedback/memory/self_iteration/evolution/goal/mission/engine/chat）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch(52) / native(12) / autonomy(23) / chat_orchestrator / autonomous
+  + 约 70 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 80 个顶层模块（dsh_reuse / deep_code / learning_agenda /
+  project_memory / xiaosa / autonomy_driver 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6o
+
+- 继续批量迁中等模块（project_memory / workbuddy_skills / team_dispatch / browser_mcp 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.581。
+- 40/40 回归后发布 2.16.582。
