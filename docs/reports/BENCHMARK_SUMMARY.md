@@ -21,6 +21,7 @@
 | browser_auth_real | 2 | 2 | 100.0% | 34.2-100.0% | browser_auth_real_20261203_114744.json |
 | browser_cookie_profile | 1 | 1 | 100.0% | 20.7-100.0% | browser_cookie_profile_20261203_114609.json |
 | visual_probe | 1 | 1 | 100.0% | 20.7-100.0% | visual_probe_20261203_121719.json |
+| click_fallback | 2 | 2 | 100.0% | 34.2-100.0% | click_fallback_20261203_122529.json |
 | probe_fallback | 2 | 2 | 100.0% | 34.2-100.0% | probe_fallback_20261203_122342.json |
 | sequence_probe | 1 | 1 | 100.0% | 20.7-100.0% | sequence_probe_20261203_122145.json |
 | probe_click_policy | 2 | 2 | 100.0% | 34.2-100.0% | probe_click_policy_20261203_122022.json |

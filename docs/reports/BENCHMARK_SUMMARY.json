@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "click_fallback",
+   "file": "click_fallback_20261203_122529.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "probe_fallback",
    "file": "probe_fallback_20261203_122342.json",
    "n": 2,

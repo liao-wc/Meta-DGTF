@@ -574,16 +574,53 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                     el.clear()
                     el.send_keys(str(st.get("text") or ""))
                 elif act == "click":
-                    sel = str(st.get("selector") or "")
-                    if sel:
-                        el = drv.find_element(By.CSS_SELECTOR, sel)
-                    else:
-                        el = drv.find_element(By.PARTIAL_LINK_TEXT,
-                                              str(st.get("text") or ""))
-                    try:
-                        el.click()
-                    except Exception:
-                        drv.execute_script("arguments[0].click();", el)
+                    sels = st.get("selectors") or (
+                        [st.get("selector")] if st.get("selector") else [])
+                    found = None
+                    find_err = ""
+                    for sel in sels:
+                        sel = str(sel or "")
+                        if not sel:
+                            continue
+                        try:
+                            found = drv.find_element(By.CSS_SELECTOR, sel)
+                            break
+                        except Exception as exc:
+                            find_err = "%s: %s" % (
+                                type(exc).__name__, str(exc)[:120])
+                    if found is None and st.get("text"):
+                        try:
+                            found = drv.find_element(
+                                By.PARTIAL_LINK_TEXT, str(st.get("text") or ""))
+                        except Exception as exc:
+                            find_err = "%s: %s" % (
+                                type(exc).__name__, str(exc)[:120])
+                    if found is None:
+                        return {"ok": False, "error": "click_not_found",
+                                "selectors": sels, "detail": find_err,
+                                "done": done}
+                    clicked = False
+                    click_err = ""
+                    for attempt in range(2):
+                        try:
+                            found.click()
+                            clicked = True
+                            break
+                        except Exception as exc:
+                            click_err = "%s: %s" % (
+                                type(exc).__name__, str(exc)[:120])
+                            try:
+                                drv.execute_script(
+                                    "arguments[0].click();", found)
+                                clicked = True
+                                break
+                            except Exception as exc2:
+                                click_err = "%s: %s" % (
+                                    type(exc2).__name__, str(exc2)[:120])
+                                time.sleep(0.3)
+                    if not clicked:
+                        return {"ok": False, "error": "click_failed",
+                                "detail": click_err, "done": done}
                 elif act == "wait":
                     time.sleep(min(5.0, max(0.2, float(
                         st.get("seconds") or 1))))

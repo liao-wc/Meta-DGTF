@@ -1,0 +1,21 @@
+{
+ "schema": "dgtf.click_fallback.v1",
+ "ts": "2026-12-03T12:25:29",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 14.9,
+ "rows": [
+  {
+   "case": "fallback_click_login",
+   "ok": true,
+   "url": "http://127.0.0.1:8909/home.html",
+   "text": "Home\nWELCOME:SA_AGENT\nOpen Details",
+   "error": null
+  },
+  {
+   "case": "missing_click_aborts",
+   "ok": true,
+   "error": "click_not_found"
+  }
+ ]
+}
