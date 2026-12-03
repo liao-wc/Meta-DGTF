@@ -1,0 +1,26 @@
+{
+ "schema": "dgtf.browser_nav.v1",
+ "ts": "2026-12-03T09:38:49",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "back_forward_refresh",
+   "ok": true,
+   "elapsed_s": 18.0,
+   "done": [
+    "type",
+    "click",
+    "wait",
+    "back",
+    "wait",
+    "forward",
+    "wait",
+    "refresh",
+    "wait"
+   ],
+   "text": "Dashboard\nWELCOME:SA_AGENT\nNext",
+   "error": null
+  }
+ ]
+}

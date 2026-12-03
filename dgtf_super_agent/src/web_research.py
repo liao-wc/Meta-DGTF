@@ -593,6 +593,15 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                     el = drv.find_element(By.CSS_SELECTOR,
                                           str(st.get("selector") or "body"))
                     el.send_keys(getattr(Keys, str(st.get("key") or "ENTER")))
+                elif act == "back":
+                    drv.back()
+                    time.sleep(1.0)
+                elif act == "forward":
+                    drv.forward()
+                    time.sleep(1.0)
+                elif act == "refresh":
+                    drv.refresh()
+                    time.sleep(1.0)
                 elif act == "switch_tab":
                     idx = int(st.get("index") or 0)
                     handles = drv.window_handles

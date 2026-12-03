@@ -101,6 +101,17 @@
    ]
   },
   {
+   "name": "browser_nav",
+   "file": "browser_nav_20261203_093849.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "browser_session",
    "file": "browser_session_20261203_093326.json",
    "n": 1,
