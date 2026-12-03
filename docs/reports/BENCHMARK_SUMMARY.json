@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "goal_external_state",
+   "file": "goal_external_state_20261203_135713.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "goal_multi_recover",
    "file": "goal_multi_recover_20261203_135607.json",
    "n": 1,

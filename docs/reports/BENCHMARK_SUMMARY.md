@@ -14,6 +14,7 @@
 | goal_partial_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_partial_20261203_121556.json |
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
+| goal_external_state | 1 | 1 | 100.0% | 20.7-100.0% | goal_external_state_20261203_135713.json |
 | goal_multi_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_multi_recover_20261203_135607.json |
 | goal_long5_recover | 1 | 1 | 100.0% | 20.7-100.0% | goal_long5_recover_20261203_135445.json |
 | goal_long_5steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long5_20261203_135305.json |

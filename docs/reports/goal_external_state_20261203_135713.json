@@ -1,0 +1,18 @@
+{
+ "schema": "dgtf.goal.external_state.v1",
+ "ts": "2026-12-03T13:57:13",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_external_state",
+   "ok": true,
+   "goal_id": "g-20261203_135708-806",
+   "step1_done": true,
+   "final_status": "done",
+   "text": "STEP1EXTERNAL\nSTEP2\n",
+   "has_external": true,
+   "elapsed_s": 4.9
+  }
+ ]
+}
