@@ -152,6 +152,15 @@ def main():
                                   max(1, d18.get("n") or 1), 1),
                      "ci95": wilson(int(d18.get("pass") or 0),
                                     int(d18.get("n") or 1))})
+    brl = latest("browser_real_login_*.json")
+    if brl:
+        d25 = json.loads(brl.read_text(encoding="utf-8"))
+        rows.append({"name": "browser_real_login", "file": brl.name,
+                     "n": d25.get("n"), "k": d25.get("pass"),
+                     "pct": round(100 * (d25.get("pass") or 0) /
+                                  max(1, d25.get("n") or 1), 1),
+                     "ci95": wilson(int(d25.get("pass") or 0),
+                                    int(d25.get("n") or 1))})
     baur = latest("browser_auth_real_*.json")
     if baur:
         d22 = json.loads(baur.read_text(encoding="utf-8"))

@@ -1,0 +1,33 @@
+{
+ "schema": "dgtf.browser_real_login.v1",
+ "ts": "2026-12-03T11:54:14",
+ "n": 3,
+ "pass": 3,
+ "elapsed_s": 35.7,
+ "rows": [
+  {
+   "case": "saucedemo_correct",
+   "ok": true,
+   "expect": "Sauce Labs Backpack",
+   "url": "https://www.saucedemo.com/inventory.html",
+   "text": "Open Menu\nSwag Labs\nProducts\nName (A to Z)\nName (A to Z)\nName (Z to A)\nPrice (low to high)\nPrice (high to low)\nSauce Labs Backpack\ncarry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.\n$29.99\nAdd to cart\nSauce Labs Bike Light\nA red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.\n$9.99\nAdd to cart\nSauce Labs Bolt",
+   "error": null
+  },
+  {
+   "case": "practice_correct",
+   "ok": true,
+   "expect": "Logged In Successfully",
+   "url": "https://practicetestautomation.com/logged-in-successfully/",
+   "text": "Press \"Enter\" to skip to content\nHOME PRACTICE COURSES AI WORKSHOP BLOG CONTACT\nLogged In Successfully\n\nCongratulations student. You successfully logged in!\n\nLog out\n\n© Copyright 2020 Practice Test Automation. All rights reserved | Privacy Policy",
+   "error": null
+  },
+  {
+   "case": "saucedemo_wrong",
+   "ok": true,
+   "expect": "Epic sadface",
+   "url": "https://www.saucedemo.com/",
+   "text": "Swag Labs\nEpic sadface: Username and password do not match any user in this service\nAccepted usernames are:\nstandard_user\nlocked_out_user\nproblem_user\nperformance_glitch_user\nerror_user\nvisual_user\n\nPassword for all users:\nsecret_sauce",
+   "error": null
+  }
+ ]
+}

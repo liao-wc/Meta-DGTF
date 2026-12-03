@@ -14,6 +14,7 @@
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
 | goal_long_3steps | 1 | 1 | 100.0% | 20.7-100.0% | goal_long_20261203_114859.json |
 | multi_agent_critic | 1 | 1 | 100.0% | 20.7-100.0% | multi_agent_eval_20261203_113527.json |
+| browser_real_login | 3 | 3 | 100.0% | 43.8-100.0% | browser_real_login_20261203_115414.json |
 | browser_auth_real | 2 | 2 | 100.0% | 34.2-100.0% | browser_auth_real_20261203_114744.json |
 | browser_cookie_profile | 1 | 1 | 100.0% | 20.7-100.0% | browser_cookie_profile_20261203_114609.json |
 | browser_probe_real | 1 | 1 | 100.0% | 20.7-100.0% | browser_probe_real_20261203_113905.json |

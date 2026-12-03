@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "browser_real_login",
+   "file": "browser_real_login_20261203_115414.json",
+   "n": 3,
+   "k": 3,
+   "pct": 100.0,
+   "ci95": [
+    43.8,
+    100.0
+   ]
+  },
+  {
    "name": "browser_auth_real",
    "file": "browser_auth_real_20261203_114744.json",
    "n": 2,
