@@ -59,10 +59,17 @@ class TestMoreActions(unittest.TestCase):
         self.assertIn('年', r.get('answer', ''))
         self.assertIn('月', r.get('answer', ''))
 
-    def test_delete_guard(self):
+    def test_delete_confirm_and_restore(self):
         r = ca.simple_task_action('删除 sa_more_test.txt 文件')
         self.assertTrue(r and r.get('ok'), r)
-        self.assertIn('不会', r.get('answer', ''))
+        self.assertIn('确认删除', r.get('answer', ''))
+        self.assertTrue((WORK / 'sa_more_test.txt').is_file())
+        r2 = ca.simple_task_action('确认删除 sa_more_test.txt')
+        self.assertTrue(r2 and r2.get('ok'), r2)
+        self.assertIn('回收站', r2.get('answer', ''))
+        self.assertFalse((WORK / 'sa_more_test.txt').is_file())
+        r3 = ca.simple_task_action('恢复最近删除的文件')
+        self.assertTrue(r3 and r3.get('ok'), r3)
         self.assertTrue((WORK / 'sa_more_test.txt').is_file())
 
     def test_list_missing(self):

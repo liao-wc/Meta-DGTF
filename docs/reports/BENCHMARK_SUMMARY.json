@@ -344,18 +344,18 @@
   },
   {
    "name": "sa_chat_ext",
-   "file": "sa_chat_ext_20261203_163450.json",
-   "n": 16,
-   "k": 16,
+   "file": "sa_chat_ext_20261203_164022.json",
+   "n": 18,
+   "k": 18,
    "pct": 100.0,
    "ci95": [
-    80.6,
+    82.4,
     100.0
    ]
   },
   {
    "name": "sa_chat_battery",
-   "file": "sa_chat_battery_20261203_162645.json",
+   "file": "sa_chat_battery_20261203_164107.json",
    "n": 12,
    "k": 12,
    "pct": 100.0,

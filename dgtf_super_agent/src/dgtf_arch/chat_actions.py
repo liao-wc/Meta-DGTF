@@ -2,7 +2,9 @@
 """对话里的简单文件动作：确定性解析 + 直接调用工具，不依赖 LLM 工具循环。"""
 from __future__ import annotations
 
+import os
 import re
+from pathlib import Path
 
 _EXTS = 'txt|md|json|py|csv|log|html|yaml|yml|toml|ini'
 _WRITE = re.compile(
@@ -406,17 +408,109 @@ def _time_action(task: str):
             'evidence': [{'type': 'clock', 'ok': True}]}
 
 
+TRASH_DIR = Path(os.environ.get("SA_CHAT_TRASH", "") or
+                 (Path(__file__).resolve().parents[3] /
+                  "dgtf_memory" / "trash"))
+TRASH_MANIFEST = TRASH_DIR / "manifest.jsonl"
+
+
+def _work_file(name):
+    from ..agent_loop import WORK_ROOT
+    try:
+        p = (WORK_ROOT / str(name)).resolve()
+        root = WORK_ROOT.resolve()
+    except Exception:
+        return None
+    if not (str(p).startswith(str(root) + os.sep)):
+        return None
+    return p
+
+
 def _delete_guard(task: str):
+    import json as _json
+    import shutil as _sh
+    import time as _t
     t = str(task or '')
     m = _DELETE_RE.search(t)
     if not m:
         return None
     name = m.group(1)
-    return {'ok': True, 'tool': 'delete_guard',
-            'answer': '我不会在聊天里直接删文件。你可以在文件管理器里手动删，'
-                      '或者先让我把它移到备份/回收目录再确认。',
-            'evidence': [{'type': 'delete_guard', 'ok': True,
-                          'path': name}]}
+    p = _work_file(name)
+    if p is None:
+        return {'ok': False, 'tool': 'trash',
+                'answer': '聊天里只允许把工作区文件移到回收站；这个路径不行。',
+                'evidence': [{'type': 'trash', 'ok': False}]}
+    confirmed = ('确认删除' in t) or ('确认' in t and '删除' in t)
+    if not confirmed:
+        if not p.is_file():
+            return {'ok': False, 'tool': 'trash',
+                    'answer': '没找到 %s，可能已经不在工作区。' % name,
+                    'evidence': [{'type': 'trash', 'ok': False}]}
+        return {'ok': True, 'tool': 'trash',
+                'answer': '要删 %s 吗？我会把它移到回收站，之后可以恢复。'
+                          '回复“确认删除 %s”。' % (name, name),
+                'evidence': [{'type': 'trash', 'ok': True,
+                              'confirm_required': True}]}
+    if not p.is_file():
+        return {'ok': False, 'tool': 'trash',
+                'answer': '没找到 %s，无法删除。' % name,
+                'evidence': [{'type': 'trash', 'ok': False}]}
+    try:
+        TRASH_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = _t.strftime('%Y%m%d_%H%M%S')
+        dst = TRASH_DIR / (stamp + '_' + p.name)
+        _sh.move(str(p), str(dst))
+        row = {'ts': _t.strftime('%Y-%m-%dT%H:%M:%S'),
+               'name': p.name, 'from': str(p), 'to': str(dst)}
+        with TRASH_MANIFEST.open('a', encoding='utf-8') as f:
+            f.write(_json.dumps(row, ensure_ascii=False) + '\n')
+        return {'ok': True, 'tool': 'trash',
+                'answer': '已把 %s 移到回收站（%s），可以恢复。'
+                          % (p.name, dst.name),
+                'evidence': [{'type': 'trash', 'ok': True,
+                              'trash': str(dst)}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'trash',
+                'answer': '移到回收站失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'trash', 'ok': False}]}
+
+
+def _restore_action(task: str):
+    import json as _json
+    import shutil as _sh
+    t = str(task or '')
+    if not any(k in t for k in ('恢复', '还原')) or not any(
+            k in t for k in ('删除', '回收站', '文件')):
+        return None
+    try:
+        rows = []
+        if TRASH_MANIFEST.is_file():
+            for ln in TRASH_MANIFEST.read_text(encoding='utf-8').splitlines():
+                try:
+                    rows.append(_json.loads(ln))
+                except Exception:
+                    pass
+        if not rows:
+            return {'ok': False, 'tool': 'restore',
+                    'answer': '回收站是空的，没有可恢复的文件。',
+                    'evidence': [{'type': 'restore', 'ok': False}]}
+        for row in reversed(rows):
+            src = Path(str(row.get('to') or ''))
+            dst = Path(str(row.get('from') or ''))
+            if src.is_file() and not dst.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                _sh.move(str(src), str(dst))
+                return {'ok': True, 'tool': 'restore',
+                        'answer': '已恢复 %s 到原位置。' % dst.name,
+                        'evidence': [{'type': 'restore', 'ok': True,
+                                      'path': str(dst)}]}
+        return {'ok': False, 'tool': 'restore',
+                'answer': '回收站里有记录，但原路径已被占用或文件缺失，未恢复。',
+                'evidence': [{'type': 'restore', 'ok': False}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'restore',
+                'answer': '恢复失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'restore', 'ok': False}]}
 
 
 def _remember_file(rel: str):
@@ -456,8 +550,9 @@ def _summary_action(task: str):
 
 def simple_task_action(task: str):
     for fn in (simple_file_action, _calc_action, _time_action,
-               _delete_guard, _search_action, _list_action,
-               _summary_action, _goal_action, _status_action):
+               _delete_guard, _restore_action, _search_action,
+               _list_action, _summary_action, _goal_action,
+               _status_action):
         try:
             r = fn(task)
         except Exception:

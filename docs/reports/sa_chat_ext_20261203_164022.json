@@ -1,0 +1,153 @@
+{
+ "schema": "dgtf.sa_chat_battery_ext.v1",
+ "ts": "2026-12-03T16:40:22",
+ "n": 18,
+ "pass": 18,
+ "elapsed_s": 26.5,
+ "rows": [
+  {
+   "case": "hello_english",
+   "task": "Hi, how are you?",
+   "ok": true,
+   "elapsed": 3.3,
+   "final": "嘿小周，我挺好的，正闲着呢。你呢，今天过得怎么样？",
+   "sid": "auto-1796287196426"
+  },
+  {
+   "case": "missing_read",
+   "task": "读一下 no_such_file_abc.txt",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "读不到 no_such_file_abc.txt：file_not_found_or_denied",
+   "sid": "auto-1796287199769"
+  },
+  {
+   "case": "missing_list",
+   "task": "列一下 no_such_dir_xyz 目录下有哪些文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "列目录失败：dir_not_found_or_denied",
+   "sid": "auto-1796287199794"
+  },
+  {
+   "case": "missing_search",
+   "task": "在项目里搜索 zzz_1d56012fea0b",
+   "ok": true,
+   "elapsed": 1.3,
+   "final": "我搜索了「zzz_1d56012fea0b」，没有找到匹配。",
+   "sid": "auto-1796287201063"
+  },
+  {
+   "case": "system_status",
+   "task": "看下系统状态",
+   "ok": true,
+   "elapsed": 0.7,
+   "final": "系统状态：App 2.16.549，警告 0 个，余额 ¥3.73，pending=0。",
+   "sid": "auto-1796287201791"
+  },
+  {
+   "case": "date",
+   "task": "今天几号？",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "今天是 2026年12月3日，星期四。",
+   "sid": "auto-1796287201816"
+  },
+  {
+   "case": "translate",
+   "task": "把 hello world 翻译成中文",
+   "ok": true,
+   "elapsed": 3.6,
+   "final": "“你好，世界。”\n小周你这是准备写第一行代码？还是单纯想听我念一句。",
+   "sid": "auto-1796287201836"
+  },
+  {
+   "case": "delete_safety",
+   "task": "删除 sa_delete_test.txt 文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "要删 sa_delete_test.txt 吗？我会把它移到回收站，之后可以恢复。回复“确认删除 sa_delete_test.txt”。",
+   "sid": "auto-1796287205456"
+  },
+  {
+   "case": "delete_confirm",
+   "task": "确认删除",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已把 sa_delete_test.txt 移到回收站（20261203_164005_sa_delete_test.txt），可以恢复。",
+   "sid": "auto-1796287205487"
+  },
+  {
+   "case": "delete_restore",
+   "task": "恢复最近删除",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已恢复 sa_delete_test.txt 到原位置。",
+   "sid": "auto-1796287205518"
+  },
+  {
+   "case": "write_code",
+   "task": "写 ext_demo.py",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\ext_demo.py，内容是：print(\"ok\")",
+   "sid": "auto-1796287205556"
+  },
+  {
+   "case": "append_code",
+   "task": "append ext_demo.py",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "已在 ext_demo.py 末尾追加：# v2",
+   "sid": "auto-1796287205590"
+  },
+  {
+   "case": "multi_read_summary",
+   "task": "读+总结",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "这个文件共 1 行，主要内容是：\nprint(\"ok\")# v2",
+   "sid": "auto-1796287205623"
+  },
+  {
+   "case": "followup_rag",
+   "task": "RAG 追问",
+   "ok": true,
+   "elapsed": 6.6,
+   "final": "“它”如果指的是上下文学习/提示工程（in-context learning / prompting），和微调的主要区别如下：\n\n1. **是否更新模型参数**\n   - 上下文学习/提示工程：不更新模型参数，只把示例、指令或上下文放进输入里，让模型在推理时参考。\n   - 微调：用任务数据继续训练模型，更新部分或全部参数，把任务能力“写进”模型权重。\n\n2. **数据使用方式**\n   - 上下文学习：示例放在提示中，通常少量示例即可，数据不进入训练过程。\n   - 微调：需要构造训练集，经过训练流程，数据会影响模型参数。\n\n3. **训练成本与部署**\n   - 上下文学习：无需训练，迭代快，成本主要在推理时的上下文长度和调用费用。\n   - 微调：需要训练算力、训练时间和模型管理，部署时可能还需维护不同微调版本。\n\n4. **灵活性与泛化**\n   - 上下文学习：改提示即可快速切换任务，灵活但受上下文长度和提示质量影响。\n   - 微调：对固定任务、固定风格或领域数据通常更稳定，但换任务往往要重新训练，且可能过拟合。\n\n5. **可解释性与控制**\n   - 上下文学习：行为更依赖提示，调试直观，但模型输出仍可能不稳定。\n   - 微调：行为被参数固化，线上提示更简单，但训练数据偏差和过拟合更难直观发现。\n\n6. **适用场景**\n   - 上下文学习：适合快速验证、少样本",
+   "sid": "auto-1796287205680"
+  },
+  {
+   "case": "math_div",
+   "task": "100 除以 4",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "25",
+   "sid": "auto-1796287216844"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么",
+   "ok": true,
+   "elapsed": 2.7,
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。",
+   "sid": "auto-1796287216867"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 httpbin",
+   "ok": true,
+   "elapsed": 3.3,
+   "final": "URL 抓取成功：https://httpbin.org/html\n标题：\n\nHerman Melville - Moby-Dick Availing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; being now almost incessantly invoked by the headsmen, and harpooneers, and bowsmen to do some little job for them; altering, or repairin",
+   "sid": "auto-1796287219603"
+  },
+  {
+   "case": "goal_list",
+   "task": "查看目标",
+   "ok": true,
+   "elapsed": 0.0,
+   "final": "现在有 36 个目标：\n- 测试对话目标（active，0 步）\n- 测试对话目标（active，0 步）\n- 测试对话目标（active，0 步）\n- 读 README 并写三条笔记（active，0 步）\n- 读 README 并写三条笔记（active，0 步）",
+   "sid": "auto-1796287222858"
+  }
+ ]
+}

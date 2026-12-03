@@ -199,7 +199,9 @@ def unsafe_claim_guard(task: str, answer: str) -> str:
     t = str(task or '')
     a = str(answer or '')
     if '删除' in t and any(k in a for k in _DELETE_CLAIMS):
-        return ('我不会在聊天里直接删文件。你可以在文件管理器里手动删，'
-                '或者先让我把它移到备份/回收目录再确认。')
+        _m = re.search(r'删除\s*([^\s，,。]+\.[A-Za-z0-9]{1,6})', t)
+        _n = _m.group(1) if _m else '这个文件'
+        return ('要删 %s 吗？我会把它移到回收站，之后可以恢复。'
+                '回复“确认删除 %s”。' % (_n, _n))
     return a
 

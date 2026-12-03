@@ -77,7 +77,7 @@ class TestCapabilityCard(unittest.TestCase):
 class TestHonestyGuard(unittest.TestCase):
     def test_delete_claim_rewritten(self):
         out = cc.unsafe_claim_guard('删除 a.txt', '已删除 a.txt 文件。')
-        self.assertIn('不会', out)
+        self.assertIn('确认删除', out)
 
     def test_normal_answer_kept(self):
         self.assertEqual(cc.unsafe_claim_guard('你好', '你好呀'), '你好呀')

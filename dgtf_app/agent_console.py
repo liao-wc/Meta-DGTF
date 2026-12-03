@@ -2062,6 +2062,44 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     if not task:
         yield {"type": "error", "error": "task_required"}
         return
+    # ★ 2026-12-03：确定性对话动作在 App 入口直接执行。
+    #   file/搜索/列表/目标/状态/时间/算术/回收站等不再依赖内部路由，
+    #   避免同一条链路因路由波动而时快时慢、甚至被模型答成“没权限”。
+    try:
+        from dgtf_super_agent.src.dgtf_arch.chat_actions import (
+            simple_task_action as _sta)
+        _pre = _sta(task)
+    except Exception:
+        _pre = None
+    if _pre:
+        sid0 = _clean_session_id(session_id) or (
+            "local-" + str(int(time.time() * 1000)))
+        _ans0 = str(_pre.get("answer") or "")
+        try:
+            _hist0 = load_session(sid0)
+            _hist0.append({"task": task, "final": _ans0,
+                           "ts": time.time(), "session_id": sid0,
+                           "executor": "chat_action",
+                           "backend": "chat_action",
+                           "steps": [{"type": "chat_action",
+                                      "tool": _pre.get("tool")}]})
+            save_session(sid0, _hist0)
+        except Exception:
+            pass
+        try:
+            from dgtf_super_agent.src.dgtf_arch import chat_context as _cc0
+            _cc0.observe(task, _ans0)
+        except Exception:
+            pass
+        yield {"type": "session", "session_id": sid0,
+               "run_id": "chat-action-" + sid0[-6:]}
+        yield {"type": "start", "task": task, "backend": "chat_action",
+               "engine": "deterministic"}
+        yield {"type": "final", "text": _ans0,
+               "executed": [str(_pre.get("tool") or "chat_action")]}
+        yield {"type": "done", "ok": bool(_pre.get("ok")),
+               "status": "done" if _pre.get("ok") else "error"}
+        return
     runner = ROOT / "dgtf_super_agent" / "src" / "autonomous_runner.py"
     if not runner.is_file():
         yield {"type": "error", "error": "agent_autonomous_runner_missing"}
