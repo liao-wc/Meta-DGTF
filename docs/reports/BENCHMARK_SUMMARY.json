@@ -134,6 +134,17 @@
    ]
   },
   {
+   "name": "lock_api",
+   "file": "lock_api_20261203_142236.json",
+   "n": 5,
+   "k": 5,
+   "pct": 100.0,
+   "ci95": [
+    56.6,
+    100.0
+   ]
+  },
+  {
    "name": "write_reuse",
    "file": "write_reuse_20261203_142048.json",
    "n": 4,

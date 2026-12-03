@@ -152,6 +152,15 @@ def main():
                                   max(1, d24.get("n") or 1), 1),
                      "ci95": wilson(int(d24.get("pass") or 0),
                                     int(d24.get("n") or 1))})
+    lak = latest("lock_api_*.json")
+    if lak:
+        d82 = json.loads(lak.read_text(encoding="utf-8"))
+        rows.append({"name": "lock_api", "file": lak.name,
+                     "n": d82.get("n"), "k": d82.get("pass"),
+                     "pct": round(100 * (d82.get("pass") or 0) /
+                                  max(1, d82.get("n") or 1), 1),
+                     "ci95": wilson(int(d82.get("pass") or 0),
+                                    int(d82.get("n") or 1))})
     wru = latest("write_reuse_*.json")
     if wru:
         d81 = json.loads(wru.read_text(encoding="utf-8"))

@@ -216,6 +216,8 @@ TOOLS = {
     "append_file": "沙箱追加内容（仅 work），参数 {path,content}",
     "replace_in_file": "沙箱精确替换，参数 {path,old,new,count}",
     "replace_in_files": "跨多文件原子替换，参数 {paths,old,new}",
+    "lock_status": "查看写锁状态，参数 {path}",
+    "clean_lock": "清理写锁（force 可清活锁），参数 {path,force}",
     "read_function": "读取沙箱内函数源码，参数 {path,name}",
     "move_function": "把函数从 src 移到 dst 并 re-export，参数 {src,dst,name}",
     "run_tests": "在沙箱目录运行 pytest，参数 {path}",
@@ -601,6 +603,10 @@ def _exec_tool(name, args):
             return _exec_append_file(args)
         if name == "write_file":
             return _exec_write_file(args)
+        if name == "lock_status":
+            return _exec_lock_status(args)
+        if name == "clean_lock":
+            return _exec_lock_clean(args)
         if name == "run_tests":
             return _exec_run_tests(args)
         if name == "browser_fetch":
@@ -711,7 +717,7 @@ PRIVILEGED_TOOLS = {
     "cooling_finalize", "local_safe_task",
 }
 WRITE_TOOLS = {"write_file", "append_file", "replace_in_file",
-               "replace_in_files",
+               "replace_in_files", "clean_lock",
                "move_function", "run_tests", "goal_create", "goal_update",
                "desktop_uia_type", "desktop_uia_click", "desktop_uia_close",
                "desktop_uia_open"}
@@ -1001,6 +1007,53 @@ def _pid_alive(pid):
         return False
     except Exception:
         return None
+
+
+def _exec_lock_status(args):
+    p = _safe_work_path(args.get("path"))
+    if p is None:
+        return {"ok": False, "error": "path_denied"}
+    lock = p.with_name(p.name + ".agent.lock")
+    if not lock.is_file():
+        return {"ok": True, "exists": False, "lock": str(lock)}
+    import time as _t
+    try:
+        age = _t.time() - lock.stat().st_mtime
+    except Exception:
+        age = 0
+    pid = 0
+    ctime = None
+    try:
+        parts = lock.read_text(encoding="utf-8", errors="ignore").split()
+        pid = int(parts[0]) if parts else 0
+        if len(parts) > 1 and parts[1]:
+            ctime = float(parts[1])
+    except Exception:
+        pass
+    alive = _pid_alive(pid) if pid else None
+    return {"ok": True, "exists": True, "lock": str(lock),
+            "age_s": round(age, 1), "owner_pid": pid,
+            "owner_create_time": ctime, "owner_alive": alive}
+
+
+def _exec_lock_clean(args):
+    p = _safe_work_path(args.get("path"))
+    if p is None:
+        return {"ok": False, "error": "path_denied"}
+    lock = p.with_name(p.name + ".agent.lock")
+    if not lock.is_file():
+        return {"ok": True, "exists": False, "cleaned": False}
+    info = _exec_lock_status({"path": args.get("path")})
+    if (not bool(args.get("force")) and
+            info.get("owner_alive") is True):
+        return {"ok": False, "error": "owner_alive",
+                "owner_pid": info.get("owner_pid")}
+    try:
+        lock.unlink()
+        return {"ok": True, "exists": True, "cleaned": True,
+                "owner_pid": info.get("owner_pid")}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def _exec_write_file(args):

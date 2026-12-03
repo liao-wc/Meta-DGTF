@@ -1,0 +1,54 @@
+{
+ "schema": "dgtf.lock_api.v1",
+ "ts": "2026-12-03T14:22:36",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "case": "no_lock",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "exists": false,
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\lock_api_test.txt.agent.lock"
+   }
+  },
+  {
+   "case": "dead_lock_status",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "exists": true,
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\lock_api_test.txt.agent.lock",
+    "age_s": 0.0,
+    "owner_pid": 999999,
+    "owner_create_time": 1.0,
+    "owner_alive": false
+   }
+  },
+  {
+   "case": "alive_clean_refused",
+   "ok": true,
+   "result": {
+    "ok": false,
+    "error": "owner_alive",
+    "owner_pid": 5632
+   }
+  },
+  {
+   "case": "force_clean_ok",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "exists": true,
+    "cleaned": true,
+    "owner_pid": 5632
+   }
+  },
+  {
+   "case": "write_after_clean",
+   "ok": true
+  }
+ ]
+}
