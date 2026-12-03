@@ -6795,7 +6795,9 @@ function layoutSaConfigPage() {
     const selfSec = document.getElementById('sa-self-sec');
     if (selfSec) {
       selfSec.classList.add('sa-self-in-mission');
-      mission.appendChild(selfSec);
+      const _afterExec = document.getElementById('sa-more-exec');
+      if (_afterExec) mission.insertBefore(selfSec, _afterExec);
+      else mission.appendChild(selfSec);
     }
   }
   const viz = document.querySelector('#sa-viz');
@@ -24988,6 +24990,17 @@ document.addEventListener('click', function (e) {
   if (moreSelf && moreSelf.open) loadCaps();
   const capRef = q('#sa-self-cap-refresh');
   if (capRef) capRef.addEventListener('click', loadCaps);
+  /* 自我状态 / 消息 直达按钮 */
+  const selfJump = q('#sa-self-jump');
+  if (selfJump) selfJump.addEventListener('click', function () {
+    const el = q('#sa-self-sec');
+    if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (_) {} }
+  });
+  const chatJump = q('#sa-chat-jump');
+  if (chatJump) chatJump.addEventListener('click', function () {
+    const el = q('#sa-self-chat');
+    if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (_) {} }
+  });
   /* 模板列表：初次加载 */
   if (q('#sa-mission-tpl')) loadTpl();
 })();
