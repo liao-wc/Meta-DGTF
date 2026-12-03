@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.535"
+APP_VERSION = "2.16.536"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24305,12 +24305,37 @@ class Handler(BaseHTTPRequestHandler):
             _lp = (_lq.get("path") or [""])[0]
             try:
                 from dgtf_super_agent.src import agent_loop as _al
+                _force_used = False
                 if _la == "clean":
-                    _force = (_lq.get("force") or [""])[0] in (
+                    _force_used = (_lq.get("force") or [""])[0] in (
                         "1", "true", "yes", "on")
-                    return self._json(_al._exec_lock_clean(
-                        {"path": _lp, "force": _force}))
-                return self._json(_al._exec_lock_status({"path": _lp}))
+                    _res = _al._exec_lock_clean(
+                        {"path": _lp, "force": _force_used})
+                else:
+                    _res = _al._exec_lock_status({"path": _lp})
+                try:
+                    import json as _json_lk
+                    import time as _time_lk
+                    from pathlib import Path as _Path_lk
+                    _fp_lk = (_Path_lk(__file__).resolve().parent.parent /
+                              "dgtf_memory" / "autonomy" /
+                              "lock_api_audit.jsonl")
+                    _fp_lk.parent.mkdir(parents=True, exist_ok=True)
+                    _row_lk = {"ts": _time_lk.strftime("%Y-%m-%dT%H:%M:%S"),
+                               "action": _la, "path": _lp,
+                               "force": _force_used,
+                               "ok": bool((_res or {}).get("ok")),
+                               "result": {k: (_res or {}).get(k)
+                                          for k in ("owner_pid",
+                                                    "owner_alive",
+                                                    "cleaned", "exists",
+                                                    "error")}}
+                    with _fp_lk.open("a", encoding="utf-8") as _f_lk:
+                        _f_lk.write(_json_lk.dumps(
+                            _row_lk, ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
+                return self._json(_res)
             except Exception as _le:
                 return self._json({"ok": False,
                                    "error": str(_le)[:200]}, 500)

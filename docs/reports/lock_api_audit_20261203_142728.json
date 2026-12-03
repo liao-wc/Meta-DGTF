@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.lock_api_audit.v1",
+ "ts": "2026-12-03T14:27:28",
+ "n": 2,
+ "pass": 2,
+ "rows": [
+  {
+   "case": "status_audited",
+   "action": "status",
+   "ok": true,
+   "owner_pid": 999999,
+   "owner_alive": false
+  },
+  {
+   "case": "clean_audited",
+   "action": "clean",
+   "force": true,
+   "ok": true,
+   "cleaned": true
+  }
+ ]
+}
