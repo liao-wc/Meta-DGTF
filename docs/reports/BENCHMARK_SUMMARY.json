@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "sequence_probe",
+   "file": "sequence_probe_20261203_122145.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "probe_click_policy",
    "file": "probe_click_policy_20261203_122022.json",
    "n": 2,

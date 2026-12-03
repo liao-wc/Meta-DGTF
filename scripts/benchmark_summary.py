@@ -215,6 +215,15 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
+    spq = latest("sequence_probe_*.json")
+    if spq:
+        d32 = json.loads(spq.read_text(encoding="utf-8"))
+        rows.append({"name": "sequence_probe", "file": spq.name,
+                     "n": d32.get("n"), "k": d32.get("pass"),
+                     "pct": round(100 * (d32.get("pass") or 0) /
+                                  max(1, d32.get("n") or 1), 1),
+                     "ci95": wilson(int(d32.get("pass") or 0),
+                                    int(d32.get("n") or 1))})
     pcp = latest("probe_click_policy_*.json")
     if pcp:
         d31 = json.loads(pcp.read_text(encoding="utf-8"))

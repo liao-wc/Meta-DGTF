@@ -206,7 +206,7 @@ TOOLS = {
     "browser_fetch": "浏览器渲染抓取页面，参数 {url,scroll}",
     "browser_click": "浏览器打开页面并点击文本，参数 {url,text}",
     "browser_type": "浏览器表单输入，参数 {url,selector,text}",
-    "browser_sequence": "浏览器多步操作（type/click/wait/switch_tab；可选 profile_dir），参数 {url,steps,profile_dir}",
+    "browser_sequence": "浏览器多步操作（type/click/wait/scroll/press/probe/back/forward/refresh/switch_tab；可选 profile_dir），参数 {url,steps,profile_dir}",
     "browser_probe": "点击前探测元素元数据，参数 {url,selector}",
     "screenshot_ocr": "浏览器截图并 OCR（视觉→文字），参数 {url}",
     "browser_ocr_click": "截图 OCR 找文字并坐标点击，参数 {url,text}",

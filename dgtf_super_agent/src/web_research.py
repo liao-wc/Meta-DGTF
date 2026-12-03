@@ -564,6 +564,7 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
             drv.get(u)
             time.sleep(1.0)
             done = []
+            probes = []
             for st in steps:
                 act = str((st or {}).get("action") or "")
                 if act == "type":
@@ -593,6 +594,19 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                     el = drv.find_element(By.CSS_SELECTOR,
                                           str(st.get("selector") or "body"))
                     el.send_keys(getattr(Keys, str(st.get("key") or "ENTER")))
+                elif act == "probe":
+                    sel = str(st.get("selector") or "")
+                    el = drv.find_element(By.CSS_SELECTOR, sel)
+                    rect = el.rect or {}
+                    probes.append({
+                        "selector": sel,
+                        "tag": str(el.tag_name or ""),
+                        "text": str(el.text or "")[:300],
+                        "rect": {"x": rect.get("x"), "y": rect.get("y"),
+                                 "width": rect.get("width"),
+                                 "height": rect.get("height")},
+                        "displayed": bool(el.is_displayed()),
+                        "enabled": bool(el.is_enabled())})
                 elif act == "back":
                     drv.back()
                     time.sleep(1.0)
@@ -633,6 +647,7 @@ def browser_sequence(url, steps, max_chars=5000, profile_dir=""):
                 "return document.body ? document.body.innerText : ''"))
             return {"ok": bool(txt.strip()), "url": drv.current_url,
                     "title": str(drv.title or ""), "done": done,
+                    "probes": probes,
                     "text": txt[:max_chars], "engine": "selenium_sequence"}
         finally:
             drv.quit()
