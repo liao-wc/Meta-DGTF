@@ -101,6 +101,17 @@
    ]
   },
   {
+   "name": "goal_repair_resume",
+   "file": "goal_repair_20261203_121135.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "goal_approval_resume",
    "file": "goal_approval_20261203_115010.json",
    "n": 1,

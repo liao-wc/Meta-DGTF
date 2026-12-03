@@ -336,6 +336,38 @@ def approve_step(gid, idx=None):
     return get_goal(gid)
 
 
+def update_step(gid, idx, text="", verify="", reset_done=True):
+    gid = str(gid or "")
+    g = get_goal(gid)
+    if not g.get("ok"):
+        return g
+    idx = int(idx)
+    if idx < 0 or idx >= len(g["goal"]["steps"]):
+        return {"ok": False, "error": "step_not_found"}
+    c = _conn()
+    try:
+        sets = []
+        args = []
+        if str(text or "").strip():
+            sets.append("text=?")
+            args.append(str(text).strip()[:300])
+        if str(verify or "").strip():
+            sets.append("verify=?")
+            args.append(str(verify).strip()[:300])
+        if reset_done:
+            sets.append("done=0")
+        if not sets:
+            return {"ok": False, "error": "nothing_to_update"}
+        args.extend([gid, idx])
+        c.execute("UPDATE steps SET " + ",".join(sets) +
+                  " WHERE goal_id=? AND idx=?", tuple(args))
+        c.commit()
+    finally:
+        c.close()
+    _audit("step_updated", goal_id=gid, step=idx)
+    return get_goal(gid)
+
+
 def claim_goal(gid):
     gid = str(gid or "")
     c = _conn()

@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.goal.repair.v1",
+ "ts": "2026-12-03T12:11:35",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "goal_blocked_repair_resume",
+   "ok": true,
+   "goal_id": "g-20261203_121131-738",
+   "blocked": true,
+   "updated": true,
+   "resumed": true,
+   "final_status": "done",
+   "artifact": "RIGHT_OK",
+   "elapsed_s": 4.2,
+   "before_status": "blocked",
+   "run2": {
+    "ok": true,
+    "detail": "goal_loop_completed",
+    "error": null
+   }
+  }
+ ]
+}

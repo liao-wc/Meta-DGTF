@@ -6,13 +6,13 @@
 
 ## 当前能力
 
+- P5：目标环 + 文件验收 + 审批门 + 阻塞修复恢复
 - P2：真实 SWE-bench 13/13（requests/flask/pytest）
 - P2：Django 10 文件 2/2 + Django 迁移 1/1
 - P3：浏览器 15/15
 - P4：本地视觉 10/10 + 关系推理 3/3
-- P5：目标环/审批恢复/多智能体 critic
 - 工具 47
-- App 2.16.494，health=[]，pending=0，余额 ¥24.10
+- App 2.16.495，health=[]，pending=0，余额 ¥23.33
 
 ## 下一步
 
