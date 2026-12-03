@@ -197,6 +197,15 @@ def main():
                                   max(1, d82.get("n") or 1), 1),
                      "ci95": wilson(int(d82.get("pass") or 0),
                                     int(d82.get("n") or 1))})
+    wcp = latest("write_crossproc_*.json")
+    if wcp:
+        d89 = json.loads(wcp.read_text(encoding="utf-8"))
+        rows.append({"name": "write_crossprocess", "file": wcp.name,
+                     "n": d89.get("n"), "k": d89.get("pass"),
+                     "pct": round(100 * (d89.get("pass") or 0) /
+                                  max(1, d89.get("n") or 1), 1),
+                     "ci95": wilson(int(d89.get("pass") or 0),
+                                    int(d89.get("n") or 1))})
     wcc = latest("write_concurrency_*.json")
     if wcc:
         d88 = json.loads(wcc.read_text(encoding="utf-8"))

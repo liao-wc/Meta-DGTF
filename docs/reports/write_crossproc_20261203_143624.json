@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.write_crossprocess.v1",
+ "ts": "2026-12-03T14:36:24",
+ "n": 2,
+ "pass": 2,
+ "elapsed_s": 1.1,
+ "rows": [
+  {
+   "case": "cross_process",
+   "ok": true,
+   "successes": 1,
+   "final": "CPA",
+   "errors": [
+    "write_locked"
+   ]
+  },
+  {
+   "case": "killed_owner_recovery",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\crossproc_test.txt",
+    "bytes": 9,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": true
+   }
+  }
+ ]
+}

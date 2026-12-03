@@ -189,6 +189,17 @@
    ]
   },
   {
+   "name": "write_crossprocess",
+   "file": "write_crossproc_20261203_143624.json",
+   "n": 2,
+   "k": 2,
+   "pct": 100.0,
+   "ci95": [
+    34.2,
+    100.0
+   ]
+  },
+  {
    "name": "write_concurrency",
    "file": "write_concurrency_20261203_143511.json",
    "n": 3,
