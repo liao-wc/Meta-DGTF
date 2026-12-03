@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.481"
+APP_VERSION = "2.16.487"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24320,6 +24320,29 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(_ag.next_goal())
                 if _ga == "audit":
                     _rows = _ag.list_audit(int((_gq.get("limit") or ["100"])[0]))
+                    _fmt = (_gq.get("format") or [""])[0].lower()
+                    if _fmt == "md":
+                        _lines = ["# Goal approval audit", "",
+                                  "| time | event | goal | step |",
+                                  "|---|---|---|---|"]
+                        for _r in _rows:
+                            _lines.append("| %s | %s | %s | %s |" % (
+                                _r.get("ts", ""), _r.get("event", ""),
+                                _r.get("goal_id", ""),
+                                _r.get("step", "")))
+                        return self._json({"ok": True, "format": "md",
+                                           "count": len(_rows),
+                                           "content": "\n".join(_lines)})
+                    if _fmt == "csv":
+                        _lines = ["ts,event,goal_id,step"]
+                        for _r in _rows:
+                            _lines.append("%s,%s,%s,%s" % (
+                                _r.get("ts", ""), _r.get("event", ""),
+                                _r.get("goal_id", ""),
+                                _r.get("step", "")))
+                        return self._json({"ok": True, "format": "csv",
+                                           "count": len(_rows),
+                                           "content": "\n".join(_lines)})
                     return self._json({"ok": True, "count": len(_rows),
                                        "rows": _rows})
                 if _ga == "run":

@@ -146,13 +146,13 @@
   },
   {
    "name": "simpleqa_full_adaptive",
-   "file": "simpleqa_full_20261203_082654.json",
-   "n": 472,
-   "k": 195,
-   "pct": 41.3,
+   "file": "simpleqa_full_20261203_085511.json",
+   "n": 592,
+   "k": 248,
+   "pct": 41.9,
    "ci95": [
-    37.0,
-    45.8
+    38.0,
+    45.9
    ]
   },
   {
