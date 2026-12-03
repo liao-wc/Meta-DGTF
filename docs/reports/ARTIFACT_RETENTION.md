@@ -1,8 +1,8 @@
 # SWE 离线工件清单
 
-生成：2026-12-03T15:12:28
+生成：2026-12-03T15:14:16
 
-可重放：19/20
+可重放：20/20
 
 | 实例 | 仓库 | 可重放 | 用例文件 |
 |---|---|---|---|
@@ -20,13 +20,9 @@
 | pytest-dev__pytest-8365 | pytest-dev/pytest | yes | dgtf_memory\evals\work\swe_pytest8365_case\test_swe_pytest8365_real.py |
 | pytest-dev__pytest-8906 | pytest-dev/pytest | yes | dgtf_memory\evals\work\swe_pytest8906_case\test_swe_pytest8906_real.py |
 | pytest-dev__pytest-9359 | pytest-dev/pytest | yes | dgtf_memory\evals\work\swe_pytest9359_case\test_swe_pytest9359_real.py |
-| psf__requests-1963 | psf/requests | NO | - |
+| psf__requests-1963 | psf/requests | yes | dgtf_memory\evals\work\swe_requests1963_case\test_swe_requests1963_real.py |
 | psf__requests-2148 | psf/requests | yes | dgtf_memory\evals\work\swe_requests2148_case\test_swe_requests2148_real.py |
 | psf__requests-2317 | psf/requests | yes | dgtf_memory\evals\work\swe_requests2317_case\test_swe_requests2317_real.py |
 | psf__requests-2674 | psf/requests | yes | dgtf_memory\evals\work\swe_requests2674_case\test_swe_requests2674_real.py |
 | psf__requests-3362 | psf/requests | yes | dgtf_memory\evals\work\swe_requests3362_case\test_swe_requests3362_real.py |
 | psf__requests-863 | psf/requests | yes | dgtf_memory\evals\work\swe_requests863_case\test_swe_requests863_real.py |
-
-## 缺口
-
-- psf__requests-1963
