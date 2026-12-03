@@ -1,0 +1,20 @@
+{
+ "schema": "dgtf.django_migration.v1",
+ "ts": "2026-12-03T11:43:52",
+ "repo": "django/django v5.0.14",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "case": "django_migrate_9files",
+   "before_ok": false,
+   "attempts": 1,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 62.4,
+   "answer": "符号迁移已完成并通过目标测试（1 passed）。\n\n执行内容：\n1. 新建 django/utils/newutil.py，定义 new_join(a, b) = str(a) + '/' + str(b)。\n2. 用 replace_in_files 批量更新 8 个文件（text.py、html.py、encoding.py、functional.py、http.py、deconstruct.py、duration.py、hashable.py）：\n   - import：from .legacyutil import legacy_join → from .newutil import new_join\n   - 调用：return legacy_join(a, b) → return new_join(a, b)\n3. 清空 django/utils/legacyutil.py，删除 legacy_join 定义。\n4. 全包搜索 legacy_join，匹配数为 0，确认无残留。\n5. 运行 dgtf_memory/evals/work/test_django_migrat"
+  }
+ ]
+}

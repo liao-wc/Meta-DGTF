@@ -17,6 +17,7 @@
 | browser_nav | 1 | 1 | 100.0% | 20.7-100.0% | browser_nav_20261203_093849.json |
 | browser_session | 1 | 1 | 100.0% | 20.7-100.0% | browser_session_20261203_093326.json |
 | browser_task_local | 1 | 1 | 100.0% | 20.7-100.0% | browser_task_20261203_075340.json |
+| django_migration | 1 | 1 | 100.0% | 20.7-100.0% | django_migration_20261203_114352.json |
 | second_repo_refactor | 2 | 2 | 100.0% | 34.2-100.0% | second_repo_refactor_20261203_092655.json |
 | multi_file_refactor | 13 | 13 | 100.0% | 77.2-100.0% | multi_file_refactor_20261203_081318.json |
 | vision_relational | 3 | 3 | 100.0% | 43.8-100.0% | vision_relational_20261203_112816.json |

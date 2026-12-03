@@ -167,6 +167,17 @@
    ]
   },
   {
+   "name": "django_migration",
+   "file": "django_migration_20261203_114352.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "second_repo_refactor",
    "file": "second_repo_refactor_20261203_092655.json",
    "n": 2,

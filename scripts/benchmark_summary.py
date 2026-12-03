@@ -179,6 +179,15 @@ def main():
                                   max(1, d7.get("n") or 1), 1),
                      "ci95": wilson(int(d7.get("pass") or 0),
                                     int(d7.get("n") or 1))})
+    dm = latest("django_migration_*.json")
+    if dm:
+        d20 = json.loads(dm.read_text(encoding="utf-8"))
+        rows.append({"name": "django_migration", "file": dm.name,
+                     "n": d20.get("n"), "k": d20.get("pass"),
+                     "pct": round(100 * (d20.get("pass") or 0) /
+                                  max(1, d20.get("n") or 1), 1),
+                     "ci95": wilson(int(d20.get("pass") or 0),
+                                    int(d20.get("n") or 1))})
     sr = latest("second_repo_refactor_*.json")
     if sr:
         d6 = json.loads(sr.read_text(encoding="utf-8"))
