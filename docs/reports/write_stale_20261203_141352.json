@@ -1,0 +1,37 @@
+{
+ "schema": "dgtf.write_lock_stale.v1",
+ "ts": "2026-12-03T14:13:52",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "case": "stale_recovered",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_stale_test.txt",
+    "bytes": 1,
+    "stale_lock_recovered": true
+   }
+  },
+  {
+   "case": "stale_lock_removed",
+   "ok": true
+  },
+  {
+   "case": "fresh_blocks",
+   "ok": true,
+   "result": {
+    "ok": false,
+    "error": "write_locked",
+    "lock": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evals\\work\\write_stale_test.txt.agent.lock",
+    "age_s": 0.0
+   }
+  },
+  {
+   "case": "normal_write",
+   "ok": true
+  }
+ ]
+}

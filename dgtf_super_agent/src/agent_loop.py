@@ -970,15 +970,36 @@ def _exec_write_file(args):
         return {"ok": False, "error": "content_too_large"}
     force = bool(args.get("force"))
     import os as _os
+    import time as _time
     lock = p.with_name(p.name + ".agent.lock")
     created = False
+    recovered = False
     try:
         _fd = _os.open(str(lock), _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
         _os.close(_fd)
         created = True
     except FileExistsError:
-        return {"ok": False, "error": "write_locked",
-                "lock": str(lock)}
+        try:
+            _age = _time.time() - lock.stat().st_mtime
+        except Exception:
+            _age = 0
+        if _age > 600:
+            try:
+                lock.unlink()
+            except Exception:
+                pass
+            try:
+                _fd = _os.open(str(lock),
+                               _os.O_CREAT | _os.O_EXCL | _os.O_WRONLY)
+                _os.close(_fd)
+                created = True
+                recovered = True
+            except Exception:
+                return {"ok": False, "error": "write_locked",
+                        "lock": str(lock)}
+        else:
+            return {"ok": False, "error": "write_locked",
+                    "lock": str(lock), "age_s": round(_age, 1)}
     except Exception:
         pass
     try:
@@ -996,7 +1017,8 @@ def _exec_write_file(args):
         except Exception:
             rel = str(p)
         return {"ok": True, "path": rel,
-                "bytes": len(content.encode("utf-8"))}
+                "bytes": len(content.encode("utf-8")),
+                "stale_lock_recovered": recovered}
     except Exception as exc:
         return {"ok": False, "error": str(exc)[:200]}
     finally:

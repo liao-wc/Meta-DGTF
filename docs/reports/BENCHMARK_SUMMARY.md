@@ -14,6 +14,7 @@
 | goal_partial_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_partial_20261203_121556.json |
 | goal_repair_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_repair_20261203_121135.json |
 | goal_approval_resume | 1 | 1 | 100.0% | 20.7-100.0% | goal_approval_20261203_115010.json |
+| write_stale | 4 | 4 | 100.0% | 51.0-100.0% | write_stale_20261203_141352.json |
 | write_lock | 4 | 4 | 100.0% | 51.0-100.0% | write_lock_20261203_140758.json |
 | read_baseline | 4 | 4 | 100.0% | 51.0-100.0% | read_baseline_20261203_140016.json |
 | write_guard | 4 | 4 | 100.0% | 51.0-100.0% | write_guard_20261203_135832.json |
