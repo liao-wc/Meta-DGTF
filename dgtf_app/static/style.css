@@ -8730,3 +8730,7 @@ html body .app-logo:hover{
 .sa-mission .sa-num{width:72px;flex:0 0 auto}
 .sa-mission .sa-mission-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
 .sa-mission .sa-strip{margin:2px 0 4px}
+
+/* 小SA 学习/反馈/迭代明细 */
+.sa-mission .sa-learn-line{font-size:10.5px;line-height:1.7;color:var(--t2)}
+.sa-mission .sa-learn-block{border-top:1px dashed var(--hair);margin-top:5px;padding-top:4px;font-size:10.5px;color:var(--t1)}

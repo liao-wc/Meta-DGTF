@@ -152,3 +152,26 @@ messages.jsonl 里从未出现过一条 SA日报消息。
 
 配置：日报生成时间在 dgtf_memory/autonomy_policy.json 的 daily_brief_at（默认 00:00）；
 完整日报落盘 docs/reports/sa_daily_YYYYMMDD.md；聊天里说「SA 日报 / 今日简报」可随时看全文。
+
+## 小SA「学习 / 反馈 / 迭代」明细卡（2026-12-04 凌晨）
+
+新增引擎只读聚合模块 dgtf_engine/sa/learning_detail.py
+与接口 /api/sa/self/learning_detail，把分散的学习/反馈/迭代数据汇总：
+
+- 自主学习：enabled / runs / day_runs / interval / stage / last_plan
+- 最近学习笔记：learning_notes.jsonl 尾部 5 条（标题/动作/结果/摘要）
+- 学习事实：learning_facts.json 事实数
+- 技能：skills.jsonl 总数 / active / candidate / 最近技能
+- 反馈学习：feedback_state.json 轮次 / 最近自测 checks / 最近测验 / 最近修复
+- 最近迭代：dgtf_memory/self/iterations/*.json（状态/假设/changes/checks）
+- 失败教训：docs/reports/failure_lessons_latest.json 派生条数 + 最近 5 条
+- 学习闭环报告：docs/reports/learning_loop_report_latest.md 全文（可展开）
+
+小SA 新增卡片：标题栏「学习」直达；卡片含刷新明细、学习闭环报告展开/收起、
+最近学习、反馈学习、最近迭代、失败教训/修复。
+
+浏览器实测（2.16.598，UI 缓存标记 2.16.599-ui）：
+summary=183 字、notes=430 字、feedback=288 字、iterations=319 字、
+failure=358 字、report=1866 字，window.__errs=0。
+
+发布状态：余额 ¥0.85 < 守卫阈值 ¥1，2.16.599 暂未发布（充值后补发）。

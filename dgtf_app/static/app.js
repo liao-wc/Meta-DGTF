@@ -25106,3 +25106,86 @@ document.addEventListener('click', function (e) {
     if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (_) {} }
   });
 })();
+
+
+/* 小SA：学习 / 反馈 / 迭代明细 */
+(function initSaLearningDetail() {
+  'use strict';
+  const q = function (sel) { return document.querySelector(sel); };
+  const esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  const set = function (sel, html) { const el = q(sel); if (el) el.innerHTML = html; };
+  const row = function (html) { return '<div style="margin:1px 0">' + html + '</div>'; };
+  function render(d) {
+    d = d || {};
+    const l = d.learning || {}, f = d.feedback || {}, sk = d.skills || {};
+    const fa = d.facts || {}, fail = d.failure || {}, its = d.iterations || [];
+    const st = q('#sa-learn-state');
+    if (st) st.textContent = '已更新 ' + String(d.at || '').replace('T', ' ').slice(11, 19);
+    set('#sa-learn-summary',
+      row('自主学习：' + (l.enabled ? '开启' : '关闭') + ' · 已运行 ' + (l.runs || 0)
+        + ' 次（今日 ' + (l.day_runs || 0) + '） · 最近 ' + esc(l.last_run || '-'))
+      + row('当前计划：' + esc(l.plan_title || '-')
+        + (l.plan_action ? '（' + esc(l.plan_action) + '）' : '')
+        + (l.plan_reason ? ' · ' + esc(l.plan_reason) : ''))
+      + row('反馈学习：已运行 ' + (f.runs || 0) + ' 轮 · 最近自测 '
+        + (f.practice_ok || 0) + '/' + (f.practice_total || 0))
+      + row('技能：active ' + (sk.active || 0) + ' / ' + (sk.total || 0)
+        + '（candidate ' + (sk.candidate || 0) + '） · 学习事实 ' + (fa.count || 0) + ' 条'));
+    const notes = (d.notes || []).map(function (n) {
+      return row('· [' + (n.ok ? 'ok' : 'failed') + '] '
+        + esc(String(n.ts || '').slice(5)) + ' ' + esc(n.title || n.action || '')
+        + ' — ' + esc(n.summary || ''));
+    }).join('');
+    set('#sa-learn-notes', notes || '<span class="muted">无学习笔记</span>');
+    const checks = (f.checks || []).join(' / ');
+    set('#sa-learn-feedback',
+      row('最近自测：' + (esc(checks) || '-'))
+      + (f.last_remediation ? row('最近修复：' + esc(f.last_remediation)) : '')
+      + (f.last_quiz ? row('最近测验：' + esc(f.last_quiz)) : ''));
+    const it = its.map(function (x) {
+      return row('· [' + esc(x.status) + '] ' + esc(x.hypothesis || '')
+        + ' · changes=' + (x.changes || 0)
+        + ' checks=' + (x.checks_ok || 0) + '/' + (x.checks_total || 0));
+    }).join('');
+    set('#sa-learn-iterations', it || '<span class="muted">暂无迭代记录</span>');
+    const fr = (fail.recent || []).map(function (x) {
+      return row('· [' + esc(x.status) + '] ' + esc(x.lesson || '')
+        + ' ← ' + esc(x.id || ''));
+    }).join('');
+    set('#sa-learn-failure', row('失败教训派生：' + (fail.derived || 0) + ' 条'
+      + (fail.at ? ' · ' + esc(fail.at) : '')) + fr);
+    const rep = q('#sa-learn-report');
+    if (rep) rep.textContent = (d.report && d.report.text) || '暂无学习闭环报告';
+  }
+  async function load() {
+    const st = q('#sa-learn-state');
+    if (st) st.textContent = '读取中…';
+    try {
+      const d = await api('/api/sa/self/learning_detail');
+      if (!d || d.ok === false) throw new Error((d && d.error) || '接口失败');
+      render(d);
+    } catch (e) {
+      if (st) st.textContent = '读取失败：' + String(e.message || e).slice(0, 80);
+    }
+  }
+  const b = q('#sa-learn-refresh');
+  if (b) b.addEventListener('click', load);
+  const t = q('#sa-learn-report-toggle');
+  if (t) t.addEventListener('click', function () {
+    const rep = q('#sa-learn-report');
+    if (!rep) return;
+    const on = rep.style.display !== 'none';
+    rep.style.display = on ? 'none' : 'block';
+    t.textContent = on ? '学习闭环报告' : '收起报告';
+  });
+  const j = q('#sa-learn-jump');
+  if (j) j.addEventListener('click', function () {
+    const el = q('#sa-mission-sec .sa-card[data-sa-card="learning"]');
+    if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (_) {} }
+  });
+  load();
+})();

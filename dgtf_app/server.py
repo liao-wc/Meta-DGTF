@@ -24101,6 +24101,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _ppe:
                 return self._json({"ok": False, "error": str(_ppe)[:300]}, 500)
 
+        if p == "/api/sa/self/learning_detail":
+            try:
+                from dgtf_engine.sa import learning_detail as _ld
+                return self._json(_ld.build())
+            except Exception as _lde:
+                return self._json({"ok": False, "error": str(_lde)[:300]}, 500)
+
         if p == "/api/sa/autonomy/daily_brief":
             try:
                 from dgtf_engine.sa import chat_orchestrator as _co_db

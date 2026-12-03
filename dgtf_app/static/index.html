@@ -7,7 +7,7 @@
 <title>Meta-DGTF · 个人工作台</title>
 <link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
 <link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.598-self">
-<link rel="stylesheet" href="/static/style.css?v=2.16.598-self">
+<link rel="stylesheet" href="/static/style.css?v=2.16.599-ui">
 </head>
 <body class="stage-empty">
   <div id="meteor-field" aria-hidden="true">
@@ -461,6 +461,7 @@
           <span class="muted" id="sa-mission-meta">未开始</span>
           <span class="sa-mission-head-tools">
             <button id="sa-brief-jump" class="ghost" data-tip="跳到 SA 日报">日报</button>
+            <button id="sa-learn-jump" class="ghost" data-tip="跳到学习与反馈明细">学习</button>
             <button id="sa-self-jump" class="ghost" data-tip="跳到自我状态">自我状态</button>
             <button id="sa-chat-jump" class="ghost" data-tip="跳到 SA 发给我的消息">发给我的消息</button>
             <button id="sa-mission-refresh" class="ghost" data-tip="刷新小SA状态">刷新</button>
@@ -558,6 +559,21 @@
             <span class="muted" id="sa-brief-state">今天的日报还没有加载</span>
           </div>
           <pre id="sa-brief-text" class="sa-mission-log" style="display:none"></pre>
+        </section>
+
+        <section class="sa-card" data-sa-card="learning">
+          <div class="sa-card-h">SA 学习 / 反馈 / 迭代 <span class="muted">自主学习 · 反馈学习 · 自我迭代明细</span></div>
+          <div class="sa-mission-row">
+            <button id="sa-learn-refresh" class="ghost primary">刷新明细</button>
+            <button id="sa-learn-report-toggle" class="ghost">学习闭环报告</button>
+            <span class="muted" id="sa-learn-state">载入中…</span>
+          </div>
+          <div id="sa-learn-summary" class="sa-learn-line"></div>
+          <div class="sa-learn-block"><b>最近学习</b><div id="sa-learn-notes" class="sa-learn-line"></div></div>
+          <div class="sa-learn-block"><b>反馈学习</b><div id="sa-learn-feedback" class="sa-learn-line"></div></div>
+          <div class="sa-learn-block"><b>最近迭代</b><div id="sa-learn-iterations" class="sa-learn-line"></div></div>
+          <div class="sa-learn-block"><b>失败教训 / 修复</b><div id="sa-learn-failure" class="sa-learn-line"></div></div>
+          <pre id="sa-learn-report" class="sa-mission-log" style="display:none"></pre>
         </section>
 
         <details class="sa-more" id="sa-more-exec" open>
@@ -1462,7 +1478,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.598-self"></script>
+<script src="/static/app.js?v=2.16.599-ui"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
