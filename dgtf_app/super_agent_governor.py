@@ -53,7 +53,7 @@ def _memory_block(task):
         rows = []
     skill_text = ""
     try:
-        from dgtf_super_agent.src import skill_lifecycle as _sl
+        from dgtf_engine.sa import skill_lifecycle as _sl
         skill_text = _sl.prompt_block(task)
     except Exception:
         skill_text = ""

@@ -3,7 +3,7 @@ import argparse, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import hybrid_dispatch  # noqa: E402
+from dgtf_engine.sa import hybrid_dispatch  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--kind", choices=("desktop", "file"), default="desktop")
 ap.add_argument("--fail-mcp", action="store_true")

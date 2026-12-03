@@ -180,7 +180,7 @@ def _status() -> dict:
     try:
         from dgtf_engine.sa import self_feedback
         from dgtf_engine.sa import learning_agenda
-        from dgtf_super_agent.src import next_actions as _na
+        from dgtf_engine.sa import next_actions as _na
         facts = learning_agenda.get_facts().get("facts") or {}
         _ver = _app_version()
         _acts = _na.summary().get("actions") or []
@@ -208,7 +208,7 @@ def _facts() -> dict:
 
 def _skills() -> dict:
     try:
-        from dgtf_super_agent.src import skill_lifecycle
+        from dgtf_engine.sa import skill_lifecycle
         return {"ok": True, "skills": skill_lifecycle.summary(100).get("skills") or []}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -270,7 +270,7 @@ def _audit() -> dict:
 
 def _self_cycle(light=True) -> dict:
     try:
-        from dgtf_super_agent.src import self_cycle
+        from dgtf_engine.sa import self_cycle
         return self_cycle.run(light=bool(light))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
@@ -357,7 +357,7 @@ def _outcomes() -> dict:
 
 def _next_actions() -> dict:
     try:
-        from dgtf_super_agent.src import next_actions
+        from dgtf_engine.sa import next_actions
         return next_actions.summary()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

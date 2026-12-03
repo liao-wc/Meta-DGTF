@@ -28,7 +28,7 @@ def _feedback():
 
 
 def _skills():
-    from dgtf_super_agent.src import skill_lifecycle
+    from dgtf_engine.sa import skill_lifecycle
     return skill_lifecycle.summary(500), skill_lifecycle.retrieval_stats(5000)
 
 
@@ -48,7 +48,7 @@ def _iterations():
 
 
 def _next_actions():
-    from dgtf_super_agent.src import next_actions
+    from dgtf_engine.sa import next_actions
     return next_actions.summary()
 
 

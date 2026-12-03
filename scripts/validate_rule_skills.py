@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import skill_lifecycle as sl  # noqa: E402
+from dgtf_engine.sa import skill_lifecycle as sl  # noqa: E402
 
 COV = ROOT / 'docs' / 'reports' / 'project_learning_coverage_latest.json'
 RULES = ROOT / 'dgtf_memory' / 'learning' / 'project_rules.jsonl'

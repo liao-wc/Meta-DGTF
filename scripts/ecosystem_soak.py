@@ -17,7 +17,7 @@ def main(argv=None):
     ap.add_argument("--interval", type=float, default=300.0)
     ap.add_argument("--skip-repair", action="store_true")
     a = ap.parse_args(argv)
-    from dgtf_super_agent.src import ecosystem
+    from dgtf_engine.sa import ecosystem
     from dgtf_engine.sa import chat_orchestrator as co
     rows = []
     ok_all = True

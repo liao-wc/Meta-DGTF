@@ -122,7 +122,7 @@ def repair(error: str, command: str = "", auto_install: bool = True) -> dict:
     result["elapsed_s"] = round(time.time() - started, 2)
     # record skill/fact
     try:
-        from . import skill_lifecycle as _sk, learning_agenda as _la
+        from dgtf_engine.sa import skill_lifecycle as _sk, learning_agenda as _la
         if result.get("ok"):
             skill = _sk.propose(
                 "失败驱动依赖修复：%s" % (d.get("name") or d.get("kind")),

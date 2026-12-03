@@ -230,7 +230,7 @@ class AutonomyLoop:
         #   架构异常仍由 policy 直接消费 sensors["architecture"]。
         if self.app_repair:
             try:
-                from .guard import supervise as _supervise
+                from dgtf_engine.sa.guard import supervise as _supervise
                 _g = _supervise(self.root, sensors, repair_enabled=True)
                 if _g.get("actions"):
                     sensors["guard"] = _g

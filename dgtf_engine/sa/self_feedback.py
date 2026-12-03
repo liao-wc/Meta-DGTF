@@ -96,7 +96,7 @@ def _remediate(question: str) -> dict:
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}
         if domain == "code_deep":
-            from dgtf_super_agent.src import code_learning
+            from dgtf_engine.sa import code_learning
             r = code_learning.learn()
             return {"domain": domain, "ok": bool(r.get("ok")),
                     "summary": str(r.get("summary") or "")[:300]}

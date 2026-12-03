@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import failure_reflection as fr  # noqa: E402
-from dgtf_super_agent.src import skill_lifecycle as sl  # noqa: E402
+from dgtf_engine.sa import skill_lifecycle as sl  # noqa: E402
 from dgtf_super_agent.src import lesson_remediation as lr  # noqa: E402
 
 OUT_MD = ROOT / 'docs' / 'reports' / 'learning_loop_report_latest.md'

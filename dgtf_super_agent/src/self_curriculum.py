@@ -123,7 +123,7 @@ def _memory() -> dict:
 
 def _skills() -> dict:
     try:
-        from . import skill_lifecycle
+        from dgtf_engine.sa import skill_lifecycle
         s = skill_lifecycle.summary(100)
         active = [x.get("name") for x in (s.get("skills") or [])
                   if x.get("status") == "active"]

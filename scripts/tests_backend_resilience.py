@@ -39,7 +39,7 @@ def main() -> int:
     fg._gate_lock_release()
 
     # 2) watchdog live-task guard
-    from dgtf_super_agent.src import watchdog as wd
+    from dgtf_engine.sa import watchdog as wd
     p = ROOT / "outputs" / "test_backend_resilience.run.json"
     p.write_text(json.dumps({"id": "test_backend_resilience", "question": "x",
                              "status": "running", "live": True,

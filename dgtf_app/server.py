@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.584"
+APP_VERSION = "2.16.585"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1677,7 +1677,7 @@ def _autopilot_apply_rules():
         try:
             if rid.startswith("rule-feedback-stall"):
                 from dgtf_engine.sa import self_feedback as _sf_rl
-                from dgtf_super_agent.src import self_cycle as _sc_rl
+                from dgtf_engine.sa import self_cycle as _sc_rl
                 _sf_rl.tick(force=True)
                 _sc_rl.run(light=True)
                 act = "feedback_self_cycle"
@@ -1936,7 +1936,7 @@ def _autopilot_self_cycle():
     """autopilot 周期运行一轮 self_cycle（light），形成自审计/记忆闭环。"""
     import time as _t_sc
     try:
-        from dgtf_super_agent.src import self_cycle as _sc_auto
+        from dgtf_engine.sa import self_cycle as _sc_auto
         r = _sc_auto.run(light=True) or {}
         _AUTOPILOT["last_self_cycle"] = _t_sc.time()
         _AUTOPILOT["last_self_cycle_score"] = (r.get("audit") or {}).get("score")
@@ -12121,7 +12121,7 @@ def _sa_autonomy_status():
     _learning_loop = {}
     try:
         from dgtf_super_agent.src import failure_reflection as _fr_as
-        from dgtf_super_agent.src import skill_lifecycle as _sl_as
+        from dgtf_engine.sa import skill_lifecycle as _sl_as
         from dgtf_super_agent.src import lesson_remediation as _lr_as
         _lls = _fr_as.summary(1000).get('lessons') or []
         _ss = _sl_as.summary(300)
@@ -12151,7 +12151,7 @@ def _sa_autonomy_status():
     _gates = []
     _ext_gates = []
     try:
-        from dgtf_super_agent.src import next_actions as _na_g
+        from dgtf_engine.sa import next_actions as _na_g
         _na = _na_g.summary() or {}
         for _a in (_na.get("actions") or []):
             if str(_a.get("owner") or "") == "user":
@@ -14293,7 +14293,7 @@ def _dsh_guard_loop(stop_event):
         if not rec.get("enabled"):
             return
         try:
-            from dgtf_super_agent.src.guard import tick as _sa_guard_tick
+            from dgtf_engine.sa.guard import tick as _sa_guard_tick
             _sa_guard_tick(Path(__file__).resolve().parent.parent)
         except Exception:
             pass
@@ -14469,7 +14469,7 @@ def _dsh_guard_loop(stop_event):
                     "--status completed --report <报告路径> --checks <检查项逗号分隔>；未写回执视为本轮未完成。")
             task = task.replace("<DISPATCH_ID>", dispatch_id)
             try:
-                from dgtf_super_agent.src.guard import (
+                from dgtf_engine.sa.guard import (
                     dsh_guard_hint as _sa_guard_hint)
                 _ghint = _sa_guard_hint(
                     Path(__file__).resolve().parent.parent)
@@ -14588,7 +14588,7 @@ def _dsh_guard_status():
         rec["next_due_at"] = None
         rec["seconds_to_next"] = None
     try:
-        from dgtf_super_agent.src.guard import status as _sa_guard_status
+        from dgtf_engine.sa.guard import status as _sa_guard_status
         rec["super_agent_guard"] = _sa_guard_status(
             Path(__file__).resolve().parent.parent)
         rec["owner"] = "super_agent"
@@ -21642,7 +21642,7 @@ def _super_guard_retry_now(reason=""):
     rec["last_repair_reason"] = str(reason or "manual")[:300]
     _super_guard_save(rec)
     try:
-        from dgtf_super_agent.src.guard import observe_error as _sg_obs4
+        from dgtf_engine.sa.guard import observe_error as _sg_obs4
         _sg_obs4(Path(__file__).resolve().parent.parent,
                  "malformed_response", reason or "auto retry requested",
                  source="super_agent_auto_retry")
@@ -21668,7 +21668,7 @@ def _super_guard_watch():
         _super_guard_save(rec)
         return rec
     try:
-        from dgtf_super_agent.src.guard import (
+        from dgtf_engine.sa.guard import (
             needs_turn_retry as _need_retry)
         if _need_retry(data.get("messages") or [],
                        bool(rec.get("was_running")), False):
@@ -21708,7 +21708,7 @@ def _super_guard_watch():
                 rec["was_running"] = False
                 _super_guard_save(rec)
                 try:
-                    from dgtf_super_agent.src.guard import (
+                    from dgtf_engine.sa.guard import (
                         observe_error as _sg_obs5)
                     _sg_obs5(Path(__file__).resolve().parent.parent,
                              "dsh_turn_error",
@@ -21738,7 +21738,7 @@ def _super_guard_watch():
         _super_guard_save(rec)
         return rec
     try:
-        from dgtf_super_agent.src.guard import (
+        from dgtf_engine.sa.guard import (
             extract_delegation as _ex_del,
             remember_delegation as _rem_del)
         _del = _ex_del(data.get("messages") or [])
@@ -21789,7 +21789,7 @@ def _super_guard_watch():
     rec["last_repaired_excerpt"] = hit[1][:300]
     _super_guard_save(rec)
     try:
-        from dgtf_super_agent.src.guard import observe_error as _sg_obs3
+        from dgtf_engine.sa.guard import observe_error as _sg_obs3
         _sg_obs3(Path(__file__).resolve().parent.parent,
                  "malformed_response", hit[1],
                  source="super_agent_auto_repair")
@@ -21809,7 +21809,7 @@ def _super_guard_resume():
     if bool(data.get("running")):
         return rec
     try:
-        from dgtf_super_agent.src.guard import needs_resume as _need_resume
+        from dgtf_engine.sa.guard import needs_resume as _need_resume
         if _need_resume(data.get("messages") or [],
                         int(rec.get("last_resume_seq") or 0)):
             _last_user = 0
@@ -21830,7 +21830,7 @@ def _super_guard_resume():
             rec["last_resume_at"] = _t.time()
             _super_guard_save(rec)
             try:
-                from dgtf_super_agent.src.guard import observe_error as _sg_obs6
+                from dgtf_engine.sa.guard import observe_error as _sg_obs6
                 _sg_obs6(Path(__file__).resolve().parent.parent,
                          "dsh_resume", "continue unanswered turn",
                          source="super_agent_resume")
@@ -21850,7 +21850,7 @@ def _super_agent_guard_loop():
     while True:
         _guard_state = {}
         try:
-            from dgtf_super_agent.src.guard import tick as _sg_tick2
+            from dgtf_engine.sa.guard import tick as _sg_tick2
             _guard_state = _sg_tick2(
                 Path(__file__).resolve().parent.parent) or {}
         except Exception:
@@ -23593,7 +23593,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_oc)[:300]}, 500)
         if p == "/api/self/watchdog":
             try:
-                from dgtf_super_agent.src import watchdog as _wdg
+                from dgtf_engine.sa import watchdog as _wdg
                 return self._json(_wdg.status())
             except Exception as _exc_wdg:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_wdg)[:300]}, 500)
@@ -23601,7 +23601,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                from dgtf_super_agent.src import self_cycle as _sc
+                from dgtf_engine.sa import self_cycle as _sc
                 self._post_body_read = False
                 _rp_sc = self._read_json() or {}
                 return self._json(_sc.run(light=bool(_rp_sc.get("light", True))))
@@ -23609,7 +23609,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_sc)[:300]}, 500)
         if p == "/api/self/next_actions":
             try:
-                from dgtf_super_agent.src import next_actions as _na
+                from dgtf_engine.sa import next_actions as _na
                 return self._json(_na.summary())
             except Exception as _exc_na:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_na)[:300]}, 500)
@@ -23775,7 +23775,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/self/learning_loop":
             try:
                 from dgtf_super_agent.src import failure_reflection as _fr_ll
-                from dgtf_super_agent.src import skill_lifecycle as _sl_ll
+                from dgtf_engine.sa import skill_lifecycle as _sl_ll
                 from dgtf_super_agent.src import lesson_remediation as _lr_ll
                 _lim_ll = int((q.get("limit") or ["20"])[0] or 20)
                 _lessons = _fr_ll.summary(2000).get("lessons") or []
@@ -23896,7 +23896,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_sit)[:300]}, 500)
         if p == "/api/self/skills":
             try:
-                from dgtf_super_agent.src import skill_lifecycle as _sl
+                from dgtf_engine.sa import skill_lifecycle as _sl
                 return self._json(_sl.summary(100))
             except Exception as _exc_ssk:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ssk)[:300]}, 500)
@@ -24563,7 +24563,7 @@ class Handler(BaseHTTPRequestHandler):
                 import importlib
                 _mods = []
                 for _mn in ("dgtf_engine.sa.chat_orchestrator",
-                            "dgtf_super_agent.src.ecosystem",
+                            "dgtf_engine.sa.ecosystem",
                             "dgtf_engine.sa.web_research",
                             "dgtf_engine.sa.project_memory"):
                     try:
@@ -25450,7 +25450,7 @@ class Handler(BaseHTTPRequestHandler):
                     summary as _sk_sum2)
                 from dgtf_super_agent.src.worker_audit import (
                     workers_status as _ws2)
-                from dgtf_super_agent.src.guard import (
+                from dgtf_engine.sa.guard import (
                     status as _gs2, tick as _gt2)
                 from dgtf_super_agent.src.code_gate import (
                     list_proposals as _cg2)
@@ -26315,7 +26315,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, **_chief_guardian_state()})
         if p == "/api/super_agent/guard":
             try:
-                from dgtf_super_agent.src.guard import (
+                from dgtf_engine.sa.guard import (
                     status as _sg_status, tick as _sg_tick)
                 _root = Path(__file__).resolve().parent.parent
                 _sg_tick(_root)
@@ -29175,7 +29175,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_cycle
                     if _re_cycle.search(r"(自迭代|自我迭代|跑一轮|self cycle)", _text, _re_cycle.I):
-                        from dgtf_super_agent.src import self_cycle as _sc2
+                        from dgtf_engine.sa import self_cycle as _sc2
                         _cr = _sc2.run(light=True)
                         _cycle_msg = {"handled": True,
                                       "answer": "自迭代一轮完成：审计 %s/100，事实写入 %s，下一步 %s"
@@ -29188,7 +29188,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_next
                     if _re_next.search(r"(下一步|接下来做什么|行动清单|next actions)", _text, _re_next.I):
-                        from dgtf_super_agent.src import next_actions as _na2
+                        from dgtf_engine.sa import next_actions as _na2
                         _nr = _na2.summary()
                         _next_msg = {"handled": True,
                                      "answer": "下一步：" + "；".join(
@@ -29497,7 +29497,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import watchdog as _wdg2
+                from dgtf_engine.sa import watchdog as _wdg2
                 return self._json(_wdg2.ensure_online())
             except Exception as _exc_wdg2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_wdg2)[:300]}, 500)
@@ -29506,7 +29506,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import self_cycle as _sc_p
+                from dgtf_engine.sa import self_cycle as _sc_p
                 _rp_p = self._read_json() or {}
                 return self._json(_sc_p.run(light=bool(_rp_p.get("light", True))))
             except Exception as _exc_sc_p:  # noqa: BLE001
@@ -29734,7 +29734,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import skill_lifecycle as _sl
+                from dgtf_engine.sa import skill_lifecycle as _sl
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "").lower()
                 if _a == "propose":
@@ -31417,7 +31417,7 @@ class Handler(BaseHTTPRequestHandler):
                         if any(_mk in _last for _mk in
                                ("MALFORMED_RESPONSE", "tool input is invalid JSON")):
                             try:
-                                from dgtf_super_agent.src.guard import (
+                                from dgtf_engine.sa.guard import (
                                     observe_error as _sg_obs2)
                                 _sg_obs2(Path(__file__).resolve().parent.parent,
                                          "malformed_response", _last,
@@ -33244,7 +33244,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/guard/error":
             try:
-                from dgtf_super_agent.src.guard import observe_error as _sg_obs
+                from dgtf_engine.sa.guard import observe_error as _sg_obs
                 data = self._read_json()
                 _rec = _sg_obs(
                     Path(__file__).resolve().parent.parent,

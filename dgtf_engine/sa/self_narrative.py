@@ -25,7 +25,7 @@ def build(write: bool = True) -> dict:
     from dgtf_engine.sa import self_feedback
     from dgtf_engine.sa import outcomes
     from dgtf_engine.sa import capability_audit
-    from dgtf_super_agent.src import next_actions
+    from dgtf_engine.sa import next_actions
     body = _load("dgtf_memory/self/body_profile.json")
     plan = _load("dgtf_memory/self/douyin_plan.json")
     first = plan.get("first_post") or {}

@@ -547,8 +547,28 @@ SA 侧仍是实现：约 50 个顶层模块（sa_mcp_server 周边、douyin_*、
   next_actions/self_cycle 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6r
+## M6r 已落地（本轮）
 
-- 继续批量迁剩余模块（douyin_* / next_actions / self_cycle / mission 周边等）。
+- 批量迁 10 个模块：next_actions / self_cycle / watchdog / code_learning / guard /
+  ecosystem / project_learning / skill_lifecycle / self_deepen / hybrid_dispatch。
+- 全仓引用切换 40 个文件；旧文件删除。
+- 修迁移器遗漏：新迁文件之间的交叉引用未更新（self_cycle → next_actions），
+  补一轮引擎侧替换并再次拆分混合导入。
+- 单测：59 passed（guard/skill_lifecycle/chief_guardian/balance/engine/chat/backend）。
+- 回归暴露并修复 App 硬编码旧路径 autonomous_runner.py（4 处），修正后 40/40 恢复。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous
+  + 约 106 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 40 个顶层模块（douyin_* / sa_eml / hybrid_dispatch 周边、
+  autonomy_loop 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6s
+
+- 继续批量迁剩余模块（douyin_* / sa_eml / autonomy_loop / failure_* 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 补齐 40/40 全量回归，发布 2.16.585。
+- 40/40 回归后发布 2.16.586。

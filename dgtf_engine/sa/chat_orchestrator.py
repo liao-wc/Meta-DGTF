@@ -5213,7 +5213,7 @@ def _autonomous_delivery_task(text: str):
         and str(_pol.get("mode") or "") in
         ("autonomous", "autonomous_low_risk", "autonomous_medium"))
     try:
-        from dgtf_super_agent.src.ecosystem import brief as _eco_brief
+        from dgtf_engine.sa.ecosystem import brief as _eco_brief
         docs["_ecosystem_brief"] = _eco_brief()
     except Exception:
         docs["_ecosystem_brief"] = ""
@@ -6736,7 +6736,7 @@ def _ecosystem_task(text):
     t = str(text or "").strip()
     if not re.search(r"生态体检|生态图|生态闭环|ecosystem", t, re.I):
         return None
-    from dgtf_super_agent.src.ecosystem import build_graph
+    from dgtf_engine.sa.ecosystem import build_graph
     g = build_graph()
     b = g.get("balance") or {}
     auto = None
@@ -6926,7 +6926,7 @@ def _ecosystem_repair_task(text):
     t = str(text or "").strip()
     if not re.search(r"生态修复|闭环修复|ecosystem\s*repair", t, re.I):
         return None
-    from dgtf_super_agent.src.ecosystem import build_graph
+    from dgtf_engine.sa.ecosystem import build_graph
     g = build_graph()
     b = g.get("balance") or {}
     nodes = g.get("nodes") or []
@@ -6995,7 +6995,7 @@ def _ecosystem_repair_task(text):
                 executed.append({"action": "dsh_health_probe",
                                  "ok": False, "error": type(_exc).__name__})
     try:
-        from dgtf_super_agent.src.ecosystem import build_graph as _bg2
+        from dgtf_engine.sa.ecosystem import build_graph as _bg2
         after = _bg2()
     except Exception:
         after = {}

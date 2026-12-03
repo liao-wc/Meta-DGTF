@@ -311,7 +311,7 @@ def refresh(record: bool = True) -> dict:
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src import skill_lifecycle
+            from dgtf_engine.sa import skill_lifecycle
             proposed = skill_lifecycle.propose(
                 "本机电脑资产盘点",
                 "盘点本机 CPU/内存/显卡/磁盘/软件/浏览器/开发环境并给出摘要",

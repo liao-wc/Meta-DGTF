@@ -93,7 +93,7 @@ def on_recurrence(lesson_id: str, evidence: str = '') -> dict:
     downgraded = False
     if sid:
         try:
-            from . import skill_lifecycle as _sl
+            from dgtf_engine.sa import skill_lifecycle as _sl
             _cur = next((x for x in (_sl.summary(500).get('skills') or [])
                          if str(x.get('id')) == sid), {})
             if str(_cur.get('status')) == 'active':

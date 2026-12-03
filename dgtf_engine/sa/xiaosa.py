@@ -182,7 +182,7 @@ def _skills_snapshot() -> dict:
     for r in rows[-20:]:
         names.append(str(r.get("category") or r.get("goal") or r.get("name") or "")[:100])
     try:
-        from dgtf_super_agent.src import skill_lifecycle as _sl
+        from dgtf_engine.sa import skill_lifecycle as _sl
         _sum = _sl.summary(50)
         for r in (_sum.get("skills") or [])[-20:]:
             if r.get("status") == "active":
@@ -552,7 +552,7 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
                     "outcome": rec["status"], "backend": rec["backend"],
                     "evidence": [str(run.get("evidence_path") or "")[:300]]})
     try:
-        from dgtf_super_agent.src import skill_lifecycle as _sl
+        from dgtf_engine.sa import skill_lifecycle as _sl
         _sl.observe_run(dict(run, status=rec["status"],
                              evidence=tool_events or run.get("evidence") or []))
     except Exception:
@@ -622,7 +622,7 @@ def answer_query(text: str) -> dict:
             and not re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能|失败教训|教训)", t)):
         try:
             from dgtf_super_agent.src import failure_reflection as _fr_xs
-            from dgtf_super_agent.src import skill_lifecycle as _sl_xs
+            from dgtf_engine.sa import skill_lifecycle as _sl_xs
             from dgtf_super_agent.src import lesson_remediation as _lr_xs
             _ls = _fr_xs.summary(1000).get('lessons') or []
             _val = sum(1 for r in _ls if r.get('status') == 'validated')
@@ -649,7 +649,7 @@ def answer_query(text: str) -> dict:
     _msk = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能)\s*[：:]?\s*(.+)$", t)
     if _msk:
         try:
-            from dgtf_super_agent.src import skill_lifecycle as _sl_q
+            from dgtf_engine.sa import skill_lifecycle as _sl_q
             _q = _msk.group(1).strip()
             _rows = _sl_q.retrieve(_q, 5)
             if _rows:
@@ -680,7 +680,7 @@ def answer_query(text: str) -> dict:
         except Exception:
             pass
     try:
-        from dgtf_super_agent.src import project_learning as _project_ans
+        from dgtf_engine.sa import project_learning as _project_ans
         _p = _project_ans.answer(t)
         if _p.get("handled"):
             return {"handled": True, "kind": "project",
@@ -698,7 +698,7 @@ def answer_query(text: str) -> dict:
     except Exception:
         pass
     try:
-        from dgtf_super_agent.src import code_learning as _code_ans
+        from dgtf_engine.sa import code_learning as _code_ans
         _c = _code_ans.answer(t)
         if _c.get("handled"):
             return {"handled": True, "kind": "code",
@@ -831,7 +831,7 @@ def answer_query(text: str) -> dict:
     if re.search(r"(最近学到|学习|技能|会了)", t):
         sk = data.get("skills") or {}
         try:
-            from dgtf_super_agent.src import skill_lifecycle as _sl
+            from dgtf_engine.sa import skill_lifecycle as _sl
             _sum = _sl.summary(100)
             _active = [x for x in (_sum.get("skills") or [])
                        if x.get("status") == "active"]

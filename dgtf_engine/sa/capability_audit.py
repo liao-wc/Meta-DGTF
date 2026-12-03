@@ -138,7 +138,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["mcp:dsh_entry"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import watchdog
+        from dgtf_engine.sa import watchdog
         _ws = watchdog.status()
         checks["watchdog:online"] = {"ok": bool(_ws.get("online")),
                                      "health": bool(_ws.get("health"))}

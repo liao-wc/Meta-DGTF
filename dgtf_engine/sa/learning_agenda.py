@@ -481,7 +481,7 @@ def _probe_tools() -> dict:
 
 
 def _probe_project() -> dict:
-    from dgtf_super_agent.src import project_learning
+    from dgtf_engine.sa import project_learning
     r = project_learning.learn()
     k = r.get("knowledge") or {}
     facts = {key: k.get(key) for key in
@@ -509,7 +509,7 @@ def _probe_code_deep() -> dict:
 
 
 def _probe_code() -> dict:
-    from dgtf_super_agent.src import code_learning
+    from dgtf_engine.sa import code_learning
     r = code_learning.learn()
     k = r.get("knowledge") or {}
     facts = {"file_count": k.get("file_count"),
@@ -625,7 +625,7 @@ def _probe_hardware_detail() -> dict:
 
 
 def _probe_cross_flow() -> dict:
-    from dgtf_super_agent.src import self_deepen
+    from dgtf_engine.sa import self_deepen
     facts = get_facts().get("facts") or {}
     fid = self_deepen.pick_flow(facts)
     if not fid:
@@ -637,7 +637,7 @@ def _probe_cross_flow() -> dict:
 
 
 def _probe_verification() -> dict:
-    from dgtf_super_agent.src import self_deepen
+    from dgtf_engine.sa import self_deepen
     facts = get_facts().get("facts") or {}
     tid = self_deepen.pick_verification(facts)
     if not tid:
@@ -649,7 +649,7 @@ def _probe_verification() -> dict:
 
 
 def _probe_api_semantics() -> dict:
-    from dgtf_super_agent.src import self_deepen
+    from dgtf_engine.sa import self_deepen
     r = self_deepen.api_semantics()
     return {"facts": {"routes": r.get("routes"),
                       "groups": r.get("groups")},
@@ -837,7 +837,7 @@ def _probe_ops() -> dict:
 
 def _probe_self() -> dict:
     from dgtf_engine.sa import self_narrative, self_feedback
-    from dgtf_super_agent.src import watchdog
+    from dgtf_engine.sa import watchdog
     import json as _json
     from pathlib import Path as _P
     n = self_narrative.build(write=False)

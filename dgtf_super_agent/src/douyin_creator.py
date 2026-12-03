@@ -140,7 +140,7 @@ def record_publish(title: str = "", work_time: str = "2026-11-24 01:24") -> dict
     except Exception as exc:  # noqa: BLE001
         out["facts_error"] = str(exc)[:200]
     try:
-        from . import skill_lifecycle as sk
+        from dgtf_engine.sa import skill_lifecycle as sk
         prop = sk.propose(
             "抖音创作者中心发布视频（Edge CDP）",
             goal_pattern="把本机视频发布到 Meta-DGTF 抖音账号",

@@ -176,7 +176,7 @@ def learn() -> dict:
     k = scan()
     saved = save(k)
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "code_learning",
                                     "files": k.get("file_count"),
                                     "classes": k.get("classes"),
@@ -184,7 +184,7 @@ def learn() -> dict:
     except Exception:
         pass
     try:
-        from . import skill_lifecycle
+        from dgtf_engine.sa import skill_lifecycle
         prop = skill_lifecycle.propose(
             "DGTF 底层代码地图",
             "阅读本机 DGTF 源码，抽取模块/类/函数/入口/安全门/测试并生成地图",

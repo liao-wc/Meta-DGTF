@@ -37,7 +37,7 @@ def snapshot() -> dict:
     except Exception:
         st = {}
     try:
-        from . import skill_lifecycle as sl
+        from dgtf_engine.sa import skill_lifecycle as sl
         skills = sl.summary(100).get("skills") or []
     except Exception:
         skills = []
@@ -90,7 +90,7 @@ def answer(text: str) -> dict:
         ev = ["dgtf_memory/self/host_profile.json"]
     elif re.search(r"(底层代码|源码|代码|模块|架构|原理)", t):
         try:
-            from . import code_learning
+            from dgtf_engine.sa import code_learning
             n_files = int(code_learning.load().get("file_count") or 358)
         except Exception:
             n_files = 358

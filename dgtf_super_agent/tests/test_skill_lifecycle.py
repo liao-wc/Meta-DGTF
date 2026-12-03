@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src import skill_lifecycle as sl
+from dgtf_engine.sa import skill_lifecycle as sl
 
 
 class TestSkillLifecycle(unittest.TestCase):

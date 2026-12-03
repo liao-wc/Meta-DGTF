@@ -228,7 +228,7 @@ def exercise() -> dict:
     # record the successful tool trajectory as a skill and as long-term facts
     learning = {}
     try:
-        from dgtf_super_agent.src import skill_lifecycle as _skl
+        from dgtf_engine.sa import skill_lifecycle as _skl
         from dgtf_engine.sa import learning_agenda as _la
         _skill = _skl.propose(
             "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",

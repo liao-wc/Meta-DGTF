@@ -1158,7 +1158,7 @@ def test_tech_research_task(monkeypatch, tmp_path):
 
 
 def test_ecosystem_repair_task(monkeypatch, tmp_path):
-    from dgtf_super_agent.src import ecosystem as eco
+    from dgtf_engine.sa import ecosystem as eco
     monkeypatch.setattr(co, "_root", lambda: tmp_path)
     monkeypatch.setattr(eco, "build_graph", lambda: {
         "balance": {"score": 81, "status": "balanced", "critical_ok": True,
@@ -1193,7 +1193,7 @@ def test_research_answer_task(monkeypatch):
 
 
 def test_ecosystem_graph_and_brief(tmp_path, monkeypatch):
-    from dgtf_super_agent.src import ecosystem as eco
+    from dgtf_engine.sa import ecosystem as eco
     (tmp_path / "dgtf_memory" / "agent_memory").mkdir(parents=True)
     (tmp_path / "dgtf_memory" / "agent_memory" / "notes.jsonl").write_text(
         '{"n":1}\n', encoding="utf-8")
@@ -1217,7 +1217,7 @@ def test_ecosystem_graph_and_brief(tmp_path, monkeypatch):
 
 
 def test_ecosystem_task(monkeypatch):
-    from dgtf_super_agent.src import ecosystem as eco
+    from dgtf_engine.sa import ecosystem as eco
     monkeypatch.setattr(eco, "build_graph", lambda: {
         "balance": {"score": 90, "status": "balanced", "nodes_ok": 10,
                     "nodes_total": 10, "critical_ok": True, "pending": 0,

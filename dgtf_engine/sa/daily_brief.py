@@ -21,7 +21,7 @@ def build(write: bool = True) -> dict:
     from dgtf_engine.sa import outcomes
     from dgtf_super_agent.src import memory_maintenance
     from dgtf_engine.sa import capability_audit
-    from dgtf_super_agent.src import next_actions
+    from dgtf_engine.sa import next_actions
     out = outcomes.summary()
     mem = memory_maintenance.report(write=False)
     audit = capability_audit.brief()

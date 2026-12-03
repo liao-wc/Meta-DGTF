@@ -2130,7 +2130,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
         yield {"type": "done", "ok": bool(_pre.get("ok")),
                "status": "done" if _pre.get("ok") else "error"}
         return
-    runner = ROOT / "dgtf_super_agent" / "src" / "autonomous_runner.py"
+    runner = ROOT / "dgtf_engine" / "sa" / "autonomous_runner.py"
     if not runner.is_file():
         yield {"type": "error", "error": "agent_autonomous_runner_missing"}
         return
