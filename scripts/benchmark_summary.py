@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    ne = latest("numeric_evidence_*.json")
+    if ne:
+        d52 = json.loads(ne.read_text(encoding="utf-8"))
+        rows.append({"name": "numeric_evidence", "file": ne.name,
+                     "n": d52.get("n"), "k": d52.get("pass"),
+                     "pct": round(100 * (d52.get("pass") or 0) /
+                                  max(1, d52.get("n") or 1), 1),
+                     "ci95": wilson(int(d52.get("pass") or 0),
+                                    int(d52.get("n") or 1))})
     eb = latest("evidence_bind_*.json")
     if eb:
         d51 = json.loads(eb.read_text(encoding="utf-8"))

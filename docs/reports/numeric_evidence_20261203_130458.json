@@ -1,0 +1,46 @@
+{
+ "schema": "dgtf.numeric_evidence.v1",
+ "ts": "2026-12-03T13:04:58",
+ "n": 4,
+ "pass": 4,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "(162.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "count": 1,
+   "missing": []
+  },
+  {
+   "answer": "(999,999)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "count": 1,
+   "missing": [
+    [
+     "999",
+     "999"
+    ]
+   ]
+  },
+  {
+   "answer": "no coordinates here",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "count": 0,
+   "missing": []
+  },
+  {
+   "answer": "(418.5, 219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "count": 1,
+   "missing": []
+  }
+ ]
+}

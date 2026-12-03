@@ -1157,6 +1157,24 @@ def _evidence_bind(task, answer, check_targets=True):
     return {"ok": not errors, "errors": errors}
 
 
+def _numeric_evidence(answer, subtasks):
+    """Coordinate pairs in the final answer must appear in subtask evidence."""
+    import re as _re
+    ans = str(answer or "")
+    src = "\n".join(str((x or {}).get("answer") or "")
+                    for x in (subtasks or []))
+    src_norm = src.replace(" ", "").replace("，", ",")
+    pairs = _re.findall(
+        r"(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)", ans)
+    missing = []
+    for a, b in pairs:
+        norm = a + "," + b
+        if norm not in src_norm:
+            missing.append([a, b])
+    return {"ok": not missing, "count": len(pairs),
+            "missing": missing[:20]}
+
+
 def multi_agent_run(question, max_subtasks=3):
     q = str(question or "").strip()
     if not q:
@@ -1278,9 +1296,17 @@ def multi_agent_run(question, max_subtasks=3):
             _audit("multi_verified", _rid, q)
     except Exception:
         pass
+    _num = _numeric_evidence(answer, results)
+    if not _num.get("ok"):
+        _audit("multi_numeric_warn", _rid, q, tool="verifier",
+               result={"ok": False,
+                       "missing": json.dumps(_num.get("missing"),
+                                             ensure_ascii=False)[:300]})
     return {"ok": True, "adapter": "multi_agent",
             "answer": answer, "subtasks": results,
             "subtask_count": len(results), "step_count": total_steps,
+            "numeric_ok": _num.get("ok"),
+            "numeric_missing": _num.get("missing"),
             "run_id": _rid}
 
 
