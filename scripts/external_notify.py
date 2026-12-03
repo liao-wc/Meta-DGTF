@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.integrations.external_channels import (
+from dgtf_engine.sa.integrations.external_channels import (
     notify, write_default_config)  # noqa: E402
 
 

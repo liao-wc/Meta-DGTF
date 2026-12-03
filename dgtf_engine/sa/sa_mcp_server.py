@@ -5,7 +5,7 @@ Exposes SA's own read-only capabilities as MCP tools so other agents and
 clients can ask SA what it knows, how it is running, and whether a Douyin
 video passes the publish gate.
 
-Run:  python -m dgtf_super_agent.src.sa_mcp_server
+Run:  python -m dgtf_engine.sa.sa_mcp_server
 """
 from __future__ import annotations
 

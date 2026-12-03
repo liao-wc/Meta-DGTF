@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from dgtf_engine.sa import backend_dispatch as bd  # noqa: E402
-from dgtf_super_agent.src import dgtf_arch  # noqa: E402
+from dgtf_engine.sa import arch as dgtf_arch  # noqa: E402
 from dgtf_engine.sa.arch import engine as arch_engine  # noqa: E402
 from dgtf_engine.sa.cache import clear as clear_cache  # noqa: E402
 from dgtf_engine.sa.native import policy as native_policy  # noqa: E402

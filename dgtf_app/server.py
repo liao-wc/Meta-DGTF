@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.589"
+APP_VERSION = "2.16.590"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9152,7 +9152,7 @@ def _sa_should_use_arch(task: str, ctx: dict) -> bool:
 
 def _sa_arch_run(task, ctx, registry, emit=None):
     """DGTF 完整架构统一入口；异常由调用方降级到旧 dispatch。"""
-    from dgtf_super_agent.src import dgtf_arch as _arch
+    from dgtf_engine.sa import arch as _arch
     return _arch.run(str(task or ""), ctx=dict(ctx or {}),
                      registry=registry,
                      root=Path(__file__).resolve().parent.parent,
@@ -12669,7 +12669,7 @@ def _sa_async_save(run: dict) -> bool:
             _st_arch = str((run or {}).get("status") or "")
             if _st_arch in ("done", "error") and not (run or {}).get("arch"):
                 if _sa_arch_enabled():
-                    from dgtf_super_agent.src import dgtf_arch as _arch_wrap
+                    from dgtf_engine.sa import arch as _arch_wrap
                     run["arch"] = _arch_wrap.wrap_terminal_run(
                         run, root=Path(__file__).resolve().parent.parent)
                 else:
@@ -33340,7 +33340,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/dsh/takeover":
             try:
                 from dgtf_engine.sa.backend_impls import build_registry as _build_reg_t
-                from dgtf_super_agent.src import dgtf_arch as _arch_t
+                from dgtf_engine.sa import arch as _arch_t
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()[:8000]
                 if not _task:

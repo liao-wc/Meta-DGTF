@@ -1,0 +1,131 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T20:59:18",
+ "n": 12,
+ "pass": 12,
+ "elapsed_s": 126.9,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 12.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "```json\n{\n  \"capability_class\": \"answer\",\n  \"need_tools\": false,\n  \"reason\": \"用户进行日常问候，属于纯对话类交互，无需访问工作区或执行工具操作。\"\n}\n```"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 12.7,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 65.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [
+    "wall_timeout"
+   ],
+   "final": "这次任务超过 60 秒还没完成，已中止。可以把任务拆小一点再试。"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 20.3,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "快速排序的递归原理是：每次从当前待排序区间中选一个基准元素，把区间划分成两部分，使左边元素都不大于基准、右边元素都不小于基准，基准落到最终位置；然后对左右两个子区间分别递归执行同样的划分过程，直到子区间长度为 0 或 1 时自然有序，整个数组也就排好了。\n具体可分成三步：\n1. 划分（partition）：在区间 `[low, high]` 中选基准 `pivot`，通过交换把小于等于基准的元素放到左边，大于等于基准的元素放到右边，最后返回基准的最终下标 `p`。\n2. 递归左子区间：对 `[low, p-1]` 调用快速排序。\n3. 递归右子区间：对 `[p+1, high]` 调用快速排序。\n递归终止条件是子区间元素个数小于等于 1，此时不需要再划分，直接返回。\n以数组 `[5, 3, 8, 4, 2]` 为例，若选 `5` 为基准，划分后可能得到 `[3, 4, 2, 5, 8]`，基准 `5` 已在最终位置；再分别递归排序 `[3, 4, 2]` 和 `[8]`，左子区间继续选基准划分，直到所有子区间长度不超过 1。\n递归能成立的关键在于：每次划分后，基准元素的位置已经确定，且"
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56088"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 14.6,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "研究结论：你叫小周啊，这我记着呢。\n最终决策：你叫小周啊，这我记着呢。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\hello3.txt，内容是：hi"
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "读到了，dgtf_memory\\evals\\work\\hello3.txt 的内容是：\nhi"
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 0.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "项目状态：branch=main；last_commit=7b4a18a0 docs(release): 2.16.589 snapshots (v2_port migration report, benchmarks, release notes)；dirty_files=384；dirty_sample=[' M dgtf_app/agent_console.py', ' M dgtf_app/server.py', ' M dgtf_engine/sa/arch/dnt_phase.py', ' M dgtf_engine/sa/arch/engine.py', ' M dgtf_engine/sa/arch/micro_agents_bridge.py']。"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "dgtf_app 目录下有：_dsh_version_probe.py、access_token_store.py、adapter_pool.py、agent_console.py、agent_daemon.py、agent_knowledge_sync.py、agent_scheduler.py、ai_dual_review.py、app_conversation_state.py、async_runs.py、autolearn.py、autonomy_api.py、autonomy_human_api.py、backend_router.py、balance_policy.py、context_pruning.py、daosheng_mode.py、dashboard.py、server.py、README.md…（共 55 个文件、4 个目录）"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "目标建好了：读 README 并写三条笔记（id g-20261203_205918-149）。要开始推进就说“跑这个目标”。"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 0.6,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "打开了 https://httpbin.org/html，标题是「Herman Melville - Moby-Dick」。 内容摘要：# Herman Melville - Moby-Dick\n\nAvailing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; bein"
+  }
+ ]
+}

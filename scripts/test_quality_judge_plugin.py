@@ -76,7 +76,7 @@ def l2_real_entry():
     test_dgtf_arch_full_power.py::test_native_takeover_runs_through_arch 同口径。
     """
     from dgtf_engine.sa import backend_dispatch as bd
-    from dgtf_super_agent.src import dgtf_arch
+    from dgtf_engine.sa import arch as dgtf_arch
     from dgtf_engine.sa.arch import review
     from dgtf_engine.sa.native.executor import ReferenceExecutor
 

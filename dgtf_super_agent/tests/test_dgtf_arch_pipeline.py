@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_engine.sa import backend_dispatch as bd
-from dgtf_super_agent.src import dgtf_arch
+from dgtf_engine.sa import arch as dgtf_arch
 from dgtf_engine.sa.arch import publication
 
 

@@ -1052,7 +1052,7 @@ def _probe_steps_remote(goal: str, timeout_s: float = 6.0) -> int:
     try:
         import json as _json
         import urllib.request as _ur
-        from dgtf_super_agent.src.executor_port import RemoteExecutor as _RE  # 同模块，取密钥
+        from dgtf_engine.sa.executor_port import RemoteExecutor as _RE  # 同模块，取密钥
         k = _RE()._key()
         if not k:
             return 0

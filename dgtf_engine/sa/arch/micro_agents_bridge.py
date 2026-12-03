@@ -16,7 +16,7 @@ microAgents 0.1.0 的真实 API 很小：`MicroAgent(llm, prompt, toolsList)` �
 3. 缺包不报错，只报 available=False。
 
 用法：
-    from dgtf_super_agent.src.dgtf_arch import micro_agents_bridge as mab
+    from dgtf_engine.sa.arch import micro_agents_bridge as mab
     snap = mab.snapshot()          # 工具清单 + LLM 端点
     tools = mab.build_tools()      # microAgents Tool 列表
 """
@@ -52,7 +52,7 @@ def _openai_tools() -> list[dict]:
         return list(getattr(app_tools, "TOOLS", []) or [])
     except Exception:
         try:
-            from dgtf_super_agent.src.dgtf_arch import app_tools
+            from dgtf_engine.sa.arch import app_tools
             return list(getattr(app_tools, "TOOLS", []) or [])
         except Exception:
             return []

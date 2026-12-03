@@ -35,7 +35,7 @@ def main() -> int:
         execute as _cmd_exec)
     from dgtf_engine.sa.arch import app_ops as _app_ops
     from dgtf_engine.sa.arch.eml_maintenance import gc_memory
-    from dgtf_super_agent.src.integrations.external_channels import notify
+    from dgtf_engine.sa.integrations.external_channels import notify
     from scripts.complex_live import TASKS
 
     cases = []

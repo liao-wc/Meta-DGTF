@@ -644,9 +644,33 @@ dgtf_super_agent/src 顶层：仅 __init__.py + README.md
   + 约 155 个 SA 模块
 ~~~
 
-## 下一步 M6w
+## M6w 已落地（本轮）
 
-- 盘点/迁移 adapters / integrations / web / dgtf_memory。
-- 删除三个 shim 包（确认无外部引用后）。
-- 参数单源 / 任务队列 / 产物索引验收核对。
-- 40/40 回归后发布 2.16.590。
+- integrations 包迁入 dgtf_engine/sa/integrations；测试/脚本引用同步。
+- 删除死目录 adapters（依赖不存在的 contracts/scheduler）、web（旧静态页）、dgtf_memory（空）。
+- 删除三个 shim 包：autonomy / dgtf_arch / dgtf_native。
+- 修 15 个文件里 `from dgtf_super_agent.src import dgtf_arch` 旧形式 + 4 处 arch/executor 旧引用。
+- `dgtf_super_agent/src` 现在只剩 __init__.py / README.md / .gitignore（实现清空）。
+- 单测：114 passed + 32 subtests；对话回归 40/40（translate 30.3s 贴边通过，其他远程用例正常）。
+
+## 迁移现状
+
+~~~text
+dgtf_super_agent/src：仅 __init__.py + README.md + .gitignore（无实现、无 shim）
+dgtf_super_agent：tests/ 保留；旧路径包全部删除
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous / v2_port / integrations
+  + 约 155 个 SA 模块
+~~~
+
+## 验收核对进展
+
+- 参数单源：dgtf_config.yaml（出厂）+ dgtf_config.user.yaml（用户增量），读取器 dgtf_app/params.py 与 dgtf_engine/sa/params.py。
+- 任务队列：engine_runner 是 deep 任务队列；仍存在 dgtf_engine/sa/task_queue.py（SA 旧队列，4 处 App 端点使用）→ 下一轮统一。
+- 产物索引：dgtf_app/outputs_index.py 单实现，/api/engine/sa 返回 outputs=3728。
+- health=[]、pending=0、余额 ≥1 由每轮验证。
+
+## 下一步 M6x
+
+- 统一任务队列：App 旧 /api/agent/queue 端点改走 engine_runner，删除 SA task_queue 使用。
+- 参数单源核对：确认 params 读取器共用同一合并逻辑（或收敛到一个）。
+- 40/40 回归后发布 2.16.591。

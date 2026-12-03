@@ -182,7 +182,7 @@ def repair_answer(prompt):
 def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
     """Run one mission step through the 11-layer pipeline."""
     try:
-        from dgtf_super_agent.src import dgtf_arch
+        from dgtf_engine.sa import arch as dgtf_arch
         from dgtf_engine.sa.backend_impls import build_registry
         cfg = dict(kw.get("config") or {})
         ctx = {"root": str(root or ROOT), "engine": "auto",

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.integrations.external_channels import (
+from dgtf_engine.sa.integrations.external_channels import (
     load_config, notify, write_default_config)
 
 

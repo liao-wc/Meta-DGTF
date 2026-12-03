@@ -507,7 +507,7 @@ def _attach_dnt(res: dict, exec_plan: dict, ctx: dict) -> dict:
         try:
             from dgtf_engine.sa.arch import dnt_phase as dp
         except ImportError:  # 直接 import engine 模块（无父包上下文）时兜底
-            from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
+            from dgtf_engine.sa.arch import dnt_phase as dp
         if not dp.enabled():
             return res
         task = str((ctx or {}).get("task") or (exec_plan or {}).get("task") or "")

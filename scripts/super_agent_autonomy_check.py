@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 
 def run_one(task: str, max_wall: float = 60.0, remote: bool = False) -> dict:
-    from dgtf_super_agent.src import dgtf_arch
+    from dgtf_engine.sa import arch as dgtf_arch
     from dgtf_engine.sa.backend_impls import build_registry
     ctx = {"root": str(ROOT), "engine": "auto", "session_id": "autonomy-check",
            "permission": "read-only", "max_wall": float(max_wall),

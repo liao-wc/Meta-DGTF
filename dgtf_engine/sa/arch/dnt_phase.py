@@ -19,7 +19,7 @@
 4. 三条红线照旧：记忆只影响调度不影响答案 / 缺项写 undecided / 败方悬置冲突全留痕。
 
 用法（L5 里）：
-    from dgtf_super_agent.src.dgtf_arch import dnt_phase
+    from dgtf_engine.sa.arch import dnt_phase
     plan = dnt_phase.plan(task, evidence, cfg={"max_rounds": 3})
     meta["dnt"] = dnt_phase.trace(plan)   # 只进 meta，不改 answer
 """

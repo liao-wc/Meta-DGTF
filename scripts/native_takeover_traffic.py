@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     from dgtf_app import llm_credentials as lc
     lc.apply_env()
     from dgtf_engine.sa import backend_dispatch as bd
-    from dgtf_super_agent.src import dgtf_arch
+    from dgtf_engine.sa import arch as dgtf_arch
 
     class B(bd.BackendPort):
         kind = bd.KIND_CHAT
