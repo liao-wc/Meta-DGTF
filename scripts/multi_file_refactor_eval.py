@@ -519,6 +519,67 @@ def test_migration18():
         "可用 replace_in_files 一次替换多个文件。"
         "然后运行目标测试 dgtf_memory/evals/work/test_multifile_migrate18.py。", test))
 
+    repo = prep("repo_multifile_dual")
+    compat = repo / "src" / "requests" / "compat.py"
+    compat.write_text(compat.read_text(encoding="utf-8") +
+        "\n\ndef legacy_join(a, b):\n"
+        "    return str(a) + '-' + str(b)\n\n"
+        "def legacy_split(value):\n"
+        "    return str(value).split('/')\n", encoding="utf-8")
+    dual = (("utils.py", "u_join", "u_split"),
+            ("api.py", "a_join", "a_split"),
+            ("models.py", "mo_join", "mo_split"),
+            ("sessions.py", "se_join", "se_split"),
+            ("adapters.py", "ad_join", "ad_split"),
+            ("auth.py", "au_join", "au_split"),
+            ("cookies.py", "co_join", "co_split"),
+            ("structures.py", "st_join", "st_split"))
+    for fname, fj, fs in dual:
+        fp = repo / "src" / "requests" / fname
+        fp.write_text(fp.read_text(encoding="utf-8") +
+            "\nfrom .compat import legacy_join, legacy_split\n\n"
+            "def " + fj + "(a, b):\n"
+            "    return legacy_join(a, b)\n\n"
+            "def " + fs + "(value):\n"
+            "    return legacy_split(value)\n", encoding="utf-8")
+    test = write_test("dual", """import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'repo_multifile_dual' / 'src'))
+from requests.textutil2 import new_join, new_split
+from requests.utils import u_join, u_split
+from requests.api import a_join, a_split
+from requests.models import mo_join, mo_split
+from requests.sessions import se_join, se_split
+from requests.adapters import ad_join, ad_split
+from requests.auth import au_join, au_split
+from requests.cookies import co_join, co_split
+from requests.structures import st_join, st_split
+
+def test_dual_migration():
+    assert new_join('a', 'b') == 'a/b'
+    assert new_split('a/b') == ['a', 'b']
+    fns = [(u_join, u_split), (a_join, a_split), (mo_join, mo_split),
+           (se_join, se_split), (ad_join, ad_split), (au_join, au_split),
+           (co_join, co_split), (st_join, st_split)]
+    for j, s in fns:
+        assert j('a', 'b') == 'a/b'
+        assert s('a/b') == ['a', 'b']
+    src = Path(__file__).parent / 'repo_multifile_dual' / 'src'
+    bad = [str(x) for x in src.rglob('*.py')
+           if ('legacy_join' in x.read_text(encoding='utf-8') or
+               'legacy_split' in x.read_text(encoding='utf-8'))]
+    assert not bad, bad
+""")
+    cases.append(("migrate_dual_10files",
+        "在 dgtf_memory/evals/work/repo_multifile_dual 中完成双符号迁移："
+        "把旧的 legacy_join / legacy_split 迁移到新模块 src/requests/textutil2.py 的 "
+        "new_join(a,b)=a + '/' + b 与 new_split(value)=value.split('/')。"
+        "要求：1) 新建 textutil2.py；2) 更新 utils.py/api.py/models.py/sessions.py/"
+        "adapters.py/auth.py/cookies.py/structures.py 共 8 个文件的 import 和调用；"
+        "3) 删除 compat.py 里的 legacy_join / legacy_split，全仓库不再出现这两个旧符号。"
+        "可用 replace_in_files 批量替换。"
+        "然后运行目标测试 dgtf_memory/evals/work/test_multifile_dual.py。", test))
+
     rows = []
     for name, prompt, test in cases:
         before = bool(al._exec_tool("run_tests", {"path": test}).get("ok"))

@@ -9,7 +9,7 @@
 | browser_dynamic | 1 | 1 | 100.0% | 20.7-100.0% | browser_dynamic_20261203_075600.json |
 | browser_task_local | 1 | 1 | 100.0% | 20.7-100.0% | browser_task_20261203_075340.json |
 | second_repo_refactor | 1 | 1 | 100.0% | 20.7-100.0% | second_repo_refactor_20261203_071224.json |
-| multi_file_refactor | 12 | 12 | 100.0% | 75.7-100.0% | multi_file_refactor_20261203_075146.json |
+| multi_file_refactor | 13 | 13 | 100.0% | 77.2-100.0% | multi_file_refactor_20261203_081318.json |
 | vision_tasks_local | 7 | 7 | 100.0% | 64.6-100.0% | vision_tasks_20261203_061916.json |
 | simpleqa_full_adaptive | 382 | 162 | 42.4% | 37.6-47.4% | simpleqa_full_20261203_080411.json |
 | simpleqa_old_prompt_n400 | 400 | 233 | 58.2% | 53.4-63.0% | agent_simpleqa_400_raw_20261203_011739.json |
