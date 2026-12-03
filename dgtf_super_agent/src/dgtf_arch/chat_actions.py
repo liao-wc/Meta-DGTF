@@ -549,6 +549,82 @@ _VISION_HINTS = ("图里", "这张图", "图片", "截图", "识别", "描述", 
                  "ocr", "文字")
 
 
+
+
+_DESKTOP_WORDS = ('桌面', '窗口', '前台窗口', '当前窗口', '应用窗口')
+
+
+def _desktop_action(task: str):
+    t = str(task or '').strip()
+    if not any(k in t for k in _DESKTOP_WORDS):
+        return None
+    _LIST_WORDS = ('哪些窗口', '开了什么', '窗口列表', '列一下窗口', '列出窗口',
+                   '有什么窗口', '看看窗口', '看看桌面', '窗口有')
+    if any(k in t for k in _LIST_WORDS):
+        pass
+    elif '读' in t or '看看' in t or '文字' in t or '内容' in t:
+        # 读取窗口文本：只读操作，不点击、不输入。
+        hint = ''
+        m = re.search(r'窗口\s*[：:]\s*[“"]?([^"”\s，。]{2,40})', t)
+        if m:
+            hint = m.group(1)
+        if not hint:
+            mq = re.search(r'[“"]([^"”]{2,40})[”"]', t)
+            if mq:
+                hint = mq.group(1)
+        if not hint:
+            # 没点名窗口就读前台窗口，而不是失败。
+            try:
+                import uiautomation as _auto
+                _fg = _auto.GetForegroundControl()
+                hint = str(getattr(_fg, 'Name', '') or '')
+            except Exception:
+                hint = ''
+        if not hint:
+            return None
+        from ..agent_loop import _exec_tool_timed
+        r = _exec_tool_timed('desktop_uia_read', {'window': hint})
+        if not r.get('ok'):
+            return {'ok': False, 'tool': 'desktop_uia_read',
+                    'answer': '读取窗口失败：%s' % str(r.get('error') or '')[:200],
+                    'evidence': [{'type': 'desktop_uia_read', 'ok': False}]}
+        texts = [str(x) for x in (r.get('texts') or []) if str(x).strip()]
+        if not texts:
+            return {'ok': True, 'tool': 'desktop_uia_read',
+                    'answer': '窗口「%s」里没有读到文字。' % (r.get('window') or ''),
+                    'evidence': [{'type': 'desktop_uia_read', 'ok': True}]}
+        return {'ok': True, 'tool': 'desktop_uia_read',
+                'answer': '窗口「%s」里的文字：%s' % (
+                    r.get('window') or '', '；'.join(texts[:12])[:800]),
+                'evidence': [{'type': 'desktop_uia_read', 'ok': True}]}
+    # 列窗口：只读。
+    try:
+        from .. import desktop_uia as _du
+        wins = _du._windows()
+        names = []
+        for w in wins:
+            try:
+                n = str(w.Name or '').strip()
+            except Exception:
+                n = ''
+            if n and n not in names:
+                names.append(n)
+        if not names:
+            return {'ok': True, 'tool': 'desktop_uia_windows',
+                    'answer': '没有读到可见窗口。',
+                    'evidence': [{'type': 'desktop_uia_windows', 'ok': True,
+                                  'n': 0}]}
+        return {'ok': True, 'tool': 'desktop_uia_windows',
+                'answer': '当前桌面上有 %d 个窗口：%s' % (
+                    len(names), '、'.join(names[:12])),
+                'evidence': [{'type': 'desktop_uia_windows', 'ok': True,
+                              'n': len(names)}]}
+    except Exception as exc:
+        return {'ok': False, 'tool': 'desktop_uia_windows',
+                'answer': '列窗口失败：%s' % str(exc)[:200],
+                'evidence': [{'type': 'desktop_uia_windows', 'ok': False}]}
+
+
 def _browser_action(task: str):
     t = str(task or '').strip()
     m = _URL_RE.search(t)
@@ -784,6 +860,7 @@ def _summary_action(task: str):
 def simple_task_action(task: str):
     for fn in (simple_file_action, _calc_action, _time_action,
                _fileop_action, _browser_action, _vision_action,
+               _desktop_action,
                _delete_guard, _restore_action, _trash_list_action,
                _search_action, _list_action, _summary_action,
                _goal_action, _status_action):

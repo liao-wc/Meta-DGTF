@@ -108,6 +108,8 @@ def main():
     a, s, d = chat('打开 http://127.0.0.1:8916/home2.html，告诉我标题'); add('browser_page', '浏览器打开页面', ('HOME2' in a.upper()) or ('SA Home2' in a), a, d, s)
     a, s, d = chat('打开 http://127.0.0.1:8916/home2.html，点击 Open Form，等两秒，告诉我新标签里是什么'); add('browser_click', '点击并读新标签', ('Tab Form' in a), a, d, s)
     a, s, d = chat('看看这张图 docs/ui_super_agent_console_20261112.png，图里有什么文字'); add('vision_ocr', '图片 OCR', len(a) > 20 and any(k in a for k in ('Super', 'Agent', '面板', 'OCR')), a, d, s)
+    a, s, d = chat('看看现在桌面上开了哪些窗口'); add('desktop_windows', '列桌面窗口', ('窗口' in a) and len(a) > 10, a, d, s)
+    a, s, d = chat('读一下当前窗口里的文字'); add('desktop_read', '读当前窗口', len(a) > 5 and any(k in a for k in ('窗口', '文字', '没有')), a, d, s)
     a, s, d = chat('看看我现在的目标'); add('goal_list', '查看目标', ('目标' in a), a, d, s)
     passed = sum(1 for x in rows if x['ok'])
     out = {'schema': 'dgtf.sa_chat_battery_ext.v1',
