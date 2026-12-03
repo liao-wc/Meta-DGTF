@@ -2,21 +2,23 @@
 
 ## 当前能力
 
-- P3：本地静态/多页/动态/登录多标签/持久 profile + 真实公网站点表单 6/6
-- P2：多文件 13/13（18 文件追加 + 单/双符号迁移）
+- P2：真实 SWE-bench Lite 实例 1/1（psf__requests-3362）
+- P2：合成多文件 13/13（18 文件追加 + 单/双符号迁移）
+- P3：浏览器 7/7（含真实公网站点）
 - P1：自适应 n=472 judge 41.3%
 - P4：本地 GPU 视觉 7/7；crop/refine 负结果
 - P3：UIA 窗口所有权安全门
 - P5：审批审计面板
-- App 2.16.486，health=[]，pending=0，余额 ¥6.39
+- App 2.16.486，health=[]，pending=0，余额 ¥6.16
+
+## 里程碑
+
+- 首次修复真实 SWE-bench issue
+- 但不是官方 harness/全量评测
 
 ## 下一步
 
-- P2：真实 issue
-- P4：更强 grounding（需资源）
+- P2：更多 SWE-bench 实例 / 官方 harness
 - P1：余额允许时继续
-- P3：真实登录态
-
-## 备注
-
-- 真实站点任务依赖外网；httpbin 是测试服务，不代表复杂站点。
+- P4：更强 grounding
+- P5：审计导出

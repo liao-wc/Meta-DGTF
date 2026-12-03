@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.swebench.real.v1",
+ "ts": "2026-12-03T08:40:55",
+ "dataset": "SWE-bench_Lite (princeton-nlp)",
+ "instance_id": "psf__requests-3362",
+ "repo": "psf/requests",
+ "version": "2.10.0",
+ "base_commit": "36453b95b13079296776d11b09cab2567ea3e703",
+ "problem": "Response.iter_content(decode_unicode=True) returns bytes when r.encoding is None",
+ "fail_to_pass": [
+  "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+ ],
+ "setup_note": "Python 3.13 compatibility shim: legacy-cgi + collections.abc aliases; standalone test derived from FAIL_TO_PASS",
+ "before_ok": false,
+ "after_ok": true,
+ "ok": true,
+ "steps": 9,
+ "elapsed_s": 36.4,
+ "rolled_back": false,
+ "agent_fix": "requests/utils.py stream_decode_response_unicode: fallback to r.apparent_encoding when r.encoding is None; decoder uses resolved encoding",
+ "direct_after_test": true,
+ "caveat": "single SWE-bench Lite instance; standalone test not full repo harness"
+}
