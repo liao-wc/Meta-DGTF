@@ -272,7 +272,8 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
                        max_tokens=_MAXTOK.get(_tone, 800))
         content = (msg.get("content") if isinstance(msg, dict)
                    else getattr(msg, "content", ""))
-        answer = _humanize(str(content or "").strip(), _tone)
+        from .chat_context import finalize_answer as _finalize
+        answer = _finalize(task, str(content or "").strip(), tone=_tone)
         err = ""
     except Exception as exc:  # noqa: BLE001
         answer = ""

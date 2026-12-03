@@ -1,0 +1,137 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T17:23:34",
+ "n": 12,
+ "pass": 12,
+ "elapsed_s": 27.2,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 4.8,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "你好，小周。今天过得怎么样？"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 2.3,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 4.7,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "累的时候就先别撑着，小周。今天是被什么事耗到了，还是就是那种说不上来的疲惫？"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 8.3,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "快排的递归本质是分治，并且要让“分”完之后的子问题真的变小。\n一轮分区下来，选一个基准值 pivot 放进正确位置，左边都不大于它、右边都不小于它，于是这个 pivot 的位置就定死了，以后不用再动。接下来只需让左边那段和右边那段各自排好，拼起来自然整体有序，这就是递归调用的地方。\n递归能停下来靠的是递归基和区间收缩：长度 0 或 1 的区间天然有序，直接返回；而每次分区后 pivot 被排除在子区间之外，左右两段严格比原区间短，所以不会无限递归下去。\n```python\ndef quicksort(a, lo, hi):\n    if lo >= hi:            # 空区间或单元素，递归基\n        return\n    p = partition(a, lo, hi)  # p 处元素已归位\n    quicksort(a, lo, p - 1)\n    quicksort(a, p + 1, hi)\n```\n一个容易忽略的点：递归的正确性其实依赖分区时“pivot 归位”这件事成立，如果分区写错、pivot 又留在子区间里，就可能死循环。另外平均复杂度 O(n"
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": true,
+   "elapsed": 0.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56088"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 5.2,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "小周。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\hello3.txt，内容是：hi"
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "读到了，dgtf_memory\\evals\\work\\hello3.txt 的内容是：\nhi"
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 0.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "项目状态：branch=main；last_commit=01592e21 perf(sa-chat): cap search scan + hybrid web_fetch/browser fetch + 2.16.554；dirty_files=0；dirty_sample=[]。"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "dgtf_app 目录下有：_dsh_version_probe.py、access_token_store.py、adapter_pool.py、agent_console.py、agent_daemon.py、agent_knowledge_sync.py、agent_scheduler.py、ai_dual_review.py、app_conversation_state.py、async_runs.py、autolearn.py、autonomy_api.py、autonomy_human_api.py、backend_router.py、balance_policy.py、context_pruning.py、daosheng_mode.py、dashboard.py、server.py、README.md…（共 55 个文件、4 个目录）"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": true,
+   "elapsed": 0.1,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "目标建好了：读 README 并写三条笔记（id g-20261203_172334-232）。要开始推进就说“跑这个目标”。"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 0.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "打开了 https://httpbin.org/html，标题是「Herman Melville - Moby-Dick」。 内容摘要：# Herman Melville - Moby-Dick\n\nAvailing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; bein"
+  }
+ ]
+}

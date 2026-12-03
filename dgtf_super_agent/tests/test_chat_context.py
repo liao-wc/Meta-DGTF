@@ -82,3 +82,15 @@ class TestHonestyGuard(unittest.TestCase):
     def test_normal_answer_kept(self):
         self.assertEqual(cc.unsafe_claim_guard('你好', '你好呀'), '你好呀')
 
+
+class TestFinalizeAnswer(unittest.TestCase):
+    def test_delete_claim_guarded(self):
+        out = cc.finalize_answer('删除 a.txt', '已删除 a.txt 文件。')
+        self.assertIn('确认删除', out)
+
+    def test_artifacts_appended(self):
+        obs = [{'tool': 'write_file',
+                'result': {'ok': True, 'path': 'dgtf_memory/evals/work/x.txt'}}]
+        out = cc.finalize_answer('写个文件', '写好了。', obs)
+        self.assertIn('x.txt', out)
+

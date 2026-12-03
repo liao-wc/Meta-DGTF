@@ -205,3 +205,24 @@ def unsafe_claim_guard(task: str, answer: str) -> str:
                 '回复“确认删除 %s”。' % (_n, _n))
     return a
 
+
+def finalize_answer(task: str, answer: str, obs=None, tone: str = None) -> str:
+    """所有对话出口唯一的最终处理：人味化 → 诚实护栏 → 产物回执。"""
+    a = str(answer or "")
+    try:
+        from .chat_style import humanize_task_answer, humanize
+        if obs:
+            a = humanize_task_answer(a)
+        elif tone:
+            a = humanize(a, tone)
+        else:
+            a = humanize(a)
+    except Exception:
+        pass
+    a = unsafe_claim_guard(task, a)
+    if obs:
+        try:
+            a = augment_with_artifacts(a, obs)
+        except Exception:
+            pass
+    return a

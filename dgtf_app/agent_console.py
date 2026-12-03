@@ -2198,8 +2198,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                 final_text = str(ev.get("text") or "")
                 try:
                     from dgtf_super_agent.src.dgtf_arch.chat_context import (
-                        unsafe_claim_guard as _ucg)
-                    final_text = _ucg(task, final_text)
+                        finalize_answer as _finalize)
+                    final_text = _finalize(task, final_text)
                 except Exception:
                     pass
                 ev = dict(ev)

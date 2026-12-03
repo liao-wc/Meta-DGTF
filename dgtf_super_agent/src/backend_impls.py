@@ -771,7 +771,8 @@ class RemoteBackend(BackendPort):
                                   "result": "模型自主联网：%d 条来源" % len(_srcs)})
                     except Exception:
                         pass
-                ans = _humanize(ans, _tone)
+                from .dgtf_arch.chat_context import finalize_answer as _finalize
+                ans = _finalize(task, ans, tone=_tone)
                 if ans:
                     note = "remote 对话（deepseek-flash"
                     note += " · 思考" + ("开" if _think == "enabled" else "关")

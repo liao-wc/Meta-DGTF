@@ -2177,14 +2177,9 @@ def run(question, max_steps=5, session_id="", task_id="",
         if action.get("action") == "final":
             _ans = str(action.get("answer") or "")
             try:
-                from dgtf_super_agent.src.dgtf_arch.chat_style import (
-                    humanize_task_answer as _hta)
                 from dgtf_super_agent.src.dgtf_arch.chat_context import (
-                    augment_with_artifacts as _awa,
-                    unsafe_claim_guard as _ucg)
-                _ans = _hta(_ans)
-                _ans = _ucg(question, _ans)
-                _ans = _awa(_ans, obs)
+                    finalize_answer as _finalize)
+                _ans = _finalize(question, _ans, obs)
             except Exception:
                 pass
             if verify:
