@@ -1,0 +1,46 @@
+{
+ "schema": "dgtf.context_select.v1",
+ "ts": "2026-12-03T12:37:06",
+ "n": 1,
+ "pass": 0,
+ "rows": [
+  {
+   "task": "context_product_card",
+   "ok": false,
+   "elapsed_s": 16.1,
+   "bike_remove": {
+    "selector": "text:Remove",
+    "tag": "button",
+    "id": "remove-sauce-labs-backpack",
+    "match_count": 1,
+    "match_index": 0,
+    "text": "Remove",
+    "rect": {
+     "x": 399.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "backpack_add": {
+    "selector": "text:Add to cart",
+    "tag": "button",
+    "id": "add-to-cart-sauce-labs-bike-light",
+    "match_count": 5,
+    "match_index": 0,
+    "text": "Add to cart",
+    "rect": {
+     "x": 954.5,
+     "y": 339,
+     "width": 160,
+     "height": 34
+    },
+    "displayed": true,
+    "enabled": true
+   },
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,408 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 622,
+ "limit": 30,
+ "n": 30,
+ "exact": 0,
+ "contains": 13,
+ "exact_pct": 0.0,
+ "contains_pct": 43.3,
+ "judge": 13,
+ "judge_pct": 43.3,
+ "elapsed_s": 129.2,
+ "rows": [
+  {
+   "i": 1,
+   "question": "At what university was Lois Griffiths appointed as an instructor in mathematics immediately following the award of her doctorate?",
+   "gold": "Northwestern.",
+   "answer": "I don't have verified information about Lois Griffiths' appointment following her doctorate, so I can't reliably name the university. I'd rather flag this as unconfirmed than guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 2,
+   "question": "What year was the municipality of Santa Rosa de Osos, Antioquia, Colombia, founded?",
+   "gold": "1636",
+   "answer": "Santa Rosa de Osos, Antioquia, Colombia was founded in 1636 — the municipal government's own history gives 14 August 1636 (ordered by Captain Antonio Serrano de Espejo), while its \"Información del Municipio\" page lists 18 August 1636. Note: DANE's 1957 gazetteer lists the founding year as \"sin precisar\" (unspecified) and notes the region was discovered in 1541 and the name granted in 1811, with municipality status in 1814.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.7
+  },
+  {
+   "i": 3,
+   "question": "How many spin-offs of the journal \"Circulation\" did the American Heart Association launch in 2008?",
+   "gold": "6",
+   "answer": "The American Heart Association launched **6** spin-off journals in the Circulation family in 2008: Circulation: Arrhythmia and Electrophysiology; Circulation: Cardiovascular Genetics; Circulation: Cardiovascular Imaging; Circulation: Cardiovascular Interventions; Circulation: Cardiovascular Outcomes and Quality; and Circulation: Heart Failure.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 4,
+   "question": "In Game 7 of the '04 ALCS, who did Pedro Martinez give up a leadoff double to?",
+   "gold": "Hideki Matsui",
+   "answer": "I don't have a verified answer for who hit the leadoff double off Pedro Martinez in Game 7 of the 2004 ALCS, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 5,
+   "question": "What year was the municipality of Chiscas, Boyacá, Colombia, founded?",
+   "gold": "1777",
+   "answer": "Chiscas, Boyacá, Colombia was founded in **1777** (the parish of San Antonio de Chiscas is cited as founded on 5 March 1777; it was elevated to villa status in 1811).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.7
+  },
+  {
+   "i": 6,
+   "question": "Which country is the species Acanthops bidens native to?",
+   "gold": "Mexico",
+   "answer": "Acanthops bidens is a species of praying mantis native to Mexico.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 7,
+   "question": "What were the month and year when Telegram reached 180 million monthly active users?",
+   "gold": "December 2017",
+   "answer": "Telegram reached 180 million monthly active users in December 2017.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 8,
+   "question": "What is the first and last name of the first American transgender person featured in the National Portrait Gallery?",
+   "gold": "Sylvia Rivera",
+   "answer": "Sylvia Rivera — the transgender activist and Stonewall participant — was the first transgender American to be featured in the Smithsonian's National Portrait Gallery (her portrait, by Luis Carle, was installed in the \"Struggle for Justice\" exhibition in 2015).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.5
+  },
+  {
+   "i": 9,
+   "question": "In which month and year was Satyanarayan Gangaram Pitroda (an Indian telecommunication engineer and entrepreneur) appointed as advisor to Indian Prime Minister Manmohan Singh on Public Information Infrastructure and Innovations with the rank of Cabinet Minister?",
+   "gold": " October 2009",
+   "answer": "Sam Pitroda was appointed Adviser to Prime Minister Manmohan Singh on Public Information Infrastructure and Innovations, with the rank of Cabinet Minister, in **October 2009** (reported October 7–8, 2009).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 7.9
+  },
+  {
+   "i": 10,
+   "question": "Who wrote the lyrics for the official anthem of the state of Hesse, Germany?",
+   "gold": "Carl Preser",
+   "answer": "I don't have a verified attribution for the lyricist of Hesse's official anthem (\"Hessenlied\"). The music is commonly credited to Albrecht Brede, but I can't confirm the lyricist without risking an inaccurate claim; a reliable source on the Hessenlied would settle it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 11,
+   "question": "What does the band name Shai mean in Swahili?",
+   "gold": "Personification of destiny",
+   "answer": "In Swahili, \"shai\" (often spelled \"chai\") means \"tea.\" The R&B group Shai took its name from this Swahili word for tea.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 12,
+   "question": "Which city is known as the Rice Bowl of Kashmir?",
+   "gold": "Pulwama",
+   "answer": "I don't have a verified answer for which city is known as the \"Rice Bowl of Kashmir,\" so I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 13,
+   "question": "Which president had a meeting with Kwame Nkrumah right before the Kulungugu bomb attack?",
+   "gold": "Maurice Yameogo",
+   "answer": "I don't have a verified answer for which president met with Kwame Nkrumah immediately before the Kulungugu bomb attack (August 1, 1962), and I won't guess. If you'd like, I can run a web search to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 14,
+   "question": "What is the surname of the individual who won the Victor A. Prather Award in 1968?",
+   "gold": "Forbes",
+   "answer": "El ganador del Victor A. Prather Award en 1968 fue Fred Forbes, por lo que el apellido es Forbes.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.9
+  },
+  {
+   "i": 15,
+   "question": "What was the muse's name for the sketch \"Serena in the Boat of Apathy,\" purchased as part of the Oppé Collection with assistance from the National Lottery through the Heritage Lottery Fund in 1996?",
+   "gold": "Emma Hamilton",
+   "answer": "I don't have a verified answer for the muse's name in the sketch \"Serena in the Boat of Apathy\" from the Oppé Collection (acquired 1996 with Heritage Lottery Fund support), and I shouldn't guess. If you can share the catalogue entry or a source link, I can help confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 16,
+   "question": "On March 22, 2011, who was the Pakistani leader of Jama'at-ud-Da'wah who issued a $2.2 million fatwā for anyone who killed Pastor Terry Jones?",
+   "gold": "Amir Hamza",
+   "answer": "我无法确认 2011 年 3 月 22 日 Jama'at-ud-Da'wah 的哪位巴基斯坦领导人发布了针对 Terry Jones 牧师的 220 万美元悬赏教令（fatwā），也不会猜测。建议查阅当时的新闻报道与官方声明核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 17,
+   "question": "What years did Ana Figueroa represent Chile as \"Minister Plenipotentiary\" at the United Nations?",
+   "gold": "1950-52",
+   "answer": "Ana Figueroa represented Chile as Minister Plenipotentiary at the United Nations from 1950 to 1952 (serving as delegate to the V, VI, and VII General Assemblies).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.6
+  },
+  {
+   "i": 18,
+   "question": "What was the first name of the Irish-born computer programmer Kathleen Rita McNulty Mauchly Antonelli's father?",
+   "gold": "James",
+   "answer": "Her father's first name was James (James McNulty).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 19,
+   "question": "On which day, month, and year was Sunil Das (an Indian expressionist painter) born?",
+   "gold": "4 August 1939",
+   "answer": "I don't have a verified birth date for the Indian expressionist painter Sunil Das, so I won't guess a day, month, and year.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 20,
+   "question": "Which radio station did Belva Davis work at as a disc jockey in 1964?",
+   "gold": "KDIA.",
+   "answer": "Belva Davis worked as a disc jockey at KDIA (AM 1310) in Oakland in 1964 — she was billed as \"the first Black woman disc jockey on the West Coast.\"",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 21,
+   "question": "Cildo Meireles began working on \"Virtual Spaces\" during what year?",
+   "gold": "1968",
+   "answer": "Cildo Meireles began working on \"Virtual Spaces\" (Espaços Virtuais: Cantos) at the end of 1967, when he created the preparatory drawings for the series; the works themselves are dated 1967–68.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.6
+  },
+  {
+   "i": 22,
+   "question": "On what day, month, and year was Henry Ernest Gascoyne Bulwer born?",
+   "gold": "11 December 1836",
+   "answer": "Henry Ernest Gascoyne Bulwer was born on 11 December 1836.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 23,
+   "question": "In what year did Carlotta Gall start her career?",
+   "gold": "1994",
+   "answer": "Carlotta Gall began her newspaper career at The Moscow Times in the 1990s (reporting in Russia and the former Soviet Union), before joining The New York Times in 1999. Her own NYT bio does not give a more precise year than \"the 1990s.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.0
+  },
+  {
+   "i": 24,
+   "question": "How many sons and daughters did former State President of South Africa, P.W. Botha, have with his wife Anna Elizabeth Rossouw?",
+   "gold": "two sons and three daughters.",
+   "answer": "P.W. Botha and his wife Anna Elizabeth Rossouw (Elize) had five children: three sons and two daughters.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 25,
+   "question": "On what day, month, and year was Dr. Sanduk Ruit conferred with the National Order of Merit of Bhutan in Gold?",
+   "gold": "December 17, 2015",
+   "answer": "Dr. Sanduk Ruit was conferred with Bhutan's National Order of Merit in Gold on 17 December 2015 (awarded at the Royal Palace by King Jigme Khesar Namgyel Wangchuck during the 108th National Day celebrations).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.5
+  },
+  {
+   "i": 26,
+   "question": "What were the names of the two streets at the intersection where the Sydenham Hospital in New York was originally located?",
+   "gold": "124th Street and Manhattan Avenue",
+   "answer": "The Sydenham Hospital in New York was originally located at the intersection of **116th Street and Second Avenue** (it opened in 1892 occupying nine houses on 116th Street near 2nd Avenue). It later moved to West 125th Street and Lenox Avenue, and was eventually at 124th Street and Manhattan Avenue.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.2
+  },
+  {
+   "i": 27,
+   "question": "What was the first and last name of Margaret Bourchier, Countess of Bath's first child from her second marriage?",
+   "gold": "Jane Long",
+   "answer": "I don't have a verified name for Margaret Bourchier, Countess of Bath's first child from her second marriage, and I won't guess. If you'd like, I can run a web search to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 28,
+   "question": "What were the first and last names of Welsh journalist Wyre Davies' maternal grandfather, who captained *Harmanteh*?",
+   "gold": "Evan Rowlands",
+   "answer": "我无法核实威尔士记者 Wyre Davies 的外祖父（曾担任 *Harmanteh* 号船长）的姓名。这需要可靠的家谱或传记来源确认，而我当前没有可调用的检索工具来验证，因此不应编造。建议查阅 Wyre Davies 的公开传记资料或相关航运记录核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 29,
+   "question": "Who won the Kalinga Prize for the Popularization of Science in 1969?",
+   "gold": "Konrad Lorenz",
+   "answer": "The 1969 Kalinga Prize for the Popularization of Science was won by Konrad Lorenz (Austria).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 30,
+   "question": "What is the title of the painting Sir William Beechey (British portraitist) painted for the 1798 exhibition of the Royal Academy?",
+   "gold": "George III and the Prince of Wales Reviewing Troops",
+   "answer": "Sir William Beechey's 1798 Royal Academy exhibit was his portrait of King George III (\"George III, King of Great Britain\"), shown as a full-length portrait of the monarch.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  }
+ ]
+}

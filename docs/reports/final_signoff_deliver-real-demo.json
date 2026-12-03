@@ -1,0 +1,144 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "deliver-real-demo",
+ "gate_id": "886f47351f1432da",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\deliver-real-demo",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A1",
+    "statement": "在输入框输入“买牛奶”并点击添加按钮后，待办列表中出现“买牛奶”且输入框被清空。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A2",
+    "statement": "点击某待办前的复选框后，该待办显示为完成样式（如删除线），再次点击恢复未完成样式。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A3",
+    "statement": "点击某待办的删除按钮后，该待办从列表中消失。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A4",
+    "statement": "存在已完成和未完成待办时，点击“未完成”筛选仅显示未完成项，点击“全部”显示所有项。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A5",
+    "statement": "添加若干待办后刷新页面，待办列表与刷新前一致（内容和完成状态均保留）。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A6",
+    "statement": "输入空字符串或仅空格并尝试添加时，待办列表不新增任何项。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   },
+   {
+    "id": "A7",
+    "statement": "项目根目录存在 index.html、styles.css、app.js 三个文件。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:27:56"
+   }
+  ],
+  "auto_passed": 5,
+  "auto_total": 5,
+  "manual_pending": 7,
+  "answer": "产品验收 projects\\deliver-real-demo：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pending A1 在输入框输入“买牛奶”并点击添加按钮后，待办列表中出现“买牛奶”且输入框被清空。 manual_pending\n  pending A2 点击某待办前的复选框后，该待办显示为完成样式（如删除线），再次点击恢复未完成样式。 manual_pending\n  pending A3 点击某待办的删除按钮后，该待办从列表中消失。 manual_pending\n  pending A4 存在已完成和未完成待办时，点击“未完成”筛选仅显示未完成项，点击“全部”显示所有项。 manual_pending\n  pending A5 添加若干待办后刷新页面，待办列表与刷新前一致（内容和完成状态均保留）。 manual_pending\n  pending A6 输入空字符串或仅空格并尝试添加时，待办列表不新增任何项。 manual_pending\n  pending A7 项目根目录存在 index.html、styles.css、app.js 三个文件。 manual_pending\n人工验收待确认：A1, A2, A3, A4, A5, A6, A7"
+ },
+ "created_at": "2026-12-02T18:27:56",
+ "note": "最终验收需人类显式确认"
+}

@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 0,
+ "limit": 1,
+ "n": 1,
+ "exact": 0,
+ "contains": 1,
+ "exact_pct": 0.0,
+ "contains_pct": 100.0,
+ "judge": 1,
+ "judge_pct": 100.0,
+ "elapsed_s": 3.7,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who received the IEEE Frank Rosenblatt Award in 2010?",
+   "gold": "Michio Sugeno",
+   "answer": "The 2010 IEEE Frank Rosenblatt Award was received by Michio Sugeno, cited \"for contributions to the development and applications of the theory of fuzzy sets.\"",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  }
+ ]
+}

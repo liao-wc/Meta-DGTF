@@ -1,0 +1,39 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "_sa_eval_dep_76472c",
+  "source": "projects\\_sa_eval_dep_76472c",
+  "created_at": "2026-12-02T13:30:37",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "20039c3284622e054f65b450d02c5c084435dd83bf8bd34ab6323549993d4494",
+    "size": 612
+   },
+   {
+    "name": "styles.css",
+    "sha256": "a625bdc55ef3bed71aad39a019c0fa060d461f77fbf486ec894669784b5610e1",
+    "size": 527
+   },
+   {
+    "name": "app.js",
+    "sha256": "c6433a9edadf0ecaacddbe6e21657141109a1e0625c8c97c157064353c8ff64d",
+    "size": 251
+   },
+   {
+    "name": "favicon.svg",
+    "sha256": "cbe79023392cfc96f106bd8f88917ea708f913f580ab3d4a1a600bd9db85f883",
+    "size": 197
+   },
+   {
+    "name": "README.md",
+    "sha256": "66f5a7de4e8df2dafe1ba066607c479a6c6ef34f53edcc76fd56eed168e1f1a5",
+    "size": 193
+   }
+  ],
+  "gate_id": "2a1588140e1e9f1f",
+  "approval_required": true
+ },
+ "gate": "2a1588140e1e9f1f"
+}

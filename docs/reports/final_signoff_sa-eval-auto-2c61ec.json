@@ -1,0 +1,81 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "sa-eval-auto-2c61ec",
+ "gate_id": "f281f745d5a085ad",
+ "auto_result": {
+  "ok": false,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\sa-eval-auto-2c61ec",
+  "criteria": [
+   {
+    "id": "A1",
+    "statement": "产品文档文件存在且包含产品名称、功能说明和使用方式。",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/product.md"
+    },
+    "status": "fail",
+    "evidence": "docs/product.md",
+    "checked_at": "2026-12-02T15:59:23"
+   },
+   {
+    "id": "A2",
+    "statement": "任务清单文件存在且包含开发任务列表。",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/tasks.md"
+    },
+    "status": "fail",
+    "evidence": "docs/tasks.md",
+    "checked_at": "2026-12-02T15:59:23"
+   },
+   {
+    "id": "A3",
+    "statement": "新增一条收入记录后，记录列表中出现该记录，且金额、类型、日期、分类正确。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T15:59:23"
+   },
+   {
+    "id": "A4",
+    "statement": "选择某个月份后，页面显示该月总收入、总支出和结余，数值与记录数据一致。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T15:59:23"
+   },
+   {
+    "id": "A5",
+    "statement": "提交金额为空或为负数的记录时，页面阻止提交并显示错误提示。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T15:59:23"
+   },
+   {
+    "id": "A6",
+    "statement": "刷新页面后，之前新增的记录仍然存在。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T15:59:23"
+   }
+  ],
+  "auto_passed": 0,
+  "auto_total": 2,
+  "manual_pending": 4,
+  "answer": "产品验收 projects\\sa-eval-auto-2c61ec：FAIL\n  fail A1 产品文档文件存在且包含产品名称、功能说明和使用方式。 docs/product.md\n  fail A2 任务清单文件存在且包含开发任务列表。 docs/tasks.md\n  pending A3 新增一条收入记录后，记录列表中出现该记录，且金额、类型、日期、分类正确。 manual_pending\n  pending A4 选择某个月份后，页面显示该月总收入、总支出和结余，数值与记录数据一致。 manual_pending\n  pending A5 提交金额为空或为负数的记录时，页面阻止提交并显示错误提示。 manual_pending\n  pending A6 刷新页面后，之前新增的记录仍然存在。 manual_pending\n人工验收待确认：A3, A4, A5, A6"
+ },
+ "created_at": "2026-12-02T15:59:23",
+ "note": "最终验收需人类显式确认"
+}

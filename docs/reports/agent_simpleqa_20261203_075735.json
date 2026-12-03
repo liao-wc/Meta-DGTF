@@ -1,0 +1,397 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 262,
+ "limit": 30,
+ "n": 30,
+ "exact": 0,
+ "contains": 13,
+ "exact_pct": 0.0,
+ "contains_pct": 43.3,
+ "judge": 16,
+ "judge_pct": 53.3,
+ "elapsed_s": 115.4,
+ "rows": [
+  {
+   "i": 1,
+   "question": "As of the 2020 Census, what was the population of Wheatland, Iowa?",
+   "gold": "775",
+   "answer": "As of the 2020 census, Wheatland, Iowa had a population of 775.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.0
+  },
+  {
+   "i": 2,
+   "question": "In which town was the South African 80s child pop star Ricardo Groenewald born?",
+   "gold": "Humansdorp",
+   "answer": "Ricardo Groenewald was born in Humansdorp, a small town in the Eastern Cape of South Africa.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.4
+  },
+  {
+   "i": 3,
+   "question": "On what date (day/month/year) was Makhdum Khusro Bakhtyar (Pakistani politician) inducted into the Federal Cabinet of Prime Minister Shaukat Aziz?",
+   "gold": "4 September 2004",
+   "answer": "Makhdum Khusro Bakhtyar was inducted into Prime Minister Shaukat Aziz's Federal Cabinet on 4 September 2004 (sworn in as Minister of State for Foreign Affairs; the new 32-member cabinet took oath on 1 September 2004, with his tenure listed as 4 September 2004 – 15 November 2007).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.1
+  },
+  {
+   "i": 4,
+   "question": "Who did Mike Bickle endorse in the 2016 presidential race?",
+   "gold": "Ted Cruz.",
+   "answer": "I don't have a verified record of Mike Bickle endorsing a candidate in the 2016 U.S. presidential race, so I can't state one without risking an inaccurate claim.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 5,
+   "question": "In which year was Srinagar declared a UNESCO Creative City?",
+   "gold": "2021",
+   "answer": "Srinagar was declared a UNESCO Creative City in 2021 (included in the UNESCO Creative Cities Network in the Crafts and Folk Art category).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 6,
+   "question": "What was Conrad Schintz's dog's full name on Dimension 20's Mentopolis?",
+   "gold": "Justin Fication",
+   "answer": "I don't have a verified source for the full name of Conrad Schintz's dog on Dimension 20's Mentopolis, so I can't confirm it. I'd rather not guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 7,
+   "question": "Who else did Jessica Hahn accuse of rape besides Jim Bakker?",
+   "gold": "John Wesley Fletcher.",
+   "answer": "I don't have a verified answer for who else, besides Jim Bakker, Jessica Hahn accused of rape, and I won't guess. If you'd like, I can run a web search to try to confirm the details.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 8,
+   "question": "Which bridge in Srinagar, Kashmir, is also known as Alamgir Bridge?",
+   "gold": "Budshah Bridge",
+   "answer": "The bridge in Srinagar, Kashmir, also known as Alamgir Bridge is the Aali Masjid Bridge (often referred to as the Alamgir Bridge / Aalamgir Bridge) spanning the Jhelum.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 9,
+   "question": "In the video game Dark Souls 1 for the PlayStation 3, which starting class has 11 vitality, 13 strength, and starts at soul level 4?",
+   "gold": "Warrior",
+   "answer": "In Dark Souls (PS3), the starting class with 11 Vitality, 13 Strength, and Soul Level 4 is the Warrior.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 10,
+   "question": "Who plays Emmanuel Adamu in Season 2 of \"The Bear\"?",
+   "gold": "Robert Townsend",
+   "answer": "I don't have a verified answer for who plays Emmanuel Adamu in Season 2 of \"The Bear.\" I can't confirm the actor without risking fabrication; the episode credits or a reliable cast listing would confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 11,
+   "question": "What university was awarded the \"Visitor's Award\" for \"Best University\" in 2017 by the President of India?",
+   "gold": "Jawaharlal Nehru University",
+   "answer": "Jawaharlal Nehru University (JNU), New Delhi, was awarded the Visitor's Award for 'Best University' in 2017 by President Pranab Mukherjee.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 12,
+   "question": "What is the surname of the individual who won the Faraday Lectureship Prize, previously known simply as the Faraday Lectureship, in 1914?",
+   "gold": "Arrhenius",
+   "answer": "The 1914 Faraday Lectureship was won by Svante Arrhenius, so the surname is Arrhenius.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 13,
+   "question": "Which scientist received the Roebling Medal the year after Max Hutchinson Hey received his?",
+   "gold": "Linus Pauling",
+   "answer": "Tei-Ichi Ito received the Roebling Medal in 1968, the year after Max Hutchinson Hey (1967).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.6
+  },
+  {
+   "i": 14,
+   "question": "In which two years did Rugged Lark win the AQHA World Show Superhorse title?",
+   "gold": "1985 and 1987",
+   "answer": "Rugged Lark ganó el título de Superhorse de la AQHA World Show en 1985 y 1987.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 15,
+   "question": "How many of his early oil portraits did English sculptor Robert Adams exhibit in the Northampton Public Library in April 1946?",
+   "gold": "14",
+   "answer": "I don't have a reliable record of how many early oil portraits Robert Adams exhibited at Northampton Public Library in April 1946, and I shouldn't guess. If you can share an exhibition catalogue or local newspaper source, I can help verify the number.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 16,
+   "question": "In which city was the first International Association for Engineering Geology and the Environment congress held?",
+   "gold": "Paris",
+   "answer": "国际工程地质与环境协会（IAEG）第一届大会于 1970 年在法国巴黎（Paris）举行。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 17,
+   "question": "What was the 2021 Word of the Year according to the American Dialect Society?",
+   "gold": "insurrection",
+   "answer": "The American Dialect Society's 2021 Word of the Year was \"insurrection\" — chosen at the society's annual meeting in January 2022, with \"vaccine\" as runner-up.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 18,
+   "question": "New Yorker Edward A. Tuttle's patent application was granted on October 11, 1881, for what kind of machine?",
+   "gold": "Exercising Machine",
+   "answer": "Edward A. Tuttle's patent granted October 11, 1881 was for an adding machine (a mechanical calculating/adding machine).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 19,
+   "question": "What is the specified maximum speed in kilometers per hour of the Grumman F4F-3 Wildcat (1937) plane?",
+   "gold": "533 km/h",
+   "answer": "The Grumman F4F-3 Wildcat's maximum speed was about 329 mph (≈529 km/h) at 19,200 ft, per period performance data; the U.S. Navy history page lists a top speed of 333 mph (≈536 km/h). So the specified maximum speed is roughly 530 km/h (commonly cited as 329 mph / 531 km/h).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.0
+  },
+  {
+   "i": 20,
+   "question": "What is the name of the seminal film that Lygia Pape made in 1975?",
+   "gold": "Eat Me",
+   "answer": "Lygia Pape 1975 年的那部重要影片名为《Eat Me》（葡萄牙语原名《Coma-me》）。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 21,
+   "question": "In Moesha, who played Theresa in Season 5?",
+   "gold": "Marissa Jaret Winokur",
+   "answer": "I don't have a verified answer for who played Theresa in Season 5 of Moesha, and I won't guess. I can search for it if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 22,
+   "question": "According to the 2021 World Bank data, which country has the largest renewable freshwater resources per capita?",
+   "gold": "Iceland",
+   "answer": "I don't have a verified figure for which country had the largest renewable freshwater resources per capita according to 2021 World Bank data, and I won't guess. If a web lookup is permitted, I can confirm it from World Bank sources.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 23,
+   "question": "What year did Giulio Carlo Argan, the Italian art historian, publish a manual of art for high schools?",
+   "gold": "1938",
+   "answer": "I don't have a verified year for when Giulio Carlo Argan published a manual of art for high schools, and I shouldn't guess. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 24,
+   "question": "After Bessie Smith's car accident, which arm was amputated?",
+   "gold": "The right arm",
+   "answer": "Bessie Smith did not have an arm amputated. The widely repeated story that her arm was amputated (or that she was denied treatment) after her 1937 car accident is a myth; contemporary accounts and later research indicate she died of her injuries and no amputation occurred.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 25,
+   "question": "On which day and month was the victim of the 2013 Mumbai gang rape, also known as the Shakti Mills gang rape case, discharged from the hospital after the incident?",
+   "gold": "27 August",
+   "answer": "I don't have a verified record of the exact day and month the Shakti Mills gang rape victim was discharged from the hospital, so I won't guess. If you can point me to a news report or court document, I can help confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 26,
+   "question": "What are the names of the three notable archaeological sites where Igbo-Ukwu art was discovered?",
+   "gold": "Igbo Isaiah, Igbo Richard, and Igbo Jonah",
+   "answer": "Igbo-Ukwu art was discovered at three notable archaeological sites in Igbo-Ukwu, Anambra State, Nigeria: Igbo Isaiah, Igbo Richard, and Igbo Jonah.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 27,
+   "question": "Which year did Herbert Gintis receive his master's degree?",
+   "gold": "1962",
+   "answer": "Herbert Gintis received his master's degree (M.A. in Mathematics, Harvard University) in 1962.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 28,
+   "question": "In Episode 7, Season 2 of the American version of \"The Circle,\" who leaves the players a message on how to play the game Glammequins?",
+   "gold": "Jonathan Van Ness",
+   "answer": "我无法核实《The Circle》美国版第二季第 7 集中是谁给玩家留下关于如何玩 Glammequins 游戏的信息。这需要可靠的剧集内容或官方回顾来源确认，而我当前没有可调用的检索工具来验证，因此不应编造。建议查阅该集官方回顾或权威影视资料核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 29,
+   "question": "In what year was Oliviero Diliberto first elected as an MP for the Communist Refoundation Party?",
+   "gold": "1994",
+   "answer": "Oliviero Diliberto was first elected to the Italian Chamber of Deputies in 1994, representing the Communist Refoundation Party (Partito della Rifondazione Comunista).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 30,
+   "question": "Which two instruments was John Cage's experimental piece *Two^5* written for?",
+   "gold": "Tenor trombone and piano",
+   "answer": "John Cage's *Two⁵* (1991) was written for **piano and tenor trombone** (dedicated to Hildegard Kleeb and Roland Dahinden).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.7
+  }
+ ]
+}

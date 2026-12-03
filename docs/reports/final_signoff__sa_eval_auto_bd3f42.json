@@ -1,0 +1,124 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "_sa_eval_auto_bd3f42",
+ "gate_id": "8e6748fa9829192b",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\_sa_eval_auto_bd3f42",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "A1",
+    "statement": "产品文档文件存在且包含功能说明",
+    "check": {
+     "type": "file_exists"
+    },
+    "status": "pass",
+    "evidence": "None",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "A2",
+    "statement": "任务清单文件存在且列出开发任务",
+    "check": {
+     "type": "file_exists"
+    },
+    "status": "pass",
+    "evidence": "None",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "A3",
+    "statement": "新增一条支出记录后，记录出现在列表中且月度支出合计相应增加",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "A4",
+    "statement": "切换月份后，统计数字随所选月份变化",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:52:27"
+   },
+   {
+    "id": "A5",
+    "statement": "刷新页面后已保存的记录仍然存在",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T18:52:27"
+   }
+  ],
+  "auto_passed": 7,
+  "auto_total": 7,
+  "manual_pending": 3,
+  "answer": "产品验收 projects\\_sa_eval_auto_bd3f42：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pass A1 产品文档文件存在且包含功能说明 None\n  pass A2 任务清单文件存在且列出开发任务 None\n  pending A3 新增一条支出记录后，记录出现在列表中且月度支出合计相应增加 manual_pending\n  pending A4 切换月份后，统计数字随所选月份变化 manual_pending\n  pending A5 刷新页面后已保存的记录仍然存在 manual_pending\n人工验收待确认：A3, A4, A5"
+ },
+ "created_at": "2026-12-02T18:52:27",
+ "note": "最终验收需人类显式确认"
+}

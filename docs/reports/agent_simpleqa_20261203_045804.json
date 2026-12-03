@@ -1,0 +1,85 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 0,
+ "limit": 5,
+ "n": 5,
+ "exact": 0,
+ "contains": 4,
+ "exact_pct": 0.0,
+ "contains_pct": 80.0,
+ "judge": 4,
+ "judge_pct": 80.0,
+ "elapsed_s": 51.2,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who received the IEEE Frank Rosenblatt Award in 2010?",
+   "gold": "Michio Sugeno",
+   "answer": "The 2010 IEEE Frank Rosenblatt Award was received by Michio Sugeno (Doshisha University, Kyoto, Japan), cited \"for contributions to development and applications of the theory of fuzzy sets.\"",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 2,
+   "question": "Who was awarded the Oceanography Society's Jerlov Award in 2018?",
+   "gold": "Annick Bricaud",
+   "answer": "The 2018 Jerlov Award (The Oceanography Society) was awarded to Dr. Annick Bricaud of the Laboratoire d'Océanographie de Villefranche, for her contributions to ocean optics — particularly phytoplankton absorption and bio-optical modeling.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 3,
+   "question": "What's the name of the women's liberal arts college in Cambridge, Massachusetts?",
+   "gold": "Radcliffe College",
+   "answer": "Radcliffe College — the women's liberal arts college in Cambridge, Massachusetts, now part of Harvard University (Radcliffe Institute for Advanced Study).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 4,
+   "question": "In whose honor was the Leipzig 1877 tournament organized?",
+   "gold": "Adolf Anderssen",
+   "answer": "The Leipzig 1877 tournament was organized in honor of Adolf Anderssen, the \"old master\" of chess, by the chess friends of Germany.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 5,
+   "question": "According to Karl Küchler, what did Empress Elizabeth of Austria's favorite sculpture depict, which was made for her villa Achilleion at Corfu?",
+   "gold": "Poet Henrich Heine.",
+   "answer": "I couldn't verify this. The likely candidate is the \"Dying Achilles\" (Sterbender Achill) by Ernst Herter, the marble statue that forms the centerpiece of the Achilleion gardens and depicts Achilles dying after being struck in the heel — a sculpture closely associated with Empress Elisabeth. However, I could not confirm that Karl Küchler specifically described it as her favorite sculpture, nor his exact wording, because the relevant source (the 1902 article \"Kaiserin Elisabeth als Bauherrin\" in Moderne Kunst) was blocked by bot protection. So I can't state Küchler's description with confidence.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 36.5
+  }
+ ]
+}

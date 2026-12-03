@@ -1,0 +1,44 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "deliver-strict-demo",
+  "source": "projects\\deliver-strict-demo",
+  "created_at": "2026-12-02T19:56:16",
+  "kind": "fullstack",
+  "target": {
+   "provider": "local",
+   "url": "",
+   "token_env": ""
+  },
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "95843527a6d0d7d31b4ce3b5165fa34f09b82d1ca0b6074c0672fd9f82ef15c5",
+    "size": 365
+   },
+   {
+    "name": "assets/index-B1gE7VDE.js",
+    "sha256": "faac6ab8a189c07a61fe8d4008aeee52b6a96ed1d7a6259202580bcb78203694",
+    "size": 143140
+   },
+   {
+    "name": "assets/index-Dd2S4y3E.css",
+    "sha256": "02816de1078fded4527ed9860ced95c2906f2d53647ee0dcf8f1c9878f73f92e",
+    "size": 172
+   },
+   {
+    "name": "server.py",
+    "sha256": "c88041f0022907d2ee4ac5b6f466bbe56fc05ae591cf179b4d853aa571617bd3",
+    "size": 5398
+   },
+   {
+    "name": "requirements.txt",
+    "sha256": "df72a4b5358d95d83e83b3c74b6cf5911b1a788a79aa3671497fbe8dbe218b94",
+    "size": 15
+   }
+  ],
+  "gate_id": "50c12acc227f3d31",
+  "approval_required": true
+ },
+ "gate": "50c12acc227f3d31"
+}

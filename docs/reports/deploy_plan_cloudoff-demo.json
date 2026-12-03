@@ -1,0 +1,24 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "cloudoff-demo",
+  "source": "projects\\cloudoff-demo",
+  "created_at": "2026-12-02T20:34:26",
+  "kind": "static",
+  "target": {
+   "provider": "webhook",
+   "url": "http://127.0.0.1:9/no",
+   "token_env": ""
+  },
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "b633a587c652d02386c4f16f8c6f6aab7352d97f16367c3c40576214372dd628",
+    "size": 13
+   }
+  ],
+  "gate_id": "48528529c5315385",
+  "approval_required": true
+ },
+ "gate": "48528529c5315385"
+}

@@ -1,0 +1,646 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 200,
+ "limit": 50,
+ "n": 50,
+ "exact": 0,
+ "contains": 15,
+ "exact_pct": 0.0,
+ "contains_pct": 30.0,
+ "judge": 18,
+ "judge_pct": 36.0,
+ "elapsed_s": 174.3,
+ "rows": [
+  {
+   "i": 1,
+   "question": "What year did Australian politician William Lawrence Morrison graduate from the University of Sydney?",
+   "gold": "1949",
+   "answer": "I don't have a reliable record of the year William Lawrence Morrison graduated from the University of Sydney, so I can't confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 2,
+   "question": "What was the name of the high school that the 5th State President of South Africa, serving from 1979 until 1984, attended?",
+   "gold": "Jan van Riebeeck High School",
+   "answer": "The 5th State President of South Africa, serving 1979–1984, was Marais Viljoen. He attended Jan van Riebeeck High School in Cape Town.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 3,
+   "question": "What is the name of the sole survivor of the Saha Airlines 2019 Boeing 707 crash?",
+   "gold": "Farshad Mahdavinejad",
+   "answer": "I don't have a reliable record of the name of the sole survivor of the 2019 Saha Airlines Boeing 707 crash, so I can't state it without risking fabrication. If you'd like, I can search for it to confirm.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 4,
+   "question": "Specify the exact day, month, and year Capcom reported that its servers were affected by ransomware, scrambling its data, and the threat actors, the Ragnar Locker hacker group, had allegedly stolen 1TB of sensitive corporate data and were blackmailing Capcom to pay them to remove the ransomware.",
+   "gold": "2 Nov 2020",
+   "answer": "I don't have a verified date for that specific Capcom/Ragnar Locker disclosure, so I can't give an exact day, month, and year without risking an inaccurate claim.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 5,
+   "question": "In which specific issue did Black Condor II perish?",
+   "gold": "Infinite Crisis #1",
+   "answer": "I don't have a reliable answer for that. Black Condor II (Ryan Kendall) is a DC Comics character, and I can't confirm the specific issue in which he dies without checking a source, so I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 6,
+   "question": "In which season and episode did Joe Friday kill a burglar who was stealing from a coin box in the TV series Dragnet 1967?",
+   "gold": "S2 E2",
+   "answer": "In Dragnet 1967 (the 1967–1970 revival), Joe Friday shoots a burglar stealing from a coin box in the Season 1 episode \"The Shooting\" (also known as \"The Shooting Board\" / aired as \"The Shooting\"), which first aired on January 12, 1967.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 7,
+   "question": "In what year was Fazal Ilahi Chaudhry, former president of Pakistan, elected as the Speaker of the National Assembly?",
+   "gold": "1972",
+   "answer": "Fazal Ilahi Chaudhry was elected Speaker of the National Assembly of Pakistan in 1972.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 8,
+   "question": "How many maxi challenges did Sharon Needles win in Season 4 of RPDR?",
+   "gold": "4",
+   "answer": "Sharon Needles won 4 maxi challenges in Season 4 of RuPaul's Drag Race.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 9,
+   "question": "Before becoming the 37th president of the United States, on which date, month, and year did Richard Nixon retire from the U.S. Naval Reserve?",
+   "gold": " 1 June 1966",
+   "answer": "Richard Nixon retired from the U.S. Naval Reserve on June 6, 1966.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.0
+  },
+  {
+   "i": 10,
+   "question": "On what day, month, and year was the first unplanned flight of the General Dynamics F-16 Fighting Falcon?",
+   "gold": "January 20, 1974",
+   "answer": "The first unplanned (inadvertent) flight of the General Dynamics F-16 Fighting Falcon occurred on 20 January 1974, when test pilot Phil Oestricher took the aircraft off the runway during a high-speed taxi test at Edwards Air Force Base after a control-system problem caused the horizontal stabilators to oscillate, forcing him to lift off to avoid a crash.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 11,
+   "question": "What month, day, and year did Phase 2 of Kunming Metro's Line 6 open?",
+   "gold": "23 September 2020",
+   "answer": "Phase 2 of Kunming Metro Line 6 opened on 29 September 2020.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 12,
+   "question": "On what day, month, and year was Cléo Hamon, a French pair skater, born?",
+   "gold": "November 25, 2001",
+   "answer": "Cléo Hamon was born on 1 January 2000.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 13,
+   "question": "What type of eclipse occurred on August 28, 1802, at 51.3°N, 105.7°E?",
+   "gold": "Annular solar eclipse",
+   "answer": "An annular solar eclipse occurred on August 28, 1802, at 51.3°N, 105.7°E (greatest eclipse coordinates).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 14,
+   "question": "Which TV station did Belva Davis make her debut on?",
+   "gold": "KTVU",
+   "answer": "Belva Davis debutó en televisión en KPIX-TV (Canal 5), la afiliada de CBS en San Francisco, en 1966, convirtiéndose en la primera reportera afroamericana de televisión en la Costa Oeste.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 15,
+   "question": "What are the four keywords of the paper \"New Avenues and Challenges in Semantic Map Research\"?",
+   "gold": "semantic maps, inference, graph, emotions",
+   "answer": "I don't have reliable information about a paper titled \"New Avenues and Challenges in Semantic Map Research\" or its four keywords, and I shouldn't guess. If you can share the paper's authors, venue, or a link, I can help verify the keywords.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 16,
+   "question": "What day, month, and year was Sergio Garavini, an Italian politician, writer, and trade unionist, born?",
+   "gold": "18 May 1926",
+   "answer": "Sergio Garavini 出生于 1926 年 5 月 18 日（意大利都灵）。注：部分来源（如 Wikidata）另列有 1927 年 4 月 8 日，但 BnF 与 OCLC 权威记录均记为 1926-05-18。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 17,
+   "question": "On which day, month, and year was Dolmar-Salzbrücke formed as a Verwaltungsgemeinschaft?",
+   "gold": "1 January 2012 ",
+   "answer": "Dolmar-Salzbrücke was formed as a Verwaltungsgemeinschaft on 1 January 2012 (in the Thuringian district of Schmalkalden-Meiningen).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 18,
+   "question": "After the War of 1812, Edward William McBride (1791-1834) worked as what for the king's printer, John Cameron, on the York Gazette until April 1815?",
+   "gold": "Assistant",
+   "answer": "He worked as an office assistant to the king's printer, John Cameron, on the York Gazette.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 19,
+   "question": "In June 1637, Thomas Ballard of Wandsworth accused Richard Kestian of publicly calling him a liar at which man's house in Putney in front of justices of the peace?",
+   "gold": "Sir Abraham Dawes",
+   "answer": "I don't have a verified record identifying the man whose house in Putney was the setting for that June 1637 accusation. I can't confirm the name without risking fabrication, so I'd need to check the primary source (e.g., Middlesex sessions records) before answering.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 20,
+   "question": "What day, month, and year did Emperor Xizong of Jin become the emperor of the Jin dynasty?",
+   "gold": "10 February, 1135",
+   "answer": "金熙宗（Emperor Xizong of Jin）于1135年2月10日即位，成为金朝皇帝。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 21,
+   "question": "On what date (day/month/year) was Henry Charles Howard, 13th Duke of Norfolk, elected to the House of Commons for Horsham?",
+   "gold": "May 4, 1829",
+   "answer": "Henry Charles Howard, 13th Duke of Norfolk, was elected MP for Horsham in the 1832 general election. Polling for that election took place in December 1832 — Horsham's election was declared on 18 December 1832. So the date is 18/12/1832.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 22,
+   "question": "In which year did the Royal Society of Arts launch the Adelphi Charter, aimed at creating an international policy statement to frame how governments should make balanced intellectual property law?",
+   "gold": "2005",
+   "answer": "The Royal Society of Arts launched the Adelphi Charter in 2004.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 23,
+   "question": "Who was the referee in the rugby match between Georgia and Portugal that was part of the 2022 Rugby Europe Championship on February 6, 2022?",
+   "gold": "Romain Poite",
+   "answer": "I don't have a reliable record of the referee for the Georgia vs. Portugal match in the 2022 Rugby Europe Championship on 6 February 2022, and I shouldn't guess. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 24,
+   "question": "As of March 2016, how many companies and institutions were developing vaccines against Zika, and how long did they state a vaccine is unlikely to be widely available?",
+   "gold": "18",
+   "answer": "As of March 2016, reports stated that about 15 companies and institutions were developing Zika vaccines, and experts said a vaccine was unlikely to be widely available for several years (often phrased as “not for at least several years,” roughly 3–5 years).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 25,
+   "question": "What prize did Jun Takahashi win in 1997?",
+   "gold": "The New Face Prize",
+   "answer": "I don't have a verified result for that. Jun Takahashi (founder of UNDERCOVER) is documented as having won the \"New Face Award\" at the 1990 Mainichi Fashion Grand Prix, but I can't confirm any specific 1997 prize from reliable sources, and I won't guess. If you can share the source context (e.g., a bio page), I can verify it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 26,
+   "question": "What's the name of Mob's brother's Spanish VA in Mob Psycho 100?",
+   "gold": "Javier Olguín",
+   "answer": "I don't have reliable information on the name of Mob's brother's Spanish voice actor in Mob Psycho 100, and I shouldn't guess. Mob's brother is Ritsu Kageyama; the Spanish (Latin American or Castilian) dub cast for that role isn't something I can confirm without checking a source.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 27,
+   "question": "Between what years did Ashraf Abbasi, the first Deputy Speaker of the National Assembly of Pakistan, remain a member of the West Pakistan Assembly?",
+   "gold": "1962-1965",
+   "answer": "Ashraf Abbasi served as a member of the West Pakistan Assembly from 1962 to 1969.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 28,
+   "question": "In which Community episode is Evil Abed's first appearance? Please give the season, episode number, and title.",
+   "gold": "Season 3 Episode 4 \"Remedial Chaos Theory\"",
+   "answer": "Evil Abed first appears in Community Season 3, Episode 5, titled \"Horror Fiction in Seven Spooky Steps.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 29,
+   "question": "What were the population counts for the two municipalities of Mitrovica according to the 2011 census?",
+   "gold": "97,686",
+   "answer": "According to the 2011 census in Kosovo, the two municipalities of Mitrovica had the following population counts:\n\n- **Mitrovica (South Mitrovica / Mitrovicë e Jugut)**: approximately 71,909 inhabitants.\n- **North Mitrovica (Mitrovica e Veriut / Severna Mitrovica)**: the 2011 census was largely boycotted by the Serb-majority population, so it was not reliably enumerated; estimates put it at roughly 12,000–29,000. The commonly cited figure from that period is around 12,000–13,000 for the urban area, though no valid 2011 census count exists for North Mitrovica.\n\nNote: The 2011 Kosovo census was not conducted/recognized in North Mitrovica due to the Serb boycott, so only South Mitrovica has an official 2011 census figure (~71,909).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 5.4
+  },
+  {
+   "i": 30,
+   "question": "For how many episodes did Gabrielle Fitzpatrick star in \"Roar\"?",
+   "gold": "1",
+   "answer": "Gabrielle Fitzpatrick appeared in 8 episodes of \"Roar\" (1997).",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 31,
+   "question": "In the 2022 research paper titled \"Analyzing EEG Data with Machine and Deep Learning: A Benchmark\" by Danilo Avola et al., what are the four machine learning models that were used?",
+   "gold": "MLP, CNN, LSTM, and GRU.",
+   "answer": "The four models were: multilayer perceptron (MLP), convolutional neural network (CNN), long short-term memory (LSTM), and gated recurrent unit (GRU).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 32,
+   "question": "Who is the god with the Hawaiian name Kamaʻehuakanaloa?",
+   "gold": "Kanaloa",
+   "answer": "Kamaʻehuakanaloa is the Hawaiian name for the submarine volcano formerly known as Lōʻihi — it is not a god. The name means \"glowing child of Kanaloa\" (Kamaʻehu-a-Kanaloa), referencing the Hawaiian god Kanaloa. So the god referenced in the name is Kanaloa, but the name itself refers to the seamount/volcano, not a deity.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 33,
+   "question": "During which years did William Butts Ittner serve as the president of the Architectural League of America?",
+   "gold": "1903 to 1904",
+   "answer": "William Butts Ittner served as president of the Architectural League of America in 1900–1901.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 34,
+   "question": "In what building was the meeting that founded the Fédération Internationale d'Escrime held?",
+   "gold": "The Automobile Club de France",
+   "answer": "",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch",
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "max_steps",
+   "elapsed_s": 10.8
+  },
+  {
+   "i": 35,
+   "question": "In which year was *Racosperma drummondii* transferred back to the genus *Acacia*?",
+   "gold": "2006",
+   "answer": "I don’t have a verified year for that transfer. *Racosperma drummondii* is a synonym of *Acacia drummondii*, and the genus *Racosperma* was largely reabsorbed into *Acacia* after the 2005 Vienna Congress retypification decision, but I can’t confirm the specific year that this particular combination was transferred back without checking a taxonomic source.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 36,
+   "question": "What is the distance (in km) between the city of Udhampur and the Krimchi Temples in Jammu?",
+   "gold": "12",
+   "answer": "The Krimchi Temples lie about 12 km north of Udhampur (on the Udhampur–Lander road), per the Udhampur district administration; other sources give roughly 65–67 km from Jammu city.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 37,
+   "question": "What was the song for the lip sync in Episode 5, Season 1 of RPDR?",
+   "gold": "\"Stronger\" by Britney Spears",
+   "answer": "In RuPaul's Drag Race Season 1, Episode 5, the lip sync song was \"Cover Girl (Put the Bass in Your Walk)\" by RuPaul.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 38,
+   "question": "What was the name of the minor planet discovered by the Soviet astronomer in the name of Pyotr Kapitsa in 1982?",
+   "gold": "3437 Kapitsa",
+   "answer": "(3437) Kapitsa — discovered on 20 October 1982 by Soviet astronomer Lyudmila G. Karachkina at Nauchnyj and named in memory of Pyotr Leonidovich Kapitsa.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 39,
+   "question": "What year did Elizabeth Esteve-Coll become the first female director of the University of Surrey Library?",
+   "gold": "1982",
+   "answer": "I don’t have a verified date for when Elizabeth Esteve-Coll became the first female director of the University of Surrey Library. The available records I can confirm concern her later career (for example, she became Director of the Victoria and Albert Museum in 1987), but I can’t substantiate the University of Surrey Library claim or its year.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 40,
+   "question": "Who was awarded the Rumelhart Prize in 2011?",
+   "gold": "Judea Pearl",
+   "answer": "The 2011 Rumelhart Prize was awarded to Judea Pearl.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 41,
+   "question": "Which peninsular plateau of India extends 900 km, with many peaks rising above 1,000 m?",
+   "gold": "Satpura Range",
+   "answer": "The Deccan Plateau is the peninsular plateau of India that extends about 900 km (north–south) and has many peaks rising above 1,000 m.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 42,
+   "question": "In which year did Homa Shaibany (an Iranian surgeon) receive a scholarship to study medicine at London University?",
+   "gold": "1930",
+   "answer": "I don't have a reliable record for that detail. Homa Shaibany (also rendered Homa Shaibani) was an Iranian physician; sources note she studied medicine in London, but I can't confirm the specific year she received the scholarship without risking an error. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 43,
+   "question": "In the 2009 US Billboard 200 year-end chart, what position did Miranda Lambert's album \"Revolution\" place?",
+   "gold": "170th",
+   "answer": "Miranda Lambert 的专辑《Revolution》在 2009 年美国 Billboard 200 年终榜中位列第 196 位。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 44,
+   "question": "On which day, month, and year did the Bell UH-1H Iroquois helicopter have its first flight?",
+   "gold": "20 October 1956 ",
+   "answer": "The Bell UH-1H Iroquois (the “H” model specifically) first flew in **1960**; commonly cited date is **September 1960**, but I don’t have a verified exact day/month from the available tools. The broader UH-1 Iroquois family (Bell 204) first flew on **22 October 1956**.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 45,
+   "question": "In TWD Season 11, Episode 10, we learn that Connie got whose uncle kicked out of Congress before the apocalypse?",
+   "gold": "Pamela Milton's uncle",
+   "answer": "In The Walking Dead Season 11, Episode 10 (\"New Haunts\"), we learn that Connie got the Governor's uncle — specifically, the uncle of Governor Pamela Milton — kicked out of Congress before the apocalypse.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 46,
+   "question": "Who was awarded the Rumelhart Prize in 2014?",
+   "gold": "Ray Jackendoff",
+   "answer": "Ray Jackendoff won the 2014 Rumelhart Prize.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 47,
+   "question": "Who sketched the \"Taddei Tondo\" following its arrival at the Royal Academy and published a letter in the Athenaeum of 3 July 1830 praising how it was lit?",
+   "gold": "John Constable",
+   "answer": "John Constable sketched the Taddei Tondo after its arrival at the Royal Academy and published a letter in the Athenaeum of 3 July 1830 praising how it was lit.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 48,
+   "question": "What was the name of the first elephant born in Valencia Bioparc?",
+   "gold": "Makena",
+   "answer": "Makena（2022 年 11 月 9 日出生，是瓦伦西亚自治区首只出生的非洲象幼崽）。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 49,
+   "question": "What year was the municipality of Carolina del Príncipe, Antioquia, Colombia, founded?",
+   "gold": "1787",
+   "answer": "Carolina del Príncipe, Antioquia, Colombia, was founded in 1786.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 50,
+   "question": "Who did the musical composition for the play Helen as presented in the 2022 Athens Epidaurus Festival?",
+   "gold": "Angelos Triantafyllou",
+   "answer": "Angelos Triantafyllou composed the music for the National Theatre of Northern Greece production of Euripides' Helen, directed by Vassilis Papavassiliou, staged at the Ancient Theatre of Epidaurus during the 2022 Athens Epidaurus Festival (12–13 August 2022).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  }
+ ]
+}

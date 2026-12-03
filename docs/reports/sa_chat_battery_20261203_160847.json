@@ -1,0 +1,135 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T16:08:47",
+ "n": 12,
+ "pass": 12,
+ "elapsed_s": 49.4,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 4.2,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "你好，小周。今天过得怎么样？"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 4.0,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 5.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "研究结论：累就累着吧，不用硬撑。今天是被事情磨的，还是那种说不清哪儿累、就是提不起劲？先歇会儿，喝口水，别急着做什么。\n\n最终决策：累就累着吧，不用硬撑。今天是被事情磨的，还是那种说不清哪儿累、就是提不起劲？先歇会儿，喝口水，别急着做什么。"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 6.8,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "快排的递归核心就一句话：**把「排序一个区间」变成「排序两个更小的区间」**，而这两个区间互不干扰。\n关键在于分区那一步——选一个基准值，把小的挪到左边、大的挪到右边。这一步完成后，左边所有元素都 ≤ 右边所有元素，所以**左区间和右区间各自排好序，整个区间就有序了**，不需要再跨区间比较。这就是递归能成立的根据：子问题不仅更小，而且彼此独立。\n递归结构大概是这样：\n```\nsort(lo, hi):\n    if lo >= hi: return          # 递归基：0 或 1 个元素，天然有序\n    p = partition(lo, hi)        # p 是基准落定的最终位置\n    sort(lo, p-1)\n    sort(p+1, hi)\n```\n递归基是「区间长度 ≤ 1」，这时候没什么可排的，直接返回，递归不会无限下去。每层递归里 partition 扫一遍区间是 O(n)，而递归深度平均是 O(log n)，所以平均 O(n log n)；一旦基准每次都很偏（比如已经有序的数组取首元素），深度退化成 O(n)，就成了 O(n²)。这也是为什么实际"
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": true,
+   "elapsed": 3.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56088\n\n来源：\n- https://patentimages.storage.googleapis.com/80/18/fa/96b51ca4cbac23/CN1910565B.pdf#4#6#4\n- http://wiki.tjc1688.com/QA/QA11.html\n- https://learnopengl-cn.github.io/01%20Getting%20started/07%20Transformations/\n- https://www.ucloud.cn/yun/104365.html#2"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 3.5,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "小周。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": true,
+   "elapsed": 3.2,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\hello3.txt，内容是：hi"
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": true,
+   "elapsed": 2.3,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "读到了，dgtf_memory\\evals\\work\\hello3.txt 的内容是：\nhi"
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 2.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "项目状态：branch=main。"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 8.6,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我无法直接访问你电脑上的文件系统，因此看不到 `dgtf_app` 目录里的实际内容。要列出该目录下的主要文件，请在终端中执行：\n\n```bash\nls -la dgtf_app\n```\n\n或只列出文件名：\n\n```bash\nls dgtf_app\n```\n\n把输出贴给我，我就能帮你整理出主要文件清单。"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": true,
+   "elapsed": 1.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "目标建好了：读 README 并写三条笔记（id g-20261203_160843-905）。要开始推进就说“跑这个目标”。"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 2.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "URL 抓取成功：https://httpbin.org/html\n标题：\n\nHerman Melville - Moby-Dick Availing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; being now almost incessantly invoked"
+  }
+ ]
+}

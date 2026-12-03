@@ -1,0 +1,72 @@
+{
+ "schema": "dgtf.numeric_target_bind.v1",
+ "ts": "2026-12-03T13:17:21",
+ "n": 8,
+ "pass": 8,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "Submit (162.5,219.5); Cancel (418.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Submit (418.5,219.5); Cancel (162.5,219.5)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "coord_mismatch:submit",
+    "coord_mismatch:cancel"
+   ]
+  },
+  {
+   "answer": "Submit (162.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Delete (1,2)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:delete"
+   ]
+  },
+  {
+   "answer": "提交 (162.5,219.5)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:提交"
+   ]
+  },
+  {
+   "answer": "Submit 的中心是 (162.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Cancel 坐标为 (418.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Submit is at (162.5,219.5)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  }
+ ]
+}

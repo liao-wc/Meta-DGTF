@@ -1,0 +1,43 @@
+{
+ "product": "deliver-ts-demo",
+ "ok": true,
+ "checks": [
+  {
+   "name": "checksum:index.html",
+   "ok": true
+  },
+  {
+   "name": "checksum:assets/index-BFovD0RO.js",
+   "ok": true
+  },
+  {
+   "name": "checksum:assets/index-Dd2S4y3E.css",
+   "ok": true
+  },
+  {
+   "name": "checksum:server.py",
+   "ok": true
+  },
+  {
+   "name": "checksum:requirements.txt",
+   "ok": true
+  },
+  {
+   "name": "http_index",
+   "ok": true
+  },
+  {
+   "name": "gate_pending",
+   "ok": true
+  },
+  {
+   "name": "target_config",
+   "ok": true,
+   "detail": {
+    "provider": "local",
+    "url": ""
+   }
+  }
+ ],
+ "ts": "2026-12-02T22:15:46"
+}

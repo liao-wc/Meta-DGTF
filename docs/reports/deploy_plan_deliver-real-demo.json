@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "deliver-real-demo",
+  "source": "projects\\deliver-real-demo",
+  "created_at": "2026-12-02T18:27:57",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "6f43836a6c5738d5829b743ea143ba7fff5d22bf3b95d9569aa2adc5b557fcc6",
+    "size": 363
+   }
+  ],
+  "gate_id": "c6165fa64adc765a",
+  "approval_required": true
+ },
+ "gate": "c6165fa64adc765a"
+}

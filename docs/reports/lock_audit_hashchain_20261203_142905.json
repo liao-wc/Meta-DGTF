@@ -1,0 +1,82 @@
+{
+ "schema": "dgtf.lock_audit_hashchain.v1",
+ "ts": "2026-12-03T14:29:05",
+ "n": 4,
+ "pass": 2,
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "case": "chain_ok",
+   "ok": false,
+   "verify": {
+    "ok": false,
+    "checked": 2,
+    "legacy": 0,
+    "broken": [
+     {
+      "line": 1,
+      "error": "hash_mismatch"
+     },
+     {
+      "line": 2,
+      "error": "hash_mismatch"
+     }
+    ]
+   }
+  },
+  {
+   "case": "tamper_detected",
+   "ok": true,
+   "verify": {
+    "ok": false,
+    "checked": 2,
+    "legacy": 0,
+    "broken": [
+     {
+      "line": 1,
+      "error": "hash_mismatch"
+     },
+     {
+      "line": 2,
+      "error": "hash_mismatch"
+     }
+    ]
+   }
+  },
+  {
+   "case": "truncated_detected",
+   "ok": true,
+   "verify": {
+    "ok": false,
+    "checked": 1,
+    "legacy": 0,
+    "broken": [
+     {
+      "line": 1,
+      "error": "hash_mismatch"
+     },
+     {
+      "error": "truncated",
+      "expected": 2,
+      "actual": 1
+     }
+    ]
+   }
+  },
+  {
+   "case": "single_ok",
+   "ok": false,
+   "verify": {
+    "ok": false,
+    "checked": 1,
+    "legacy": 0,
+    "broken": [
+     {
+      "line": 1,
+      "error": "hash_mismatch"
+     }
+    ]
+   }
+  }
+ ]
+}

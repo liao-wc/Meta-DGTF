@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.self_release.diff.v1",
+ "from": "20261202_231532",
+ "to": "current",
+ "changes": [
+  {
+   "path": "CHANGELOG.md",
+   "change": "modified",
+   "from_bytes": 415986,
+   "to_bytes": 415986
+  },
+  {
+   "path": "README.md",
+   "change": "modified",
+   "from_bytes": 29095,
+   "to_bytes": 29095
+  },
+  {
+   "path": "dgtf_app/server.py",
+   "change": "modified",
+   "from_bytes": 1661832,
+   "to_bytes": 1661832
+  },
+  {
+   "path": "docs/app_version_latest.json",
+   "change": "modified",
+   "from_bytes": 1385,
+   "to_bytes": 1385
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.browser_cookie_profile.v1",
+ "ts": "2026-12-03T11:45:14",
+ "n": 1,
+ "pass": 0,
+ "rows": [
+  {
+   "task": "real_site_cookie_profile",
+   "ok": false,
+   "elapsed_s": 19.4,
+   "phase1": "{\n  \"cookies\": {\n    \"session\": \"SA_AGENT\"\n  }\n}\n",
+   "phase2": "{\n  \"cookies\": {}\n}\n",
+   "phase1_error": null,
+   "phase2_error": null
+  }
+ ]
+}

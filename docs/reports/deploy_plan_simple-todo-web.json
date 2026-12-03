@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "simple-todo-web",
+  "source": "projects\\simple-todo-web",
+  "created_at": "2026-12-02T19:07:30",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "14c17e9c0fdcefb2ffbd1036e20f70d8a258474c56f9d26241a0228ee13eb59f",
+    "size": 361
+   }
+  ],
+  "gate_id": "ff6f8fd87f6f3383",
+  "approval_required": true
+ },
+ "gate": "ff6f8fd87f6f3383"
+}

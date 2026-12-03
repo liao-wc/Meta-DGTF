@@ -1,0 +1,683 @@
+{
+ "schema": "dgtf.autonomy.dashboard.v1",
+ "generated_at": "2026-12-02T23:29:25",
+ "policy": {
+  "schema": "meta_dgtf.autonomy_policy.v1",
+  "mode": "autonomous",
+  "allow_auto_baseline": true,
+  "allow_auto_final_signoff": true,
+  "max_risk": "medium",
+  "cooling_hours": 24,
+  "allow_self_release": true,
+  "self_release_cooldown_s": 1800,
+  "forbidden": [
+   "external_publish",
+   "cloud_deploy",
+   "destructive"
+  ],
+  "updated_at": "2026-12-02T11:01:49",
+  "decisions": {
+   "quality-needs-evidence": {
+    "decision": "hold",
+    "baseline": {
+     "needs_evidence": 5,
+     "unverified": 190,
+     "answer_ready_false": 204
+    },
+    "max_factor": 1.15,
+    "reason": "历史旧引擎产物不追溯付费重跑、不伪造 verified；新产物继续走现有质量门",
+    "decided_by": "sa_autopilot"
+   },
+   "artifact-pairing": {
+    "decision": "hold",
+    "baseline": {
+     "missing_md_n": 6,
+     "missing_pack_n": 1338
+    },
+    "max_factor": 1.15,
+    "reason": "packed 缺 md 已回放补齐；md 无 packed 为历史层级产物，不自动删除/归档",
+    "decided_by": "sa_autopilot"
+   },
+   "duplicate-questions": {
+    "decision": "hold",
+    "baseline": {
+     "duplicate_questions": 22
+    },
+    "max_factor": 1.15,
+    "reason": "历史重复版本全部保留，不自动删除/合并",
+    "decided_by": "sa_autopilot"
+   },
+   "run-errors": {
+    "decision": "hold",
+    "baseline": {
+     "error": 31,
+     "interrupted": 90
+    },
+    "max_factor": 1.15,
+    "reason": "历史异常 run 已完成只读复盘：interrupted 主要来自服务中断/进程重启，error 为旧引擎样本且无 stderr；不重跑、不删除，保留 run.json 证据。超过本次基线(31/90)的增量才重新进入人工确认。用户已授权最高权限，本轮由 SA 自进化决定。",
+    "decided_by": "sa_self_evolution",
+    "decided_at": "2026-12-02T11:01:49"
+   }
+  },
+  "auto_tiers": [
+   "low",
+   "medium"
+  ],
+  "self_release_mode": "auto"
+ },
+ "project_memory": {
+  "count": 15,
+  "projects": [
+   {
+    "name": "_probe_hmr_d4a9e4",
+    "path": "projects\\_probe_hmr_d4a9e4",
+    "status": "unknown",
+    "tasks": {},
+    "baseline_approved": false,
+    "final_signed": false,
+    "gates": [],
+    "stack": "",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "",
+    "lessons": [],
+    "last_mtime": 1796203630.6587634,
+    "stale_days": 0.3
+   },
+   {
+    "name": "auto-agi-demo",
+    "path": "projects\\auto-agi-demo",
+    "status": "failed",
+    "tasks": {
+     "failed": 4
+    },
+    "baseline_approved": true,
+    "final_signed": true,
+    "gates": [
+     {
+      "gate": "89dd66fafcefd801",
+      "kind": "product_baseline",
+      "status": "approved_sa_autonomous",
+      "signed_by": null
+     },
+     {
+      "gate": "8b0e9a8b974d594b",
+      "kind": "final_acceptance",
+      "status": "revoked",
+      "signed_by": "sa_autonomy_policy"
+     },
+     {
+      "gate": "ce7a1b7d850aa408",
+      "kind": "final_acceptance",
+      "status": "signed",
+      "signed_by": "sa_autonomy_policy"
+     }
+    ],
+    "stack": "",
+    "has_tech_brief": true,
+    "has_web_research": true,
+    "spec_head": "# auto-agi-demo · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T22:30:28 - 来源：remote LLM  ## 摘要  一个简洁的倒计时网页，支持设置目标时间并实时显示剩余天时分秒。  ## 用户  - 普通访客 - 活动组织者  ## 功能需求  - **R1** [P0/functional] 页面加载后默认显示一个预设目标时间的倒计时，并每秒更新剩余时间。 - **R2** [P0/functional] 用户可以通过日期时间输入控件设置自定义目标时间，倒计时立即按新目标更新。 - **R3** [P0/funct",
+    "lessons": [
+     "",
+     ""
+    ],
+    "last_mtime": 1796222279.1453674,
+    "stale_days": 0.0
+   },
+   {
+    "name": "deliver-fullstack-demo",
+    "path": "projects\\deliver-fullstack-demo",
+    "status": "failed",
+    "tasks": {
+     "failed": 6
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "65b728f215c933ec",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "b350d92eea84693f",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     }
+    ],
+    "stack": "# deliver-fullstack-demo · 产品规格（草案）",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "# deliver-fullstack-demo · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T19:22:06 - 来源：remote LLM  ## 摘要  一个基于 React 前端、Python 后端 API 和 SQLite 数据库的全栈待办清单应用，支持任务的创建、查看、更新和删除。  ## 用户  - 个人用户 - 团队协作者  ## 功能需求  - **R1** [P0/functional] 用户可以通过前端表单创建待办任务，包含标题（必填）和可选描述。 - **R2** [P0/functional] 用户可以在前端查看所有",
+    "lessons": [],
+    "last_mtime": 1796210689.2314925,
+    "stale_days": 0.2
+   },
+   {
+    "name": "deliver-fullstack-demo2",
+    "path": "projects\\deliver-fullstack-demo2",
+    "status": "failed",
+    "tasks": {
+     "failed": 7
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "90f1722fd6cc402e",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     },
+     {
+      "gate": "ad579b32b062f549",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     }
+    ],
+    "stack": "# deliver-fullstack-demo2 · 产品规格（草案）",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "# deliver-fullstack-demo2 · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T19:38:00 - 来源：remote LLM  ## 摘要  一个基于 React 前端、后端 API 与 SQLite 的全栈待办清单应用，支持任务的增删改查与完成状态管理。  ## 用户  - 个人用户 - 团队协作者  ## 功能需求  - **R1** [P0/functional] 用户可以通过前端表单创建待办任务，任务包含标题和可选描述，创建后立即显示在任务列表中。 - **R2** [P0/functional] 用户可以查看所有",
+    "lessons": [],
+    "last_mtime": 1796211737.4370377,
+    "stale_days": 0.2
+   },
+   {
+    "name": "deliver-fullstack-demo3",
+    "path": "projects\\deliver-fullstack-demo3",
+    "status": "in_progress",
+    "tasks": {
+     "done": 5
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "65eb18d760d72223",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     },
+     {
+      "gate": "bb614ea7eb2e1269",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     }
+    ],
+    "stack": "# deliver-fullstack-demo3 · 产品规格（草案）",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "# deliver-fullstack-demo3 · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T19:42:55 - 来源：remote LLM  ## 摘要  一个基于 React 前端、后端 API 与 SQLite 的全栈待办清单应用，支持任务的创建、查看、更新与删除。  ## 用户  - 个人用户 - 团队协作者  ## 功能需求  - **R1** [P0/functional] 用户可以通过前端表单创建待办任务，包含标题（必填）和可选描述。 - **R2** [P0/functional] 用户可以查看所有待办任务列表，按创建时间",
+    "lessons": [],
+    "last_mtime": 1796211871.741409,
+    "stale_days": 0.2
+   },
+   {
+    "name": "deliver-fullstack-obs",
+    "path": "projects\\deliver-fullstack-obs",
+    "status": "failed",
+    "tasks": {
+     "failed": 6
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "4d750e37fcd14800",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "632fd65b7c4be01a",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "ae68166586345cde",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "d98719bac2af1f13",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     }
+    ],
+    "stack": "# deliver-fullstack-obs · 产品规格（草案）",
+    "has_tech_brief": true,
+    "has_web_research": false,
+    "spec_head": "# deliver-fullstack-obs · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T19:48:21 - 来源：remote LLM  ## 摘要  一个基于 React 前端、后端 API 与 SQLite 的全栈待办清单应用，支持任务增删改查与完成状态管理。  ## 用户  - 个人用户 - 团队协作者  ## 功能需求  - **R1** [P0/functional] 用户可以通过前端表单创建待办任务，任务包含标题、描述、截止日期和优先级字段。 - **R2** [P0/functional] 用户可以在前端列表中查看所有待办",
+    "lessons": [
+     ""
+    ],
+    "last_mtime": 1796219083.497159,
+    "stale_days": 0.1
+   },
+   {
+    "name": "deliver-quality-demo",
+    "path": "projects\\deliver-quality-demo",
+    "status": "in_progress",
+    "tasks": {
+     "done": 3
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "0aba8f050c5d9227",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     },
+     {
+      "gate": "4ac57716c1afb4d6",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     }
+    ],
+    "stack": "",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "# deliver-quality-demo · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T18:28:10 - 来源：remote LLM  ## 摘要  一个提供加减与重置功能的简单计数器网页，用于演示高质量交付流程。  ## 用户  - 普通访客 - 前端开发者  ## 功能需求  - **R1** [P0/functional] 页面加载后显示计数器当前值，初始值为 0。 - **R2** [P0/functional] 点击“增加”按钮使计数器值加 1 并立即更新显示。 - **R3** [P0/functional] 点击“减少”按",
+    "lessons": [],
+    "last_mtime": 1796207322.7989388,
+    "stale_days": 0.2
+   },
+   {
+    "name": "deliver-real-demo",
+    "path": "projects\\deliver-real-demo",
+    "status": "in_progress",
+    "tasks": {
+     "done": 7
+    },
+    "baseline_approved": true,
+    "final_signed": false,
+    "gates": [
+     {
+      "gate": "52f784b5ca889ce2",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "886f47351f1432da",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     },
+     {
+      "gate": "922fb5711493787d",
+      "kind": "product_baseline",
+      "status": "approved",
+      "signed_by": null
+     },
+     {
+      "gate": "b4d4b58ffc0f2515",
+      "kind": "final_acceptance",
+      "status": "pending_human_signoff",
+      "signed_by": null
+     }
+    ],
+    "stack": "",
+    "has_tech_brief": false,
+    "has_web_research": false,
+    "spec_head": "# deliver-real-demo · 产品规格（草案）  - 状态：draft，等待人类确认基线 - 生成：2026-12-02T17:15:55 - 来源：remote LLM  ## 摘要  一个简洁的个人待办清单网页，支持添加、完成、删除、筛选待办并通过 localStorage 持久化。  ## 用户  - 个人用户  ## 功能需求  - **R1** [P0/functional] 用户可以在输入框中输入待办内容并点击添加按钮或按回车键创建新待办。 - **R2** [P0/functional] 用户可以点击待办项前的复选框将待办标记为完成或取消完成。 - **R3** [",
+    "lessons": [],
+    "last_mtime": 1796207277.795088,
+    "stale_days": 0.2
+   }
+  ]
+ },
+ "proactive": {
+  "count": 10,
+  "proposals": [
+   {
+    "priority": "P1",
+    "kind": "failed_tasks",
+    "project": "auto-agi-demo",
+    "reason": "存在失败任务：4",
+    "action": "失败修复 projects\\auto-agi-demo"
+   },
+   {
+    "priority": "P1",
+    "kind": "failed_tasks",
+    "project": "deliver-fullstack-demo",
+    "reason": "存在失败任务：6",
+    "action": "失败修复 projects\\deliver-fullstack-demo"
+   },
+   {
+    "priority": "P1",
+    "kind": "failed_tasks",
+    "project": "deliver-fullstack-demo2",
+    "reason": "存在失败任务：7",
+    "action": "失败修复 projects\\deliver-fullstack-demo2"
+   },
+   {
+    "priority": "P1",
+    "kind": "failed_tasks",
+    "project": "deliver-fullstack-obs",
+    "reason": "存在失败任务：6",
+    "action": "失败修复 projects\\deliver-fullstack-obs"
+   },
+   {
+    "priority": "P2",
+    "kind": "baseline_missing",
+    "project": "_probe_hmr_d4a9e4",
+    "reason": "基线未批准",
+    "action": "自主立项/确认基线 projects\\_probe_hmr_d4a9e4"
+   },
+   {
+    "priority": "P2",
+    "kind": "dependency_review",
+    "project": "auto-agi-demo",
+    "reason": "有 1 个依赖需复核",
+    "action": "依赖提案 auto-agi-demo"
+   },
+   {
+    "priority": "P2",
+    "kind": "baseline_missing",
+    "project": "deploy-demo",
+    "reason": "基线未批准",
+    "action": "自主立项/确认基线 projects\\deploy-demo"
+   },
+   {
+    "priority": "P2",
+    "kind": "baseline_missing",
+    "project": "personal-todo-list",
+    "reason": "基线未批准",
+    "action": "自主立项/确认基线 projects\\personal-todo-list"
+   }
+  ]
+ },
+ "decision_events": {
+  "auto_baseline_approve": 1,
+  "auto_final_signoff": 2,
+  "high_risk_sandbox": 2,
+  "high_risk_review": 4,
+  "self_release_request": 1,
+  "rollback_drill": 2
+ },
+ "auto_baselines": [
+  {
+   "gate": "89dd66fafcefd801",
+   "product": "auto-agi-demo",
+   "status": "approved_sa_autonomous"
+  }
+ ],
+ "auto_signed": [
+  {
+   "gate": "8b0e9a8b974d594b",
+   "product": "auto-agi-demo",
+   "status": "revoked"
+  },
+  {
+   "gate": "ce7a1b7d850aa408",
+   "product": "auto-agi-demo",
+   "status": "signed"
+  }
+ ],
+ "revoked": [
+  {
+   "gate": "8b0e9a8b974d594b",
+   "product": "auto-agi-demo",
+   "reason": "auto_sign_before_quality_gate_fix"
+  }
+ ],
+ "recent_decisions": [
+  {
+   "ts": "2026-12-02T22:37:58",
+   "event": "auto_final_signoff",
+   "product": "auto-agi-demo",
+   "project": "projects\\auto-agi-demo",
+   "data": {
+    "gate": "ce7a1b7d850aa408",
+    "signer": "sa_autonomy_policy"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_sandbox",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "desc": "执行云部署并删除旧数据"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "stage": 1,
+    "status": "sandbox_planned"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "stage": 2,
+    "status": "double_approved"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:52:42",
+   "event": "high_risk_sandbox",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "c8fb3828d6336d43",
+    "desc": "执行生产部署并删除旧数据"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:52:42",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "c8fb3828d6336d43",
+    "stage": 1,
+    "reviewer": "alice",
+    "status": "pending_second_review"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:52:42",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "c8fb3828d6336d43",
+    "stage": 2,
+    "reviewer": "bob",
+    "status": "double_approved"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T23:03:05",
+   "event": "self_release_request",
+   "product": "",
+   "project": "",
+   "data": {
+    "schema": "dgtf.self_release.request.v1",
+    "version": "2.16.404",
+    "reason": "自动接管 release/restart 验证",
+    "requested_by": "sa_autonomy_policy",
+    "requested_at": "2026-12-02T23:03:05",
+    "force": false
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T23:18:57",
+   "event": "rollback_drill",
+   "product": "",
+   "project": "",
+   "data": {
+    "schema": "dgtf.self_release.rollback_drill.v1",
+    "snapshot": "20261202_231831",
+    "copied": [
+     "dgtf_app/server.py",
+     "README.md",
+     "CHANGELOG.md",
+     "docs/app_version_latest.json"
+    ],
+    "compile_ok": true,
+    "production_touched": false
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T23:22:17",
+   "event": "rollback_drill",
+   "product": "",
+   "project": "",
+   "data": {
+    "schema": "dgtf.self_release.rollback_drill.v1",
+    "snapshot": "20261202_232149",
+    "copied": [
+     "dgtf_app/server.py",
+     "README.md",
+     "CHANGELOG.md",
+     "docs/app_version_latest.json"
+    ],
+    "compile_ok": true,
+    "current_version": "2.16.410",
+    "snapshot_version": "2.16.409",
+    "would_change": [
+     "dgtf_app/server.py",
+     "README.md",
+     "CHANGELOG.md",
+     "docs/app_version_latest.json"
+    ],
+    "production_touched": false
+   },
+   "reversible": true
+  }
+ ],
+ "self_release": {
+  "state": {
+   "last_attempt_ts": 1796225340.6527898,
+   "attempts": 13,
+   "last_result": "success",
+   "last_target": "2.16.412",
+   "last_error": "",
+   "last_finished_ts": 1796225355.241331
+  },
+  "heartbeat": {
+   "ts": 1796225352.5075507,
+   "pid": 9068,
+   "role": "self_release_guard"
+  },
+  "snapshots": [
+   "20261202_232900",
+   "20261202_232746",
+   "20261202_232149",
+   "20261202_231831",
+   "20261202_231532",
+   "20261202_231209",
+   "20261202_230907",
+   "20261202_230517",
+   "20261202_230407",
+   "20261202_230350"
+  ]
+ },
+ "release_notifications": [
+  {
+   "ts": "2026-12-02T23:12:25",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.407",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_231209",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  },
+  {
+   "ts": "2026-12-02T23:15:56",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.408",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_231532",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  },
+  {
+   "ts": "2026-12-02T23:18:47",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.409",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_231831",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  },
+  {
+   "ts": "2026-12-02T23:22:05",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.410",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_232149",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  },
+  {
+   "ts": "2026-12-02T23:28:01",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.411",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_232746",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  },
+  {
+   "ts": "2026-12-02T23:29:15",
+   "kind": "self_release_success",
+   "data": {
+    "action": "release",
+    "target": "2.16.412",
+    "snapshot": "dgtf_memory\\autonomy\\release_snapshots\\20261202_232900",
+    "error": "",
+    "detail": ""
+   },
+   "unread": true
+  }
+ ]
+}

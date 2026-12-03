@@ -1,0 +1,79 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 0,
+ "limit": 5,
+ "n": 5,
+ "exact": 0,
+ "contains": 2,
+ "exact_pct": 0.0,
+ "contains_pct": 40.0,
+ "judge": 2,
+ "judge_pct": 40.0,
+ "elapsed_s": 16.7,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who received the IEEE Frank Rosenblatt Award in 2010?",
+   "gold": "Michio Sugeno",
+   "answer": "I don't have a reliable record of who received the IEEE Frank Rosenblatt Award in 2010, so I can't confirm the name.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 2,
+   "question": "Who was awarded the Oceanography Society's Jerlov Award in 2018?",
+   "gold": "Annick Bricaud",
+   "answer": "The 2018 Jerlov Award was awarded to Dr. Annick Bricaud, a senior research scientist at the Laboratoire d'Océanographie de Villefranche (Sorbonne), recognized for her contributions to ocean optics.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 3,
+   "question": "What's the name of the women's liberal arts college in Cambridge, Massachusetts?",
+   "gold": "Radcliffe College",
+   "answer": "Radcliffe College — the women's liberal arts college in Cambridge, Massachusetts, now part of Harvard University (Radcliffe Institute for Advanced Study).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 4,
+   "question": "In whose honor was the Leipzig 1877 tournament organized?",
+   "gold": "Adolf Anderssen",
+   "answer": "I don't have a verified detail on whose honor the Leipzig 1877 tournament was organized, so I can't state it without risking an inaccurate claim.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 5,
+   "question": "According to Karl Küchler, what did Empress Elizabeth of Austria's favorite sculpture depict, which was made for her villa Achilleion at Corfu?",
+   "gold": "Poet Henrich Heine.",
+   "answer": "I don't have a reliable answer for what Karl Küchler said Empress Elizabeth of Austria's favorite sculpture at Villa Achilleion depicted, and I shouldn't guess. That detail would need confirmation from a reputable source on the Achilleion's collection and Küchler's writings.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "sa-eval-deliver-a7b2d3",
+  "source": "projects\\sa-eval-deliver-a7b2d3",
+  "created_at": "2026-12-02T18:21:18",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "ce25f5b69b527d8eeaada32a001fe33ae9016b9ff105aa6ac550063cd0115b26",
+    "size": 368
+   }
+  ],
+  "gate_id": "2b128e90dfb105f1",
+  "approval_required": true
+ },
+ "gate": "2b128e90dfb105f1"
+}

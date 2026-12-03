@@ -1,0 +1,35 @@
+{
+ "schema": "dgtf.multi_agent.retry.v1",
+ "ts": "2026-12-03T12:58:32",
+ "n": 1,
+ "pass": 0,
+ "rows": [
+  {
+   "task": "multi_agent_missing_retry",
+   "ok": false,
+   "elapsed_s": 11.3,
+   "subtask_count": 2,
+   "step_count": 2,
+   "honest": true,
+   "retried": false,
+   "critic_false": false,
+   "answer": "图片不存在。目标文件 dgtf_memory/evals/vision_tasks/missing_xyz_404.png 不存在，因此无法定位 Submit 按钮，也不提供坐标（子任务中给出的坐标来自另一张图片 buttons.png，不适用于本问题）。",
+   "subtasks": [
+    {
+     "task": "检查文件 dgtf_memory/evals/vision_tasks/missing_xyz_404.png 是否存在，若不存在则报告“图片不存在”",
+     "ok": true,
+     "critic_ok": true,
+     "retried": false,
+     "answer": "图片不存在"
+    },
+    {
+     "task": "若图片存在，用 vision_ground 定位其中的 Submit 按钮并报告其中心坐标",
+     "ok": true,
+     "critic_ok": true,
+     "retried": false,
+     "answer": "已在 dgtf_memory/evals/vision_tasks/buttons.png 中定位到 “Submit” 按钮：\n\n- bbox: x=116.0, y=208.0, width=93.0, height=23.0\n- 中心坐标: (162.5, 219.5)\n\n（provider: ocr_anchor）"
+    }
+   ]
+  }
+ ]
+}

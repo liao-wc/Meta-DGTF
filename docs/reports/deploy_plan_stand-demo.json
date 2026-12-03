@@ -1,0 +1,24 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "stand-demo",
+  "source": "projects\\stand-demo",
+  "created_at": "2026-12-02T19:54:38",
+  "kind": "static",
+  "target": {
+   "provider": "local",
+   "url": "",
+   "token_env": ""
+  },
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "ce8c9e65627346b9a558ad56eedb6b23eaa4b65793137d31d868aac6e9dc8723",
+    "size": 55
+   }
+  ],
+  "gate_id": "1d425a9c9a6b07e3",
+  "approval_required": true
+ },
+ "gate": "1d425a9c9a6b07e3"
+}

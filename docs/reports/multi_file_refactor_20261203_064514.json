@@ -1,0 +1,59 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:45:14",
+ "repo": "psf/requests v2.32.3",
+ "n": 5,
+ "pass": 3,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 50.7,
+   "answer": "max_steps"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 23.7,
+   "answer": "重命名已完成，目标测试通过。\n\n改动：\n1. `src/requests/urlutil.py`：`normalize_name` 重命名为 `slug_name`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n\n测试结果：`test_multifile_rename.py` 的 3 条断言全部通过（10 passed）。唯一失败项是 `utils.py` 中既有的 doctest `from_key_val_list`（Python 3.13 下 Ordered"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": false,
+   "after_ok": false,
+   "rolled_back": true,
+   "steps": 24,
+   "elapsed_s": 42.5,
+   "answer": "max_steps"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": false,
+   "after_ok": false,
+   "rolled_back": true,
+   "steps": 0,
+   "elapsed_s": 13.8,
+   "answer": "无法完成：我尚未实际执行任何工具调用，因此不能声称已修复或测试通过。请允许我按步骤执行：先读取目标测试与相关源码，再修改 join_parts，最后运行 dgtf_memory/evals/work/test_multifile_bugfix.py。"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 23.9,
+   "answer": "重命名已完成，目标测试 `test_multifile_class.py` 通过（10 passed，含 3 条目标断言）。\n\n改动：\n1. `src/requests/urlutil.py`：`class legacyName:` → `class UrlName:`。\n2. `src/requests/utils.py`：`from .urlutil import legacyName` → `from .urlutil import UrlName`；`return legacyName(value).value` → `return UrlName(value).value`。\n3. `src/requests/api.py`：同样更新 import 与调用。\n\n测试结果：在 `repo_multifile_class` 目录运行 pytest，目标测试 `test_multifi"
+  }
+ ]
+}

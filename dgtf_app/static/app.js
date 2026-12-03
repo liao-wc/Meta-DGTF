@@ -24757,7 +24757,7 @@ function startSaRunPolling() {
 }
 
 
-/* SA 可视化「工具与页面」：验收台 / 旧版工作台 新窗口打开（带 token）。 */
+/* SA 可视化「工具与页面」：Chatbot / 长任务 新窗口打开（带 token）。 */
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('[data-sa-open-page]') : null;
   if (!t) return;
@@ -24766,9 +24766,7 @@ document.addEventListener('click', function (e) {
   try { tok = new URLSearchParams(location.search).get('t') || ''; } catch (_) {}
   var map = {
     chatbot: '/chatbot',
-    longtask: '/long_task.html',
-    accept: '/static/_accept.html',
-    v1: '/static/index.v1.html'
+    longtask: '/long_task.html'
   };
   var url = map[t.getAttribute('data-sa-open-page')] || '';
   if (!url) return;

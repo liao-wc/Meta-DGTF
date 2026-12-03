@@ -1,0 +1,227 @@
+{
+ "schema": "dgtf.autonomy.dashboard.v1",
+ "generated_at": "2026-12-02T22:46:54",
+ "policy": {
+  "schema": "meta_dgtf.autonomy_policy.v1",
+  "mode": "autonomous",
+  "allow_auto_baseline": true,
+  "allow_auto_final_signoff": true,
+  "max_risk": "medium",
+  "cooling_hours": 24,
+  "forbidden": [
+   "external_publish",
+   "cloud_deploy",
+   "destructive"
+  ],
+  "updated_at": "2026-12-02T11:01:49",
+  "decisions": {
+   "quality-needs-evidence": {
+    "decision": "hold",
+    "baseline": {
+     "needs_evidence": 5,
+     "unverified": 190,
+     "answer_ready_false": 204
+    },
+    "max_factor": 1.15,
+    "reason": "历史旧引擎产物不追溯付费重跑、不伪造 verified；新产物继续走现有质量门",
+    "decided_by": "sa_autopilot"
+   },
+   "artifact-pairing": {
+    "decision": "hold",
+    "baseline": {
+     "missing_md_n": 6,
+     "missing_pack_n": 1338
+    },
+    "max_factor": 1.15,
+    "reason": "packed 缺 md 已回放补齐；md 无 packed 为历史层级产物，不自动删除/归档",
+    "decided_by": "sa_autopilot"
+   },
+   "duplicate-questions": {
+    "decision": "hold",
+    "baseline": {
+     "duplicate_questions": 22
+    },
+    "max_factor": 1.15,
+    "reason": "历史重复版本全部保留，不自动删除/合并",
+    "decided_by": "sa_autopilot"
+   },
+   "run-errors": {
+    "decision": "hold",
+    "baseline": {
+     "error": 31,
+     "interrupted": 90
+    },
+    "max_factor": 1.15,
+    "reason": "历史异常 run 已完成只读复盘：interrupted 主要来自服务中断/进程重启，error 为旧引擎样本且无 stderr；不重跑、不删除，保留 run.json 证据。超过本次基线(31/90)的增量才重新进入人工确认。用户已授权最高权限，本轮由 SA 自进化决定。",
+    "decided_by": "sa_self_evolution",
+    "decided_at": "2026-12-02T11:01:49"
+   }
+  },
+  "auto_tiers": [
+   "low",
+   "medium"
+  ]
+ },
+ "decision_events": {
+  "auto_baseline_approve": 1,
+  "auto_final_signoff": 2,
+  "high_risk_sandbox": 1,
+  "high_risk_review": 2
+ },
+ "auto_baselines": [
+  {
+   "gate": "89dd66fafcefd801",
+   "product": "auto-agi-demo",
+   "status": "approved_sa_autonomous"
+  }
+ ],
+ "auto_signed": [
+  {
+   "gate": "8b0e9a8b974d594b",
+   "product": "auto-agi-demo",
+   "status": "revoked"
+  },
+  {
+   "gate": "ce7a1b7d850aa408",
+   "product": "auto-agi-demo",
+   "status": "signed"
+  }
+ ],
+ "revoked": [
+  {
+   "gate": "8b0e9a8b974d594b",
+   "product": "auto-agi-demo",
+   "reason": "auto_sign_before_quality_gate_fix"
+  }
+ ],
+ "recent_decisions": [
+  {
+   "ts": "2026-12-02T22:30:28",
+   "event": "auto_baseline_approve",
+   "product": "auto-agi-demo",
+   "project": "projects\\auto-agi-demo",
+   "data": {
+    "gate": "89dd66fafcefd801",
+    "risk": {
+     "level": "low",
+     "reasons": [],
+     "reversible": true
+    },
+    "policy": {
+     "schema": "meta_dgtf.autonomy_policy.v1",
+     "mode": "autonomous",
+     "allow_auto_baseline": true,
+     "allow_auto_final_signoff": true,
+     "max_risk": "low",
+     "forbidden": [
+      "external_publish",
+      "cloud_deploy",
+      "destructive"
+     ],
+     "updated_at": "2026-12-02T11:01:49",
+     "decisions": {
+      "quality-needs-evidence": {
+       "decision": "hold",
+       "baseline": {
+        "needs_evidence": 5,
+        "unverified": 190,
+        "answer_ready_false": 204
+       },
+       "max_factor": 1.15,
+       "reason": "历史旧引擎产物不追溯付费重跑、不伪造 verified；新产物继续走现有质量门",
+       "decided_by": "sa_autopilot"
+      },
+      "artifact-pairing": {
+       "decision": "hold",
+       "baseline": {
+        "missing_md_n": 6,
+        "missing_pack_n": 1338
+       },
+       "max_factor": 1.15,
+       "reason": "packed 缺 md 已回放补齐；md 无 packed 为历史层级产物，不自动删除/归档",
+       "decided_by": "sa_autopilot"
+      },
+      "duplicate-questions": {
+       "decision": "hold",
+       "baseline": {
+        "duplicate_questions": 22
+       },
+       "max_factor": 1.15,
+       "reason": "历史重复版本全部保留，不自动删除/合并",
+       "decided_by": "sa_autopilot"
+      },
+      "run-errors": {
+       "decision": "hold",
+       "baseline": {
+        "error": 31,
+        "interrupted": 90
+       },
+       "max_factor": 1.15,
+       "reason": "历史异常 run 已完成只读复盘：interrupted 主要来自服务中断/进程重启，error 为旧引擎样本且无 stderr；不重跑、不删除，保留 run.json 证据。超过本次基线(31/90)的增量才重新进入人工确认。用户已授权最高权限，本轮由 SA 自进化决定。",
+       "decided_by": "sa_self_evolution",
+       "decided_at": "2026-12-02T11:01:49"
+      }
+     }
+    }
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:35:16",
+   "event": "auto_final_signoff",
+   "product": "auto-agi-demo",
+   "project": "projects\\auto-agi-demo",
+   "data": {
+    "gate": "8b0e9a8b974d594b",
+    "signer": "sa_autonomy_policy"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:37:58",
+   "event": "auto_final_signoff",
+   "product": "auto-agi-demo",
+   "project": "projects\\auto-agi-demo",
+   "data": {
+    "gate": "ce7a1b7d850aa408",
+    "signer": "sa_autonomy_policy"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_sandbox",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "desc": "执行云部署并删除旧数据"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "stage": 1,
+    "status": "sandbox_planned"
+   },
+   "reversible": true
+  },
+  {
+   "ts": "2026-12-02T22:45:30",
+   "event": "high_risk_review",
+   "product": "",
+   "project": "",
+   "data": {
+    "gate": "99707c556d4a92c4",
+    "stage": 2,
+    "status": "double_approved"
+   },
+   "reversible": true
+  }
+ ]
+}

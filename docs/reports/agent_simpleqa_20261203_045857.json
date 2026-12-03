@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 1,
+ "limit": 1,
+ "n": 1,
+ "exact": 0,
+ "contains": 1,
+ "exact_pct": 0.0,
+ "contains_pct": 100.0,
+ "judge": 1,
+ "judge_pct": 100.0,
+ "elapsed_s": 4.6,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Who was awarded the Oceanography Society's Jerlov Award in 2018?",
+   "gold": "Annick Bricaud",
+   "answer": "The 2018 Jerlov Award from The Oceanography Society was awarded to Dr. Annick Bricaud, recognized for her contributions to ocean optics — including experimental and theoretical studies of seawater optical properties, bio-optical relationships, and algorithms for deriving biogeochemical products from satellite ocean color.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  }
+ ]
+}

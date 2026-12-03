@@ -1,0 +1,19 @@
+{
+ "product": "sa-eval-deliver-82f48b",
+ "ok": true,
+ "checks": [
+  {
+   "name": "checksum:index.html",
+   "ok": true
+  },
+  {
+   "name": "http_index",
+   "ok": true
+  },
+  {
+   "name": "gate_pending",
+   "ok": true
+  }
+ ],
+ "ts": "2026-12-02T17:34:56"
+}

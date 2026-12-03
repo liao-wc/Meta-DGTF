@@ -1,0 +1,154 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "deliver-fullstack-demo",
+ "gate_id": "65b728f215c933ec",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\deliver-fullstack-demo",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A1",
+    "statement": "通过前端表单提交标题为“测试任务”的任务后，任务出现在列表中。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A2",
+    "statement": "任务列表按创建时间倒序显示，最新创建的任务在最上方。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A3",
+    "statement": "点击任务复选框后，任务状态切换为已完成，且界面样式相应变化。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A4",
+    "statement": "编辑任务标题并保存后，列表中显示更新后的标题。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A5",
+    "statement": "删除任务后，该任务从列表中消失，且刷新页面后不再出现。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A6",
+    "statement": "直接调用 GET /api/tasks 返回 JSON 数组，包含所有任务字段。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A7",
+    "statement": "重启后端服务后，之前创建的任务仍然可以通过 API 获取。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:24:48"
+   },
+   {
+    "id": "A8",
+    "statement": "项目根目录下存在 README.md 文件，包含启动说明。",
+    "check": {
+     "type": "file_exists"
+    },
+    "status": "pass",
+    "evidence": "None",
+    "checked_at": "2026-12-02T19:24:48"
+   }
+  ],
+  "auto_passed": 6,
+  "auto_total": 6,
+  "manual_pending": 7,
+  "answer": "产品验收 projects\\deliver-fullstack-demo：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pending A1 通过前端表单提交标题为“测试任务”的任务后，任务出现在列表中。 manual_pending\n  pending A2 任务列表按创建时间倒序显示，最新创建的任务在最上方。 manual_pending\n  pending A3 点击任务复选框后，任务状态切换为已完成，且界面样式相应变化。 manual_pending\n  pending A4 编辑任务标题并保存后，列表中显示更新后的标题。 manual_pending\n  pending A5 删除任务后，该任务从列表中消失，且刷新页面后不再出现。 manual_pending\n  pending A6 直接调用 GET /api/tasks 返回 JSON 数组，包含所有任务字段。 manual_pending\n  pending A7 重启后端服务后，之前创建的任务仍然可以通过 API 获取。 manual_pending\n  pass A8 项目根目录下存在 README.md 文件，包含启动说明。 None\n人工验收待确认：A1, A2, A3, A4, A5, A6, A7"
+ },
+ "created_at": "2026-12-02T19:24:48",
+ "note": "最终验收需人类显式确认"
+}

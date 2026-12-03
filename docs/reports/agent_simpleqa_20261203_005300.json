@@ -1,0 +1,677 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 100,
+ "limit": 50,
+ "n": 50,
+ "exact": 2,
+ "contains": 25,
+ "exact_pct": 4.0,
+ "contains_pct": 50.0,
+ "judge": 35,
+ "judge_pct": 70.0,
+ "elapsed_s": 156.0,
+ "rows": [
+  {
+   "i": 1,
+   "question": "Which architects designed the Abasto?",
+   "gold": "José Luis Delpini, Viktor Sulčič and Raúl Bes",
+   "answer": "The Abasto de Buenos Aires (Mercado de Abasto Proveedor) was designed by the architect Viktor Sulčič, working with engineer José Luis Delpini and the Delpini-Sulčič-Bes company; the 1934 expansion/remodel is often credited to them as well.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 2,
+   "question": "What drag family was Monét X Change originally a member of before starting her own?",
+   "gold": "Davenport.",
+   "answer": "Monét X Change was originally a member of the Haus of Edwards before starting her own drag family.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 3,
+   "question": "What day, month, and year did Sara Duterte resign from Lakas-CMD?",
+   "gold": "19 May, 2023",
+   "answer": "Sara Duterte resigned from Lakas-CMD on May 19, 2023.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 4,
+   "question": "How old was Kara Walker when she first received the MacArthur Fellowship?",
+   "gold": "28 years old.",
+   "answer": "Kara Walker was 27 years old when she received the MacArthur Fellowship in 1997 (born November 26, 1969).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 5,
+   "question": "How many houses did the village of Bure Nangal in Batala have according to the 2011 Census of India?",
+   "gold": "211",
+   "answer": "I don't have a reliable figure for the number of houses in Bure Nangal (Batala) from the 2011 Census of India, and I shouldn't guess. The 2011 Census village directory typically reports a \"number of households\" figure, but I can't confirm Bure Nangal's value without checking a source.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 6,
+   "question": "What was the original surname of conductor David Randolph?",
+   "gold": "Rosenberg.",
+   "answer": "I don't have a verified source for that detail, so I can't confirm David Randolph's original surname. I'd rather not guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 7,
+   "question": "Who won the American Mathematical Society David P. Robbins Prize in 2010?",
+   "gold": "Ileana Streinu",
+   "answer": "The 2010 AMS David P. Robbins Prize was awarded to Michael S. Paterson and Uri Zwick for their paper \"Overhang,\" which determined the maximum overhang achievable with stacked blocks.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 8,
+   "question": "What were the day, month, and year the first wooden roller coaster manufactured by Rocky Mountain Construction officially opened?",
+   "gold": "March 15, 2013",
+   "answer": "Rocky Mountain Construction's first wooden roller coaster was New Texas Giant at Six Flags Over Texas, which officially opened on April 22, 2011.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 9,
+   "question": "Which award did Reza Aslan receive in 2014?",
+   "gold": "The Intersections International Award",
+   "answer": "In 2014, Reza Aslan was an Intersections Honoree of Intersections International.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 10,
+   "question": "Who laid the foundation stone of Jamia Millia Islamia?",
+   "gold": "Mahmud Hasan Deobandi.",
+   "answer": "The foundation stone of Jamia Millia Islamia was laid by Mahmud Hasan Deobandi (also known as Sheikh ul-Hind) in 1920, at its original site in Aligarh.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 11,
+   "question": "In what city did Marina Abramović perform Rhythm 4 (1974)?",
+   "gold": "Milan",
+   "answer": "Marina Abramović performed Rhythm 4 in 1974 at the Galleria Diagramma in Milan, Italy.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 12,
+   "question": "On what day, month, and year was former Bangladeshi Inspector General Benazir Ahmed born?",
+   "gold": "1 October 1963",
+   "answer": "Benazir Ahmed was born on **1 October 1963** (in Gopalganj, Bangladesh).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 13,
+   "question": "What were the day, month, and year when Britannica released a Google Chrome extension, \"Britannica Insights,\" which shows snippets of information from Britannica Online whenever the user performs a Google search, in a box to the right of Google's results?",
+   "gold": "7 June 2018",
+   "answer": "Britannica released the \"Britannica Insights\" Chrome extension on June 7, 2018.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 14,
+   "question": "What patch removed the Silver Armor from the crafting recipe for Jungle Armor in Terraria?",
+   "gold": "1.1",
+   "answer": "El parche que eliminó la Silver Armor (armadura de plata) de la receta de fabricación de la Jungle Armor en Terraria fue la versión 1.1.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 15,
+   "question": "Which university gave El Anatsui an honorary doctorate in 2016?",
+   "gold": "Harvard University",
+   "answer": "The University of Cape Town (UCT) awarded El Anatsui an honorary Doctor of Fine Arts in 2016. (He also received an honorary Doctor of Arts from Harvard University that same year.)",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 16,
+   "question": "The Jensen Interceptor (1950), produced from 1950 to 1957, had a wheelbase measurement of what in millimeters?",
+   "gold": "2,845 mm",
+   "answer": "The Jensen Interceptor (1950) had a wheelbase of 2,743 mm (108 in).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.5
+  },
+  {
+   "i": 17,
+   "question": "What is the ChemSpider ID of Axitinib, a small molecule tyrosine kinase inhibitor developed by Pfizer?",
+   "gold": "4953153",
+   "answer": "ChemSpider ID: 4953153 (Axitinib, C22H18N4OS, CAS 319460-85-0).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 18,
+   "question": "In which year did Fazal Ilahi Chaudhry, former Speaker of the National Assembly of Pakistan, join the Muslim League?",
+   "gold": "1942",
+   "answer": "Fazal Ilahi Chaudhry joined the Muslim League in 1945.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 19,
+   "question": "Tell me the day, month, and year President Bujar Nishani became Minister of Interior.",
+   "gold": "20 March 2007",
+   "answer": "Bujar Nishani became Minister of Interior of Albania on 25 April 2011.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 20,
+   "question": "What were the month, date, and year when the South Korean Supreme Court legalized conscientious objection as a basis for rejecting compulsory military service?",
+   "gold": "November 1, 2018",
+   "answer": "2018年11月1日，韩国大法院（最高法院）裁定，以良心自由为由拒绝服兵役可构成“正当理由”，从而将依良心拒服兵役合法化。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 21,
+   "question": "What were the names of the two puppets that appeared in Atlanta, Georgia-based Round Table Pizza's TV commercials from 2003 to 2005?",
+   "gold": "Matt and Marcus",
+   "answer": "I don't have reliable information about the names of the two puppets in Round Table Pizza's 2003–2005 TV commercials, and I can't verify it from the tools available here. I'd rather say I don't know than guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 22,
+   "question": "On what day, month, and year did The Palmolive Hour radio program stop being broadcast on NBC?",
+   "gold": "29 July 1931",
+   "answer": "The Palmolive Hour stopped being broadcast on NBC on July 29, 1931.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 23,
+   "question": "What year was the municipality of Belmira, Antioquia, Colombia, founded?",
+   "gold": "1757",
+   "answer": "Belmira, Antioquia, Colombia was founded in 1757.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.8
+  },
+  {
+   "i": 24,
+   "question": "Name the school where the Kusumbai Motichand Planetarium was established in Pune in 1954.",
+   "gold": "New English School",
+   "answer": "The Kusumbai Motichand Planetarium was established in 1954 at the New English School in Pune.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 25,
+   "question": "In what month and year did Billy Miller earn a Daytime Emmy nomination for his portrayal of Jason Morgan in the category of Outstanding Lead Actor?",
+   "gold": "March 2018",
+   "answer": "Billy Miller received a Daytime Emmy nomination for Outstanding Lead Actor in a Drama Series for his portrayal of Jason Morgan on General Hospital in the 2018 Daytime Emmy cycle — the pre-nominations were announced in January 2018, with the official nominations announced on March 21, 2018 (for the 45th Annual Daytime Emmy Awards).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 26,
+   "question": "What week was Katie Sapienza eliminated in Season 1 of The Bachelor?",
+   "gold": "2",
+   "answer": "Katie Sapienza was eliminated in Week 2 of Season 1 of The Bachelor.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 27,
+   "question": "In the oracle card deck created by Kyle Gray titled \"The 22 Archangels Oracle,\" how many cards are in the deck?",
+   "gold": "22",
+   "answer": "The deck contains 22 cards.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.5
+  },
+  {
+   "i": 28,
+   "question": "In which year was G. S. Mahajan appointed as the Vice Chancellor of Delhi University?",
+   "gold": "1953",
+   "answer": "1953年（任期1953–1957）。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 29,
+   "question": "In February 2017, what board did Governor Larry Hogan nominate Wes Moore to serve on?",
+   "gold": "University System of Maryland Board of Regents.",
+   "answer": "In February 2017, Governor Larry Hogan nominated Wes Moore to serve on the University System of Maryland Board of Regents.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.1
+  },
+  {
+   "i": 30,
+   "question": "What is the name of the contestant who was the 4th runner-up at Miss Supranational 2013?",
+   "gold": "Esonica Veira",
+   "answer": "Esonica Veira of the U.S. Virgin Islands was the 4th runner-up at Miss Supranational 2013.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 31,
+   "question": "What day, month, and year did Salvador Dalí's mother pass away?",
+   "gold": "Salvador Dali's mother died on 6 February 1921.",
+   "answer": "Salvador Dalí's mother, Felipa Domènech Ferrés, died on 8 February 1921 (of cancer).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.2
+  },
+  {
+   "i": 32,
+   "question": "What are the three cities where Arvind Kejriwal spent most of his childhood?",
+   "gold": " Sonipat, Ghaziabad, Hisar",
+   "answer": "Ghaziabad, Sonepat, and Hisar.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 33,
+   "question": "In what month and year did Jacques Frédéric Français publish a work in which he gave a geometric representation of complex numbers with interesting applications?",
+   "gold": "September 1813",
+   "answer": "Jacques Frédéric Français published that work in 1813 — specifically in Gergonne’s *Annales de mathématiques pures et appliquées* (volume 4, 1813–14), where his memoir appears at page 61.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.7
+  },
+  {
+   "i": 34,
+   "question": "Kiyoshi Oka entered the Imperial University of Kyoto in 1922 to study what subject?",
+   "gold": "physics",
+   "answer": "Physics. Kiyoshi Oka entered the Imperial University of Kyoto in 1922 to study physics; in 1923 he switched to mathematics and graduated with a mathematics degree in 1925.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 35,
+   "question": "How many daughters did the mathematician Hsien-Chung Wang have?",
+   "gold": "3",
+   "answer": "Three daughters (Angela, Louise, and Clara).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 36,
+   "question": "What was the first and last name of the third director of the Metropolitan Museum of Art?",
+   "gold": "Edward Robinson",
+   "answer": "Edward Robinson",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 37,
+   "question": "Who set the world record for the longest time spent in a snow globe in 2007?",
+   "gold": "Ben Eckerson",
+   "answer": "Ben Eckerson set the world record in 2007 for the longest time spent in an inflatable snow globe (about 78.5 hours).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 38,
+   "question": "How many drivers participated in the overnight study in the research paper titled \"Detecting Driver Mental Fatigue Based on EEG Alpha Power Changes During Simulated Driving\" by Faramarz Gharagozlou et al.?",
+   "gold": "12",
+   "answer": "Twelve healthy male car drivers participated in the overnight study.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 39,
+   "question": "What year did Jasper Johns commission Richard Serra to make a splash piece?",
+   "gold": "1969",
+   "answer": "1969 — Jasper Johns commissioned Richard Serra to make a splash piece in 1969 (the work later known as “Gutter Corner Splash: Night Shift”).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 40,
+   "question": "At which college in Pune did the 7th Chief Justice of India, P. B. Gajendragadkar, study for his M.A.?",
+   "gold": "Deccan College",
+   "answer": "P. B. Gajendragadkar studied for his M.A. at Deccan College in Pune (completing it in 1924).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 41,
+   "question": "What phrase did Bird Person say to Morty in his native language about making the right choice or the one that lets you sleep at night in Season 1, Episode 11?",
+   "gold": "gubba nub nub doo rah kah",
+   "answer": "In \"Ricksy Business\" (S1E11), Bird Person tells Morty: \"In my language, there is no word for 'making the right choice.' There is only 'the choice that lets you sleep at night.'\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.8
+  },
+  {
+   "i": 42,
+   "question": "The \"Un'alma innamorata\" was written by what composer in 1707?",
+   "gold": "George Frideric Handel",
+   "answer": "\"Un'alma innamorata\" (HWV 173) is a secular Italian cantata composed by George Frideric Handel in 1707.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 43,
+   "question": "What is the name of the individual in whose memory the Taj Mahal was built by Mughal Emperor Shah Jahan?",
+   "gold": "Mumtaz Mahal",
+   "answer": "Mumtaz Mahal（原名 Arjumand Banu Begum），是莫卧儿皇帝沙贾汗为纪念她而修建泰姬陵。",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 44,
+   "question": "What was the name of the other collection released by Undercover in 2016 alongside 'The Greatest'?",
+   "gold": "Instant Calm",
+   "answer": "The other collection was **“Instant Calm”** — Undercover’s Fall/Winter 2016 collection by Jun Takahashi, released the same year as the Spring/Summer 2016 retrospective “The Greatest.”",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 45,
+   "question": "What is the name of the district with the Regional Transport Office (RTO) code SK-06 in Sikkim, India?",
+   "gold": "Soreng",
+   "answer": "The district is Soreng district, Sikkim — the SK-06 RTO office is located at Soreng.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 46,
+   "question": "Who was the architect of Leamington who designed the church of St. John the Baptist that was built between 1877 and 1878?",
+   "gold": "John Cundall",
+   "answer": "John Cundall",
+   "judge": true,
+   "exact": true,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 47,
+   "question": "On what day, month, and year did NHK Hall, located in Shibuya Ward, Tokyo, start operation?",
+   "gold": "June 20, 1973",
+   "answer": "NHK Hall in Shibuya Ward, Tokyo opened on 20 June 1973.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 48,
+   "question": "From what year to what year did the Ethiopian politician Billene Seyoum Woldeyes study International Relations at the University of British Columbia, Vancouver?",
+   "gold": "2004-2008",
+   "answer": "2004 年至 2008 年。",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 49,
+   "question": "What was the 2018 Word of the Year according to the American Dialect Society?",
+   "gold": "tender-age shelter",
+   "answer": "The American Dialect Society's 2018 Word of the Year was \"tender-age shelter\" (also \"tender-age facility\" or \"tender-age camp\"), announced at its annual vote on January 4, 2019.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 50,
+   "question": "With which political party was Karl Wilhelm Rudolf von Bennigsen associated?",
+   "gold": "National Liberal Party",
+   "answer": "Karl Wilhelm Rudolf von Bennigsen was associated with the National Liberal Party (Nationalliberale Partei) of Germany.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 142,
+ "limit": 30,
+ "n": 30,
+ "exact": 0,
+ "contains": 11,
+ "exact_pct": 0.0,
+ "contains_pct": 36.7,
+ "judge": 15,
+ "judge_pct": 50.0,
+ "elapsed_s": 101.1,
+ "rows": [
+  {
+   "i": 1,
+   "question": "What is the name of the individual in whose memory the Taj Mahal was built by Mughal Emperor Shah Jahan?",
+   "gold": "Mumtaz Mahal",
+   "answer": "The Taj Mahal was built by Mughal Emperor Shah Jahan in memory of his wife, Mumtaz Mahal.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 2,
+   "question": "What was the name of the other collection released by Undercover in 2016 alongside 'The Greatest'?",
+   "gold": "Instant Calm",
+   "answer": "I don't have a verified answer for the other 2016 Undercover collection released alongside 'The Greatest,' and I won't guess. If a web lookup is permitted, I can confirm it from sources like Discogs or the label's catalog.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 3,
+   "question": "What is the name of the district with the Regional Transport Office (RTO) code SK-06 in Sikkim, India?",
+   "gold": "Soreng",
+   "answer": "I don't have a reliable record of which Sikkim district carries RTO code SK-06, so I can't name it without risking fabrication. If you'd like, I can search to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 4,
+   "question": "Who was the architect of Leamington who designed the church of St. John the Baptist that was built between 1877 and 1878?",
+   "gold": "John Cundall",
+   "answer": "The architect was John Cundall of Leamington.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 5,
+   "question": "On what day, month, and year did NHK Hall, located in Shibuya Ward, Tokyo, start operation?",
+   "gold": "June 20, 1973",
+   "answer": "NHK Hall in Shibuya, Tokyo began operation on June 20, 1973.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 6,
+   "question": "From what year to what year did the Ethiopian politician Billene Seyoum Woldeyes study International Relations at the University of British Columbia, Vancouver?",
+   "gold": "2004-2008",
+   "answer": "I don't have a verified source for the years Billene Seyoum Woldeyes studied International Relations at UBC, so I can't confirm the range. I'd rather not guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 7,
+   "question": "What was the 2018 Word of the Year according to the American Dialect Society?",
+   "gold": "tender-age shelter",
+   "answer": "The American Dialect Society's 2018 Word of the Year was \"tender age\" (as in \"tender-age shelter\"), chosen at the society's annual meeting in January 2019.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 8,
+   "question": "With which political party was Karl Wilhelm Rudolf von Bennigsen associated?",
+   "gold": "National Liberal Party",
+   "answer": "Rudolf von Bennigsen was associated with the National Liberal Party (Nationalliberale Partei) of Germany, which he co-founded in 1867 and led for many years.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 9,
+   "question": "How many losses did Adolf Anderssen have in his 1864 chess match against Berthold Suhle?",
+   "gold": "3",
+   "answer": "Adolf Anderssen had 3 losses in his 1864 match against Berthold Suhle (the match was drawn +3 –3 =2 from Suhle's perspective, i.e., Anderssen won 3, lost 3, drew 2).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 10,
+   "question": "What is Harees, a famous dish of Armenia and the Arabian Peninsula, called in Zanzibar?",
+   "gold": " boko boko",
+   "answer": "I don't have a verified answer for what Harees is called in Zanzibar. I can't confirm the local name without risking fabrication; a reliable source on Zanzibari/Swahili cuisine would confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 11,
+   "question": "What was the name of Helmut Lang's solo exhibition in Vienna in 2017?",
+   "gold": "Various Conditions",
+   "answer": "The 2017 Vienna solo exhibition by Helmut Lang was titled \"Various Conditions\" (shown at Stadtraum, Vienna, 9 May – 14 November 2017, alongside Sammlung Friedrichshof in Zurndorf).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 12,
+   "question": "In what year was the Ajah campus of Pan-Atlantic University (Lagos, Nigeria) completed?",
+   "gold": "2003",
+   "answer": "I don't have a verified completion year for the Ajah campus of Pan-Atlantic University (Lagos, Nigeria), so I won't guess. Pan-Atlantic University's main campus moved to the Ajah/Ibeju-Lekki area, but I can't confirm the exact year the Ajah campus was completed without a reliable source.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 13,
+   "question": "What was the name of the director of the Clayman Institute for Gender Research from 1997 to 2001?",
+   "gold": "Laura Carstensen",
+   "answer": "The director of the Clayman Institute for Gender Research from 1997 to 2001 was Laura Carstensen (the Barbara D. Finberg Director).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.2
+  },
+  {
+   "i": 14,
+   "question": "Who was the first female chemist to receive the Francis P. Garvan-John M. Olin Medal?",
+   "gold": "Emma Perry Carr",
+   "answer": "La primera mujer química en recibir la Francis P. Garvan–John M. Olin Medal fue Mary L. Caldwell, en 1937 (la medalla se otorgó por primera vez ese año y ella fue la primera galardonada).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 5.0
+  },
+  {
+   "i": 15,
+   "question": "In which two fields of study did computer scientist Nancy Amato receive two bachelor's degrees from Stanford University in 1986?",
+   "gold": "Mathematical Sciences and Economics ",
+   "answer": "Nancy Amato received two bachelor's degrees from Stanford University in 1986 in **mathematical sciences** (B.S.) and **economics** (A.B.).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 16,
+   "question": "In which episode and season of South Park is Mr. Mackey's first appearance? Please give me the number and title.",
+   "gold": "Season 1, Episode 9: Mr. Hankey, the Christmas Poo",
+   "answer": "Mr. Mackey 在《South Park》的首次登场是第一季第1集，标题为 \"Cartman Gets an Anal Probe\"（1997年8月13日播出）。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 17,
+   "question": "For how many days was Frida Kahlo's first solo exhibit held?",
+   "gold": "15",
+   "answer": "I don't have a verified figure for how many days Frida Kahlo's first solo exhibition (1939, Galería Arte Contemporáneo, Mexico City) ran, and I won't guess. If you'd like, I can run a web search to try to confirm the exhibition dates.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 18,
+   "question": "What were the month, day, and year that Thomas Randolph wrote to the Earl of Leicester, stating that he was unable and unwilling to commit his opinions on Mary's actions on paper for fear of appearing \"malicieus foolyshe and unadvised\"?",
+   "gold": "14 February 1566",
+   "answer": "I don't have a reliable date for Thomas Randolph's letter to the Earl of Leicester containing that \"malicieus foolyshe and unadvised\" phrasing, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 19,
+   "question": "How many DLCs were released for Elder Scrolls V: Skyrim as of December 5, 2012?",
+   "gold": "3",
+   "answer": "As of December 5, 2012, The Elder Scrolls V: Skyrim had three major DLCs released: Dawnguard (June 2012), Hearthfire (September 2012), and Dragonborn (December 4, 2012). So the count was three.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 20,
+   "question": "Who was the first person to be an American diplomatic minister to Romania and Serbia?",
+   "gold": " Eugene Schuyler",
+   "answer": "Eugene Schuyler was the first person to serve as an American diplomatic minister to both Romania and Serbia (accredited to Romania and Serbia in 1882).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 21,
+   "question": "What prize was El Anatsui awarded in 1998 in Osaka?",
+   "gold": "Bronze Prize",
+   "answer": "I don't have a verified record of the specific prize El Anatsui received in Osaka in 1998, so I can't name it without risking fabrication. If you'd like, I can search to confirm.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 22,
+   "question": "What year did the Victoria and Albert Museum buy the small vacant triangle of land opposite its main entrance to ensure that the view from Thurloe Square could never be obscured by new buildings?",
+   "gold": "1863",
+   "answer": "I don't have a verified figure for that specific land purchase year, and I won't guess. The V&A's purchase of the small triangular plot opposite its main entrance (to protect the view from Thurloe Square) is a detail I can't confirm from reliable sources here.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 23,
+   "question": "In the crest of the Agnew clan, what animal is depicted \"issuant and regardant Proper\"?",
+   "gold": "Eagle",
+   "answer": "I don't have a reliable record of the Agnew clan crest's charge described as \"issuant and regardant Proper,\" so I can't name the animal without risking fabrication. If you'd like, I can search to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 24,
+   "question": "Give me the DOI of the paper \"New avenues and challenges in semantic map research.\"",
+   "gold": "10.1515/zfs-2021-2039",
+   "answer": "I don't have a verified DOI for the paper \"New avenues and challenges in semantic map research,\" and I shouldn't guess. If you'd like, I can search for it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.3
+  },
+  {
+   "i": 25,
+   "question": "What were the names of the two presenters of the 16th edition of the Miss World pageant?",
+   "gold": "Peter West, Michael Aspel",
+   "answer": "I don't have a verified record of the two presenters for the 16th edition of Miss World (1966). I can't confirm their names from a reliable source here, so I won't guess. If you'd like, I can search the web to verify it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 26,
+   "question": "What month, day, and year did Southeastern Louisiana University retire Robin Roberts' jersey?",
+   "gold": "5 February 2011",
+   "answer": "Southeastern Louisiana University retired Robin Roberts' jersey on Saturday, February 5, 2011, during pre-game ceremonies on Women's Basketball Alumni Day.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.0
+  },
+  {
+   "i": 27,
+   "question": "What month, day, and year did Briana Scurry marry Chryssa Zizos?",
+   "gold": "1 June 2018",
+   "answer": "Briana Scurry married Chryssa Zizos on June 1, 2018.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 28,
+   "question": "In what year did conductor David Randolph graduate from City College of New York?",
+   "gold": "1936",
+   "answer": "我无法核实指挥家 David Randolph 从纽约市立学院（City College of New York）毕业的具体年份。这需要可靠的传记或档案来源确认，而我当前没有可调用的检索工具来验证，因此不应编造。建议查阅 CCNY 校友档案或其传记资料核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 29,
+   "question": "What day, month, and year did Australian politician John Joseph Hall die?",
+   "gold": "30 June 1949",
+   "answer": "John Joseph Hall (Australian politician, 1884–1949) died on 30 June 1949, at Richmond, Victoria.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.4
+  },
+  {
+   "i": 30,
+   "question": "In which year was Motaz Azaiza named Man of the Year by GQ Middle East, with editor Ahmad Ali Swaid?",
+   "gold": "2023.",
+   "answer": "Motaz Azaiza was named Man of the Year by GQ Middle East in 2023 (announced in the magazine's December 2023/January 2024 issue, with editor-in-chief Ahmad Ali Swaid).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.5
+  }
+ ]
+}

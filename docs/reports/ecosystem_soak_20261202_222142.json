@@ -1,0 +1,18 @@
+{
+ "schema": "dgtf.ecosystem_soak.v1",
+ "cycles": [
+  {
+   "cycle": 1,
+   "ts": "2026-12-02T22:21:42",
+   "score": 94,
+   "status": "balanced",
+   "critical_ok": true,
+   "pending": 0,
+   "anomalies": [
+    "app_restart_hot",
+    "external_automation_action"
+   ],
+   "elapsed_ms": 3485.8
+  }
+ ]
+}

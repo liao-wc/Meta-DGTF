@@ -1,0 +1,75 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:58:35",
+ "repo": "psf/requests v2.32.3",
+ "n": 6,
+ "pass": 5,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 7,
+   "elapsed_s": 54.9,
+   "answer": "max_steps"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 49.0,
+   "answer": "max_steps"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 23.1,
+   "answer": "四文件特性已完成并通过目标测试（1 passed）。\n\n改动：\n1. 新建 src/requests/tokenize.py：split_tokens(text) 按逗号/空白分割、转小写、去空项。\n2. src/requests/utils.py：新增 normalize_tokens(text)，用 split_tokens 以逗号拼接。\n3. src/requests/api.py：新增 token_count(text)，返回 token 数。\n4. src/requests/compat.py：新增 is_tokenized(text)，含逗号返回 True。\n\n运行 dgtf_memory/evals/work/test_multifile_four.py 结果：1 passed。"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 12,
+   "elapsed_s": 23.8,
+   "answer": "修复完成，目标测试通过（1 passed）。\n\n改动：`repo_multifile_bugfix/src/requests/urlutil.py` 中的 `join_parts` 由 `str(a).strip() + str(b).strip()` 改为 `str(a).strip() + \"/\" + str(b).strip()`，确保两部分之间插入 '/'。\n\n调用检查：`src/requests/utils.py` 的 `path_join(a, b)` 与 `src/requests/api.py` 的 `url_join(a, b)` 均直接委托 `join_parts(a, b)`，因此一处修复即同时满足 `join_parts('a','b')=='a/b'`、`path_join('a','b')=='a/b'`、`url_join('a','b')=='a/b'` 三"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 53.9,
+   "answer": "max_steps"
+  },
+  {
+   "case": "feature_6files",
+   "before_ok": false,
+   "ok": false,
+   "attempts": 2,
+   "after_ok": false,
+   "rolled_back": true,
+   "steps": 9,
+   "elapsed_s": 49.1,
+   "answer": "六文件改动已完成：新建 src/requests/textnorm.py 提供 normalize_space（转小写、压缩空白、去首尾），并在 utils.py/api.py/compat.py/models.py/structures.py 分别追加 norm_value/norm_api/norm_compat/norm_model/norm_struct，均直接调用 normalize_space。\n\n但目标测试无法运行通过：dgtf_memory/evals/work/test_multifile_six.py 文件本身内容损坏——整个文件被写成了单行，换行符是字面量 \"\\n\" 而非真实换行，pytest 解析时报 SyntaxError: unexpected character after line continuation character（line 1）。这是测试文件自"
+  }
+ ]
+}

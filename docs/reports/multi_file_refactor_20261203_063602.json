@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:36:02",
+ "repo": "psf/requests v2.32.3",
+ "n": 2,
+ "pass": 0,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": false,
+   "after_ok": true,
+   "rolled_back": true,
+   "steps": 9,
+   "elapsed_s": 37.6,
+   "answer": "max_steps"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": false,
+   "after_ok": true,
+   "rolled_back": true,
+   "steps": 16,
+   "elapsed_s": 34.7,
+   "answer": "max_steps"
+  }
+ ]
+}

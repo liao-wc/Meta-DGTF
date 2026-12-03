@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.probe_click_loop.v1",
+ "ts": "2026-12-03T12:28:47",
+ "n": 1,
+ "pass": 0,
+ "rows": [
+  {
+   "task": "probe_click_reprobe",
+   "ok": false,
+   "elapsed_s": 16.3,
+   "before_probe": null,
+   "after_probe": null,
+   "final_text": "",
+   "error": "probe_not_found"
+  }
+ ]
+}

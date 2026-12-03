@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "deliver-quality-demo",
+  "source": "projects\\deliver-quality-demo",
+  "created_at": "2026-12-02T18:28:41",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "a8841364f77b08cab665c68696526af36327f924c3f732c623111d21f4659562",
+    "size": 366
+   }
+  ],
+  "gate_id": "817ebdab6b98efc7",
+  "approval_required": true
+ },
+ "gate": "817ebdab6b98efc7"
+}

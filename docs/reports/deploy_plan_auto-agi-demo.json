@@ -1,0 +1,44 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "auto-agi-demo",
+  "source": "projects\\auto-agi-demo",
+  "created_at": "2026-12-02T22:37:58",
+  "kind": "fullstack",
+  "target": {
+   "provider": "local",
+   "url": "",
+   "token_env": ""
+  },
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "50794be81ff8c58b226cdc4049225379d1d3b1c7c985b4d2260cb8527863c871",
+    "size": 359
+   },
+   {
+    "name": "assets/index-CABxD0hC.js",
+    "sha256": "dad903db1e906225903f46b2f6db9a6c11c66e45750f8539f5e09b022d5ff39d",
+    "size": 143128
+   },
+   {
+    "name": "assets/index-Dd2S4y3E.css",
+    "sha256": "02816de1078fded4527ed9860ced95c2906f2d53647ee0dcf8f1c9878f73f92e",
+    "size": 172
+   },
+   {
+    "name": "server.py",
+    "sha256": "c88041f0022907d2ee4ac5b6f466bbe56fc05ae591cf179b4d853aa571617bd3",
+    "size": 5398
+   },
+   {
+    "name": "requirements.txt",
+    "sha256": "df72a4b5358d95d83e83b3c74b6cf5911b1a788a79aa3671497fbe8dbe218b94",
+    "size": 15
+   }
+  ],
+  "gate_id": "a78dbb15b55f0299",
+  "approval_required": true
+ },
+ "gate": "a78dbb15b55f0299"
+}

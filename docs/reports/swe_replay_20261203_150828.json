@@ -1,0 +1,117 @@
+{
+ "schema": "dgtf.swe_replay.v1",
+ "ts": "2026-12-03T15:08:28",
+ "n": 18,
+ "pass": 17,
+ "elapsed_s": 53.4,
+ "rows": [
+  {
+   "case": "swe_flask4045_case",
+   "ok": true,
+   "elapsed_s": 2.5,
+   "tail": "1 passed in 1.08s"
+  },
+  {
+   "case": "swe_flask5063_case",
+   "ok": true,
+   "elapsed_s": 3.2,
+   "tail": "1 passed in 1.70s"
+  },
+  {
+   "case": "swe_flask_case",
+   "ok": true,
+   "elapsed_s": 3.5,
+   "tail": "1 passed in 1.52s"
+  },
+  {
+   "case": "swe_pylint5859_case",
+   "ok": true,
+   "elapsed_s": 3.4,
+   "tail": "1 passed in 1.49s"
+  },
+  {
+   "case": "swe_pylint6506_case",
+   "ok": true,
+   "elapsed_s": 3.2,
+   "tail": "1 passed in 1.52s"
+  },
+  {
+   "case": "swe_pylint7080_case",
+   "ok": true,
+   "elapsed_s": 3.7,
+   "tail": "1 passed in 1.83s"
+  },
+  {
+   "case": "swe_pylint7228_case",
+   "ok": true,
+   "elapsed_s": 3.2,
+   "tail": "1 passed in 1.45s"
+  },
+  {
+   "case": "swe_pytest11143_case",
+   "ok": true,
+   "elapsed_s": 3.0,
+   "tail": "1 passed in 1.51s"
+  },
+  {
+   "case": "swe_pytest11148_case",
+   "ok": true,
+   "elapsed_s": 3.3,
+   "tail": "1 passed in 1.68s"
+  },
+  {
+   "case": "swe_pytest7168_case",
+   "ok": true,
+   "elapsed_s": 2.3,
+   "tail": "1 passed in 0.79s"
+  },
+  {
+   "case": "swe_pytest7373_case",
+   "ok": true,
+   "elapsed_s": 2.4,
+   "tail": "1 passed in 1.10s"
+  },
+  {
+   "case": "swe_pytest8365_case",
+   "ok": true,
+   "elapsed_s": 2.3,
+   "tail": "1 passed in 1.11s"
+  },
+  {
+   "case": "swe_pytest8906_case",
+   "ok": true,
+   "elapsed_s": 3.9,
+   "tail": "1 passed in 2.03s"
+  },
+  {
+   "case": "swe_pytest9359_case",
+   "ok": true,
+   "elapsed_s": 3.4,
+   "tail": "1 passed in 1.57s"
+  },
+  {
+   "case": "swe_requests2148_case",
+   "ok": true,
+   "elapsed_s": 2.2,
+   "tail": "1 passed in 0.82s"
+  },
+  {
+   "case": "swe_requests2317_case",
+   "ok": false,
+   "elapsed_s": 2.7,
+   "tail": "no tests ran in 1.18s"
+  },
+  {
+   "case": "swe_requests2674_case",
+   "ok": true,
+   "elapsed_s": 2.5,
+   "tail": "1 passed in 0.94s"
+  },
+  {
+   "case": "swe_requests863_case",
+   "ok": true,
+   "elapsed_s": 2.4,
+   "tail": "1 passed in 0.88s"
+  }
+ ]
+}

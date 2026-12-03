@@ -1,0 +1,134 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "simple-todo-web",
+ "gate_id": "d35e4facfee8b434",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\simple-todo-web",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A1",
+    "statement": "在输入框输入“买牛奶”并点击添加按钮后，任务列表中出现文本为“买牛奶”的任务项。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A2",
+    "statement": "点击某任务的完成复选框后，该任务显示为已完成样式（如删除线），再次点击恢复未完成样式。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A3",
+    "statement": "点击某任务的删除按钮后，该任务从任务列表中消失。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A4",
+    "statement": "输入空白字符并点击添加按钮时，任务列表不新增任务且出现提示信息。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A5",
+    "statement": "添加若干任务后刷新页面，任务列表与刷新前一致。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:07:30"
+   },
+   {
+    "id": "A6",
+    "statement": "项目根目录存在 index.html 文件。",
+    "check": {
+     "type": "file_exists"
+    },
+    "status": "pass",
+    "evidence": "None",
+    "checked_at": "2026-12-02T19:07:30"
+   }
+  ],
+  "auto_passed": 6,
+  "auto_total": 6,
+  "manual_pending": 5,
+  "answer": "产品验收 projects\\simple-todo-web：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pending A1 在输入框输入“买牛奶”并点击添加按钮后，任务列表中出现文本为“买牛奶”的任务项。 manual_pending\n  pending A2 点击某任务的完成复选框后，该任务显示为已完成样式（如删除线），再次点击恢复未完成样式。 manual_pending\n  pending A3 点击某任务的删除按钮后，该任务从任务列表中消失。 manual_pending\n  pending A4 输入空白字符并点击添加按钮时，任务列表不新增任务且出现提示信息。 manual_pending\n  pending A5 添加若干任务后刷新页面，任务列表与刷新前一致。 manual_pending\n  pass A6 项目根目录存在 index.html 文件。 None\n人工验收待确认：A1, A2, A3, A4, A5"
+ },
+ "created_at": "2026-12-02T19:07:30",
+ "note": "最终验收需人类显式确认"
+}

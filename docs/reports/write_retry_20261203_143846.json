@@ -1,0 +1,36 @@
+{
+ "schema": "dgtf.write_lock_retry.v1",
+ "ts": "2026-12-03T14:38:46",
+ "n": 3,
+ "pass": 2,
+ "elapsed_s": 1.2,
+ "rows": [
+  {
+   "case": "retry_success",
+   "ok": true,
+   "lock_ready": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_retry_test.txt",
+    "bytes": 5,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": false
+   }
+  },
+  {
+   "case": "content_ok",
+   "ok": true
+  },
+  {
+   "case": "no_retry_blocked",
+   "ok": false,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_retry_test.txt",
+    "bytes": 7,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": false
+   }
+  }
+ ]
+}

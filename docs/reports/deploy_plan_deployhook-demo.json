@@ -1,0 +1,44 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "deployhook-demo",
+  "source": "projects\\deployhook-demo",
+  "created_at": "2026-12-02T19:47:28",
+  "kind": "fullstack",
+  "target": {
+   "provider": "webhook",
+   "url": "http://127.0.0.1:57392/deploy",
+   "token_env": ""
+  },
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "59f23a016d76f8fcaf1f1a7b56f19caa082adecda3e2e52e2f3d5dff8a861450",
+    "size": 369
+   },
+   {
+    "name": "assets/index-CqW9T5i1.js",
+    "sha256": "b6e6986900cc273c13554679f4e72d3d06d8f927b8f8adffc4e18530151499a2",
+    "size": 143148
+   },
+   {
+    "name": "assets/index-Dd2S4y3E.css",
+    "sha256": "02816de1078fded4527ed9860ced95c2906f2d53647ee0dcf8f1c9878f73f92e",
+    "size": 172
+   },
+   {
+    "name": "server.py",
+    "sha256": "cd10c53af1d6bacf27fffa94ad281193079ebcc866ecbb2776c5db9fd3d6e7fe",
+    "size": 4292
+   },
+   {
+    "name": "requirements.txt",
+    "sha256": "df72a4b5358d95d83e83b3c74b6cf5911b1a788a79aa3671497fbe8dbe218b94",
+    "size": 15
+   }
+  ],
+  "gate_id": "e38dddfbe0d479a0",
+  "approval_required": true
+ },
+ "gate": "e38dddfbe0d479a0"
+}

@@ -1,0 +1,154 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "deliver-strict-demo",
+ "gate_id": "f013e1792723998d",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\deliver-strict-demo",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A1",
+    "statement": "在输入框输入标题并提交后，列表中出现该待办事项。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A2",
+    "statement": "列表按创建时间倒序展示，最新创建的待办位于最上方。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A3",
+    "statement": "点击待办事项的完成状态控件后，该事项的完成状态切换并正确显示。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A4",
+    "statement": "编辑待办标题并保存后，列表中显示更新后的标题。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A5",
+    "statement": "删除待办后，该事项从列表中消失。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A6",
+    "statement": "切换筛选条件为未完成/已完成时，列表仅显示对应状态的待办事项。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A7",
+    "statement": "刷新页面后，之前创建的待办事项及其状态仍然存在。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T19:56:16"
+   },
+   {
+    "id": "A8",
+    "statement": "项目根目录存在 index.html 文件。",
+    "check": {
+     "type": "file_exists"
+    },
+    "status": "pass",
+    "evidence": "None",
+    "checked_at": "2026-12-02T19:56:16"
+   }
+  ],
+  "auto_passed": 6,
+  "auto_total": 6,
+  "manual_pending": 7,
+  "answer": "产品验收 projects\\deliver-strict-demo：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pending A1 在输入框输入标题并提交后，列表中出现该待办事项。 manual_pending\n  pending A2 列表按创建时间倒序展示，最新创建的待办位于最上方。 manual_pending\n  pending A3 点击待办事项的完成状态控件后，该事项的完成状态切换并正确显示。 manual_pending\n  pending A4 编辑待办标题并保存后，列表中显示更新后的标题。 manual_pending\n  pending A5 删除待办后，该事项从列表中消失。 manual_pending\n  pending A6 切换筛选条件为未完成/已完成时，列表仅显示对应状态的待办事项。 manual_pending\n  pending A7 刷新页面后，之前创建的待办事项及其状态仍然存在。 manual_pending\n  pass A8 项目根目录存在 index.html 文件。 None\n人工验收待确认：A1, A2, A3, A4, A5, A6, A7"
+ },
+ "created_at": "2026-12-02T19:56:16",
+ "note": "最终验收需人类显式确认"
+}

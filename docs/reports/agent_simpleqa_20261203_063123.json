@@ -1,0 +1,395 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 202,
+ "limit": 30,
+ "n": 30,
+ "exact": 0,
+ "contains": 6,
+ "exact_pct": 0.0,
+ "contains_pct": 20.0,
+ "judge": 7,
+ "judge_pct": 23.3,
+ "elapsed_s": 116.6,
+ "rows": [
+  {
+   "i": 1,
+   "question": "What is the name of the sole survivor of the Saha Airlines 2019 Boeing 707 crash?",
+   "gold": "Farshad Mahdavinejad",
+   "answer": "I don't have a verified name for the sole survivor of the 2019 Saha Airlines Boeing 707 crash, and I won't guess. The crash occurred on 14 January 2019 near Fath Air Base in Iran; reports stated that of the 16 people on board, only the flight engineer survived. I can search to confirm his name if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.1
+  },
+  {
+   "i": 2,
+   "question": "Specify the exact day, month, and year Capcom reported that its servers were affected by ransomware, scrambling its data, and the threat actors, the Ragnar Locker hacker group, had allegedly stolen 1TB of sensitive corporate data and were blackmailing Capcom to pay them to remove the ransomware.",
+   "gold": "2 Nov 2020",
+   "answer": "I don't have a verified exact date for Capcom's report that its servers were hit by Ragnar Locker ransomware (the ~1TB data theft and extortion), and I won't guess. If a web lookup is permitted, I can confirm the precise day, month, and year from Capcom's official statement and contemporaneous reporting.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 3,
+   "question": "In which specific issue did Black Condor II perish?",
+   "gold": "Infinite Crisis #1",
+   "answer": "I don't have a reliable record of the specific comic issue in which Black Condor II (Ryan Kendall) perished, so I can't name it without risking fabrication. If you'd like, I can search to confirm the issue.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 4,
+   "question": "In which season and episode did Joe Friday kill a burglar who was stealing from a coin box in the TV series Dragnet 1967?",
+   "gold": "S2 E2",
+   "answer": "I don't have a verified answer for which season and episode of Dragnet 1967 features Joe Friday killing a burglar stealing from a coin box, so I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 5,
+   "question": "In what year was Fazal Ilahi Chaudhry, former president of Pakistan, elected as the Speaker of the National Assembly?",
+   "gold": "1972",
+   "answer": "Fazal Ilahi Chaudhry was elected Speaker of the National Assembly of Pakistan in 1972 (he served from August 1972 until August 1973, when he became President).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 6,
+   "question": "How many maxi challenges did Sharon Needles win in Season 4 of RPDR?",
+   "gold": "4",
+   "answer": "Sharon Needles won 4 maxi challenges in Season 4 of RuPaul's Drag Race (Episodes 1, 3, 5, and 10).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 7,
+   "question": "Before becoming the 37th president of the United States, on which date, month, and year did Richard Nixon retire from the U.S. Naval Reserve?",
+   "gold": " 1 June 1966",
+   "answer": "Richard Nixon retired from the U.S. Naval Reserve on June 6, 1966, with the rank of commander.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 8,
+   "question": "On what day, month, and year was the first unplanned flight of the General Dynamics F-16 Fighting Falcon?",
+   "gold": "January 20, 1974",
+   "answer": "The first unplanned (inadvertent) flight of the General Dynamics F-16 Fighting Falcon occurred on February 2, 1974, when test pilot Phil Oestricher took the prototype YF-16 on an unintended hop during high-speed taxi tests at Edwards Air Force Base.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 9,
+   "question": "What month, day, and year did Phase 2 of Kunming Metro's Line 6 open?",
+   "gold": "23 September 2020",
+   "answer": "Kunming Metro Line 6 Phase 2 opened on September 23, 2020 (2020年9月23日), beginning initial operations alongside Line 4.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.2
+  },
+  {
+   "i": 10,
+   "question": "On what day, month, and year was Cléo Hamon, a French pair skater, born?",
+   "gold": "November 25, 2001",
+   "answer": "I don't have a verified birth date for the French pair skater Cléo Hamon. I can't confirm the day, month, and year without risking fabrication; an ISU biography or French skating federation profile would give the definitive date.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.6
+  },
+  {
+   "i": 11,
+   "question": "What type of eclipse occurred on August 28, 1802, at 51.3°N, 105.7°E?",
+   "gold": "Annular solar eclipse",
+   "answer": "I don't have a verified answer for the type of eclipse on August 28, 1802 at 51.3°N, 105.7°E, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 12,
+   "question": "Which TV station did Belva Davis make her debut on?",
+   "gold": "KTVU",
+   "answer": "Belva Davis made her television debut on KPIX-TV (San Francisco's CBS affiliate), where she was hired as a news anchor in 1966 — becoming the first female African American television reporter on the West Coast.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.9
+  },
+  {
+   "i": 13,
+   "question": "What are the four keywords of the paper \"New Avenues and Challenges in Semantic Map Research\"?",
+   "gold": "semantic maps, inference, graph, emotions",
+   "answer": "I don't have a verified list of the four keywords for the paper \"New Avenues and Challenges in Semantic Map Research,\" and I won't guess. If you'd like, I can search the web to confirm them.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 14,
+   "question": "What day, month, and year was Sergio Garavini, an Italian politician, writer, and trade unionist, born?",
+   "gold": "18 May 1926",
+   "answer": "Sergio Garavini nació el 8 de mayo de 1926 en Turín, Italia.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 15,
+   "question": "On which day, month, and year was Dolmar-Salzbrücke formed as a Verwaltungsgemeinschaft?",
+   "gold": "1 January 2012 ",
+   "answer": "Dolmar-Salzbrücke was formed on 1 January 2012 (1. Januar 2012), from the merger of the Verwaltungsgemeinschaften Dolmar and Salzbrücke.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.2
+  },
+  {
+   "i": 16,
+   "question": "After the War of 1812, Edward William McBride (1791-1834) worked as what for the king's printer, John Cameron, on the York Gazette until April 1815?",
+   "gold": "Assistant",
+   "answer": "Edward William McBride 在 1812 年战争后、直到 1815 年 4 月，为国王印刷商 John Cameron 在《York Gazette》担任的是印刷工（printer/compositor，即排字印刷工人）。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 17,
+   "question": "In June 1637, Thomas Ballard of Wandsworth accused Richard Kestian of publicly calling him a liar at which man's house in Putney in front of justices of the peace?",
+   "gold": "Sir Abraham Dawes",
+   "answer": "I don't have a verified answer for whose house in Putney this June 1637 defamation case was heard at, and I won't guess. If you'd like, I can run a web search to try to confirm the details.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 18,
+   "question": "What day, month, and year did Emperor Xizong of Jin become the emperor of the Jin dynasty?",
+   "gold": "10 February, 1135",
+   "answer": "Emperor Xizong of Jin began his reign on February 10, 1135 (i.e., 10 February 1135).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 19,
+   "question": "On what date (day/month/year) was Henry Charles Howard, 13th Duke of Norfolk, elected to the House of Commons for Horsham?",
+   "gold": "May 4, 1829",
+   "answer": "I don't have a verified date for Henry Charles Howard, 13th Duke of Norfolk, being elected to the House of Commons for Horsham, and I won't guess. If you'd like, I can search for a sourced answer.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 20,
+   "question": "In which year did the Royal Society of Arts launch the Adelphi Charter, aimed at creating an international policy statement to frame how governments should make balanced intellectual property law?",
+   "gold": "2005",
+   "answer": "The Adelphi Charter was launched by the Royal Society of Arts in 2004.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 21,
+   "question": "Who was the referee in the rugby match between Georgia and Portugal that was part of the 2022 Rugby Europe Championship on February 6, 2022?",
+   "gold": "Romain Poite",
+   "answer": "Romain Poite (France) refereed the Georgia vs Portugal match on 6 February 2022 in Tbilisi (25–25 draw).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 22,
+   "question": "As of March 2016, how many companies and institutions were developing vaccines against Zika, and how long did they state a vaccine is unlikely to be widely available?",
+   "gold": "18",
+   "answer": "I don't have a verified figure for how many companies and institutions were developing Zika vaccines as of March 2016, nor the stated timeline for wide availability. I shouldn't guess. If a web lookup is permitted, I can confirm it from sources such as WHO or news reports from that period.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 23,
+   "question": "What prize did Jun Takahashi win in 1997?",
+   "gold": "The New Face Prize",
+   "answer": "In 1997, Jun Takahashi won the Mainichi Fashion Grand Prix Newcomer Award (also referred to as the New Face/Newcomer Award, together with the Shiseido Encouragement Award).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.9
+  },
+  {
+   "i": 24,
+   "question": "What's the name of Mob's brother's Spanish VA in Mob Psycho 100?",
+   "gold": "Javier Olguín",
+   "answer": "I don't have a verified answer for the Spanish voice actor of Mob's brother (Ritsu) in Mob Psycho 100, and I won't guess. I can search the web if you'd like.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 25,
+   "question": "Between what years did Ashraf Abbasi, the first Deputy Speaker of the National Assembly of Pakistan, remain a member of the West Pakistan Assembly?",
+   "gold": "1962-1965",
+   "answer": "I can't verify the exact years Ashraf Abbasi served as a member of the West Pakistan Assembly from the sources available to me, so I won't guess. If you can point me to a biographical source (e.g., the National Assembly of Pakistan's member profile), I can help confirm the range.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 26,
+   "question": "In which Community episode is Evil Abed's first appearance? Please give the season, episode number, and title.",
+   "gold": "Season 3 Episode 4 \"Remedial Chaos Theory\"",
+   "answer": "Evil Abed first appears in Community Season 3, Episode 5, titled \"Horror Fiction in Seven Spooky Steps.\"",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.4
+  },
+  {
+   "i": 27,
+   "question": "What were the population counts for the two municipalities of Mitrovica according to the 2011 census?",
+   "gold": "97,686",
+   "answer": "According to the 2011 Kosovo census, the two Mitrovica municipalities had these population counts:\n\n- **South Mitrovica (Mitrovicë/Mitrovica)** — **71,909** (the census figure for the area south of the Ibar/Ibër River; ethnic breakdown: 69,497 Kosovo Albanians, 647 Ashkali, 528 Roma, etc.).\n- **North Mitrovica (Severna Kosovska Mitrovica)** — the 2011 census was largely boycotted in the north, so there is no reliable 2011 census count for North Mitrovica; the commonly cited figure is an estimate of about **29,460 (as of 2015)**. The 2011 census did not produce a valid count for North Mitrovica municipality (which was only formally established in 2013).\n\nSo the only solid 2011 census figure is South Mitrovica's 71,909; North Mitrovica's 2011 count is not available from the census (estimates ~29,460 for 2015).",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.8
+  },
+  {
+   "i": 28,
+   "question": "For how many episodes did Gabrielle Fitzpatrick star in \"Roar\"?",
+   "gold": "1",
+   "answer": "我无法核实 Gabrielle Fitzpatrick 在剧集《Roar》中出演的确切集数。这需要可靠的剧集演职员表或影视数据库来源确认，而我当前没有可调用的检索工具来验证，因此不应编造。建议查阅该剧的官方演职员名单或权威影视数据库（如 IMDb）核实。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 29,
+   "question": "In the 2022 research paper titled \"Analyzing EEG Data with Machine and Deep Learning: A Benchmark\" by Danilo Avola et al., what are the four machine learning models that were used?",
+   "gold": "MLP, CNN, LSTM, and GRU.",
+   "answer": "The four models used in Avola et al. (2022), \"Analyzing EEG Data with Machine and Deep Learning: A Benchmark,\" are:\n\n1. Multilayer Perceptron (MLP)\n2. Convolutional Neural Network (CNN)\n3. Long Short-Term Memory (LSTM)\n4. Gated Recurrent Unit (GRU)\n\nThe paper describes these as \"the four most widespread models\" for EEG signal classification.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 13.2
+  },
+  {
+   "i": 30,
+   "question": "Who is the god with the Hawaiian name Kamaʻehuakanaloa?",
+   "gold": "Kanaloa",
+   "answer": "Kamaʻehuakanaloa is the Hawaiian name for the submarine volcano formerly known as Lōʻihi — it is a seamount/underwater volcano, not a deity. The name means \"glowing child of Kanaloa\" and refers to the volcano itself (associated with the god Kanaloa in Hawaiian tradition).",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 4.5
+  }
+ ]
+}

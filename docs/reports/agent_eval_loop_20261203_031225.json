@@ -1,0 +1,56 @@
+{
+ "schema": "dgtf.agent.eval.result.v1",
+ "adapter": "loop",
+ "total": 5,
+ "pass": 3,
+ "score": 60.0,
+ "elapsed_s": 0.3,
+ "categories": {
+  "codebase_external_django": {
+   "total": 5,
+   "pass": 3
+  }
+ },
+ "rows": [
+  {
+   "id": "dj-45",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/http/response.py 中的 class HttpResponse",
+   "ok": true,
+   "elapsed_s": 0.21,
+   "error": ""
+  },
+  {
+   "id": "dj-46",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/db/models/base.py 中的 class Model",
+   "ok": false,
+   "elapsed_s": 0.02,
+   "error": ""
+  },
+  {
+   "id": "dj-47",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/core/management/base.py 中的 class BaseCommand",
+   "ok": true,
+   "elapsed_s": 0.02,
+   "error": ""
+  },
+  {
+   "id": "dj-48",
+   "category": "codebase_external_django",
+   "prompt": "列出 dgtf_memory/evals/repos/django-5.0.14/django/contrib/admin 下的文件",
+   "ok": true,
+   "elapsed_s": 0.0,
+   "error": ""
+  },
+  {
+   "id": "dj-49",
+   "category": "codebase_external_django",
+   "prompt": "读取 dgtf_memory/evals/repos/django-5.0.14/django/urls/resolvers.py 中的 class URLResolver",
+   "ok": false,
+   "elapsed_s": 0.02,
+   "error": ""
+  }
+ ]
+}

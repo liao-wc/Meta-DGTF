@@ -1,0 +1,59 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T06:41:29",
+ "repo": "psf/requests v2.32.3",
+ "n": 5,
+ "pass": 4,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 7,
+   "elapsed_s": 34.9,
+   "answer": "max_steps"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 25.2,
+   "answer": "重命名已完成，目标测试通过。\n\n改动：\n1. `src/requests/urlutil.py`：`normalize_name` 重命名为 `slug_name`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import slug_name`，调用改为 `slug_name(value)`。\n\n测试结果：`test_multifile_rename.py` 的 3 条断言全部通过（10 passed）。唯一失败项是 `utils.py` 中既有的 doctest `from_key_val_list`（Python 3.13 下 Ordered"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": false,
+   "after_ok": false,
+   "rolled_back": true,
+   "steps": 16,
+   "elapsed_s": 24.9,
+   "answer": "max_steps"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 15,
+   "elapsed_s": 32.0,
+   "answer": "修复已完成：`src/requests/urlutil.py` 中 `join_parts` 现在返回 `str(a).strip() + \"/\" + str(b).strip()`，两段之间必定有 '/' 分隔符。`src/requests/utils.py` 的 `path_join` 与 `src/requests/api.py` 的 `url_join` 都直接委托 `join_parts`，因此调用自动正确，无需改动。\n\n测试情况：在 `repo_multifile_bugfix` 目录运行 pytest，目标测试 `test_multifile_bugfix.py` 的 3 条断言全部通过（10 passed）。唯一失败是仓库自带的 `requests.utils.from_key_val_list` doctest（Python 3.13 下 OrderedDict repr"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 24.7,
+   "answer": "重命名已完成，目标测试 `test_multifile_class.py` 通过（10 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`class legacyName` → `class UrlName`。\n2. `src/requests/utils.py`：import 改为 `from .urlutil import UrlName`，调用改为 `UrlName(value).value`。\n3. `src/requests/api.py`：import 改为 `from .urlutil import UrlName`，调用改为 `UrlName(value).value`。\n\n测试结果：目标测试 3 条断言全部通过。唯一失败项是 `utils.py` 中既有的 doctest `from_key_val_list`（Python 3.13"
+  }
+ ]
+}

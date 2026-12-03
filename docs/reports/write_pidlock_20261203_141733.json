@@ -1,0 +1,35 @@
+{
+ "schema": "dgtf.write_lock_pid.v1",
+ "ts": "2026-12-03T14:17:33",
+ "n": 3,
+ "pass": 2,
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "case": "dead_owner_recovered",
+   "ok": true,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_pidlock_test.txt",
+    "bytes": 1,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": true
+   }
+  },
+  {
+   "case": "alive_owner_blocks_even_old",
+   "ok": false,
+   "result": {
+    "ok": true,
+    "path": "dgtf_memory\\evals\\work\\write_pidlock_test.txt",
+    "bytes": 1,
+    "stale_lock_recovered": true,
+    "owner_dead_recovered": false
+   }
+  },
+  {
+   "case": "normal_write",
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "deliver-fullstack-demo3",
+  "source": "projects\\deliver-fullstack-demo3",
+  "created_at": "2026-12-02T19:44:30",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "59f23a016d76f8fcaf1f1a7b56f19caa082adecda3e2e52e2f3d5dff8a861450",
+    "size": 369
+   }
+  ],
+  "gate_id": "5e00cbe335f3f152",
+  "approval_required": true
+ },
+ "gate": "5e00cbe335f3f152"
+}

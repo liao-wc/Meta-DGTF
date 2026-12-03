@@ -1,0 +1,406 @@
+{
+ "schema": "dgtf.agent.simpleqa.v1",
+ "benchmark": "SimpleQA public CSV",
+ "source": "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv",
+ "offset": 82,
+ "limit": 30,
+ "n": 30,
+ "exact": 0,
+ "contains": 9,
+ "exact_pct": 0.0,
+ "contains_pct": 30.0,
+ "judge": 11,
+ "judge_pct": 36.7,
+ "elapsed_s": 139.6,
+ "rows": [
+  {
+   "i": 1,
+   "question": "What year was the municipality of San Francisco, Antioquia, Colombia, founded?",
+   "gold": "1830",
+   "answer": "The municipality of San Francisco, Antioquia, Colombia was founded in 1830 (it was erected as a municipality on 16 February 1986).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 2,
+   "question": "According to Henry Scadding, author of \"Toronto of Old,\" how many people died on the HMS Ontario in 1780?",
+   "gold": "172.",
+   "answer": "I don't have a verified figure from Henry Scadding's \"Toronto of Old\" for the death toll on HMS Ontario in 1780, and I won't guess. If a web lookup is allowed, I can check the passage in Scadding's text (and corroborating sources) to confirm the number.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.7
+  },
+  {
+   "i": 3,
+   "question": "In which month and year was it reported that the German Defense Ministry planned to replace its Tornado aircraft with a purchase of 30 Boeing F/A-18E/F Super Hornets, 15 EA-18G Growlers, and 55 Eurofighter Typhoons?",
+   "gold": "April 2020",
+   "answer": "It was reported in April 2020 — German Defense Minister Annegret Kramp-Karrenbauer made the Tornado replacement plans official in a statement to parliament on April 21, 2020, calling for 30 Boeing F/A-18E/F Super Hornets, 15 EA-18G Growlers, and additional Eurofighter Typhoons.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 5.6
+  },
+  {
+   "i": 4,
+   "question": "How many corners did Barcelona take in the Champions League semi-final match between Barcelona and Milan on April 27, 2006?",
+   "gold": "3",
+   "answer": "Barcelona took 3 corners in that match (Barcelona 0–0 Milan, 27 April 2006; corners 3–2 in Barcelona's favor).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.5
+  },
+  {
+   "i": 5,
+   "question": "Which two scientists (first and last names) are credited with first isolating *Azotobacter salinestris* from saline soils?",
+   "gold": "William J. Page and Shailaja Shivprasad ",
+   "answer": "William J. Page and Shailaja Shivprasad are credited with first isolating *Azotobacter salinestris* from saline soils (Page and Shivprasad, 1991).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 6,
+   "question": "Which Venetian artist painted the portrait of Maria Theresia Walburga Amalia Christina in 1730?",
+   "gold": "Rosalba Carriera",
+   "answer": "I don't have a verified source identifying which Venetian artist painted that 1730 portrait of Maria Theresia Walburga Amalia Christina, so I can't confirm it. I'd rather not guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 7,
+   "question": "On what day, month, and year was David Russell Wartinbee, a Republican politician from Wisconsin in the United States who served in the Wisconsin State Assembly from 1961 to 1967, born?",
+   "gold": "11 November 1903",
+   "answer": "David Russell Wartinbee was born on November 11, 1903.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 8,
+   "question": "What version of Dota 2 was The International 2016 played on?",
+   "gold": "6.88b",
+   "answer": "The International 2016 was played on Dota 2 patch 6.88 (with the group stage/early games on 6.88 and the main event on 6.88b/6.88c-era updates). The commonly cited version is patch 6.88.",
+   "judge": false,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.6
+  },
+  {
+   "i": 9,
+   "question": "On which month and year were the names of the suspects in the Sagar-Runi murder case announced by Home Minister MK Alamgir?",
+   "gold": "October 2012",
+   "answer": "",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search",
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "max_steps",
+   "elapsed_s": 6.9
+  },
+  {
+   "i": 10,
+   "question": "What is the forest cover area of Tamil Nadu in square kilometers, according to the India State of Forest Report 2019?",
+   "gold": "26,364.02",
+   "answer": "According to the India State of Forest Report (ISFR) 2019, Tamil Nadu's total forest cover was 26,364 sq km (about 20.27% of the state's geographical area). This comprised 3,605 sq km of Very Dense Forest, 11,030 sq km of Moderately Dense Forest, and 11,729 sq km of Open Forest, with an additional 715 sq km of scrub.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_fetch"
+   ],
+   "error": "",
+   "elapsed_s": 34.6
+  },
+  {
+   "i": 11,
+   "question": "In which year was production started for the Crayola color with hexadecimal code #D9E650?",
+   "gold": "1926",
+   "answer": "I don't have a verified year for when production started for the Crayola color with hex code #D9E650, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.1
+  },
+  {
+   "i": 12,
+   "question": "What is the exact date when the first CRISPR-edited babies were reportedly born, according to a 2019 *Nature* article?",
+   "gold": "November 25, 2018",
+   "answer": "According to the 2019 *Nature* news article on He Jiankui's work, the first CRISPR-edited babies (the twins Lulu and Nana) were reportedly born in November 2018 — the births were reported as having occurred in November 2018, with the news breaking in late November 2018. I don't have a verified exact calendar day from that article, so I won't invent one.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.8
+  },
+  {
+   "i": 13,
+   "question": "On June 24, 2018, how many more votes did the winning candidate get in total than Muharrem İnce?",
+   "gold": "10,990,502",
+   "answer": "I don't have a verified vote total for the June 24, 2018 Turkish presidential election from my available tools, and I won't guess. If you'd like, I can search the web to confirm the exact figures for the winning candidate (Recep Tayyip Erdoğan) and Muharrem İnce.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.3
+  },
+  {
+   "i": 14,
+   "question": "What is the surname of the individual who won the Gordon E. Moore Medal, an award given yearly by the Society of Chemical Industry to someone who has displayed early career success involving innovation in chemical industries, in 2006?",
+   "gold": "Jonathan M. McConnachie",
+   "answer": "El apellido es McConnachie (Jonathan M. McConnachie, de ExxonMobil Research and Engineering, ganador de la Gordon E. Moore Medal en 2006).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 15,
+   "question": "What disease was Elizabeth Esteve-Coll diagnosed with that forced her to step down as Vice-Chancellor of the University of East Anglia?",
+   "gold": "multiple sclerosis diagnosis",
+   "answer": "I don't have a reliable record of what illness Elizabeth Esteve-Coll was diagnosed with that led her to step down as Vice-Chancellor of the University of East Anglia, so I can't name it without risking fabrication. If you can share a source (e.g., an obituary or university announcement), I can help verify it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 16,
+   "question": "What day, month, and year was Notepad++ version 7.8.8 released?",
+   "gold": "June 28, 2020",
+   "answer": "我无法确认 Notepad++ 7.8.8 的确切发布日期，也不会猜测。建议查阅 Notepad++ 官方发布记录（notepad-plus-plus.org 的 News/Changelog 或 GitHub 的 release 标签）以核实具体日、月、年。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.0
+  },
+  {
+   "i": 17,
+   "question": "What is the name F.R.I.D.A. an acronym for in Critical Role Campaign 3?",
+   "gold": "Far Ranging Integrated Defense Aeormaton",
+   "answer": "In Critical Role Campaign 3, F.R.I.D.A. stands for **Far-Ranging Defense Aeormaton**.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 18,
+   "question": "In which month and year did Dolly the sheep give birth to her first lamb, Bonnie?",
+   "gold": "April 1998",
+   "answer": "Dolly the sheep gave birth to her first lamb, Bonnie, in April 1998.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 1.9
+  },
+  {
+   "i": 19,
+   "question": "Which architects designed the Abasto?",
+   "gold": "José Luis Delpini, Viktor Sulčič and Raúl Bes",
+   "answer": "I don't have a verified answer for which architects designed the Abasto (the Abasto de Buenos Aires / Abasto shopping center). I won't guess. If you can specify which Abasto you mean, I can search for a sourced answer.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 20,
+   "question": "What drag family was Monét X Change originally a member of before starting her own?",
+   "gold": "Davenport.",
+   "answer": "Monét X Change 最初属于 Haus of Edwards（由 Alyssa Edwards 带领的 drag family），之后才建立自己的家族。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.2
+  },
+  {
+   "i": 21,
+   "question": "What day, month, and year did Sara Duterte resign from Lakas-CMD?",
+   "gold": "19 May, 2023",
+   "answer": "Sara Duterte resigned from Lakas-CMD on May 19, 2023 (Friday).",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 3.5
+  },
+  {
+   "i": 22,
+   "question": "How old was Kara Walker when she first received the MacArthur Fellowship?",
+   "gold": "28 years old.",
+   "answer": "Kara Walker was born November 26, 1969, and received the MacArthur Fellowship in 1997, which made her 27 years old at the time.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.9
+  },
+  {
+   "i": 23,
+   "question": "How many houses did the village of Bure Nangal in Batala have according to the 2011 Census of India?",
+   "gold": "211",
+   "answer": "I don't have a reliable figure for the number of houses in Bure Nangal (Batala) from the 2011 Census of India, and I shouldn't guess. If you'd like, I can search for the census village directory entry to confirm it.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 3.4
+  },
+  {
+   "i": 24,
+   "question": "What was the original surname of conductor David Randolph?",
+   "gold": "Rosenberg.",
+   "answer": "David Randolph was born David Randolph Greenspan; his original surname was Greenspan.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  },
+  {
+   "i": 25,
+   "question": "Who won the American Mathematical Society David P. Robbins Prize in 2010?",
+   "gold": "Ileana Streinu",
+   "answer": "The 2010 AMS David P. Robbins Prize was awarded to Ileana Streinu of Smith College for her paper \"Pseudo-triangulations, rigidity and motion planning\" (Discrete Comput. Geom. 34 (2005), no. 4, 587–635).",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.3
+  },
+  {
+   "i": 26,
+   "question": "What were the day, month, and year the first wooden roller coaster manufactured by Rocky Mountain Construction officially opened?",
+   "gold": "March 15, 2013",
+   "answer": "I don't have a verified date for when the first wooden roller coaster manufactured by Rocky Mountain Construction officially opened, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.7
+  },
+  {
+   "i": 27,
+   "question": "Which award did Reza Aslan receive in 2014?",
+   "gold": "The Intersections International Award",
+   "answer": "In 2014, Reza Aslan became an Intersections International Honoree (the 2014 Intersections Honoree), recognized for his work promoting justice, reconciliation, and peace.",
+   "judge": true,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 4.6
+  },
+  {
+   "i": 28,
+   "question": "Who laid the foundation stone of Jamia Millia Islamia?",
+   "gold": "Mahmud Hasan Deobandi.",
+   "answer": "贾米亚·米利亚伊斯兰大学（Jamia Millia Islamia）的奠基石由毛拉纳·马哈茂德·哈桑（Maulana Mahmud Hasan，尊称 Shaikhul Hind）于 1920 年在阿利加尔（Aligarh）奠基。",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [
+    "web_search",
+    "web_search"
+   ],
+   "error": "",
+   "elapsed_s": 6.2
+  },
+  {
+   "i": 29,
+   "question": "In what city did Marina Abramović perform Rhythm 4 (1974)?",
+   "gold": "Milan",
+   "answer": "Rhythm 4 (1974) was performed by Marina Abramović in Milan, Italy.",
+   "judge": true,
+   "exact": false,
+   "contains": true,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.2
+  },
+  {
+   "i": 30,
+   "question": "On what day, month, and year was former Bangladeshi Inspector General Benazir Ahmed born?",
+   "gold": "1 October 1963",
+   "answer": "I don't have a verified birth date for former Bangladeshi Inspector General Benazir Ahmed, and I won't guess.",
+   "judge": false,
+   "exact": false,
+   "contains": false,
+   "tools": [],
+   "error": "",
+   "elapsed_s": 2.8
+  }
+ ]
+}

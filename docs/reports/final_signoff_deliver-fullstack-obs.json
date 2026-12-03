@@ -1,0 +1,154 @@
+{
+ "schema": "dgtf.product.signoff_package.v1",
+ "product": "deliver-fullstack-obs",
+ "gate_id": "632fd65b7c4be01a",
+ "auto_result": {
+  "ok": true,
+  "backend": "local_product",
+  "detail": "product_verify",
+  "path": "projects\\deliver-fullstack-obs",
+  "criteria": [
+   {
+    "id": "D1",
+    "statement": "README 存在",
+    "check": {
+     "type": "file_exists",
+     "path": "README.md"
+    },
+    "status": "pass",
+    "evidence": "README.md",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "D2",
+    "statement": "产品规格存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/PRODUCT_SPEC.md"
+    },
+    "status": "pass",
+    "evidence": "docs/PRODUCT_SPEC.md",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "D3",
+    "statement": "架构文档存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ARCHITECTURE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ARCHITECTURE.md",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "D4",
+    "statement": "验收清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/ACCEPTANCE.md"
+    },
+    "status": "pass",
+    "evidence": "docs/ACCEPTANCE.md",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "D5",
+    "statement": "任务清单存在",
+    "check": {
+     "type": "file_exists",
+     "path": "docs/TASKS.json"
+    },
+    "status": "pass",
+    "evidence": "docs/TASKS.json",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A1",
+    "statement": "前端项目目录存在且包含 package.json，运行 npm install 和 npm run build 成功生成 dist 目录。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A2",
+    "statement": "后端项目目录存在且包含 package.json，运行 npm install 和 npm start 后服务监听配置端口。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A3",
+    "statement": "通过 POST /api/tasks 创建任务后，GET /api/tasks 返回的列表包含该任务，且字段与创建时一致。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A4",
+    "statement": "通过 PUT /api/tasks/:id 更新任务标题后，GET /api/tasks/:id 返回更新后的标题。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A5",
+    "statement": "通过 DELETE /api/tasks/:id 删除任务后，GET /api/tasks/:id 返回 404 状态码。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A6",
+    "statement": "通过 PATCH /api/tasks/:id/toggle 切换任务完成状态后，GET /api/tasks/:id 返回的 completed 字段值翻转。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A7",
+    "statement": "重启后端服务后，之前创建的任务仍然可以通过 GET /api/tasks 查询到。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   },
+   {
+    "id": "A8",
+    "statement": "前端页面加载后显示任务列表，并可通过表单创建新任务，新任务出现在列表中。",
+    "check": {
+     "type": "manual"
+    },
+    "status": "pending",
+    "evidence": "manual_pending",
+    "checked_at": "2026-12-02T21:44:41"
+   }
+  ],
+  "auto_passed": 5,
+  "auto_total": 5,
+  "manual_pending": 8,
+  "answer": "产品验收 projects\\deliver-fullstack-obs：PASS\n  pass D1 README 存在 README.md\n  pass D2 产品规格存在 docs/PRODUCT_SPEC.md\n  pass D3 架构文档存在 docs/ARCHITECTURE.md\n  pass D4 验收清单存在 docs/ACCEPTANCE.md\n  pass D5 任务清单存在 docs/TASKS.json\n  pending A1 前端项目目录存在且包含 package.json，运行 npm install 和 npm run build 成功生成 dist 目录。 manual_pending\n  pending A2 后端项目目录存在且包含 package.json，运行 npm install 和 npm start 后服务监听配置端口。 manual_pending\n  pending A3 通过 POST /api/tasks 创建任务后，GET /api/tasks 返回的列表包含该任务，且字段与创建时一致。 manual_pending\n  pending A4 通过 PUT /api/tasks/:id 更新任务标题后，GET /api/tasks/:id 返回更新后的标题。 manual_pending\n  pending A5 通过 DELETE /api/tasks/:id 删除任务后，GET /api/tasks/:id 返回 404 状态码。 manual_pending\n  pending A6 通过 PATCH /api/tasks/:id/toggle 切换任务完成状态后，GET /api/tasks/:id 返回的 completed 字段值翻转。 manual_pending\n  pending A7 重启后端服务后，之前创建的任务仍然可以通过 GET /api/tasks 查询到。 manual_pending\n  pending A8 前端页面加载后显示任务列表，并可通过表单创建新任务，新任务出现在列表中。 manual_pending\n人工验收待确认：A1, A2, A3, A4, A5, A6, A7, A8"
+ },
+ "created_at": "2026-12-02T21:44:41",
+ "note": "最终验收需人类显式确认"
+}

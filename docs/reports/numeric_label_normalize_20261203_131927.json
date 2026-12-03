@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.numeric_label_normalize.v1",
+ "ts": "2026-12-03T13:19:27",
+ "n": 5,
+ "pass": 4,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "Sauce Labs Bike Light (954.5,339)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "sauce-labs-bike-light (954.5,339)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Sauce Labs Backpack (399.5,339)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": []
+  },
+  {
+   "answer": "Submit (162.5,219.5)",
+   "expect": true,
+   "ok": false,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:submit"
+   ]
+  },
+  {
+   "answer": "Sauce Labs Backpack (954.5,339)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "coord_mismatch:sauce labs backpack"
+   ]
+  }
+ ]
+}

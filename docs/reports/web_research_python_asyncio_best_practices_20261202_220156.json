@@ -1,0 +1,49 @@
+{
+ "ok": true,
+ "query": "python asyncio best practices",
+ "engine": "bing",
+ "results": [
+  {
+   "title": "Welcome to Python .org",
+   "url": "https://www.python.org/",
+   "snippet": "The mission of the Python Software Foundation is to promote, protect, and advance the Python programming language, and to …"
+  },
+  {
+   "title": "Download Python | Python .org",
+   "url": "https://www.python.org/getit/",
+   "snippet": "Jul 17, 2011 · Starting with the Python 3.11.0, Python 3.10.7, and Python 3.9.14 releases, CPython release artifacts are signed with …"
+  },
+  {
+   "title": "Python 3.15.2 documentation",
+   "url": "https://docs.python.org/zh-cn/",
+   "snippet": "1 day ago · Python 开发者指南 有关如何为 Python 做贡献的信息 Python 打包用户指南 与 Python 打包有关的资源 音频/视频讲座 来 …"
+  },
+  {
+   "title": "Python 基础教程 | 菜鸟教程",
+   "url": "https://www.runoob.com/python/python-tutorial.html",
+   "snippet": "Python 基础教程 Python 是一种解释型、面向对象、动态数据类型的高级程序设计语言。 Python 由 Guido van Rossum 于 1989 年底 …"
+  },
+  {
+   "title": "欢迎来到 Python - Python 编程语言",
+   "url": "https://pythonlang.cn/",
+   "snippet": "了解更多简单数学函数。 掌握其他语言的资深程序员可以极快地上手 Python，初学者也会发现其清晰的语法和缩进结构易学易懂。 …"
+  },
+  {
+   "title": "Python 安装与环境配置全程详细教学（包含Windows版和 ...",
+   "url": "https://blog.csdn.net/sensen_kiss/article/details/141940274",
+   "snippet": "Sep 20, 2026 · 文章浏览阅读10w+次，点赞1k次，收藏1.7k次。本文详细讲解Windows和Mac平台下Python的下载、安装、环境变量 …"
+  }
+ ],
+ "pages": [
+  {
+   "url": "https://www.python.org/",
+   "title": "Welcome to Python.org",
+   "excerpt": "Welcome to Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Donate ≡ Menu Search This Site GO A A Smaller Larger Reset Socialize LinkedIn Mastodon Chat on IRC Twitter >_ Launch Interactive Shell # Write Fibonacci series up to n >>> def fib ( n ): ... a , b = 0 , 1 ... while a < n : ... print ( a , end = ' ' ) ... a , b = b , a + b ... print () ... >>> fib ( 1000 ) 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 Functions Defined The core of extensible programming is defining functions. Python allows mandatory and optional arguments, keyword arguments, and even arbitrary argument lists. More about defining functions # For loop on a list >>> numbers = [ 2 , 4 , 6 , 8 ] >>> product = 1 >>> for number in numbers : ... product = product * number ... >>> print ( 'The product is:' , product ) The product is: 384 All the Flow You’d Expect Python knows the usual control flow statements that other languages speak — if , for , while and range — with some of its own twists, of course. More control flow tools # List comprehensions >>> fruits = [ 'Banana' , 'Apple' , 'Lime' ] >>> loud_fruits = [ fruit . upper () for fruit in fruits ] >>>"
+  },
+  {
+   "url": "https://www.python.org/getit/",
+   "title": "Download Python | Python.org",
+   "excerpt": "Download Python | Python.org Notice: This page displays a fallback because interactive scripts did not run. Possible causes include disabled JavaScript or failure to load scripts or stylesheets. Donate ≡ Menu Search This Site GO A A Smaller Larger Reset Socialize LinkedIn Mastodon Chat on IRC Twitter Download the latest version for Android Download the latest source release Download Python 3.15.2 Download the latest version for Windows Download Python install manager Or get the standalone installer for Python 3.15.2 Download the latest version for iOS Download the latest version for macOS Download Python 3.15.2 Download the latest version of Python Download Python 3.15.2 Looking for Python with a different OS? Python for Windows , Linux/Unix , macOS , Android , iOS , other Want to help test development versions of Python 3.16? Pre-releases , Docker images 🐍⚡Support Python for everyone by grabbing a 30% discount on PyCharm- ALL proceeds go to the Python Software Foundation!"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.bbox_iou_independent.v1",
+ "ts": "2026-12-03T13:38:52",
+ "n": 2,
+ "pass": 2,
+ "mean_iou": 0.9627,
+ "elapsed_s": 0.3,
+ "rows": [
+  {
+   "target": "Alpha",
+   "ok": true,
+   "iou": 0.976,
+   "gt": [
+    99.0,
+    109.0,
+    125.0,
+    45.0
+   ],
+   "pred": [
+    100.0,
+    109.0,
+    122.0,
+    45.0
+   ],
+   "provider": "ocr_anchor",
+   "error": null
+  },
+  {
+   "target": "Beta",
+   "ok": true,
+   "iou": 0.9495,
+   "gt": [
+    500.0,
+    109.0,
+    99.0,
+    35.0
+   ],
+   "pred": [
+    503.0,
+    109.0,
+    94.0,
+    35.0
+   ],
+   "provider": "ocr_anchor",
+   "error": null
+  }
+ ]
+}

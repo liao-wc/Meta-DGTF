@@ -1,0 +1,75 @@
+{
+ "schema": "dgtf.multifile_refactor.v1",
+ "ts": "2026-12-03T07:02:32",
+ "repo": "psf/requests v2.32.3",
+ "n": 6,
+ "pass": 5,
+ "rows": [
+  {
+   "case": "new_module_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 2,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 8,
+   "elapsed_s": 75.8,
+   "answer": "max_steps"
+  },
+  {
+   "case": "rename_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 11,
+   "elapsed_s": 26.7,
+   "answer": "重命名已完成，目标测试的 3 条断言全部通过（10 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`def normalize_name(text)` → `def slug_name(text)`。\n2. `src/requests/utils.py`：`from .urlutil import normalize_name` → `slug_name`，调用 `normalize_name(value)` → `slug_name(value)`。\n3. `src/requests/api.py`：同样更新 import 与调用。\n\n测试结果：`test_multifile_rename.py` 的 `test_rename` 通过（`slug_name(' Hello ')== 'hello'`、`url_key(' A ')== 'a'`、`"
+  },
+  {
+   "case": "feature_4files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 23.4,
+   "answer": "四文件特性已完成并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/tokenize.py`：`split_tokens(text)` 按逗号/空白分割、转小写、去空项。\n2. `src/requests/utils.py` 追加 `normalize_tokens(text)`：用 `split_tokens` 以逗号拼接。\n3. `src/requests/api.py` 追加 `token_count(text)`：返回 token 数。\n4. `src/requests/compat.py` 追加 `is_tokenized(text)`：含逗号返回 True。\n\n运行 `dgtf_memory/evals/work/test_multifile_four.py` 结果：1 passed。"
+  },
+  {
+   "case": "bugfix_3files",
+   "before_ok": false,
+   "ok": false,
+   "attempts": 2,
+   "after_ok": false,
+   "rolled_back": true,
+   "steps": 0,
+   "elapsed_s": 29.3,
+   "answer": "无法完成：我上一轮输出的多个工具调用被系统判定为“工具不存在”，因此没有实际执行任何读取、修改或测试操作。请确认可用工具列表后重试；我不会编造修复或测试结果。"
+  },
+  {
+   "case": "rename_class_3files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 10,
+   "elapsed_s": 20.5,
+   "answer": "重命名完成，目标测试通过（1 passed）。\n\n改动：\n1. `src/requests/urlutil.py`：`class legacyName` → `class UrlName`。\n2. `src/requests/utils.py`：`from .urlutil import legacyName` → `from .urlutil import UrlName`，调用改为 `UrlName(value).value`。\n3. `src/requests/api.py`：同样更新 import 与调用。\n\n测试：`dgtf_memory/evals/work/test_multifile_class.py` → 1 passed。"
+  },
+  {
+   "case": "feature_6files",
+   "before_ok": false,
+   "ok": true,
+   "attempts": 1,
+   "after_ok": true,
+   "rolled_back": false,
+   "steps": 9,
+   "elapsed_s": 22.8,
+   "answer": "六文件特性已完成并通过目标测试（1 passed）。\n\n改动：\n1. 新建 `src/requests/textnorm.py`，实现 `normalize_space(text)`：转小写、连续空白压成一个空格、去首尾空格。\n2. `src/requests/utils.py` 增加 `norm_value(text)`。\n3. `src/requests/api.py` 增加 `norm_api(text)`。\n4. `src/requests/compat.py` 增加 `norm_compat(text)`。\n5. `src/requests/models.py` 增加 `norm_model(text)`。\n6. `src/requests/structures.py` 增加 `norm_struct(text)`。\n\n后 5 个函数均直接调用 `normalize_space`"
+  }
+ ]
+}

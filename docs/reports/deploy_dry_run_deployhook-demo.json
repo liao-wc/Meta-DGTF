@@ -1,0 +1,43 @@
+{
+ "product": "deployhook-demo",
+ "ok": true,
+ "checks": [
+  {
+   "name": "checksum:index.html",
+   "ok": true
+  },
+  {
+   "name": "checksum:assets/index-CqW9T5i1.js",
+   "ok": true
+  },
+  {
+   "name": "checksum:assets/index-Dd2S4y3E.css",
+   "ok": true
+  },
+  {
+   "name": "checksum:server.py",
+   "ok": true
+  },
+  {
+   "name": "checksum:requirements.txt",
+   "ok": true
+  },
+  {
+   "name": "http_index",
+   "ok": true
+  },
+  {
+   "name": "gate_pending",
+   "ok": true
+  },
+  {
+   "name": "target_config",
+   "ok": true,
+   "detail": {
+    "provider": "webhook",
+    "url": "http://127.0.0.1:57392/deploy"
+   }
+  }
+ ],
+ "ts": "2026-12-02T19:47:29"
+}

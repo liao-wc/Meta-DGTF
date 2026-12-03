@@ -1,0 +1,39 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "_sa_eval_dep_bd3f42",
+  "source": "projects\\_sa_eval_dep_bd3f42",
+  "created_at": "2026-12-02T18:51:33",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "f4e757e9de0c00a2962b5f3fa7b977b340c28b2d3edea580356294e3a6ecc70d",
+    "size": 612
+   },
+   {
+    "name": "styles.css",
+    "sha256": "a625bdc55ef3bed71aad39a019c0fa060d461f77fbf486ec894669784b5610e1",
+    "size": 527
+   },
+   {
+    "name": "app.js",
+    "sha256": "c6433a9edadf0ecaacddbe6e21657141109a1e0625c8c97c157064353c8ff64d",
+    "size": 251
+   },
+   {
+    "name": "favicon.svg",
+    "sha256": "cbe79023392cfc96f106bd8f88917ea708f913f580ab3d4a1a600bd9db85f883",
+    "size": 197
+   },
+   {
+    "name": "README.md",
+    "sha256": "1174edbb3600f4b9ce977a9b8a25d4fc330e52ea5c3b5faf00d68301934f38e0",
+    "size": 193
+   }
+  ],
+  "gate_id": "a8e34d5074e8c0d2",
+  "approval_required": true
+ },
+ "gate": "a8e34d5074e8c0d2"
+}

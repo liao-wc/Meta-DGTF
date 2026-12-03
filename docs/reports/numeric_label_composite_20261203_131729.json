@@ -1,0 +1,82 @@
+{
+ "schema": "dgtf.numeric_label_composite.v1",
+ "ts": "2026-12-03T13:17:29",
+ "n": 5,
+ "pass": 3,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "Sauce Labs Bike Light (954.5,339)",
+   "expect": true,
+   "ok": false,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:sauce labs bike light"
+   ],
+   "final_map": {
+    "sauce labs bike light": [
+     "954.5",
+     "339"
+    ]
+   }
+  },
+  {
+   "answer": "Sauce Labs Bike Light (399.5,339)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:sauce labs bike light"
+   ],
+   "final_map": {
+    "sauce labs bike light": [
+     "399.5",
+     "339"
+    ]
+   }
+  },
+  {
+   "answer": "Sauce Labs Backpack (399.5,339)",
+   "expect": true,
+   "ok": false,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:sauce labs backpack"
+   ],
+   "final_map": {
+    "sauce labs backpack": [
+     "399.5",
+     "339"
+    ]
+   }
+  },
+  {
+   "answer": "Product Button A (10,20)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "errors": [],
+   "final_map": {
+    "product button a": [
+     "10",
+     "20"
+    ]
+   }
+  },
+  {
+   "answer": "Product Button B (10,20)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "errors": [
+    "unknown_label:product button b"
+   ],
+   "final_map": {
+    "product button b": [
+     "10",
+     "20"
+    ]
+   }
+  }
+ ]
+}

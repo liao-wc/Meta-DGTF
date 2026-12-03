@@ -1,0 +1,19 @@
+{
+ "manifest": {
+  "schema": "dgtf.deploy.manifest.v1",
+  "product": "todo-list-web",
+  "source": "projects\\todo-list-web",
+  "created_at": "2026-12-02T17:26:03",
+  "kind": "static",
+  "files": [
+   {
+    "name": "index.html",
+    "sha256": "c80a303f62f529b8fc7f993c150b480534655e947ae244e68f94e67010a33c47",
+    "size": 359
+   }
+  ],
+  "gate_id": "02fe2cdb1f14846c",
+  "approval_required": true
+ },
+ "gate": "02fe2cdb1f14846c"
+}

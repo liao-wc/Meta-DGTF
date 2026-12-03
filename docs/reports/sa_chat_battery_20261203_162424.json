@@ -1,0 +1,140 @@
+{
+ "schema": "dgtf.sa_chat_battery.v1",
+ "ts": "2026-12-03T16:24:24",
+ "n": 12,
+ "pass": 11,
+ "elapsed_s": 36.4,
+ "rows": [
+  {
+   "case": "hello",
+   "task": "你好",
+   "ok": true,
+   "elapsed": 3.1,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "小周，你好呀。今天过得怎么样？"
+  },
+  {
+   "case": "capability",
+   "task": "你能做什么？",
+   "ok": true,
+   "elapsed": 2.4,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "我现在有 51 个真实工具可用，主要分这几块：\n- 文件与代码：读写文件、精确替换、批量改、跑测试、搜代码、看仓库状态（11 个工具）\n- 网页与浏览器：抓网页、跑浏览器序列、多标签/iframe、视觉门控点击（6 个工具）\n- 视觉与桌面：截图 OCR、图像 grounding、bbox 校验、桌面控件读写点（9 个工具）\n- 目标与记忆：建/推进长期目标、召回过往轨迹、看 App 健康与评测（8 个工具）\n- 写锁与运维：查看/清理写锁，避免并发写冲突（2 个工具）\n\n你直接说“帮我看下项目状态 / 读一下 README / 写个 hello.txt / 搜今天 AI 新闻 / 打开网页点某个按钮”，我会真的调用工具，并把产出路径或结果告诉你。\n还不会的：无监督推进复杂长期目标、直接改生产环境；这类我会先说明边界再动手。"
+  },
+  {
+   "case": "emotion",
+   "task": "今天有点累",
+   "ok": true,
+   "elapsed": 4.2,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [
+    "tool_call:deepseek_web_search",
+    "tool_result:deepseek_web_search"
+   ],
+   "errors": [],
+   "final": "累了就先别撑着，小周。手头的事能放就放一放，哪怕就发会儿呆也行。想说说今天怎么累的，我在这儿听着。"
+  },
+  {
+   "case": "quicksort",
+   "task": "解释一下快速排序的递归原理",
+   "ok": true,
+   "elapsed": 6.7,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "快排的递归本质上就是分治：把「排整个数组」拆成「把基准放到最终位置」+「排左右两段更小的数组」。\n递归的结构大致是：\n```text\nsort(a, lo, hi):\n    if lo >= hi: return          // 基线条件：0 或 1 个元素天然有序\n    p = partition(a, lo, hi)     // 基准归位，左边都 ≤ a[p]，右边都 ≥ a[p]\n    sort(a, lo, p - 1)\n    sort(a, p + 1, hi)\n```\n它之所以成立，靠的是 partition 这一步的性质：切完之后，基准元素 a[p] 的位置已经是最终位置，永远不会再动；左右两段各自内部的顺序虽然还乱，但任意左元素 ≤ a[p] ≤ 任意右元素。于是只要左右两段各自有序，整体就有序——这正是递归假设要用的东西。\n终止性不需要额外证明：每次递归的子区间严格小于当前区间（p 在 [lo, hi] 内，所以 p-1 < hi、p+1 > lo），区间长度单调递减，最终落到 lo >= hi，递归就停了。\n代价方面，递归深度平均是 O(log n"
+  },
+  {
+   "case": "math",
+   "task": "123 乘 456 等于多少？只给数字",
+   "ok": false,
+   "elapsed": 4.5,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "56136"
+  },
+  {
+   "case": "profile_recall",
+   "task": "我叫什么名字？",
+   "ok": true,
+   "elapsed": 2.7,
+   "attempts": [
+    "remote"
+   ],
+   "tools": [],
+   "errors": [],
+   "final": "你叫小周呀，怎么突然考我。"
+  },
+  {
+   "case": "write",
+   "task": "写一个 hello3.txt 文件，内容 hi",
+   "ok": true,
+   "elapsed": 1.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "写好了，文件在 dgtf_memory\\evals\\work\\hello3.txt，内容是：hi"
+  },
+  {
+   "case": "read",
+   "task": "读一下 hello3.txt 文件，告诉我里面写了什么",
+   "ok": true,
+   "elapsed": 1.9,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "读到了，dgtf_memory\\evals\\work\\hello3.txt 的内容是：\nhi"
+  },
+  {
+   "case": "repo_status",
+   "task": "帮我看下当前项目的仓库状态",
+   "ok": true,
+   "elapsed": 2.3,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "项目状态：branch=main；last_commit=07627292 feat(sa): humanize task final answers + 2.16.546；dirty_files=406；dirty_sample=[' M CHANGELOG.md', ' M PROJECT_LAYOUT.md', ' M README.md', ' M dgtf_app/README.md', ' M dgtf_app/agent_console.py']。"
+  },
+  {
+   "case": "list_files",
+   "task": "列一下 dgtf_app 目录下有哪些主要文件",
+   "ok": true,
+   "elapsed": 1.8,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "dgtf_app 目录下有：_dsh_version_probe.py、access_token_store.py、adapter_pool.py、agent_console.py、agent_daemon.py、agent_knowledge_sync.py、agent_scheduler.py、ai_dual_review.py、app_conversation_state.py、async_runs.py、autolearn.py、autonomy_api.py、autonomy_human_api.py、backend_router.py、balance_policy.py、context_pruning.py、daosheng_mode.py、dashboard.py、server.py、README.md…（共 55 个文件、4 个目录）"
+  },
+  {
+   "case": "goal",
+   "task": "帮我创建一个目标：读 README 并写三条笔记",
+   "ok": true,
+   "elapsed": 2.2,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "目标建好了：读 README 并写三条笔记（id g-20261203_162420-359）。要开始推进就说“跑这个目标”。"
+  },
+  {
+   "case": "fetch",
+   "task": "抓取 https://httpbin.org/html 并告诉我页面标题",
+   "ok": true,
+   "elapsed": 2.7,
+   "attempts": [],
+   "tools": [],
+   "errors": [],
+   "final": "URL 抓取成功：https://httpbin.org/html\n标题：\n\nHerman Melville - Moby-Dick Availing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed his portable forge to the hold again, after concluding his contributory work for Ahab's leg, but still retained it on deck, fast lashed to ringbolts by the foremast; being now almost incessantly invoked"
+  }
+ ]
+}
