@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dgtf_engine.sa import autonomy_driver as drv  # noqa: E402
-from dgtf_super_agent.src import autonomy_loop as loop  # noqa: E402
+from dgtf_engine.sa import autonomy_loop as loop  # noqa: E402
 
 
 def _state(**over):

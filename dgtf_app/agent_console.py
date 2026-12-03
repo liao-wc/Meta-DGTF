@@ -2310,7 +2310,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                       "status": "done" if run_ok else "failed",
                       "attempts": 1, "steps": _steps}
                 if run_ok:
-                    from dgtf_super_agent.src.sa_eml import observe as _sa_obs
+                    from dgtf_engine.sa.sa_eml import observe as _sa_obs
                     _sa_obs(ROOT, _m)
                     from dgtf_engine.sa.self_learning import record as _sl_rec
                     _sl_rec(ROOT, _m)

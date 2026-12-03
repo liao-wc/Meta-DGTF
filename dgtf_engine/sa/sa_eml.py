@@ -224,7 +224,7 @@ def summary(root):
         if x["n"] >= 3 and x["success_rate"] >= 0.6:
             promo.append(dict(x, status="promotion_ready"))
     try:
-        from .eml_bridge import status as _eml_status
+        from dgtf_super_agent.src.eml_bridge import status as _eml_status
         _d = _eml_status(root)
         _hints = []
         for a in (_d.get("active_actions") or []):

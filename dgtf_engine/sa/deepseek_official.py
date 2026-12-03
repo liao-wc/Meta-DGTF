@@ -343,7 +343,7 @@ def _tool_search_software(args):
 
 
 def _tool_repair_dependency(args):
-    from dgtf_super_agent.src import failure_repair
+    from dgtf_engine.sa import failure_repair
     return failure_repair.repair(str((args or {}).get("error") or ""),
                                  str((args or {}).get("command") or ""))
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import douyin_operator as d
+from dgtf_engine.sa import douyin_operator as d
 
 
 class TestDouyinOperator(unittest.TestCase):

@@ -303,7 +303,7 @@ def main():
         _hints = []
         _imp_actions = []
         try:
-            from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
+            from dgtf_engine.sa.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
                                                      should_apply as _sa_should)
             from dgtf_engine.sa.self_learning import category as _sa_cat
@@ -914,7 +914,7 @@ def main():
         try:
             from dgtf_engine.sa.mission import get as _m_get
             from dgtf_engine.sa.self_learning import record as _sl_record
-            from dgtf_super_agent.src.sa_eml import observe as _sa_observe
+            from dgtf_engine.sa.sa_eml import observe as _sa_observe
             _cur = _m_get(ROOT, mid) or {}
             if _cur.get("status") in ("done", "failed"):
                 _sl_record(ROOT, _cur)
@@ -948,7 +948,7 @@ def main():
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:
-                        from dgtf_super_agent.src.sa_eml import (
+                        from dgtf_engine.sa.sa_eml import (
                             record_active_failure as _sa_fail)
                         _fr = _sa_fail(ROOT, threshold=2)
                         if _fr.get("rolled_back"):
@@ -975,7 +975,7 @@ def main():
                         _mismatch = bool(_actual and _rec
                                          and _rec not in _actual)
                         if _mismatch:
-                            from dgtf_super_agent.src.sa_eml import (
+                            from dgtf_engine.sa.sa_eml import (
                                 record_active_failure as _sa_fail2)
                             _fr2 = _sa_fail2(ROOT, threshold=2)
                             if _fr2.get("rolled_back"):
@@ -987,7 +987,7 @@ def main():
                                          "route mismatch=%s/%s"
                                          % (_fr2.get("count"), 2))
                         else:
-                            from dgtf_super_agent.src.sa_eml import (
+                            from dgtf_engine.sa.sa_eml import (
                                 reset_active_failures as _sa_reset)
                             _sa_reset(ROOT)
                     except Exception:

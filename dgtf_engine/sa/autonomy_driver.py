@@ -22,10 +22,10 @@ import threading
 import time
 from pathlib import Path
 
-from dgtf_super_agent.src import autonomy_loop as loop
+from dgtf_engine.sa import autonomy_loop as loop
 from dgtf_engine.sa import executor_port
 from dgtf_super_agent.src import autonomy_templates as tpl
-from dgtf_super_agent.src import goal_rounds as gr
+from dgtf_engine.sa import goal_rounds as gr
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "autonomy"

@@ -273,7 +273,7 @@ def tick(force: bool = False) -> dict:
     repair_attempts = []
     if not ex.get("ok"):
         try:
-            from dgtf_super_agent.src.failure_repair import repair as _repair
+            from dgtf_engine.sa.failure_repair import repair as _repair
             for c in ex.get("checks") or []:
                 if c.get("ok"):
                     continue

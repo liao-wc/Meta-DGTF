@@ -59,7 +59,7 @@ def _memory_block(task):
         skill_text = ""
     fail_text = ""
     try:
-        from dgtf_super_agent.src import failure_reflection as _fr
+        from dgtf_engine.sa import failure_reflection as _fr
         fail_text = _fr.prompt_block(task)
     except Exception:
         fail_text = ""

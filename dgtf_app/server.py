@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.585"
+APP_VERSION = "2.16.586"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -12120,9 +12120,9 @@ def _sa_autonomy_status():
         _rules = []
     _learning_loop = {}
     try:
-        from dgtf_super_agent.src import failure_reflection as _fr_as
+        from dgtf_engine.sa import failure_reflection as _fr_as
         from dgtf_engine.sa import skill_lifecycle as _sl_as
-        from dgtf_super_agent.src import lesson_remediation as _lr_as
+        from dgtf_engine.sa import lesson_remediation as _lr_as
         _lls = _fr_as.summary(1000).get('lessons') or []
         _ss = _sl_as.summary(300)
         _rs = _sl_as.retrieval_stats(2000)
@@ -21864,7 +21864,7 @@ def _super_agent_guard_loop():
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.sa_eml import auto_mode as _sa_auto
+            from dgtf_engine.sa.sa_eml import auto_mode as _sa_auto
             _sa_auto(Path(__file__).resolve().parent.parent)
         except Exception:
             pass
@@ -23556,7 +23556,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_db)[:300]}, 500)
         if p == "/api/self/douyin_open":
             try:
-                from dgtf_super_agent.src import douyin_publisher as _dp_open
+                from dgtf_engine.sa import douyin_publisher as _dp_open
                 return self._json(_dp_open.ensure_open())
             except Exception as _exc_dpo:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dpo)[:300]}, 500)
@@ -23621,7 +23621,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ca)[:300]}, 500)
         if p == "/api/self/douyin_publisher":
             try:
-                from dgtf_super_agent.src import douyin_publisher as _dyp
+                from dgtf_engine.sa import douyin_publisher as _dyp
                 return self._json(_dyp.state())
             except Exception as _exc_dyp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dyp)[:300]}, 500)
@@ -23643,20 +23643,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_bmcp)[:300]}, 500)
         if p == "/api/self/douyin_quality":
             try:
-                from dgtf_super_agent.src import douyin_quality as _dyq
+                from dgtf_engine.sa import douyin_quality as _dyq
                 _qp = str((q.get("path") or ["docs/reports/douyin_day2_video_labeled_20261124.mp4"])[0] or "")
                 return self._json(_dyq.gate(_qp))
             except Exception as _exc_dyq:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dyq)[:300]}, 500)
         if p == "/api/self/douyin_creator":
             try:
-                from dgtf_super_agent.src import douyin_creator as _dyc
+                from dgtf_engine.sa import douyin_creator as _dyc
                 return self._json(_dyc.status())
             except Exception as _exc_dyc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dyc)[:300]}, 500)
         if p == "/api/self/douyin":
             try:
-                from dgtf_super_agent.src import douyin_operator as _dy
+                from dgtf_engine.sa import douyin_operator as _dy
                 return self._json(_dy.status())
             except Exception as _exc_dy:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dy)[:300]}, 500)
@@ -23686,7 +23686,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
         if p == "/api/self/repair":
             try:
-                from dgtf_super_agent.src import failure_repair as _fr_st
+                from dgtf_engine.sa import failure_repair as _fr_st
                 return self._json(_fr_st.status())
             except Exception as _exc_fr:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_fr)[:300]}, 500)
@@ -23774,9 +23774,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc_ss)[:300]}, 500)
         if p == "/api/self/learning_loop":
             try:
-                from dgtf_super_agent.src import failure_reflection as _fr_ll
+                from dgtf_engine.sa import failure_reflection as _fr_ll
                 from dgtf_engine.sa import skill_lifecycle as _sl_ll
-                from dgtf_super_agent.src import lesson_remediation as _lr_ll
+                from dgtf_engine.sa import lesson_remediation as _lr_ll
                 _lim_ll = int((q.get("limit") or ["20"])[0] or 20)
                 _lessons = _fr_ll.summary(2000).get("lessons") or []
                 _skills = _sl_ll.summary(500)
@@ -25271,21 +25271,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/policy":
             try:
-                from dgtf_super_agent.src.sa_eml import get_policy as _sa_pol
+                from dgtf_engine.sa.sa_eml import get_policy as _sa_pol
                 return self._json({"ok": True, "policy": _sa_pol(
                     Path(__file__).resolve().parent.parent)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/mode":
             try:
-                from dgtf_super_agent.src.sa_eml import get_mode as _sa_mode
+                from dgtf_engine.sa.sa_eml import get_mode as _sa_mode
                 return self._json({"ok": True, "mode": _sa_mode(
                     Path(__file__).resolve().parent.parent)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/recommend":
             try:
-                from dgtf_super_agent.src.sa_eml import recommend as _sa_rec
+                from dgtf_engine.sa.sa_eml import recommend as _sa_rec
                 _goal = str((q.get("goal") or [""])[0] or "")
                 return self._json(_sa_rec(
                     Path(__file__).resolve().parent.parent, _goal))
@@ -25349,7 +25349,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml":
             try:
-                from dgtf_super_agent.src.sa_eml import summary as _sa_sum
+                from dgtf_engine.sa.sa_eml import summary as _sa_sum
                 _root_em = Path(__file__).resolve().parent.parent
                 return self._json(_perf_cached(
                     ("sa_eml_summary",), 10.0,
@@ -25445,7 +25445,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_engine.sa.mission import list_missions as _lm2
                 from dgtf_engine.sa.proposals import (
                     list_proposals as _lp2, list_actions as _la2)
-                from dgtf_super_agent.src.sa_eml import summary as _sas2
+                from dgtf_engine.sa.sa_eml import summary as _sas2
                 from dgtf_engine.sa.skill_library import (
                     summary as _sk_sum2)
                 from dgtf_super_agent.src.worker_audit import (
@@ -29103,7 +29103,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_dpo
                     if _re_dpo.search(r"(打开抖音创作者中心|打开创作者中心|打开抖音后台)", _text, _re_dpo.I):
-                        from dgtf_super_agent.src import douyin_publisher as _dpo2
+                        from dgtf_engine.sa import douyin_publisher as _dpo2
                         _dor = _dpo2.ensure_open()
                         _douyinopen_msg = {"handled": True,
                                            "answer": "抖音创作者中心：%s（%s）"
@@ -29212,7 +29212,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_pub
                     if _re_pub.search(r"(抖音发布流程|发布器|发布页面|publish_page)", _text, _re_pub.I):
-                        from dgtf_super_agent.src import douyin_publisher as _dyp2
+                        from dgtf_engine.sa import douyin_publisher as _dyp2
                         _ps = _dyp2.state()
                         _publisher_msg = {"handled": True,
                                           "answer": "抖音发布页：%s；短信验证：%s；作品页：%s"
@@ -29246,7 +29246,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_quality
                     if _re_quality.search(r"(抖音质量|发布门禁|质量门禁|AI标识)", _text):
-                        from dgtf_super_agent.src import douyin_quality as _dq2
+                        from dgtf_engine.sa import douyin_quality as _dq2
                         _qr = _dq2.gate("docs/reports/douyin_day2_video_labeled_20261124.mp4")
                         _quality_msg = {"handled": True,
                                         "answer": "抖音质量门禁：%s；分数 %s；原因 %s"
@@ -29258,7 +29258,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_creator
                     if _re_creator.search(r"(抖音发布状态|作品审核|审核状态|创作者中心)", _text):
-                        from dgtf_super_agent.src import douyin_creator as _dc
+                        from dgtf_engine.sa import douyin_creator as _dc
                         _cs = _dc.status()
                         _creator_msg = {"handled": True,
                                         "answer": "创作者中心：%s；状态：%s；页面：%s"
@@ -29270,7 +29270,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_dy
                     if _re_dy.search(r"(抖音|douyin)", _text, re.I):
-                        from dgtf_super_agent.src import douyin_operator as _dyc
+                        from dgtf_engine.sa import douyin_operator as _dyc
                         _dst = _dyc.inspect()
                         if _re_dy.search(r"(运营|计划|内容|方案)", _text):
                             _dpl = _dyc.content_plan()
@@ -29332,7 +29332,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     import re as _re_rep
                     if _re_rep.search(r"(修复失败|自动修复依赖|修复依赖|依赖修复)", _text):
-                        from dgtf_super_agent.src import failure_repair as _fr_c
+                        from dgtf_engine.sa import failure_repair as _fr_c
                         _rr = _fr_c.repair(_text)
                         _repair_msg = {"handled": True,
                                        "answer": "失败修复：%s；诊断 %s；安装 %s"
@@ -29541,7 +29541,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import douyin_creator as _dyc2
+                from dgtf_engine.sa import douyin_creator as _dyc2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "status").lower()
                 if _a in ("record", "record_publish"):
@@ -29556,7 +29556,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import douyin_operator as _dy2
+                from dgtf_engine.sa import douyin_operator as _dy2
                 _rp = self._read_json() or {}
                 _a = str(_rp.get("action") or "inspect").lower()
                 if _a == "plan":
@@ -29617,7 +29617,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                from dgtf_super_agent.src import failure_repair as _fr2
+                from dgtf_engine.sa import failure_repair as _fr2
                 _rp = self._read_json() or {}
                 return self._json(_fr2.repair(str(_rp.get("error") or ""),
                                               str(_rp.get("command") or ""),
@@ -31670,7 +31670,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/mode":
             try:
-                from dgtf_super_agent.src.sa_eml import set_mode as _sa_set
+                from dgtf_engine.sa.sa_eml import set_mode as _sa_set
                 _p = self._read_json() or {}
                 _m = _sa_set(Path(__file__).resolve().parent.parent,
                              str(_p.get("mode") or "shadow"), manual=True)
@@ -31704,7 +31704,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/policy":
             try:
-                from dgtf_super_agent.src.sa_eml import set_policy as _sa_setpol
+                from dgtf_engine.sa.sa_eml import set_policy as _sa_setpol
                 _p = self._read_json() or {}
                 _pol = _sa_setpol(
                     Path(__file__).resolve().parent.parent,

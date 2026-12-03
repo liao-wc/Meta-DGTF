@@ -42,7 +42,7 @@ def _dsh_mcp_gate():
 
 def build(write: bool = True) -> dict:
     from dgtf_engine.sa import capability_audit, learning_agenda
-    from dgtf_super_agent.src import douyin_publisher, self_kernel
+    from dgtf_engine.sa import douyin_publisher, self_kernel
     audit = capability_audit.brief()
     facts = (learning_agenda.get_facts().get("facts") or {})
     try:

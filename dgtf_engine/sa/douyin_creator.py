@@ -171,14 +171,14 @@ def record_publish(title: str = "", work_time: str = "2026-11-24 01:24") -> dict
     except Exception as exc:  # noqa: BLE001
         out["plan_error"] = str(exc)[:200]
     try:
-        from . import self_kernel
+        from dgtf_super_agent.src import self_kernel
         self_kernel.append_journal({"type": "douyin_publish", "title": title,
                                     "status": st.get("publish_status"),
                                     "url": st.get("url")})
     except Exception:
         pass
     try:
-        from . import self_messages
+        from dgtf_super_agent.src import self_messages
         self_messages.push_sa(
             "我的第一条抖音作品已提交：%s。当前状态：审核中；发布页：%s"
             % (title, st.get("url")), kind="douyin")

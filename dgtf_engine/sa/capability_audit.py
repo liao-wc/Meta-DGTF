@@ -108,7 +108,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["ffmpeg:cli"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import douyin_quality
+        from dgtf_engine.sa import douyin_quality
         for name, path in (("day2_real", "docs/reports/douyin_day2_real_video_20261124.mp4"),
                            ("day3_real", "docs/reports/douyin_day3_real_video_20261124.mp4")):
             g = douyin_quality.gate(str(ROOT / path))
@@ -150,7 +150,7 @@ def audit(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["browser_mcp"] = {"ok": False, "error": str(exc)[:200]}
     try:
-        from dgtf_super_agent.src import douyin_publisher
+        from dgtf_engine.sa import douyin_publisher
         st = douyin_publisher.state("capability_audit_publisher")
         if not st.get("ok") and any(k in str(st.get("error") or "")
                                     for k in ("window", "capture", "not found")):

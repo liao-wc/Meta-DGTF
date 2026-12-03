@@ -137,7 +137,7 @@ HANDLERS = {'verify_unknown_backend': _verify_unknown_backend,
 
 
 def run_pending(path=None):
-    from . import failure_reflection as fr
+    from dgtf_engine.sa import failure_reflection as fr
     rows = _rows(path)
     results = []
     for r in rows:

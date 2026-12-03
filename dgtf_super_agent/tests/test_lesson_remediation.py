@@ -3,8 +3,8 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import failure_reflection as fr  # noqa: E402
-from dgtf_super_agent.src import lesson_remediation as lr  # noqa: E402
+from dgtf_engine.sa import failure_reflection as fr  # noqa: E402
+from dgtf_engine.sa import lesson_remediation as lr  # noqa: E402
 from dgtf_engine.sa import skill_lifecycle as sl  # noqa: E402
 
 

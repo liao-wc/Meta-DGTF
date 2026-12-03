@@ -112,7 +112,7 @@ def on_recurrence(lesson_id: str, evidence: str = '') -> dict:
     except Exception:  # noqa: BLE001
         pass
     try:
-        from . import lesson_remediation as _lr
+        from dgtf_engine.sa import lesson_remediation as _lr
         _rem = _lr.open_remediation(lesson, evidence)
     except Exception:  # noqa: BLE001
         _rem = {}

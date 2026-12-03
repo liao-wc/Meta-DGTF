@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src import failure_reflection as fr  # noqa: E402
+from dgtf_engine.sa import failure_reflection as fr  # noqa: E402
 from dgtf_engine.sa import self_iteration as si  # noqa: E402
 
 TOKEN = (ROOT / 'dgtf_memory' / '.access_token').read_text(encoding='utf-8').strip()

@@ -33,12 +33,12 @@ def _skills():
 
 
 def _lessons():
-    from dgtf_super_agent.src import failure_reflection
+    from dgtf_engine.sa import failure_reflection
     return failure_reflection.summary(2000).get('lessons') or []
 
 
 def _receipts():
-    from dgtf_super_agent.src import lesson_remediation
+    from dgtf_engine.sa import lesson_remediation
     return lesson_remediation.receipts(500), lesson_remediation._rows()
 
 

@@ -580,7 +580,7 @@ def answer_query(text: str) -> dict:
                         "docs/reports/learning_loop_selfcheck_latest.json"),
                     "evidence": ["scripts/selfcheck_learning_loop.py"]}
         if re.search(r"(处理|执行|运行|清空).{0,8}(复发|修复回执|remediation)", t):
-            from dgtf_super_agent.src import lesson_remediation as _lr_xa
+            from dgtf_engine.sa import lesson_remediation as _lr_xa
             _out = _lr_xa.run_pending()
             _n = int(_out.get("n") or 0)
             _resolved = sum(1 for x in (_out.get("results") or [])
@@ -621,9 +621,9 @@ def answer_query(text: str) -> dict:
                   r"教训.{0,6}技能|修复回执)", t)
             and not re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:技能库|技能|失败教训|教训)", t)):
         try:
-            from dgtf_super_agent.src import failure_reflection as _fr_xs
+            from dgtf_engine.sa import failure_reflection as _fr_xs
             from dgtf_engine.sa import skill_lifecycle as _sl_xs
-            from dgtf_super_agent.src import lesson_remediation as _lr_xs
+            from dgtf_engine.sa import lesson_remediation as _lr_xs
             _ls = _fr_xs.summary(1000).get('lessons') or []
             _val = sum(1 for r in _ls if r.get('status') == 'validated')
             _rec = sum(1 for r in _ls if r.get('status') == 'recurring')
@@ -665,7 +665,7 @@ def answer_query(text: str) -> dict:
     _mls = re.search(r"(?:检索|搜索|查找|查一下|查)\s*(?:失败教训|教训)\s*[：:]?\s*(.+)$", t)
     if _mls:
         try:
-            from dgtf_super_agent.src import failure_reflection as _fr_q
+            from dgtf_engine.sa import failure_reflection as _fr_q
             _q = _mls.group(1).strip()
             _rows = _fr_q.lessons(_q, 5)
             if _rows:

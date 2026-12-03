@@ -567,8 +567,26 @@ SA 侧仍是实现：约 40 个顶层模块（douyin_* / sa_eml / hybrid_dispatc
   autonomy_loop 等）；dgtf_v2_port（kernel_engine 依赖）
 ~~~
 
-## 下一步 M6s
+## M6s 已落地（本轮）
 
-- 继续批量迁剩余模块（douyin_* / sa_eml / autonomy_loop / failure_* 等）。
+- 批量迁 10 个模块：douyin_publisher / douyin_operator / douyin_creator / douyin_quality /
+  sa_eml / autonomy_loop / failure_reflection / failure_repair / lesson_remediation / goal_rounds。
+- 全仓引用切换 26 个文件；旧文件删除；旧硬编码路径扫描 TOTAL=0。
+- 单测：110 passed（douyin/failure/lesson/goal_rounds/engine/chat/backend）。
+
+## 迁移现状
+
+~~~text
+引擎侧：arch / native / autonomy / chat_orchestrator / autonomous
+  + 约 116 个 SA 模块
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim；其余旧路径已无
+SA 侧仍是实现：约 30 个顶层模块（hardware_* / github_desktop_guard /
+  sa_orchestrator / code_gate / remote_control 等）；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6t
+
+- 继续批量迁剩余模块（hardware_* / sa_orchestrator / code_gate / remote_control /
+  mcp_manager / local_asr 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 回归后发布 2.16.586。
+- 40/40 回归后发布 2.16.587。

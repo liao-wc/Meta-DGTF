@@ -224,7 +224,7 @@ def _persona() -> dict:
 
 def _gate(path: str) -> dict:
     try:
-        from dgtf_super_agent.src import douyin_quality
+        from dgtf_engine.sa import douyin_quality
         p = Path(str(path))
         if not p.is_absolute():
             p = ROOT / p
@@ -286,7 +286,7 @@ def _daily_brief() -> dict:
 
 def _douyin_open() -> dict:
     try:
-        from dgtf_super_agent.src import douyin_publisher
+        from dgtf_engine.sa import douyin_publisher
         return douyin_publisher.ensure_open()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

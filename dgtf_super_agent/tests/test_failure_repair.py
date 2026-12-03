@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src import failure_repair as fr
+from dgtf_engine.sa import failure_repair as fr
 
 
 class TestFailureRepairContract(unittest.TestCase):
