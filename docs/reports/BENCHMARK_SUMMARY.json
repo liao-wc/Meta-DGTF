@@ -211,6 +211,17 @@
    ]
   },
   {
+   "name": "text_relocate_real",
+   "file": "text_relocate_real_20261203_123245.json",
+   "n": 1,
+   "k": 1,
+   "pct": 100.0,
+   "ci95": [
+    20.7,
+    100.0
+   ]
+  },
+  {
    "name": "text_relocate",
    "file": "text_relocate_20261203_123049.json",
    "n": 1,

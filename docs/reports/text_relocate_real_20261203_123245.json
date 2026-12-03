@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.text_relocate_real.v1",
+ "ts": "2026-12-03T12:32:45",
+ "n": 1,
+ "pass": 1,
+ "rows": [
+  {
+   "task": "real_text_relocate",
+   "ok": true,
+   "elapsed_s": 15.6,
+   "probes": [
+    {
+     "selector": "text:Add to cart",
+     "tag": "button",
+     "text": "Add to cart",
+     "rect": {
+      "x": 399.5,
+      "y": 339,
+      "width": 160,
+      "height": 34
+     },
+     "displayed": true,
+     "enabled": true
+    },
+    {
+     "selector": "text:Remove",
+     "tag": "button",
+     "text": "Remove",
+     "rect": {
+      "x": 399.5,
+      "y": 339,
+      "width": 160,
+      "height": 34
+     },
+     "displayed": true,
+     "enabled": true
+    }
+   ],
+   "error": null,
+   "url": "https://www.saucedemo.com/inventory.html"
+  }
+ ]
+}

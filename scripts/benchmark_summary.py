@@ -215,7 +215,16 @@ def main():
                                   max(1, d29.get("n") or 1), 1),
                      "ci95": wilson(int(d29.get("pass") or 0),
                                     int(d29.get("n") or 1))})
-    trl = latest("text_relocate_*.json")
+    trr = latest("text_relocate_real_*.json")
+    if trr:
+        d37 = json.loads(trr.read_text(encoding="utf-8"))
+        rows.append({"name": "text_relocate_real", "file": trr.name,
+                     "n": d37.get("n"), "k": d37.get("pass"),
+                     "pct": round(100 * (d37.get("pass") or 0) /
+                                  max(1, d37.get("n") or 1), 1),
+                     "ci95": wilson(int(d37.get("pass") or 0),
+                                    int(d37.get("n") or 1))})
+    trl = latest("text_relocate_2*.json")
     if trl:
         d36 = json.loads(trl.read_text(encoding="utf-8"))
         rows.append({"name": "text_relocate", "file": trl.name,
