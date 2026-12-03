@@ -161,6 +161,15 @@ def main():
                                   max(1, d23.get("n") or 1), 1),
                      "ci95": wilson(int(d23.get("pass") or 0),
                                     int(d23.get("n") or 1))})
+    bxe = latest("bbox_evidence_*.json")
+    if bxe:
+        d56 = json.loads(bxe.read_text(encoding="utf-8"))
+        rows.append({"name": "bbox_evidence", "file": bxe.name,
+                     "n": d56.get("n"), "k": d56.get("pass"),
+                     "pct": round(100 * (d56.get("pass") or 0) /
+                                  max(1, d56.get("n") or 1), 1),
+                     "ci95": wilson(int(d56.get("pass") or 0),
+                                    int(d56.get("n") or 1))})
     nln = latest("numeric_label_normalize_*.json")
     if nln:
         d55 = json.loads(nln.read_text(encoding="utf-8"))

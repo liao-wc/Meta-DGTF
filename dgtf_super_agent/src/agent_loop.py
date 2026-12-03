@@ -1175,6 +1175,35 @@ def _numeric_evidence(answer, subtasks):
             "missing": missing[:20]}
 
 
+def _bbox_map(text):
+    import re as _re
+    out = set()
+    pats = [
+        r"bbox\s*[:：]?\s*\(\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)\s*[,，]"
+        r"\s*([-0-9.]+)\s*[,，]\s*([-0-9.]+)\s*\)",
+        r"x\s*=\s*([-0-9.]+)[^\n]*?y\s*=\s*([-0-9.]+)[^\n]*?"
+        r"(?:w|width)\s*=\s*([-0-9.]+)[^\n]*?(?:h|height)\s*=\s*([-0-9.]+)",
+    ]
+    for pat in pats:
+        for m in _re.findall(pat, str(text or ""), _re.I):
+            try:
+                out.add(tuple(round(float(v), 3) for v in m))
+            except Exception:
+                pass
+    return out
+
+
+def _bbox_evidence(answer, subtasks):
+    src = set()
+    for s in (subtasks or []):
+        src |= _bbox_map((s or {}).get("answer") or "")
+    fin = _bbox_map(answer)
+    missing = sorted(list(fin - src))
+    return {"ok": not missing, "count": len(fin),
+            "missing": [list(x) for x in missing[:20]],
+            "evidence": [list(x) for x in sorted(src)[:20]]}
+
+
 def _coord_map(text):
     import re as _re
     out = {}
@@ -1348,6 +1377,7 @@ def multi_agent_run(question, max_subtasks=3):
         pass
     _num = _numeric_evidence(answer, results)
     _ntb = _numeric_target_bind(answer, results)
+    _bxe = _bbox_evidence(answer, results)
     if not _num.get("ok"):
         _audit("multi_numeric_warn", _rid, q, tool="verifier",
                result={"ok": False,
@@ -1360,6 +1390,8 @@ def multi_agent_run(question, max_subtasks=3):
             "numeric_missing": _num.get("missing"),
             "numeric_target_ok": _ntb.get("ok"),
             "numeric_target_errors": _ntb.get("errors"),
+            "bbox_ok": _bxe.get("ok"),
+            "bbox_missing": _bxe.get("missing"),
             "run_id": _rid}
 
 

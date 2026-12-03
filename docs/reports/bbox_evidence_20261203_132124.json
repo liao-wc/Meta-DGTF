@@ -1,0 +1,58 @@
+{
+ "schema": "dgtf.bbox_evidence.v1",
+ "ts": "2026-12-03T13:21:24",
+ "n": 5,
+ "pass": 5,
+ "elapsed_s": 0.0,
+ "rows": [
+  {
+   "answer": "x=116.0, y=208.0, width=93.0, height=23.0",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "missing": []
+  },
+  {
+   "answer": "x=116.0, y=208.0, width=23.0, height=93.0",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "missing": [
+    [
+     116.0,
+     208.0,
+     23.0,
+     93.0
+    ]
+   ]
+  },
+  {
+   "answer": "bbox (1,2,3,4)",
+   "expect": false,
+   "ok": true,
+   "result_ok": false,
+   "missing": [
+    [
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ]
+   ]
+  },
+  {
+   "answer": "no bbox here",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "missing": []
+  },
+  {
+   "answer": "bbox (116,208,93,23)",
+   "expect": true,
+   "ok": true,
+   "result_ok": true,
+   "missing": []
+  }
+ ]
+}
