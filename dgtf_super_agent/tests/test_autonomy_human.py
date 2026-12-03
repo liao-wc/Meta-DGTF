@@ -18,10 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore  # noqa: E402
-from dgtf_super_agent.src.autonomy.human_channel import (  # noqa: E402
+from dgtf_engine.sa.autonomy.goal_store import GoalStore  # noqa: E402
+from dgtf_engine.sa.autonomy.human_channel import (  # noqa: E402
     HumanChannel, needs_human)
-from dgtf_super_agent.src.autonomy.loop import AutonomyLoop  # noqa: E402
+from dgtf_engine.sa.autonomy.loop import AutonomyLoop  # noqa: E402
 
 PASS = 0
 FAIL = 0

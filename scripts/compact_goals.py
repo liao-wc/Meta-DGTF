@@ -27,7 +27,7 @@ def main() -> int:
     bak = gp.with_name("goals.json.bak_compact_" +
                        time.strftime("%Y%m%d_%H%M%S"))
     shutil.copy2(gp, bak)
-    from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+    from dgtf_engine.sa.autonomy.goal_store import GoalStore
     st = GoalStore(ROOT)
     with st._xlock():
         d = st._load()

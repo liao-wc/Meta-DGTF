@@ -5,8 +5,8 @@ import json, ssl, sys, time, urllib.request
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 from dgtf_engine.sa.arch import action_governor as ag
 
 def app_health():

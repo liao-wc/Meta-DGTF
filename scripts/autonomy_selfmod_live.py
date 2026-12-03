@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.worktree import WorktreeManager
+from dgtf_engine.sa.autonomy.worktree import WorktreeManager
 
 
 def run_tests(path: Path) -> dict:

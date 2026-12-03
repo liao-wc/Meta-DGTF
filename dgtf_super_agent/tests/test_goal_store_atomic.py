@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-from dgtf_super_agent.src.autonomy import goal_store as gs
+from dgtf_engine.sa.autonomy import goal_store as gs
 
 
 class TestAtomicWrite(unittest.TestCase):

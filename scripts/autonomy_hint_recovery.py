@@ -5,7 +5,7 @@ import json, ssl, time, urllib.request
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 BASE = "https://127.0.0.1:8765"; CTX = ssl._create_unverified_context()
@@ -57,7 +57,7 @@ print(json.dumps({"phase": "second", "status": g2.get("status"),
                   "retry_hints": hints,
                   "answer": str((g2.get("result") or {}).get("answer") or "")[:200]},
                  ensure_ascii=False))
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 print(json.dumps(MemoryStore(ROOT).stats(), ensure_ascii=True)[:800])
 ok = g2.get("status") == "done" and bool(hints)
 print(json.dumps({"ok": ok, "hint_count": len(hints)}, ensure_ascii=False))

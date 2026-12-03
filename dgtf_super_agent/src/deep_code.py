@@ -21,11 +21,11 @@ REPORT_PATH = ROOT / "docs" / "reports" / "SA底层原理深读_20261123.md"
 KNOWLEDGE_PATH = ROOT / "dgtf_memory" / "self" / "code_deep_knowledge.json"
 
 MODULES = {
-    "loop": "dgtf_super_agent/src/autonomy/loop.py",
-    "goal_store": "dgtf_super_agent/src/autonomy/goal_store.py",
-    "safety": "dgtf_super_agent/src/autonomy/safety.py",
-    "worktree": "dgtf_super_agent/src/autonomy/worktree.py",
-    "policy": "dgtf_super_agent/src/autonomy/policy.py",
+    "loop": "dgtf_engine/sa/autonomy/loop.py",
+    "goal_store": "dgtf_engine/sa/autonomy/goal_store.py",
+    "safety": "dgtf_engine/sa/autonomy/safety.py",
+    "worktree": "dgtf_engine/sa/autonomy/worktree.py",
+    "policy": "dgtf_engine/sa/autonomy/policy.py",
     "action_governor": "dgtf_engine/sa/arch/action_governor.py",
     "self_kernel": "dgtf_super_agent/src/xiaosa.py",
     "self_iteration": "dgtf_super_agent/src/self_iteration.py",

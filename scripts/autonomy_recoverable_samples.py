@@ -59,7 +59,7 @@ for i in range(3):
                  "second": g2.get("status"),
                  "hints": len(meta.get("retry_hints") or [])})
     print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 st = MemoryStore(ROOT).stats()
 ok = all(x["first"] in ("pending", "failed") and x["second"] == "done" for x in rows)
 print(json.dumps({"ok": ok, "passed": sum(1 for x in rows if x["second"] == "done"),

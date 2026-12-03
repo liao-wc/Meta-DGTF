@@ -422,7 +422,7 @@ def limits_snapshot() -> dict:
                          "docs/reports/app_ui_send_auto_20261130.json"]},
         "complex_planning": {
             "limit": "复杂 Mission 首轮规划有预算；超时 blocked/plan_timeout",
-            "evidence": ["dgtf_super_agent/src/autonomy_driver.py"]},
+            "evidence": ["dgtf_engine/sa/autonomy_driver.py"]},
         "balance": {
             "limit": "余额低/欠费时远端自动降级本地；真实 402 用注入演练",
             "evidence": ["scripts/cloud_402_drill.py",

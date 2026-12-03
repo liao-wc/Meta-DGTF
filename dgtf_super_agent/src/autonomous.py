@@ -2938,7 +2938,7 @@ class AutonomousPhaseExecutor:
 
     def _request_approval(self, name, args) -> bool:
         try:
-            from .autonomy.safety import ApprovalStore
+            from dgtf_engine.sa.autonomy.safety import ApprovalStore
             store = ApprovalStore(self.tools.root)
             goal_id = "sa-" + hashlib.sha1(
                 str(self.task or "").encode("utf-8", "replace")).hexdigest()[:12]
@@ -3318,7 +3318,7 @@ class AutonomousPhaseExecutor:
             timeout = max(1.0, min(300.0, float(args.get("timeout_seconds") or 60)))
         except (TypeError, ValueError):
             timeout = 60.0
-        from .autonomy.human_channel import HumanChannel
+        from dgtf_engine.sa.autonomy.human_channel import HumanChannel
         try:
             hc = HumanChannel(self.tools.root)
             goal_id = "sa-" + hashlib.sha1(

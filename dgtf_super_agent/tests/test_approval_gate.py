@@ -28,7 +28,7 @@ class TestApprovalGate(unittest.TestCase):
 
     def test_approved(self):
         with tempfile.TemporaryDirectory() as td:
-            from dgtf_super_agent.src.autonomy.safety import ApprovalStore
+            from dgtf_engine.sa.autonomy.safety import ApprovalStore
             st = ApprovalStore(td)
 
             def _emit(ev):
@@ -40,7 +40,7 @@ class TestApprovalGate(unittest.TestCase):
 
     def test_rejected(self):
         with tempfile.TemporaryDirectory() as td:
-            from dgtf_super_agent.src.autonomy.safety import ApprovalStore
+            from dgtf_engine.sa.autonomy.safety import ApprovalStore
             st = ApprovalStore(td)
 
             def _emit(ev):

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json, shutil, ssl, sys, time, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 BASE = "https://127.0.0.1:8765"; CTX = ssl._create_unverified_context()

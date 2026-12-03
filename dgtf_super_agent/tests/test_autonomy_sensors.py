@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.sensors import (
+from dgtf_engine.sa.autonomy.sensors import (
     _classify_app_checks, _classify_dsh, _dsh_guard_health,
     _local_chain_degraded)
 

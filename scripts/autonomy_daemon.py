@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore, seed_phases
-from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+from dgtf_engine.sa.autonomy.goal_store import GoalStore, seed_phases
+from dgtf_engine.sa.autonomy.loop import AutonomyLoop
 
 _LOCK_FH = None
 
@@ -154,9 +154,9 @@ def main() -> int:
                               "reason": "already_running"},
                              ensure_ascii=True))
             return 0
-        from dgtf_super_agent.src.autonomy.guard import (
+        from dgtf_engine.sa.autonomy.guard import (
             next_interval as _next_interval, supervise as _sup)
-        from dgtf_super_agent.src.autonomy.sensors import collect as _collect
+        from dgtf_engine.sa.autonomy.sensors import collect as _collect
         from dgtf_super_agent.src import mutual_watch as _mw
         n = 0
         interval = max(3.0, float(a.interval or 15.0))
@@ -243,7 +243,7 @@ def main() -> int:
                 pass
         print("RESUMED")
         return 0
-    from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+    from dgtf_engine.sa.autonomy.human_channel import HumanChannel
     hc = HumanChannel(base)
     if a.questions:
         print(json.dumps({"pending": hc.pending()}, ensure_ascii=True, indent=1))

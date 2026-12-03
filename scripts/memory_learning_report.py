@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 
 store = MemoryStore(ROOT)
 stats = store.stats()

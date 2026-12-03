@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.worktree import (
+from dgtf_engine.sa.autonomy.worktree import (
     _cleanup_stale_worktrees)
 from dgtf_engine.sa.arch.oracle import (
     _is_explain_question)

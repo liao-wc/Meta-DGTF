@@ -9,14 +9,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def human_pending() -> dict:
-    from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+    from dgtf_engine.sa.autonomy.human_channel import HumanChannel
     hc = HumanChannel(ROOT)
     items = hc.pending()
     return {"ok": True, "pending": items, "count": len(items)}
 
 
 def approvals_pending() -> dict:
-    from dgtf_super_agent.src.autonomy.safety import ApprovalStore
+    from dgtf_engine.sa.autonomy.safety import ApprovalStore
     items = ApprovalStore(ROOT).pending()
     return {"ok": True, "pending": items, "count": len(items)}
 
@@ -37,7 +37,7 @@ def external_tail(limit: int = 30) -> dict:
 
 
 def answer_question(data: dict) -> dict:
-    from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+    from dgtf_engine.sa.autonomy.human_channel import HumanChannel
     hc = HumanChannel(ROOT)
     qid = str((data or {}).get("qid") or "")
     text = str((data or {}).get("answer") or "")
@@ -48,14 +48,14 @@ def answer_question(data: dict) -> dict:
 
 
 def reject_question(data: dict) -> dict:
-    from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+    from dgtf_engine.sa.autonomy.human_channel import HumanChannel
     hc = HumanChannel(ROOT)
     qid = str((data or {}).get("qid") or "")
     return {"ok": bool(hc.reject(qid, "app"))}
 
 
 def decide_approval(data: dict) -> dict:
-    from dgtf_super_agent.src.autonomy.safety import ApprovalStore
+    from dgtf_engine.sa.autonomy.safety import ApprovalStore
     st = ApprovalStore(ROOT)
     rec = st.decide(str((data or {}).get("approval_id") or ""),
                     bool((data or {}).get("approve")), "app")

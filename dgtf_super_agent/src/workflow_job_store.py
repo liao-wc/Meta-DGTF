@@ -88,7 +88,7 @@ def _notify_external(row: dict, root=None) -> None:
     if status not in ("done", "failed", "stale", "cancelled"):
         return
     try:
-        from .autonomy.external_adapters import LocalMockPort
+        from dgtf_engine.sa.autonomy.external_adapters import LocalMockPort
         port = LocalMockPort(root if root is not None else ROOT,
                              name="workflow", port_kind="im")
         event = "goal_done" if status == "done" else "goal_failed"

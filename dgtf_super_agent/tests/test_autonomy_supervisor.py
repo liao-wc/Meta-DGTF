@@ -8,11 +8,11 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
-from dgtf_super_agent.src.autonomy import guard as guard_mod
-from dgtf_super_agent.src.autonomy.guard import ROLE, status, supervise
-from dgtf_super_agent.src.autonomy.policy import Policy
-from dgtf_super_agent.src.autonomy.sensors import collect
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy import guard as guard_mod
+from dgtf_engine.sa.autonomy.guard import ROLE, status, supervise
+from dgtf_engine.sa.autonomy.policy import Policy
+from dgtf_engine.sa.autonomy.sensors import collect
 
 
 class TestArchitectureSensors(unittest.TestCase):

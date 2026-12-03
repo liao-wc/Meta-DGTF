@@ -384,9 +384,27 @@ SA 侧仍是实现：autonomy、chat_orchestrator、autonomous、
 dgtf_v2_port：kernel_engine 运行时依赖
 ~~~
 
-## 下一步 M6i
+## M6i 已落地（本轮）
 
-- autonomy 包迁移评估（依赖 dgtf_v2_port / 工具层）。
-- chat_orchestrator / autonomous 大件迁移方案（可能保留 shim 或降级）。
+- autonomy 包（23 文件）迁入 dgtf_engine/sa/autonomy；旧目录只留包级 shim。
+- 包内 . 相对导入保持；.. 顶层依赖按引擎/SA 分流（learning_agenda/self_feedback/hardware_* → SA）。
+- 全仓引用切换 54 个文件；另更新 7 处旧路径字符串（code_learning/deep_code 等）。
+- 单测：81 passed + 1 skipped（13 个 autonomy 测试全绿）。
+- 余额恢复后补齐对话回归：基础 12/12 + 扩展 28/28 = 40/40。
+
+## 迁移现状
+
+~~~text
+引擎侧：dgtf_engine/sa/arch（11 层）+ dgtf_engine/sa/native + dgtf_engine/sa/autonomy
+  + 40+ 个 SA 模块（chat/工具/后端/支撑层/executor_port）
+旧路径：dgtf_arch、dgtf_native、autonomy 仅包级 shim
+SA 侧仍是实现：chat_orchestrator、autonomous、browser_auto/desktop/recorder
+  等约 130 个顶层模块；dgtf_v2_port（kernel_engine 依赖）
+~~~
+
+## 下一步 M6j
+
+- chat_orchestrator（435KB）与 autonomous（215KB）迁移方案：拆分 or 保留兼容层。
+- 顶层小模块批量迁移（browser_auto/desktop/recorder/win32_ops 等）。
 - kernel_engine 去 dgtf_v2_port 方案。
-- 40/40 全量回归（本轮补齐），发布 2.16.576。
+- 余额恢复前保持静态迁移 + 单测；发布 2.16.577。

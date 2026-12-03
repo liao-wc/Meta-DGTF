@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy import strategic  # noqa: E402
-from dgtf_super_agent.src.autonomy.strategy_calibrator import (  # noqa: E402
+from dgtf_engine.sa.autonomy import strategic  # noqa: E402
+from dgtf_engine.sa.autonomy.strategy_calibrator import (  # noqa: E402
     adjusted_priority, calibrate, observe, prompt_hint, weights)
 
 PASS = 0
@@ -97,7 +97,7 @@ def t_propose_injects_calibration():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         gs = list(_goals())
-        from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+        from dgtf_engine.sa.autonomy.goal_store import GoalStore
         store = GoalStore(root)
         for g in gs:
             store.add(g["title"], g["title"], priority=1, source="seed")

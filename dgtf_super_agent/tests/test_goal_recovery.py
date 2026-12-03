@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
 
 
 class TestGoalRecovery(unittest.TestCase):

@@ -79,7 +79,7 @@ class MissionExecutor(ExecutorPort):
             return False
 
     def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
-        from dgtf_super_agent.src.autonomy_driver import step_local_mission
+        from dgtf_engine.sa.autonomy_driver import step_local_mission
         r = step_local_mission(state, timeout_s) or {}
         return StepResult(bool(r.get("ok")), bool(r.get("progress")),
                           str(r.get("note") or ""))
@@ -106,7 +106,7 @@ class AutonomousExecutor(ExecutorPort):
 
     def available(self, state: dict) -> bool:
         try:
-            from dgtf_super_agent.src.autonomy_driver import probe_local_model
+            from dgtf_engine.sa.autonomy_driver import probe_local_model
             return bool(probe_local_model())
         except Exception:
             return False

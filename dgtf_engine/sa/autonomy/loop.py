@@ -198,22 +198,22 @@ class AutonomyLoop:
         self._recover_stale_goals()
         # 自主学习：只在真实工作区运行；temp 测试根目录不触发聊天/扫描。
         try:
-            from ..learning_agenda import ROOT as _CROOT, tick_if_due as _learn_tick
+            from dgtf_super_agent.src.learning_agenda import ROOT as _CROOT, tick_if_due as _learn_tick
             if Path(self.root).resolve() == _CROOT:
                 self.last_learning = _learn_tick()
                 try:
-                    from ..self_feedback import tick as _feedback_tick
+                    from dgtf_super_agent.src.self_feedback import tick as _feedback_tick
                     self.last_feedback = _feedback_tick()
                 except Exception as _fe:
                     self.last_feedback = {"ok": False,
                                           "error": str(_fe)[:200]}
                 try:
-                    from ..hardware_body import tick as _body_tick
+                    from dgtf_super_agent.src.hardware_body import tick as _body_tick
                     self.last_body = _body_tick()
                 except Exception as _be:
                     self.last_body = {"ok": False, "error": str(_be)[:200]}
                 try:
-                    from ..hardware_scheduler import tick as _compute_tick
+                    from dgtf_super_agent.src.hardware_scheduler import tick as _compute_tick
                     self.last_compute = _compute_tick()
                 except Exception as _ce:
                     self.last_compute = {"ok": False, "error": str(_ce)[:200]}

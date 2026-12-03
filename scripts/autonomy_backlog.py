@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.backlog import generate
+from dgtf_engine.sa.autonomy.backlog import generate
 
 
 if __name__ == "__main__":

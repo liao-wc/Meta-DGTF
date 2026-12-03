@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.worktree import WorktreeManager
+from dgtf_engine.sa.autonomy.worktree import WorktreeManager
 
 ALLOWED_ROOTS = ("dgtf_super_agent/src/", "dgtf_super_agent/tests/",
                  "scripts/", "docs/")

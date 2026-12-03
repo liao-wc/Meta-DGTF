@@ -24,10 +24,10 @@ KNOWLEDGE_PATH = ROOT / "dgtf_memory" / "self" / "deepening_knowledge.json"
 FLOWS = {
     "autonomy_flow": {
         "title": "自主循环端到端",
-        "files": ["dgtf_super_agent/src/autonomy/loop.py",
-                  "dgtf_super_agent/src/autonomy/goal_store.py",
-                  "dgtf_super_agent/src/autonomy/policy.py",
-                  "dgtf_super_agent/src/autonomy/safety.py"],
+        "files": ["dgtf_engine/sa/autonomy/loop.py",
+                  "dgtf_engine/sa/autonomy/goal_store.py",
+                  "dgtf_engine/sa/autonomy/policy.py",
+                  "dgtf_engine/sa/autonomy/safety.py"],
         "question": "目标如何从选择、审批、执行、校验走到完成？"},
     "self_model_flow": {
         "title": "自我模型闭环",
@@ -39,8 +39,8 @@ FLOWS = {
     "iteration_flow": {
         "title": "受控自我迭代闭环",
         "files": ["dgtf_super_agent/src/self_iteration.py",
-                  "dgtf_super_agent/src/autonomy/worktree.py",
-                  "dgtf_super_agent/src/autonomy/safety.py"],
+                  "dgtf_engine/sa/autonomy/worktree.py",
+                  "dgtf_engine/sa/autonomy/safety.py"],
         "question": "修改如何被隔离、测试、审批、合并或回滚？"},
     "learning_flow": {
         "title": "自主学习闭环",

@@ -22,7 +22,7 @@ class TestAskUser(unittest.TestCase):
 
     def test_answered(self):
         with tempfile.TemporaryDirectory() as td:
-            from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+            from dgtf_engine.sa.autonomy.human_channel import HumanChannel
             hc = HumanChannel(td)
 
             def _answer():
@@ -40,7 +40,7 @@ class TestAskUser(unittest.TestCase):
 
     def test_rejected(self):
         with tempfile.TemporaryDirectory() as td:
-            from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+            from dgtf_engine.sa.autonomy.human_channel import HumanChannel
             hc = HumanChannel(td)
 
             def _reject():

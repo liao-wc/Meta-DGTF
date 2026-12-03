@@ -83,7 +83,7 @@ def status() -> dict:
     hb = _hb_state()
     guard = {}
     try:
-        from dgtf_super_agent.src.autonomy.guard import status as _gstatus
+        from dgtf_engine.sa.autonomy.guard import status as _gstatus
         guard = _gstatus(str(ROOT))
     except Exception as exc:  # noqa: BLE001
         guard = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}

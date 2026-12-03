@@ -446,7 +446,7 @@ class MissionBackend(BackendPort):
             return False, "本地 mission 不可用：%s" % str(exc)[:120]
 
     def run(self, task, ctx=None, emit=None):
-        from dgtf_super_agent.src.autonomy_driver import step_local_mission
+        from dgtf_engine.sa.autonomy_driver import step_local_mission
         c = dict(ctx or {})
         r = step_local_mission({"goal": str(task or ""),
                                 "root": str(c.get("root") or ROOT)},

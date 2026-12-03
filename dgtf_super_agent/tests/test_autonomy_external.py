@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy.external_adapters import (  # noqa: E402
+from dgtf_engine.sa.autonomy.external_adapters import (  # noqa: E402
     LocalMockPort, Registry, VALID_KINDS, build_port, event_to_event_name)
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore  # noqa: E402
-from dgtf_super_agent.src.autonomy.human_channel import HumanChannel  # noqa: E402
-from dgtf_super_agent.src.autonomy.loop import AutonomyLoop  # noqa: E402
-from dgtf_super_agent.src.autonomy.safety import SafetyGate  # noqa: E402
+from dgtf_engine.sa.autonomy.goal_store import GoalStore  # noqa: E402
+from dgtf_engine.sa.autonomy.human_channel import HumanChannel  # noqa: E402
+from dgtf_engine.sa.autonomy.loop import AutonomyLoop  # noqa: E402
+from dgtf_engine.sa.autonomy.safety import SafetyGate  # noqa: E402
 
 PASS = 0
 FAIL = 0

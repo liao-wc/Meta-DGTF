@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from dgtf_super_agent.src.autonomy.review import Reviewer
+from dgtf_engine.sa.autonomy.review import Reviewer
 
 
 class TestReviewerMcp(unittest.TestCase):

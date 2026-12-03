@@ -5,7 +5,7 @@ import json, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
 
 WORKERS = 4
 EACH = 25

@@ -15,18 +15,18 @@ _LAST_ERROR = ""
 
 
 def _store():
-    from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+    from dgtf_engine.sa.autonomy.goal_store import GoalStore
     return GoalStore(ROOT)
 
 
 def _loop(**kw):
-    from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+    from dgtf_engine.sa.autonomy.loop import AutonomyLoop
     return AutonomyLoop(ROOT, **kw)
 
 
 def status() -> dict:
-    from dgtf_super_agent.src.autonomy.memory import MemoryStore
-    from dgtf_super_agent.src.autonomy.sensors import collect as sensors
+    from dgtf_engine.sa.autonomy.memory import MemoryStore
+    from dgtf_engine.sa.autonomy.sensors import collect as sensors
     loop = _loop()
     st = loop.status()
     snap = loop.store.stats()
@@ -83,7 +83,7 @@ def goals(slim: bool = False) -> dict:
 
 
 def sensors() -> dict:
-    from dgtf_super_agent.src.autonomy.sensors import collect
+    from dgtf_engine.sa.autonomy.sensors import collect
     return {"ok": True, "sensors": collect(ROOT, check_app=False)}
 
 
@@ -140,7 +140,7 @@ def post(action: str, data: dict = None) -> dict:
                          source="app")
         return {"ok": True, "goal": g}
     if a == "seed":
-        from dgtf_super_agent.src.autonomy.goal_store import seed_phases
+        from dgtf_engine.sa.autonomy.goal_store import seed_phases
         rows = seed_phases(_store())
         return {"ok": True, "seeded": [x["title"] for x in rows]}
     if a == "run_once":
@@ -189,7 +189,7 @@ def _log_bg_error(kind: str, exc: BaseException) -> None:
 
 def _run_once_bg(tests: str = "", review: bool = False,
                  self_modify: bool = False) -> None:
-    from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+    from dgtf_engine.sa.autonomy.loop import AutonomyLoop
     try:
         AutonomyLoop(ROOT, tests=tests, review_required=review,
                      allow_self_modify=self_modify).tick()
@@ -208,7 +208,7 @@ def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
         return sensors()
     if p == "/api/autonomy/memory/search":
         try:
-            from dgtf_super_agent.src.autonomy.memory import MemoryStore
+            from dgtf_engine.sa.autonomy.memory import MemoryStore
             _q = q.get("q") or q.get("query") or [""]
             if isinstance(_q, list):
                 _q = _q[0] if _q else ""

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.575"
+APP_VERSION = "2.16.576"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25161,7 +25161,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/plans":
             try:
-                from dgtf_super_agent.src.autonomy_driver import (
+                from dgtf_engine.sa.autonomy_driver import (
                     plans as _plans_list)
                 return self._json(_plans_list(
                     limit=int((q.get("limit") or ["30"])[0] or 30)))
@@ -25234,7 +25234,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/model_health":
             try:
-                from dgtf_super_agent.src.autonomy_driver import (
+                from dgtf_engine.sa.autonomy_driver import (
                     probe_local_model as _plm)
                 _base = "http://127.0.0.1:8773/v1"
                 _ok_lm = bool(_plm(_base + "/models"))
@@ -25563,9 +25563,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/mission":
             # 自主循环：一条任务在 App 进程内自己往下走（plan→act→observe→decide）。
-            # 内核是纯状态机 dgtf_super_agent/src/autonomy_loop.py，可用仿真台批量验证。
+            # 内核是纯状态机 dgtf_engine/sa/autonomy_loop.py，可用仿真台批量验证。
             try:
-                from dgtf_super_agent.src import autonomy_driver as _drv
+                from dgtf_engine.sa import autonomy_driver as _drv
                 _d = {}
                 try:
                     _d = self._read_json() or {}
@@ -28461,7 +28461,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                from dgtf_super_agent.src import autonomy_driver as _drv
+                from dgtf_engine.sa import autonomy_driver as _drv
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "templates":

@@ -49,7 +49,7 @@ for i in range(3):
     if str(g.get("status")) in ("failed", "blocked", "done"):
         break
     post("run_once")
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 stats = MemoryStore(ROOT).stats()
 print(json.dumps(stats, ensure_ascii=True)[:900])
 ok = (str(last.get("status")) in ("failed", "blocked")

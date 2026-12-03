@@ -20,11 +20,11 @@ KNOWLEDGE_PATH = ROOT / "dgtf_memory" / "self" / "code_knowledge.json"
 REPORT_PATH = ROOT / "docs" / "reports" / "SA底层代码学习_20261123.md"
 
 CORE_MODULES = [
-    "dgtf_super_agent/src/autonomy/loop.py",
-    "dgtf_super_agent/src/autonomy/goal_store.py",
-    "dgtf_super_agent/src/autonomy/safety.py",
-    "dgtf_super_agent/src/autonomy/worktree.py",
-    "dgtf_super_agent/src/autonomy/policy.py",
+    "dgtf_engine/sa/autonomy/loop.py",
+    "dgtf_engine/sa/autonomy/goal_store.py",
+    "dgtf_engine/sa/autonomy/safety.py",
+    "dgtf_engine/sa/autonomy/worktree.py",
+    "dgtf_engine/sa/autonomy/policy.py",
     "dgtf_engine/sa/arch/action_governor.py",
     "dgtf_super_agent/src/xiaosa.py",
     "dgtf_super_agent/src/self_kernel.py",

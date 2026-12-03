@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
-from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.loop import AutonomyLoop
 
 
 def main() -> int:
@@ -32,9 +32,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text("# ACCEPTANCE\nline-two\n", encoding="utf-8")
-        from dgtf_super_agent.src.autonomy.complex_runner import make_runner
-        from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
-        from dgtf_super_agent.src.autonomy.safety import SafetyGate
+        from dgtf_engine.sa.autonomy.complex_runner import make_runner
+        from dgtf_engine.sa.autonomy.human_channel import HumanChannel
+        from dgtf_engine.sa.autonomy.safety import SafetyGate
         store = GoalStore(root)
         runner = None
         if a.mode == "complex":

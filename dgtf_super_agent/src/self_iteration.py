@@ -16,14 +16,14 @@ import time
 import uuid
 from pathlib import Path
 
-from .autonomy.safety import ApprovalStore
-from .autonomy.worktree import WorktreeManager
+from dgtf_engine.sa.autonomy.safety import ApprovalStore
+from dgtf_engine.sa.autonomy.worktree import WorktreeManager
 
 ROOT = Path(__file__).resolve().parents[2]
 ITER_DIR = ROOT / "dgtf_memory" / "self" / "iterations"
 NO_WINDOW = 0x08000000 if sys.platform.startswith("win") else 0
-PROTECTED = ("dgtf_super_agent/src/autonomy/safety.py",
-             "dgtf_super_agent/src/autonomy/approval",
+PROTECTED = ("dgtf_engine/sa/autonomy/safety.py",
+             "dgtf_engine/sa/autonomy/approval",
              "dgtf_memory/.access_token", ".env")
 
 

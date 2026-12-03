@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from dgtf_super_agent.src.autonomy.memory import MemoryStore
+from dgtf_engine.sa.autonomy.memory import MemoryStore
 path = sys.argv[1]; prefix = sys.argv[2]; n = int(sys.argv[3])
 store = MemoryStore(ROOT, path=path)
 for i in range(n):

@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.goal_store import GoalStore
-from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
-from dgtf_super_agent.src.autonomy.policy import Policy
+from dgtf_engine.sa.autonomy.goal_store import GoalStore
+from dgtf_engine.sa.autonomy.loop import AutonomyLoop
+from dgtf_engine.sa.autonomy.policy import Policy
 
 
 class TestAutonomyP0(unittest.TestCase):
@@ -73,7 +73,7 @@ class TestAutonomyP0(unittest.TestCase):
             subprocess.run(["git", "-c", "commit.gpgsign=false",
                             "commit", "-qm", "init"], cwd=str(root),
                            check=True, env=env)
-            from dgtf_super_agent.src.autonomy.worktree import WorktreeManager
+            from dgtf_engine.sa.autonomy.worktree import WorktreeManager
             wt = WorktreeManager(root)
             one = wt.create("test")
             self.assertTrue(one.get("ok"), one)
@@ -83,7 +83,7 @@ class TestAutonomyP0(unittest.TestCase):
             self.assertFalse(Path(one["path"]).is_dir())
 
     def test_review_gate(self):
-        from dgtf_super_agent.src.autonomy.review import Reviewer
+        from dgtf_engine.sa.autonomy.review import Reviewer
         self.assertTrue(Reviewer(required=False).review(
             {}, {}, {})["ok"])
         self.assertFalse(Reviewer(required=True).review(
@@ -93,7 +93,7 @@ class TestAutonomyP0(unittest.TestCase):
         self.assertTrue(out["ok"])
 
     def test_verifier_requires_output_file(self):
-        from dgtf_super_agent.src.autonomy.verifier import Verifier
+        from dgtf_engine.sa.autonomy.verifier import Verifier
         with tempfile.TemporaryDirectory() as td:
             v = Verifier(td)
             goal = {"title": "写报告",
@@ -146,14 +146,14 @@ class TestAutonomyP0(unittest.TestCase):
             self.assertTrue((root / "p2.txt").is_file())
 
     def test_budget_gate(self):
-        from dgtf_super_agent.src.autonomy.review import Budget
+        from dgtf_engine.sa.autonomy.review import Budget
         b = Budget(max_wall_s=1, max_tokens=10)
         self.assertTrue(b.check(elapsed_s=0.5, tokens=5)["ok"])
         self.assertFalse(b.check(elapsed_s=2)["ok"])
         self.assertFalse(b.check(tokens=20)["ok"])
 
     def test_backlog_generation(self):
-        from dgtf_super_agent.src.autonomy.backlog import generate
+        from dgtf_engine.sa.autonomy.backlog import generate
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "a.py").write_text("# TODO: fix this" + chr(10),
@@ -168,8 +168,8 @@ class TestAutonomyP0(unittest.TestCase):
 
     def test_strategic_parser_and_policy(self):
         from unittest import mock
-        from dgtf_super_agent.src.autonomy import policy as policy_mod
-        from dgtf_super_agent.src.autonomy import strategic
+        from dgtf_engine.sa.autonomy import policy as policy_mod
+        from dgtf_engine.sa.autonomy import strategic
         text = ('[{"title":"提升覆盖率",'
                 '"objective":"给核心模块补测试",'
                 '"priority":2,"success_criteria":["覆盖率提升"],'

@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import self_messages  # noqa: E402
 from dgtf_super_agent.src import self_iteration  # noqa: E402
-from dgtf_super_agent.src import autonomy_driver  # noqa: E402
+from dgtf_engine.sa import autonomy_driver  # noqa: E402
 
 
 def test_iteration_feedback_goes_to_inbox(monkeypatch):

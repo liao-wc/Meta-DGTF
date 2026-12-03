@@ -71,8 +71,8 @@ def main() -> int:
        json.dumps(_c, ensure_ascii=False)[:300])
 
     # 2b) autonomy policy injects episodes into planning context
-    from dgtf_super_agent.src.autonomy.memory import MemoryStore
-    from dgtf_super_agent.src.autonomy.policy import Policy
+    from dgtf_engine.sa.autonomy.memory import MemoryStore
+    from dgtf_engine.sa.autonomy.policy import Policy
     _mem = MemoryStore(ROOT)
     _task = Policy(ROOT).build_task(
         {"id": "test_ctx", "title": "检查 DSH 状态",
@@ -113,7 +113,7 @@ def main() -> int:
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
     # 2c) DNT gate: machine evidence passes, empty evidence blocks
-    from dgtf_super_agent.src.autonomy.dnt_gate import evaluate as _dnt_eval
+    from dgtf_engine.sa.autonomy.dnt_gate import evaluate as _dnt_eval
     _dg = _dnt_eval({"title": "检查 DSH", "objective": "检查 DSH 状态"},
                     {"ok": True, "answer": "done",
                      "result": {"evidence": [{"type": "shell",
@@ -148,7 +148,7 @@ def main() -> int:
         {"ok": True, "evidence": ["output:approval_required"]})
     ck("dnt rejects pending approval", _dg_appr.get("ok") is False,
        json.dumps(_dg_appr, ensure_ascii=False)[:300])
-    from dgtf_super_agent.src.autonomy import dnt_gate as _dgm
+    from dgtf_engine.sa.autonomy import dnt_gate as _dgm
     _orig_lr = _dgm.layer_runtime
     try:
         _dgm.layer_runtime = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))
@@ -204,7 +204,7 @@ def main() -> int:
     _c = _cal({"state": "commit", "support": 0.9, "phase": "hard"})
     ck("dnt commit head downgraded", _c.get("effective_state") == "pending",
        json.dumps(_c, ensure_ascii=False)[:300])
-    from dgtf_super_agent.src.autonomy.dnt_gate import novelty_stop as _nov
+    from dgtf_engine.sa.autonomy.dnt_gate import novelty_stop as _nov
     ck("dnt novelty_stop stops repeated evidence",
        _nov([{"signature": "a"}] * 3, 2).get("stop") is True)
     ck("dnt novelty_stop keeps fresh evidence",
@@ -212,7 +212,7 @@ def main() -> int:
             2).get("stop") is False)
 
     # 2d) memory stores DNT + engine summary
-    from dgtf_super_agent.src.autonomy.memory import MemoryStore as _MS
+    from dgtf_engine.sa.autonomy.memory import MemoryStore as _MS
     _mp = ROOT / "tmp" / "test_memory_dnt.jsonl"
     _mp.unlink(missing_ok=True)
     _ms = _MS(ROOT, path=str(_mp))
@@ -281,7 +281,7 @@ def main() -> int:
        bool(_st7.get("recent_planner_arms")),
        json.dumps(_st7.get("recent_planner_arms"), ensure_ascii=False)[:300])
     import tempfile as _wtd
-    from dgtf_super_agent.src.autonomy.memory import MemoryStore as _MWS
+    from dgtf_engine.sa.autonomy.memory import MemoryStore as _MWS
     with _wtd.TemporaryDirectory() as _wd:
         _mw = _MWS(ROOT, path=str(Path(_wd) / "m.jsonl"))
         for _i in range(5):
@@ -338,7 +338,7 @@ def main() -> int:
 
     # 2d29f) GoalStore stale-instance finish must not lose the new goal
     import tempfile as _gtf
-    from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
+    from dgtf_engine.sa.autonomy.goal_store import GoalStore as _GS
     with _gtf.TemporaryDirectory() as _gtd:
         _gp = str(Path(_gtd) / "goals.json")
         _s1 = _GS(ROOT, path=_gp)
@@ -355,7 +355,7 @@ def main() -> int:
            str(_nxt)[:200])
 
     # 2d29e) autonomy tick guard is exclusive
-    from dgtf_super_agent.src.autonomy.loop import _tick_guard as _tg
+    from dgtf_engine.sa.autonomy.loop import _tick_guard as _tg
     import tempfile as _ttg
     with _ttg.TemporaryDirectory() as _tdg:
         with _tg(_tdg) as _a:
@@ -424,7 +424,7 @@ def main() -> int:
        json.dumps(_mp, ensure_ascii=False))
 
     # 2d3) autonomy runner retrieves memory hits
-    from dgtf_super_agent.src.autonomy.runner import _memory_hits as _mh
+    from dgtf_engine.sa.autonomy.runner import _memory_hits as _mh
     ck("runner retrieves memory lessons", bool(_mh(ROOT, "subprocess 解码", 3)))
     _long_q = ("验证记忆命中统计\n目标说明：创建报告，内容：subprocess 解码防护经验")
     _long_hits = _mem.search(_long_q, 10)
@@ -433,7 +433,7 @@ def main() -> int:
            for x in _long_hits), json.dumps(_long_hits, ensure_ascii=False)[:300])
 
     # 2e) stale goal recovery with short lease
-    from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
+    from dgtf_engine.sa.autonomy.goal_store import GoalStore as _GS
     _gp = ROOT / "tmp" / "test_goals_stale.json"
     _gp.unlink(missing_ok=True)
     _gs = _GS(ROOT, path=str(_gp))
