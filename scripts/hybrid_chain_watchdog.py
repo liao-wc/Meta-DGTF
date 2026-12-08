@@ -140,12 +140,24 @@ def tick(*, restart: bool = True, probe_fn=probe, spawn_fn=None, now: float | No
             logf = Path(t["log"])
             logf.parent.mkdir(parents=True, exist_ok=True)
             fh = logf.open("ab")
-            flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                     | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-                     | 0x01000000)
-            proc = (spawn_fn or (lambda c, f: subprocess.Popen(
-                c, cwd=str(ROOT), stdout=f, stderr=f, stdin=subprocess.DEVNULL,
-                creationflags=flags)))(list(t["cmd"]), fh)
+            _cmd = list(t["cmd"])
+            if spawn_fn:
+                # 注入的 spawn 保持两参数签名（测试依赖），flags 由默认实现负责。
+                proc = spawn_fn(_cmd, fh)
+            else:
+                _base = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                         | getattr(subprocess, "DETACHED_PROCESS", 0x00000008))
+                try:
+                    # 优先脱离 Job，终端/工具退出时不连带被杀。
+                    proc = subprocess.Popen(_cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                                            stdin=subprocess.DEVNULL,
+                                            creationflags=_base | 0x01000000)
+                except OSError:
+                    # ★ 2026-12-09：进程被放进禁 breakaway 的 Job 时 WinError 5，
+                    #   退化为普通隐藏启动（与 app_service_supervisor._start_app 同口径）。
+                    proc = subprocess.Popen(_cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                                            stdin=subprocess.DEVNULL,
+                                            creationflags=_base)
             rec.update({"last_spawn": now, "pid": int(getattr(proc, "pid", 0) or 0),
                         "spawns": int(rec.get("spawns") or 0) + 1})
             _log("spawned %s pid=%s" % (key, rec.get("pid")))

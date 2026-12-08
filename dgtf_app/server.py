@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.607"
+APP_VERSION = "2.16.609"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -221,14 +221,16 @@ def _stop_background_services():
         return
     pats = ("app_service_supervisor.py", "autonomy_daemon.py", "agent_daemon.py",
             "hybrid_chain_watchdog.py", "lodedb_service.py", "rag_embed_service.py",
-            "forge.proxy")
+            "forge.proxy",
+            # 2026-12-09：补全 —— llama 的启动器与其 8772 服务，此前关机后会残留。
+            "start_wackmall.py", "start_llama_server.py", "dgtf_local_llm")
     ps = (
         "$pats=@(" + ",".join("'" + x + "'" for x in pats) + ");"
         "Get-CimInstance Win32_Process -Filter \"Name='python.exe' OR Name='pythonw.exe'\" |"
         " Where-Object { $c=$_.CommandLine; $c -and $c -match 'Meta-DGTF' -and"
         " (@($pats|Where-Object{$c -match $_}).Count -gt 0) } |"
         " ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue };"
-        "Get-CimInstance Win32_Process -Filter \"Name='llama-server.exe'\" |"
+        "Get-CimInstance Win32_Process -Filter \"Name='llama-server.exe' OR Name='ollama.exe'\" |"
         " Where-Object { $_.CommandLine -and $_.CommandLine -match 'Meta-DGTF' } |"
         " ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
     )

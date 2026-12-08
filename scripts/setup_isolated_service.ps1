@@ -124,7 +124,7 @@ $lines = @(
   ('$env:DSH_BIN = "' + $DSH + '"'),
   ('$env:DSH_HOME = "' + $Data + '\dsh_home"'),
   ('Set-Location "' + $ProjectRoot + '"'),
-  ('$p = Start-Process -FilePath "' + $Python + '" -ArgumentList @("' + $ProjectRoot + '\dgtf_app\server.py","--port","' + $Port + '") -WorkingDirectory "' + $ProjectRoot + '" -NoNewWindow -PassThru -RedirectStandardOutput "' + $Data + '\server.log" -RedirectStandardError "' + $Data + '\server.err.log"'),
+  ('$p = Start-Process -FilePath "' + $Python + '" -ArgumentList @("' + $ProjectRoot + '\dgtf_app\server.py","--port","' + $Port + '") -WorkingDirectory "' + $ProjectRoot + '" -WindowStyle Hidden -PassThru -RedirectStandardOutput "' + $Data + '\server.log" -RedirectStandardError "' + $Data + '\server.err.log"'),
   ('$p.WaitForExit()')
 )
 Set-Content -LiteralPath $wrapper -Value $lines -Encoding UTF8

@@ -505,5 +505,23 @@ if (Test-Path -LiteralPath $supPy) {
     }
   }
 }
+# ---------- 拉起本地链路守护（hybrid_chain_watchdog，20s 轮询）----------
+# 2026-12-09：supervisor 只守护 server.py，本地模型服务（llama-server / lodedb /
+#   forge / ollama）由 watchdog 负责。开机启动项停用后此处跟随 App 拉起，
+#   保证「开 App 就有本地链路，不开则一条都不跑」。
+$wdPy = Join-Path $Root "scripts\hybrid_chain_watchdog.py"
+if (Test-Path -LiteralPath $wdPy) {
+  $wdRunning = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match 'hybrid_chain_watchdog\.py' })
+  if ($wdRunning.Count -gt 0) {
+    Write-Host ("本地链路守护已在运行：pid=" + (($wdRunning | ForEach-Object { $_.ProcessId }) -join ','))
+  } else {
+    try {
+      Start-Process -FilePath $pyw -ArgumentList @($wdPy, "--interval", "20") -WorkingDirectory $Root -WindowStyle Hidden -ErrorAction Stop
+      Write-Host "本地链路守护已拉起（hybrid_chain_watchdog，无头）" -ForegroundColor Green
+    } catch {
+      Write-Host ("本地链路守护拉起失败（不影响 App 本体）：" + $_.Exception.Message) -ForegroundColor Yellow
+    }
+  }
+}
 Open-AppBrowser $url
 exit 0

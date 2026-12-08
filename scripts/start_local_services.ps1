@@ -7,8 +7,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$py = Join-Path $root 'local_model\envs\dgtf_llm_env\Scripts\python.exe'
-if (-not (Test-Path $py)) { throw "local model python missing: $py" }
+$pyc = Join-Path $root 'local_model\envs\dgtf_llm_env\Scripts\python.exe'
+if (-not (Test-Path $pyc)) { throw "local model python missing: $pyc" }
+# 2026-12-09：服务一律走 pythonw（GUI 子系统、不分配控制台），避免闪窗；
+#   环境校验仍用 python.exe（保证 venv 完整）。
+$pyw = Join-Path $root 'local_model\envs\dgtf_llm_env\Scripts\pythonw.exe'
+$py = if (Test-Path $pyw) { $pyw } else { $pyc }
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
 $env:HF_HUB_OFFLINE = '1'

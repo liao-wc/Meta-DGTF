@@ -1,27 +1,10 @@
 {
  "schema": "dgtf.boot_readiness.v1",
  "ok": true,
- "boot_persistence": true,
- "startup_entries": [
-  {
-   "name": "DGTF-SuperAgent-Autonomy.vbs",
-   "target": "ws.Run Chr(34) & \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe\" & Chr(34) & \" \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\\scripts\\autonomy_daemon.py\" & Chr(34) & \" --root \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\" & Chr(34) & \" --forever --interval 60\", 0, False"
-  },
-  {
-   "name": "DGTF-后台守护.vbs",
-   "target": "' 由 scripts\\install_scheduled_tasks.ps1 生成，请勿手改"
-  },
-  {
-   "name": "gnirehtet-tether.cmd",
-   "target": ""
-  },
-  {
-   "name": "Meta-DGTF-后台服务.lnk",
-   "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
-  }
- ],
- "app_boot": true,
- "guard_boot": true,
+ "boot_persistence": false,
+ "startup_entries": [],
+ "app_boot": false,
+ "guard_boot": false,
  "checks": [
   {
    "name": "App 8765 /api/health",
@@ -32,13 +15,13 @@
   {
    "name": "app_service_supervisor",
    "ok": true,
-   "detail": "pid=24472",
+   "detail": "pid=11144",
    "hard": true
   },
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=24524 age_s=0.1 stopped=False",
+   "detail": "pid=26736 age_s=0.3 stopped=False",
    "hard": true
   },
   {
@@ -73,17 +56,17 @@
   },
   {
    "name": "开机自启项（只读检测）",
-   "ok": true,
-   "detail": "DGTF-SuperAgent-Autonomy.vbs=>ws.Run Chr(34) & \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe\" & Chr(34) & \" \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\\scripts\\autonomy_daemon.py\" & Chr(34) & \" --root \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\" ",
+   "ok": false,
+   "detail": "none; 需人工确认后创建，本脚本不修改系统",
    "hard": false
   },
   {
    "name": "启动链覆盖（App/守护）",
-   "ok": true,
-   "detail": "app_boot=True guard_boot=True",
+   "ok": false,
+   "detail": "app_boot=False guard_boot=False",
    "hard": false
   }
  ],
- "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-12-07T16:59:36"
+ "recommendation": "当前链可在手动启动后自愈；开机自启需人工确认后补齐（App→supervisor→总守护），本脚本只读不修改系统。",
+ "ts": "2026-12-09T00:47:50"
 }

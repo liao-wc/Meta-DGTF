@@ -1,5 +1,5 @@
 {
- "ok": false,
+ "ok": true,
  "schema": "meta_dgtf.sa.latency_guard.v1",
  "thresholds": {
   "health_ms": 2000,
@@ -7,54 +7,64 @@
   "action_ms": 3000
  },
  "max": {
-  "health_ms": 110,
-  "coverage_ms": 71,
-  "action_ms": 175
+  "health_ms": 23,
+  "coverage_ms": 7,
+  "action_ms": 58
  },
  "rows": [
   {
    "i": 0,
-   "health_ms": 51,
-   "coverage_ms": 33,
-   "action_ms": 75,
-   "health_warnings": [],
-   "coverage_active": 9,
+   "health_ms": 47,
+   "coverage_ms": 10,
+   "action_ms": 152,
+   "health_warnings": [
+    "storage_consistency"
+   ],
+   "coverage_active": null,
    "action_ok": true
   },
   {
    "i": 1,
-   "health_ms": 34,
-   "coverage_ms": 71,
-   "action_ms": 175,
-   "health_warnings": [],
-   "coverage_active": 9,
+   "health_ms": 20,
+   "coverage_ms": 7,
+   "action_ms": 58,
+   "health_warnings": [
+    "storage_consistency"
+   ],
+   "coverage_active": null,
    "action_ok": true
   },
   {
    "i": 2,
-   "health_ms": 25,
-   "coverage_ms": 7,
-   "action_ms": 49,
-   "health_warnings": [],
-   "coverage_active": 9,
+   "health_ms": 8,
+   "coverage_ms": 6,
+   "action_ms": 52,
+   "health_warnings": [
+    "storage_consistency"
+   ],
+   "coverage_active": null,
    "action_ok": true
   },
   {
    "i": 3,
-   "health_ms": 18,
-   "coverage_ms": 31,
-   "action_ms": 66,
-   "health_warnings": [],
-   "coverage_active": 9,
+   "health_ms": 10,
+   "coverage_ms": 5,
+   "action_ms": 35,
+   "health_warnings": [
+    "storage_consistency"
+   ],
+   "coverage_active": null,
    "action_ok": true
   },
   {
    "i": 4,
-   "health_ms": 110,
-   "coverage_ms": 8,
-   "action_ms": 49,
-   "health_warnings": [],
-   "coverage_active": 9,
+   "health_ms": 23,
+   "coverage_ms": 5,
+   "action_ms": 35,
+   "health_warnings": [
+    "storage_consistency"
+   ],
+   "coverage_active": null,
    "action_ok": true
   }
  ]
