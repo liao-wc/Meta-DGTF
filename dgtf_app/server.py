@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.606"
+APP_VERSION = "2.16.607"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -206,6 +206,37 @@ def _note_shutdown(reason):
         p = _P_sd(__file__).resolve().parent.parent / "dgtf_memory" / "last_shutdown.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(_json_sd.dumps({"at": _tm_sd.time(), "reason": str(reason)}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _stop_background_services():
+    """关机时停掉服务守护与本地模型服务（仅 Windows，只动本项目路径下的进程）。
+
+    2026-12-09：App 改为「不开机自启、随用随起」后，app_service_supervisor 会在
+    server 退出后约 10s 内把它重新拉起，表现为「点了关机又自己回来」。关机路径
+    必须先把守护停掉，再停 llama-server / lodedb / rag_embed / forge.proxy。
+    """
+    if os.name != "nt":
+        return
+    pats = ("app_service_supervisor.py", "autonomy_daemon.py", "agent_daemon.py",
+            "hybrid_chain_watchdog.py", "lodedb_service.py", "rag_embed_service.py",
+            "forge.proxy")
+    ps = (
+        "$pats=@(" + ",".join("'" + x + "'" for x in pats) + ");"
+        "Get-CimInstance Win32_Process -Filter \"Name='python.exe' OR Name='pythonw.exe'\" |"
+        " Where-Object { $c=$_.CommandLine; $c -and $c -match 'Meta-DGTF' -and"
+        " (@($pats|Where-Object{$c -match $_}).Count -gt 0) } |"
+        " ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue };"
+        "Get-CimInstance Win32_Process -Filter \"Name='llama-server.exe'\" |"
+        " Where-Object { $_.CommandLine -and $_.CommandLine -match 'Meta-DGTF' } |"
+        " ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+    )
+    try:
+        import subprocess as _sp_sd
+        _sp_sd.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                   capture_output=True, timeout=20,
+                   creationflags=getattr(_sp_sd, "CREATE_NO_WINDOW", 0))
     except Exception:
         pass
 
@@ -32659,6 +32690,11 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         from tsa_autostart import stop_lan_tsa as _stop_tsa
                         _stop_tsa()
+                    except Exception:
+                        pass
+                    # 2026-12-09：先停守护再退出，否则 supervisor 会把本进程拉回来。
+                    try:
+                        _stop_background_services()
                     except Exception:
                         pass
                     os._exit(0)

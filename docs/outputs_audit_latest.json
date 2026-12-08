@@ -1,16 +1,16 @@
 {
  "ok": true,
- "generated_at": 1796339421.7856147,
+ "generated_at": 1796641492.0688205,
  "counts": {
   "packed": 255,
-  "md": 323,
-  "run_json": 639,
+  "md": 320,
+  "run_json": 636,
   "verified": 47,
   "needs_evidence": 5,
   "unverified": 203,
   "answer_ready_false": 217,
   "missing_quality": 0,
-  "stale_30d": 63
+  "stale_30d": 150
  },
  "qualities": {
   "verified": 47,
@@ -111,23 +111,23 @@
  },
  "run_status": {
   "error": 32,
-  "done": 424,
+  "done": 425,
   "cancelled": 76,
-  "interrupted": 103,
+  "interrupted": 99,
   "?": 1,
   "paused": 3
  },
  "duplicate_questions": 25,
  "missing_md_n": 3,
- "missing_pack_n": 71,
+ "missing_pack_n": 68,
  "filters": {
   "since": "",
   "limit": 20,
   "first_pack_ts": "2026-10-27T08:27:57",
   "window": {
    "packed": 255,
-   "md": 323,
-   "run": 639
+   "md": 320,
+   "run": 636
   }
  },
  "strata": {
@@ -136,10 +136,10 @@
     "2026": 255
    },
    "md": {
-    "2026": 323
+    "2026": 320
    },
    "run": {
-    "2026": 639
+    "2026": 636
    }
   },
   "by_origin": {
@@ -147,10 +147,10 @@
     "root": 255
    },
    "md": {
-    "root": 323
+    "root": 320
    },
    "run": {
-    "root": 639
+    "root": 636
    }
   },
   "by_source": {
@@ -176,7 +176,7 @@
     "run_task": 58
    },
    "md": {
-    "direct": 179,
+    "direct": 177,
     "other": 1,
     "patrol": 14,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -195,7 +195,6 @@
     "run:Meta-DGTF-V2.4.5.py": 2,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 16,
     "run:_dev_Meta-DGTF-V2.4.0.py": 1,
-    "run:mock_engine/daosheng": 1,
     "run_task": 61
    },
    "run": {
@@ -318,10 +317,9 @@
     "run:Meta-DGTF-V2.4.1.py": 8,
     "run:Meta-DGTF-V2.4.1.py/daosheng": 76,
     "run:Meta-DGTF-V2.4.5.py": 14,
-    "run:Meta-DGTF-V2.4.5.py/daosheng": 89,
+    "run:Meta-DGTF-V2.4.5.py/daosheng": 90,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,
-    "run:mock_engine/daosheng": 4,
     "run:元DGTF-V1.23.22.py": 9,
     "run:元DGTF-V1.23.23.py": 1,
     "run:元DGTF-V1.23.29.py": 1,
@@ -349,20 +347,20 @@
   },
   "by_pairing": {
    "both": 252,
-   "md_only": 71,
+   "md_only": 68,
    "packed_only": 3
   },
   "gap_reasons": {
-   "packed_missing_current": 53,
-   "run_without_packed": 18,
+   "packed_missing_current": 51,
+   "run_without_packed": 17,
    "answer_not_ready": 3
   },
   "gap_by_year": {
    "packed_missing_current": {
-    "2026": 53
+    "2026": 51
    },
    "run_without_packed": {
-    "2026": 18
+    "2026": 17
    },
    "answer_not_ready": {
     "2026": 3
@@ -370,13 +368,12 @@
   },
   "gap_by_source": {
    "packed_missing_current": {
-    "direct": 50,
+    "direct": 48,
     "run_task": 3
    },
    "run_without_packed": {
     "run:Meta-DGTF-V2.4.5.py": 2,
-    "run:Meta-DGTF-V2.4.5.py/daosheng": 15,
-    "run:mock_engine/daosheng": 1
+    "run:Meta-DGTF-V2.4.5.py/daosheng": 15
    },
    "answer_not_ready": {
     "patrol": 3
@@ -1070,16 +1067,6 @@
     "file_ts_basis": "name"
    },
    {
-    "file": "20261204_070119_Meta-DGTF 道生三阶模型的项目当.md",
-    "kind": "md_only",
-    "reason": "run_without_packed",
-    "year": "2026",
-    "source": "run:mock_engine/daosheng",
-    "file_ts": "2026-12-04T07:01:19",
-    "mtime": "2026-12-04T07:01:19",
-    "file_ts_basis": "name"
-   },
-   {
     "file": "20261204_070958_为什么城市热岛效应在夜间比白天更明显？.md",
     "kind": "md_only",
     "reason": "run_without_packed",
@@ -1129,8 +1116,8 @@
  "issues": [],
  "warnings": [
   "packed 无 md：3 条",
-  "md 无 packed：71 条",
-  "异常 run 状态：error=32, interrupted=103",
+  "md 无 packed：68 条",
+  "异常 run 状态：error=32, interrupted=99",
   "重复题目：25 组",
   "needs_evidence：5",
   "answer_ready=false：217"

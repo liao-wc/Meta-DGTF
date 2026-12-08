@@ -9,6 +9,41 @@ $Root = Split-Path -Parent $PSScriptRoot
 $TsaPidFile = Join-Path $Root "dgtf_memory\tsa_lan.pid"
 $StartApp = Join-Path $Root "scripts\start_app.ps1"
 
+# ---------- 1) 先停后台守护：不停它们，服务被杀了也会被重新拉起 ----------
+$guardPatterns = 'app_service_supervisor\.py|autonomy_daemon\.py|agent_daemon\.py|hybrid_chain_watchdog\.py'
+$guards = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
+            Where-Object { $_.CommandLine -and $_.CommandLine -match $guardPatterns })
+foreach ($p in $guards) {
+  if ($DryRun) { Write-Host ("would stop guard: pid=" + $p.ProcessId) }
+  else {
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    Write-Host ("guard stopped: pid=" + $p.ProcessId)
+  }
+}
+
+# ---------- 2) 再停本地模型服务（只动本项目路径下的进程，避免误杀别的项目）----------
+$svcPatterns = 'forge\.proxy|lodedb_service\.py|rag_embed_service\.py'
+$svcs = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
+          Where-Object { $_.CommandLine -and $_.CommandLine -match 'Meta-DGTF' -and $_.CommandLine -match $svcPatterns })
+foreach ($p in $svcs) {
+  if ($DryRun) { Write-Host ("would stop service: pid=" + $p.ProcessId) }
+  else {
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    Write-Host ("service stopped: pid=" + $p.ProcessId)
+  }
+}
+
+# llama-server 是独立 exe，按路径归属判断
+$llamas = @(Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" |
+            Where-Object { $_.CommandLine -and $_.CommandLine -match 'Meta-DGTF' })
+foreach ($p in $llamas) {
+  if ($DryRun) { Write-Host ("would stop llama-server: pid=" + $p.ProcessId) }
+  else {
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    Write-Host ("llama-server stopped: pid=" + $p.ProcessId)
+  }
+}
+
 function Get-Cmd($id) {
   try { (Get-CimInstance Win32_Process -Filter ("ProcessId=" + [int]$id)).CommandLine } catch { "" }
 }

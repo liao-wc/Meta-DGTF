@@ -21,7 +21,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json-out", default=str(OUT))
     a = ap.parse_args()
-    t = _token(); ctx = ssl._create_unverified_context(); base = "https://127.0.0.1:8765"
+    # ★ 2026-12-09：App 不再常驻（未启动时后台不跑任何服务）⇒ 不可达时按「没跑」处理，
+    #   打印 SKIP 并 exit 0，与 app_perf_budget_check 的约定一致；真实变慢仍会 FAIL。
+    try:
+        t = _token()
+    except Exception:
+        print("SKIP: 缺少 dgtf_memory/.access_token（App 未启动），静态资源预算未检测")
+        return 0
+    ctx = ssl._create_unverified_context(); base = "https://127.0.0.1:8765"
+    try:
+        with urllib.request.urlopen(base + "/api/health" + "?t=" + t, context=ctx, timeout=3) as _r:
+            _r.read()
+    except Exception as exc:  # noqa: BLE001
+        print("SKIP: App 不可达（%s），静态资源预算未检测" % str(exc)[:120])
+        return 0
     budgets = {"/static/app.js": 1_400_000, "/static/style.css": 400_000,
                "/static/index.html": 160_000}
     results = []

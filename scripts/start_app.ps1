@@ -485,5 +485,25 @@ $url = ($health.Scheme + "://127.0.0.1:" + $Port + "/?t=" + $token)
 Write-Host ("启动成功：pid=" + $p.Id + "，健康检查通过（HTTP 200）")
 Write-Host "访问地址：已用浏览器自动打开（含口令 URL 不写入日志）"
 Write-Host ("日志: " + $Log + " / " + $ErrLog)
+
+# ---------- 拉起服务守护（仅在 App 已就绪后）----------
+# 2026-12-08：按要求改为「App 未启动时不自启服务」。
+#   开机启动项（Startup 下 3 项）已停用并备份到 _startup_disabled\；
+#   后台服务改由 App 启动时跟随拉起，App 不开则后台不跑任何服务。
+$supPy = Join-Path $Root "scripts\app_service_supervisor.py"
+if (Test-Path -LiteralPath $supPy) {
+  $supRunning = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match 'app_service_supervisor\.py' })
+  if ($supRunning.Count -gt 0) {
+    Write-Host ("服务守护已在运行：pid=" + (($supRunning | ForEach-Object { $_.ProcessId }) -join ','))
+  } else {
+    try {
+      # 用 pythonw + Hidden 直起，不经过中间 powershell 进程，全程无控制台窗口。
+      Start-Process -FilePath $pyw -ArgumentList @($supPy, "--interval", "10") -WorkingDirectory $Root -WindowStyle Hidden -ErrorAction Stop
+      Write-Host "服务守护已拉起（app_service_supervisor，无头）" -ForegroundColor Green
+    } catch {
+      Write-Host ("服务守护拉起失败（不影响 App 本体）：" + $_.Exception.Message) -ForegroundColor Yellow
+    }
+  }
+}
 Open-AppBrowser $url
 exit 0

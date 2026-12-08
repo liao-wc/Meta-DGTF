@@ -12,6 +12,10 @@
    "target": "' 由 scripts\\install_scheduled_tasks.ps1 生成，请勿手改"
   },
   {
+   "name": "gnirehtet-tether.cmd",
+   "target": ""
+  },
+  {
    "name": "Meta-DGTF-后台服务.lnk",
    "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
   }
@@ -28,13 +32,13 @@
   {
    "name": "app_service_supervisor",
    "ok": true,
-   "detail": "pid=21100",
+   "detail": "pid=24472",
    "hard": true
   },
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=1276 age_s=0.3 stopped=False",
+   "detail": "pid=24524 age_s=0.1 stopped=False",
    "hard": true
   },
   {
@@ -81,5 +85,5 @@
   }
  ],
  "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-12-04T06:22:18"
+ "ts": "2026-12-07T16:59:36"
 }

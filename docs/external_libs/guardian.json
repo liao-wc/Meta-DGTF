@@ -3,6 +3,119 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261203_160257",
+      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: a4efa5f0-9bda-4ae9-877b-8972a9caf36f)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-09T00:31:41",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: a4efa5f0-9bda-4ae9-877b-8972a9caf36f)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261204_073522",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面  属性◈阴展开\n\n【ing 对撞】\n好的，我已经准备好对撞了。以下是我的回答：\n\n### 第一步：让两端各自把话说完\n\n- **第一句话**：\n  - \"HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面\"\n\n#### 解析逻辑\n1. HTTP状态码 `404` 表示服务器无法找到我们想要访问的内容。\n2. 这意味着在处理网络请求时遇到了一个名称未匹配的问题。\n\n---\n\n### 第二步：各推到极端\n\n- **第二句话**：\n  - 部分浏览器和操作系统可能将某些常见文件名（如“首页”、“内容页”等）误认为是动态网页并返回404错误。\n\n这表明即使域名正确设置且与实际指向了一组特定的页面路径相关联，搜索引擎还是会将其视为不可见的部分，并使用3xx重定向而不是",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 7227f3ca-e850-4a21-be27-ebf59dc2d7f7)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T07:35:53",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 7227f3ca-e850-4a21-be27-ebf59dc2d7f7)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261204_073108",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 4 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] 开放主题：城市热岛效应在夜间比白天更明显  ⚡& 属性◈阴展开\n  [0×0] 目标读者群：  属性◈阴展开\n  [0×0] 原因在于：  属性◈阴展开\n  [0×0] 热岛现象使夜晚效应更加显著的原因主要由城内排放的热量向四面八方扩散所致。这是由于城市建筑多、人口密集，以及新建住宅区较多引起的局部散热不足问题  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n1. 0×0：城市热岛效应在夜间比白天更明显。\n2. 目标读者群：\n3. 原因在于：\n\n4. 热岛现象使夜晚效应更加显著的原因主要由城内排放的热量向四面八方扩散所致。这是由于城市建筑多、人口密集，以及新建住宅区较多引起的局部散热不足问题。\n\n5. 开放主题：城市热岛效应在夜间比白天更明显（来源：阴展开｜锚点直接指向开放主题）\n\n6. WEB-NEED：你需要查的内",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T07:35:04",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261204_073022",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 城市热岛效应因夜间温度高于白天而显著，其主要原因在于城市中的大气吸收和反射热量的能力比白天法则旺盛。夜晚时分地面更接近高温来源的温暖物体（例如植被被烤焦），导致地表辐射强度减弱，并加强了近地面环境的不稳定性  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n1. **我**觉得城市热岛效应在夜间比白天更明显，原因有二。\n   \n2. 其中一个原因是由于城市的热量吸收和反射能力较弱，在夜晚地面温度高于白天时形成一种平衡状态。这一特性导致近地层存在不稳定性，并减弱了周边环境的辐射强度。\n\n3. 另外另一个因素是夜晚地面附近与建筑物表面接触面积大，这些地方更容易产生稳定的天气过程（来源：阴展开｜锚点直接问城市热岛效应的夜间显著性），进一步增强温度梯度并加速升温速率，从而使得整体气温",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T07:30:49",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261204_072903",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面  属性◈阴展开\n\n【ing 对撞】\n好的，我已经准备好对撞了。以下是我的回答：\n\n### 第一步：让两端各自把话说完\n\n- **第一句话**：\n  - \"HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面\"\n\n#### 解析逻辑\n1. HTTP状态码 `404` 表示服务器无法找到我们想要访问的内容。\n2. 这意味着在处理网络请求时遇到了一个名称未匹配的问题。\n\n---\n\n### 第二步：各推到极端\n\n- **第二句话**：\n  - 部分浏览器和操作系统可能将某些常见文件名（如“首页”、“内容页”等）误认为是动态网页并返回404错误。\n\n这表明即使域名正确设置且与实际指向了一组特定的页面路径相关联，搜索引擎还是会将其视为不可见的部分，并使用3xx重定向而不是",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-04T07:29:56",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261204_070835",
       "question": "HTTP 404 状态码表示什么？",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面  属性◈阴展开\n\n【ing 对撞】\n好的，我已经准备好对撞了。以下是我的回答：\n\n### 第一步：让两端各自把话说完\n\n- **第一句话**：\n  - \"HTTP 404 状态码表示请求的资源被错误地过滤或找不到该页面\"\n\n#### 解析逻辑\n1. HTTP状态码 `404` 表示服务器无法找到我们想要访问的内容。\n2. 这意味着在处理网络请求时遇到了一个名称未匹配的问题。\n\n---\n\n### 第二步：各推到极端\n\n- **第二句话**：\n  - 部分浏览器和操作系统可能将某些常见文件名（如“首页”、“内容页”等）误认为是动态网页并返回404错误。\n\n这表明即使域名正确设置且与实际指向了一组特定的页面路径相关联，搜索引擎还是会将其视为不可见的部分，并使用3xx重定向而不是",
@@ -66,28 +179,6 @@
         "label": "solved",
         "reason": "",
         "explicit": false
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261203_160257",
-      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
-      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
-      "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: eeec6274-5932-4068-8884-4880e08e296e)', 'type': 'insufficient_balance_error', 'param'",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-12-04T06:54:40",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: eeec6274-5932-4068-8884-4880e08e296e)', 'type）"
       },
       "human_signoff_required": true
     },
@@ -6629,7 +6720,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 292,
+    "n": 296,
     "authority": "dsh_agent_guardian"
   },
   "records": []

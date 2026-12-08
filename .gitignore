@@ -180,3 +180,8 @@ scripts/hidden/
 projects/
 deliveries/
 deployments/
+
+# 2026-12-09 运维改动的一次性回退备份（本地保留，不入库）
+*.bak_2026*
+# 图片处理工具的临时产物
+processed_image_*.png
