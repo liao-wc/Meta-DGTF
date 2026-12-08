@@ -1,0 +1,178 @@
+{
+ "schema": "dgtf.ps_syntax.v1",
+ "ok": true,
+ "at": "2026-12-09T01:37:39",
+ "scanned": 34,
+ "results": [
+  {
+   "path": "scripts\\_build_wackmall.bat",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\_build_wackmall_server.bat",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\_configure_wackmall.bat",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\_setup_vc_cuda.bat",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\cleanup_orphan_browsers.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\create_desktop_shortcut.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\create_fast_shortcut.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\deploy_github.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\dsh_hard_restart.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\dsh_repo_manage.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\hybrid_chain_up.cmd",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\install_e2e_task.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\install_repo_hooks.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\install_repo_sync_task.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\install_scheduled_tasks.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\ocr_image.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\open_app.cmd",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\physical_offline_test.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\repair_runtime_acl.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\restart_dsh.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\revert_isolated_service.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\run_scheduled_e2e.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\setup_isolated_service.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\show_access_url.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\start_app.cmd",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\start_app.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\start_app_silent.vbs",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\start_app_supervisor_detached.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\start_local_services.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\stop_app.cmd",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\stop_app.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\stop_app_silent.vbs",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\transcribe_audio.ps1",
+   "ok": true,
+   "issues": []
+  },
+  {
+   "path": "scripts\\trust_https_cert.ps1",
+   "ok": true,
+   "issues": []
+  }
+ ]
+}

@@ -11,6 +11,79 @@ import uuid
 from pathlib import Path
 
 
+
+# ── 阶段一：动作/门禁映射 + 结构化错误回灌 ──────────────────────────
+MAP_FILE = "docs/action_gate_map.json"
+MAP_CACHE = {}
+
+
+def load_gate_map(root="."):
+    """读动作/门禁映射表；缺文件返回 fallback，不静默吞掉错误。"""
+    p = Path(root) / MAP_FILE
+    key = str(p)
+    if key in MAP_CACHE:
+        return MAP_CACHE[key]
+    try:
+        import json as _j
+        data = _j.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or "rules" not in data:
+            raise ValueError("bad schema")
+    except Exception as exc:  # noqa: BLE001
+        data = {"schema": "fallback", "rules": [], "gates": {},
+                "fallback": ["fast_gate"], "_error": str(exc)[:200]}
+    MAP_CACHE[key] = data
+    return data
+
+
+def infer_gates(changed, root="."):
+    """从变更文件列表推断要跑的门禁。返回去重后的门禁名列表。
+
+    按顺序匹配映射表规则；命中 docs/memory 类规则返回空列表；
+    没有任何命中时回落到 fallback。
+    """
+    data = load_gate_map(root)
+    # 注意：不能用 lstrip("./")——它会连开头的点一起剥掉，
+    # 把 .workbuddy/memory/x.md 变成 workbuddy/memory/x.md 导致规则漏匹配。
+    paths = []
+    for x in (changed or []):
+        p = str(x).replace("\\", "/")
+        while p.startswith("./"):
+            p = p[2:]
+        paths.append(p)
+    if not paths:
+        return list(data.get("fallback") or [])
+    gates, matched = [], False
+    for rule in data.get("rules") or []:
+        pat = str(rule.get("pattern") or "")
+        hit = [p for p in paths if re.match(pat, p)]
+        if not hit:
+            continue
+        matched = True
+        for g in rule.get("gates") or []:
+            if g not in gates:
+                gates.append(g)
+    if not matched:
+        return list(data.get("fallback") or [])
+    return gates
+
+
+def structure_gate_failure(gate_name, test_result, changed=None, limit=1500):
+    """把门禁失败输出压成结构化摘要，供模型回灌（本地模型对模糊描述容错低）。"""
+    test = dict(test_result or {})
+    out = str(test.get("output") or "")[-int(limit):]
+    lines = [ln.rstrip() for ln in out.splitlines() if ln.strip()]
+    hits = [ln for ln in lines if re.search(
+        r"(?i)FAIL|error|exception|traceback|assert|不通过|错误|失败", ln)]
+    return {
+        "gate": str(gate_name),
+        "exit_code": test.get("code", -1),
+        "elapsed_s": test.get("elapsed_s"),
+        "changed_files": list(changed or [])[:20],
+        "diagnostics": (hits or lines)[-12:],
+        "hint": "先按 diagnostics 定位首个失败项修复，不要改判据语义；"
+                "若为环境依赖（服务未起/端口占用）判 SKIP 而不是放宽断言。",
+    }
+
 def _run(cmd, cwd, timeout=600):
     t0 = time.time()
     try:
@@ -166,6 +239,63 @@ class Verifier:
             checked.append({"path": rel, "bytes": len(body),
                             "excerpt": body[:600]})
         return {"ok": True, "files": checked}
+
+    def run_gate(self, name: str, timeout: int = 0) -> dict:
+        """按映射表里的命令跑单个门禁。"""
+        data = load_gate_map(str(self.root))
+        spec = (data.get("gates") or {}).get(name)
+        if not spec:
+            return {"ok": False, "code": -1,
+                    "output": "unknown_gate:" + str(name), "elapsed_s": 0}
+        cmd = list(spec.get("cmd") or [])
+        if not cmd:
+            return {"ok": False, "code": -1,
+                    "output": "empty_gate_cmd:" + str(name), "elapsed_s": 0}
+        return _run(cmd, self.root, timeout or int(spec.get("timeout_s") or 600))
+
+    def verify_and_retry(self, changed, goal=None, max_rounds: int = 3,
+                         fix_fn=None) -> dict:
+        """门禁闭环：推断门禁 → 跑 → 失败结构化回灌 → 重试 → 换门禁兜底 → 标红。
+
+        fix_fn(diagnostics: dict, round_no: int) -> bool
+            返回 True 表示已做修复可以继续重试；False 表示无法继续。
+        不传 fix_fn 时只跑一轮验证，不会假装在重试。
+        """
+        changed = list(changed or [])
+        gates = infer_gates(changed, str(self.root))
+        rounds = []
+        if not gates:
+            return {"ok": True, "reason": "no_gate_required", "gates": [],
+                    "rounds": rounds, "changed": changed}
+        for rd in range(1, max(1, int(max_rounds)) + 1):
+            round_rec = {"round": rd, "results": {}}
+            all_ok = True
+            for g in gates:
+                t = self.run_gate(g)
+                round_rec["results"][g] = t
+                if not t.get("ok"):
+                    all_ok = False
+                    round_rec["diagnostic"] = structure_gate_failure(g, t, changed)
+                    break
+            rounds.append(round_rec)
+            if all_ok:
+                return {"ok": True, "reason": "gates_passed", "gates": gates,
+                        "rounds": rounds, "changed": changed}
+            diag = round_rec.get("diagnostic") or {}
+            if fix_fn is None or rd >= max_rounds:
+                return {"ok": False, "reason": "gates_failed", "gates": gates,
+                        "diagnostic": diag, "rounds": rounds, "changed": changed}
+            try:
+                if not fix_fn(diag, rd):
+                    return {"ok": False, "reason": "fix_refused", "gates": gates,
+                            "diagnostic": diag, "rounds": rounds, "changed": changed}
+            except Exception as exc:  # noqa: BLE001
+                return {"ok": False, "reason": "fix_error",
+                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:300]),
+                        "gates": gates, "diagnostic": diag,
+                        "rounds": rounds, "changed": changed}
+        return {"ok": False, "reason": "exhausted", "gates": gates,
+                "rounds": rounds, "changed": changed}
 
     def verify(self, goal: dict, result: dict, checkpoint: dict = None,
                tests: str = "") -> dict:

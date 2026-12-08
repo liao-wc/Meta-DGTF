@@ -431,6 +431,9 @@ def build_checks(engine=None) -> list:
         # task-3 判据：快速门禁自身的语义（动态发现 + 对齐 + acceptance 三态）
         ("acceptance_semantics", [child_py(),
          str(ROOT / "scripts" / "tests_acceptance_semantics.py")]),
+        # 2026-12-09 阶段一：动作/门禁映射 + 结构化错误回灌 + 重试链
+        ("gate_loop", [child_py(),
+         str(ROOT / "scripts" / "tests_gate_loop.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [child_py(),

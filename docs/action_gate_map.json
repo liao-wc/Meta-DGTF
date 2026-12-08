@@ -1,0 +1,89 @@
+{
+  "schema": "dgtf.action_gate_map.v1",
+  "note": "变更路径模式 → 需要跑的门禁。SA 的 verify_and_retry 用它推断门禁，避免‘全跑一遍’或‘什么都不跑’。顺序即执行顺序，快的在前。",
+  "gates": {
+    "app_selftest": {
+      "cmd": ["python", "scripts/app_selftest_gate.py"],
+      "kind": "selftest",
+      "timeout_s": 600
+    },
+    "fast_gate": {
+      "cmd": ["python", "fast_gate.py"],
+      "kind": "fast",
+      "timeout_s": 900
+    },
+    "v2_tests": {
+      "cmd": ["python", "scripts/run_v2_tests.py"],
+      "kind": "unit",
+      "timeout_s": 900
+    },
+    "ps_syntax": {
+      "cmd": ["python", "scripts/check_ps_syntax.py"],
+      "kind": "syntax",
+      "timeout_s": 120
+    },
+    "py_compile": {
+      "cmd": ["python", "-m", "py_compile"],
+      "kind": "syntax",
+      "timeout_s": 120,
+      "note": "占位：由执行器按变更文件逐个拼参数，不作为整条命令直接跑"
+    }
+  },
+  "fallback": ["fast_gate"],
+  "rules": [
+    {
+      "id": "app_python",
+      "pattern": "^dgtf_app/.*\\.py$",
+      "gates": ["app_selftest", "fast_gate"],
+      "reason": "改 App 后端必须过 selftest 与快速门禁；pre-commit 还要求版本 bump"
+    },
+    {
+      "id": "app_static",
+      "pattern": "^dgtf_app/static/.*\\.(js|html|css)$",
+      "gates": ["app_selftest", "fast_gate"],
+      "reason": "死 DOM 引用与缓存串由这两项守"
+    },
+    {
+      "id": "engine_python",
+      "pattern": "^dgtf_engine/.*\\.py$",
+      "gates": ["v2_tests", "fast_gate"],
+      "reason": "引擎改动需跑 v2 单测与集成门禁"
+    },
+    {
+      "id": "sa_python",
+      "pattern": "^dgtf_engine/sa/.*\\.py$",
+      "gates": ["v2_tests", "fast_gate"],
+      "reason": "SA 属引擎子树，同样受 v2 门禁约束"
+    },
+    {
+      "id": "scripts_python",
+      "pattern": "^scripts/.*\\.py$",
+      "gates": ["fast_gate"],
+      "reason": "scripts 下判据脚本自身改动的回归由 fast_gate 覆盖"
+    },
+    {
+      "id": "scripts_tests",
+      "pattern": "^scripts/(tests_|test_).*\\.py$",
+      "gates": ["fast_gate"],
+      "reason": "判据文件改动必须过门禁语义自检"
+    },
+    {
+      "id": "scripts_powershell",
+      "pattern": "^scripts/.*\\.(ps1|cmd|vbs)$",
+      "gates": ["ps_syntax"],
+      "reason": "启动/停止脚本无 Python 门禁覆盖，走专用语法检查"
+    },
+    {
+      "id": "docs_only",
+      "pattern": "^docs/.*\\.(md|json)$",
+      "gates": [],
+      "reason": "纯文档改动不跑门禁，但 evidence_health 会校验证据时效"
+    },
+    {
+      "id": "memory_only",
+      "pattern": "^\\.workbuddy/memory/.*\\.md$",
+      "gates": [],
+      "reason": "工作区记忆不参与门禁"
+    }
+  ]
+}
