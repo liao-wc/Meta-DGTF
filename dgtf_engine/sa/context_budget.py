@@ -235,3 +235,111 @@ def compacted_tool_stats(messages) -> dict:
     total = sum(len(_tool_content(m)) for m in tool_msgs)
     return {"tool_messages": len(tool_msgs), "tool_chars": total,
             "estimated_tokens": estimate_tokens("x" * total)}
+
+
+# ── 阶段二：四层上下文 + L1 pin 死 ────────────────────────────────
+LAYER_L1 = "L1_CONSTRAINT"   # 系统约束：永不压缩
+LAYER_L2 = "L2_TASK"         # 任务上下文：部分压缩
+LAYER_L3 = "L3_HISTORY"      # 历史摘要：只留决策+结论
+LAYER_L4 = "L4_TOOL"         # 工具结果：按需注入，用完即弃
+LAYER_ORDER = (LAYER_L1, LAYER_L2, LAYER_L3, LAYER_L4)
+
+
+def make_layer(layer, content, *, pinned=False):
+    """构造一层上下文条目。L1 默认 pinned。"""
+    lyr = str(layer or LAYER_L4)
+    if lyr not in LAYER_ORDER:
+        raise ValueError("unknown_layer:" + lyr)
+    return {"layer": lyr, "content": str(content or ""),
+            "pinned": bool(pinned) or lyr == LAYER_L1}
+
+
+def pin_constraints(items):
+    """把约束类条目 pin 死：L1 或文本带 [PIN]/红线关键词的条目 pinned=True。"""
+    keys = ("红线", "永不", "不许", "不得", "必须", "pin:", "[PIN]")
+    out = []
+    for it in (items or []):
+        d = dict(it)
+        txt = str(d.get("content") or "")
+        if d.get("layer") == LAYER_L1 or any(k in txt for k in keys):
+            d["pinned"] = True
+        out.append(d)
+    return out
+
+
+def compress_history(entries, max_chars=1200, keep_recent=2):
+    """只压 L3：早期轮次压成「决策+结论」，最近 keep_recent 轮完整保留。
+
+    L1/L2/L4 原样返回（L4 由 prune_messages 单独处理）。
+    有牙：保留下来的每条摘要必须含「决策」或「结论」标记，
+    否则说明压缩丢了结构，判为压缩失败（返回里 ok=False）。
+    """
+    cap = max(200, int(max_chars or 1200))
+    keep = max(0, int(keep_recent or 0))
+    out, ok = [], True
+    l3 = [e for e in (entries or []) if (e or {}).get("layer") == LAYER_L3]
+    cut = max(0, len(l3) - keep)
+    l3idx = 0
+    for e in (entries or []):
+        d = dict(e)
+        if d.get("layer") != LAYER_L3 or l3idx >= cut or d.get("pinned"):
+            if d.get("layer") == LAYER_L3:
+                l3idx += 1
+            out.append(d)
+            continue
+        body = str(d.get("content") or "")
+        # 抽取决策/结论行；没有标记的取首尾，仍打上显式标记保证结构可检索。
+        lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
+        key = [ln for ln in lines if ln.startswith(("决策:", "结论:", "决策：", "结论："))]
+        if not key:
+            key = [("决策:" + lines[0][:120])] if lines else []
+            if len(lines) > 1:
+                key.append("结论:" + lines[-1][:120])
+        digest = " | ".join(key)
+        if len(digest) > cap:
+            digest = digest[:cap - 1] + "…"
+        d["content"] = digest
+        d["compressed"] = True
+        if "决策" not in digest or "结论" not in digest:
+            ok = False
+        out.append(d)
+        l3idx += 1
+    return out, {"ok": ok, "compressed": sum(1 for d in out if d.get("compressed")),
+                 "layers": {lyr: sum(1 for d in out if d.get("layer") == lyr)
+                            for lyr in LAYER_ORDER}}
+
+
+def build_layered_context(entries, *, max_history_chars=1200,
+                          keep_recent_history=2, token_limit=None):
+    """按 L1→L2→L3→L4 稳定排序输出上下文；L1 永不丢、永不压。
+
+    返回 (text, stats)。stats 带 l1_preserved 判据：
+    所有 pinned=True 的条目原文必须逐字出现在输出里，否则判红。
+    """
+    items = pin_constraints(list(entries or []))
+    items, cstats = compress_history(
+        items, max_chars=max_history_chars, keep_recent=keep_recent_history)
+    order = {lyr: i for i, lyr in enumerate(LAYER_ORDER)}
+    items.sort(key=lambda d: (order.get(str(d.get("layer")), 99),
+                             0 if d.get("pinned") else 1))
+    parts = []
+    for d in items:
+        body = str(d.get("content") or "")
+        if not body:
+            continue
+        tag = "[PIN] " if d.get("pinned") else ""
+        parts.append(tag + body)
+    text = "\n".join(parts)
+    pinned_bodies = [str(d.get("content") or "") for d in items if d.get("pinned")]
+    missing = [b for b in pinned_bodies if b and b not in text]
+    stats = {
+        "ok": (not missing) and cstats.get("ok", False),
+        "l1_preserved": not missing,
+        "missing_pinned": len(missing),
+        "total_entries": len(items),
+        "estimated_tokens": estimate_tokens(text),
+        "token_limit": token_limit,
+        "over_budget": bool(token_limit and estimate_tokens(text) > int(token_limit)),
+        "compression": cstats,
+    }
+    return text, stats
