@@ -437,6 +437,9 @@ def build_checks(engine=None) -> list:
         # 2026-12-09 阶段二：四层上下文 + L1 pin 死 + L3 压缩
         ("context_layers", [child_py(),
          str(ROOT / "scripts" / "tests_context_layers.py")]),
+        # 2026-12-09 阶段三：复杂度三档 3/7/15 步 + DAG
+        ("task_complexity", [child_py(),
+         str(ROOT / "scripts" / "tests_task_complexity.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [child_py(),
