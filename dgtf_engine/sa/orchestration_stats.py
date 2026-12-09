@@ -59,6 +59,21 @@ def record(root, plan: dict, elapsed_ms: float, ok: bool,
     row["tokens"] = int(row.get("tokens") or 0) + int(tokens or 0)
     row["last_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     _save(root, data)
+    # 2026-12-09 接线（阶段四）：顺带累积 task_class × model 的路由数据。
+    #   与上面同一次调用、同一份 plan，不新增侵入点；任何异常都不影响原记录。
+    try:
+        # 双路导入：包内运行走相对导入；被当顶层模块导入（脚本/测试）时走绝对导入。
+        #   只写相对导入会 ValueError 且被下面 except 吞掉，导致路由数据静默不落盘。
+        try:
+            from .route_stats import record_route as _record_route
+        except (ImportError, ValueError):
+            from route_stats import record_route as _record_route
+        _p = plan or {}
+        _model = ",".join(str(b) for b in (_p.get("backends") or [])) or "unset"
+        _record_route(root, _p.get("task_class") or "qa", _model, bool(ok),
+                      elapsed_ms=ms, tokens=int(tokens or 0))
+    except Exception:
+        pass
     return row
 
 

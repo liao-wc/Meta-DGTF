@@ -443,6 +443,9 @@ def build_checks(engine=None) -> list:
         # 2026-12-09 接线：三模块进执行路径，且默认行为不变
         ("sa_wiring", [child_py(),
          str(ROOT / "scripts" / "tests_sa_wiring.py")]),
+        # 2026-12-09 阶段四：task_class × model 路由统计与建议（样本不足不编排名）
+        ("route_stats", [child_py(),
+         str(ROOT / "scripts" / "tests_route_stats.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [child_py(),
