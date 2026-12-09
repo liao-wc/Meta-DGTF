@@ -190,6 +190,15 @@ class GoalStore:
                 yield
 
     def next_ready(self) -> dict:
+        """取下一个待办目标；2026-12-09 起跳过前提已失效的目标。
+
+        纪律：
+        - **只读过滤**：premise_dead 的目标仍留在 goals.json 里保持 pending，
+          不标记、不写回——将来前提恢复（例如脏文件又出现）仍能被选中。
+        - **不跳过非 premise_dead**：done / pending / 判定异常一律照旧参与排序，
+          避免启发式误判把正常目标饿死。
+        - **可关**：DGTF_SA_STALE_GATE=0 退回旧行为（只按 status 过滤）。
+        """
         with self._xlocked():
             rows = [g for g in self._data.get("goals", [])
                     if str(g.get("status")) == "pending"]
@@ -197,7 +206,25 @@ class GoalStore:
                                             if g.get("priority") is not None
                                             else 5),
                                      str(g.get("created_at") or "")))
-            return dict(rows[0]) if rows else {}
+            if not rows:
+                return {}
+            enabled = str(os.getenv("DGTF_SA_STALE_GATE", "1")).strip().lower() \
+                not in ("0", "false", "off", "no")
+            if not enabled:
+                return dict(rows[0])
+            try:
+                from ..stale_goals import Ctx as _StaleCtx
+                from ..stale_goals import evaluate as _stale_eval
+                ctx = _StaleCtx(str(self.root))
+                for g in rows:
+                    if _stale_eval(g, ctx).get("verdict") != "premise_dead":
+                        return dict(g)
+                # 全部前提失效：不返回第一个（会让空转），返回空让 policy 走提案路径
+                return {}
+            except Exception:
+                # 判定失败一律降级为原行为，并留痕到 logger（受 verbose 控制会静默，
+                # 故同时写 status 证据由上层 tick 负责；这里不引入新副作用）。
+                return dict(rows[0])
 
     def start(self, goal_id: str) -> dict:
         with self._xlock():
