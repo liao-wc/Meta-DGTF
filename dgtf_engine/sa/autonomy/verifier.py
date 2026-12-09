@@ -194,8 +194,50 @@ class Verifier:
                 "head_after": post,
                 "method": "git_revert_no_history_rewrite"}
 
+    def _changed_files(self):
+        """变更文件列表（用于推断门禁）。
+
+        不用 `git status --porcelain` 解析：该格式行首的状态字符常为空格，
+        而 _git() 会对整段输出 strip()，导致第一行的 X 位丢失、ln[3:] 吃掉
+        路径首字符（实测 `dgtf_engine/...` 变成 `gtf_engine/...`）。
+        `diff --name-only` 系列只输出路径，strip 安全。
+        """
+        files = []
+        for args in (("diff", "--name-only"),
+                     ("diff", "--cached", "--name-only"),
+                     ("ls-files", "--others", "--exclude-standard")):
+            out = self._git(*args)
+            for ln in (out or "").splitlines():
+                p = ln.strip().strip('"')
+                if p:
+                    files.append(p)
+        return list(dict.fromkeys(files))
+
+    def run_inferred_gates(self, changed=None) -> dict:
+        """按动作/门禁映射表推断并依次跑门禁；首个失败即返回。"""
+        changed = list(changed if changed is not None else self._changed_files())
+        gates = infer_gates(changed, str(self.root))
+        if not gates:
+            return {"ok": True, "code": 0, "output": "no_gate_required",
+                    "elapsed_s": 0, "gates": [], "changed": changed}
+        total = 0.0
+        for g in gates:
+            r = self.run_gate(g)
+            total += float(r.get("elapsed_s") or 0)
+            if not r.get("ok"):
+                return {"ok": False, "code": r.get("code", -1),
+                        "output": str(r.get("output") or "")[-2000:],
+                        "elapsed_s": round(total, 1), "gates": gates,
+                        "failed_gate": g, "changed": changed}
+        return {"ok": True, "code": 0,
+                "output": "gates_passed:" + ",".join(gates),
+                "elapsed_s": round(total, 1), "gates": gates, "changed": changed}
+
     def run_tests(self, kind: str = "autonomy", timeout: int = 600) -> dict:
         kind = str(kind or "autonomy").lower()
+        if kind == "auto":
+            # 2026-12-09 接线：tests="auto" 时按变更文件推断门禁，而不是跳过验证。
+            return self.run_inferred_gates()
         if kind in ("autonomy", "unit", "su"):
             cmd = ["python", "-m", "unittest", "discover",
                    "-s", "dgtf_super_agent/tests", "-t", "dgtf_super_agent"]

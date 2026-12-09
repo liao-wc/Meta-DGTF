@@ -150,10 +150,46 @@ def _msg_tool_id(msg) -> str:
     return str(msg.get("tool_call_id") or msg.get("id") or "")
 
 
+def compress_early_turns(messages, keep_recent_turns=4, max_chars=400):
+    """压缩早期 user/assistant 轮次的正文，保留 role 与 tool_calls 结构。
+
+    只改 content，不动 tool_calls / tool_call_id / role，因此拼接后仍是合法的
+    OpenAI messages 序列（删消息才会破坏配对，这里刻意不删）。
+    含 tool_calls 的 assistant 消息 content 通常为空，跳过；tool 消息交给
+    prune_messages 原有逻辑处理。
+    """
+    src = list(messages or [])
+    keep = max(0, int(keep_recent_turns or 0))
+    turns = [i for i, m in enumerate(src)
+             if isinstance(m, dict) and str(m.get("role") or "") in ("user", "assistant")]
+    cut = max(0, len(turns) - keep)
+    cap = max(80, int(max_chars or 400))
+    stats = {"compressed": 0, "saved_chars": 0}
+    for idx in turns[:cut]:
+        m = dict(src[idx])
+        if m.get("tool_calls"):
+            continue
+        body = str(m.get("content") or "")
+        if len(body) <= cap:
+            continue
+        lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
+        head = lines[0][:120] if lines else ""
+        tail = lines[-1][:120] if len(lines) > 1 else ""
+        digest = ("[压缩] 首:" + head + (" | 末:" + tail if tail else "")
+                  + " | 原长" + str(len(body)) + "字")
+        stats["saved_chars"] += len(body) - len(digest)
+        stats["compressed"] += 1
+        m["content"] = digest
+        src[idx] = m
+    return src, stats
+
+
 def prune_messages(messages: Iterable[dict],
                    keep_recent_tool_results=None,
                    max_tool_result_chars=None,
-                   max_total_tool_chars=None) -> tuple[list[dict], dict]:
+                   max_total_tool_chars=None,
+                   compress_turns=None,
+                   keep_recent_turns=4) -> tuple[list[dict], dict]:
     """返回 (新 messages, stats)。原 messages 不被修改。"""
     policy = load_policy()
     if keep_recent_tool_results is None:
@@ -163,12 +199,20 @@ def prune_messages(messages: Iterable[dict],
     if max_total_tool_chars is None:
         max_total_tool_chars = policy["max_total_tool_chars"]
     src = [dict(x) if isinstance(x, dict) else x for x in (messages or [])]
+    turn_stats = {"compressed": 0, "saved_chars": 0}
+    if compress_turns:
+        # 2026-12-09 接线：早期轮次先压正文再剪工具结果，顺序不能反
+        #   （先剪工具会改变轮次边界）。结构不变，只改 content。
+        src, turn_stats = compress_early_turns(
+            src, keep_recent_turns=keep_recent_turns)
     tool_idx = [i for i, m in enumerate(src) if _is_tool_msg(m)]
     if not tool_idx:
         return src, {"pruned": 0, "deduped": 0,
                      "before_chars": 0, "after_chars": 0,
                      "estimated_tokens_before": 0,
-                     "estimated_tokens_after": 0}
+                     "estimated_tokens_after": 0,
+                     "turns_compressed": turn_stats["compressed"],
+                     "turn_chars_saved": turn_stats["saved_chars"]}
     keep = max(0, int(keep_recent_tool_results if keep_recent_tool_results is not None else 2))
     protected = set(tool_idx[-keep:]) if keep else set()
     seen = {}
@@ -227,6 +271,8 @@ def prune_messages(messages: Iterable[dict],
         "estimated_tokens_before": estimate_tokens("x" * before),
         "estimated_tokens_after": estimate_tokens("x" * after),
         "protected": len(protected),
+        "turns_compressed": turn_stats["compressed"],
+        "turn_chars_saved": turn_stats["saved_chars"],
     }
 
 

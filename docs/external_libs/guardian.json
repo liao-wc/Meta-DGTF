@@ -7,11 +7,11 @@
       "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
       "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
       "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: a4efa5f0-9bda-4ae9-877b-8972a9caf36f)', 'type': 'insufficient_balance_error', 'param'",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 9d6c2085-d0de-457d-b874-425284cee214)', 'type': 'insufficient_balance_error', 'param'",
       "authority": "dsh_agent_guardian",
       "runner": "model-fallback",
       "agent_session_id": "",
-      "completed_at": "2026-12-09T00:31:41",
+      "completed_at": "2026-12-09T02:19:03",
       "validation_status": "fail",
       "validation_authority": "deterministic_rubric",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: a4efa5f0-9bda-4ae9-877b-8972a9caf36f)', 'type）"
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 9d6c2085-d0de-457d-b874-425284cee214)', 'type）"
       },
       "human_signoff_required": true
     },

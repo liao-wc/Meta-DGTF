@@ -3181,7 +3181,12 @@ class AutonomousPhaseExecutor:
                 _pbase = int(_profiles.get(self.profile).get("context_total_chars") or 0) or 16000
                 _ptok = max(1000, int(os.getenv("DGTF_SA_CONTEXT_TOKENS", "32000") or 32000))
                 _pctx = adaptive_tool_char_budget(_pbase, self.last_prompt_tokens, _ptok)
-                messages, _ = prune_messages(messages, max_total_tool_chars=_pctx)
+                messages, _ = prune_messages(
+                    messages, max_total_tool_chars=_pctx,
+                    # 2026-12-09 接线：早期轮次压正文，结构不变；默认关闭。
+                    compress_turns=str(os.getenv("DGTF_SA_COMPRESS_TURNS", "")).strip().lower()
+                    in ("1", "true", "on", "yes"),
+                    keep_recent_turns=4)
                 msg = None
                 for _attempt in range(2):
                     try:
@@ -3675,8 +3680,14 @@ class AutonomousPhaseExecutor:
             _ctx_total = adaptive_tool_char_budget(
                 _base_ctx or 16000, _last_prompt, _token_limit)
             _pruned, _pstats = prune_messages(
-                messages, max_total_tool_chars=_ctx_total)
-            if (_pstats.get("pruned") or _pstats.get("deduped")):
+                messages, max_total_tool_chars=_ctx_total,
+                # 2026-12-09 接线：同上，默认关闭。
+                compress_turns=str(os.getenv("DGTF_SA_COMPRESS_TURNS", "")).strip().lower()
+                    in ("1", "true", "on", "yes"),
+                keep_recent_turns=4)
+            # ★ 修正：仅凭 pruned/deduped 判断会丢掉「只压了轮次、没剪工具」的结果。
+            if (_pstats.get("pruned") or _pstats.get("deduped")
+                    or _pstats.get("turns_compressed")):
                 messages = _pruned
                 self.emit({"type": "context_pruned", "phase": phase,
                            "pruned": int(_pstats.get("pruned") or 0),
@@ -3684,6 +3695,8 @@ class AutonomousPhaseExecutor:
                            "before_chars": int(_pstats.get("before_chars") or 0),
                            "after_chars": int(_pstats.get("after_chars") or 0),
                            "context_budget_chars": int(_ctx_total),
+                           "turns_compressed": int(_pstats.get("turns_compressed") or 0),
+                           "turn_chars_saved": int(_pstats.get("turn_chars_saved") or 0),
                            "prompt_tokens": _last_prompt,
                            "token_limit": _token_limit})
             msg = None

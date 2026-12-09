@@ -484,6 +484,11 @@ class AutonomyLoop:
         budget = self.budget.check(elapsed_s=float(result.get("elapsed_s") or 0),
                                    tokens=int(result.get("tokens") or 0))
         tests = self.tests or str(action.get("tests") or "")
+        # 2026-12-09 接线：未显式指定 tests 且开关开启时，按变更文件自动推断门禁。
+        #   默认关闭，保持原「未指定就跳过测试」的行为不变。
+        if not tests and str(os.getenv("DGTF_SA_AUTO_GATE", "")).strip().lower() in (
+                "1", "true", "on", "yes"):
+            tests = "auto"
         verified = verifier.verify(goal, result, cp, tests=tests)
         # ★ DNT L1：三态证据门。只把“无实质证据却要完成”拦下，
         #   有 shell/file/tests 机器证据时允许 pending/undecided 继续。

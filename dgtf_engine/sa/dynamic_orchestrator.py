@@ -39,6 +39,23 @@ def _extract(text: str) -> dict:
         return {}
 
 
+def complexity_signals(task: str, cls: str = ""):
+    """从任务文本粗提变更面：疑似文件路径 + 是否需要执行验证。
+
+    只做词法判断，不读文件、不调模型；用于给 plan 附复杂度元数据。
+    """
+    toks = (str(task or "").replace("\\", "/")
+            .replace(",", " ").replace("，", " ").split())
+    exts = ("py", "js", "ps1", "md", "json", "html", "css", "cmd", "vbs",
+            "yaml", "yml")
+    paths = []
+    for tk in toks:
+        s = tk.strip("()[]{}<>\"'`：:；;、")
+        if "." in s and s.rsplit(".", 1)[-1].lower() in exts:
+            paths.append(s)
+    return list(dict.fromkeys(paths)), (str(cls or "") == "action")
+
+
 def task_class(task: str, cap: str = "") -> str:
     low = str(task or "").lower()
     if any(w in low for w in ("修改", "写入", "创建", "删除", "运行",
@@ -300,6 +317,27 @@ class DynamicOrchestrator:
         return ready[0]
 
     def plan(self, task: str, ctx: dict = None, cap: str = "") -> dict:
+        """对外入口：原计划 + 复杂度元数据。
+
+        2026-12-09 接线：只附加 complexity / planned_steps / parallel_points
+        三个只读字段供审计与统计，**不改 mode / layers / tools / backends**，
+        因此不改变既有执行行为。任何异常都退回原计划。
+        """
+        p = self._plan_core(task, ctx, cap)
+        try:
+            p = dict(p)
+            paths, need_val = complexity_signals(task, str(p.get("task_class") or ""))
+            from .task_complexity import decide as _tc_decide
+            _tc = _tc_decide(paths, need_validation=need_val)
+            p["complexity"] = _tc["assessment"]["tier"]
+            p["planned_steps"] = _tc["plan"]["target_steps"]
+            p["parallel_points"] = _tc["plan"]["parallel_points"]
+            p["complexity_reason"] = _tc["assessment"]["reason"]
+        except Exception:
+            pass
+        return p
+
+    def _plan_core(self, task: str, ctx: dict = None, cap: str = "") -> dict:
         c = dict(ctx or {})
         inv = self.inventory()
         fallback = _fallback(task, cap)
