@@ -23,6 +23,23 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+def _sa_flag_compress_turns():
+    """开关薄封装：解析集中在 runtime_flags，这里只做失败兜底（默认关）。"""
+    try:
+        from dgtf_engine.sa.runtime_flags import compress_turns_enabled as _f
+        return _f()
+    except Exception:
+        return False
+
+
+def _sa_flag_keep_turns():
+    try:
+        from dgtf_engine.sa.runtime_flags import keep_recent_turns as _k
+        return _k(4)
+    except Exception:
+        return 4
+
+
 from dgtf_engine.sa.context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
                              context_pressure, prune_messages)
 from dgtf_engine.sa import profiles as _profiles
@@ -3183,10 +3200,9 @@ class AutonomousPhaseExecutor:
                 _pctx = adaptive_tool_char_budget(_pbase, self.last_prompt_tokens, _ptok)
                 messages, _ = prune_messages(
                     messages, max_total_tool_chars=_pctx,
-                    # 2026-12-09 接线：早期轮次压正文，结构不变；默认关闭。
-                    compress_turns=str(os.getenv("DGTF_SA_COMPRESS_TURNS", "")).strip().lower()
-                    in ("1", "true", "on", "yes"),
-                    keep_recent_turns=4)
+                    # 2026-12-09 接线：早期轮次压正文，结构不变；开关集中在 runtime_flags。
+                    compress_turns=_sa_flag_compress_turns(),
+                    keep_recent_turns=_sa_flag_keep_turns())
                 msg = None
                 for _attempt in range(2):
                     try:
@@ -3681,10 +3697,9 @@ class AutonomousPhaseExecutor:
                 _base_ctx or 16000, _last_prompt, _token_limit)
             _pruned, _pstats = prune_messages(
                 messages, max_total_tool_chars=_ctx_total,
-                # 2026-12-09 接线：同上，默认关闭。
-                compress_turns=str(os.getenv("DGTF_SA_COMPRESS_TURNS", "")).strip().lower()
-                    in ("1", "true", "on", "yes"),
-                keep_recent_turns=4)
+                # 2026-12-09 接线：同上，开关集中在 runtime_flags。
+                compress_turns=_sa_flag_compress_turns(),
+                keep_recent_turns=_sa_flag_keep_turns())
             # ★ 修正：仅凭 pruned/deduped 判断会丢掉「只压了轮次、没剪工具」的结果。
             if (_pstats.get("pruned") or _pstats.get("deduped")
                     or _pstats.get("turns_compressed")):

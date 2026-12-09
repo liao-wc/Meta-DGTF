@@ -68,6 +68,42 @@ def main():
         if saved is not None:
             os.environ[env_key] = saved
 
+    # ---- 开关集中化（runtime_flags）：开/关双向，且与调用方一致 ----
+    import runtime_flags as RF
+    saved_env = {k: os.environ.get(k) for k in
+                 ("DGTF_SA_AUTO_GATE", "DGTF_SA_COMPRESS_TURNS", "DGTF_SA_KEEP_TURNS")}
+    try:
+        for k in saved_env:
+            os.environ.pop(k, None)
+        check("RF 默认 auto_gate 关", RF.auto_gate_enabled() is False)
+        check("RF 默认 compress 关", RF.compress_turns_enabled() is False)
+        check("RF 默认 keep=4", RF.keep_recent_turns() == 4)
+        for v in ("1", "true", "ON", "yes", "y"):
+            os.environ["DGTF_SA_AUTO_GATE"] = v
+            check("RF auto_gate 识别 " + v, RF.auto_gate_enabled() is True)
+        for v in ("0", "false", "off", "no", "", "random"):
+            os.environ["DGTF_SA_AUTO_GATE"] = v
+            check("RF auto_gate 不误判 " + repr(v), RF.auto_gate_enabled() is False)
+        os.environ["DGTF_SA_COMPRESS_TURNS"] = "1"
+        check("RF compress 开启", RF.compress_turns_enabled() is True)
+        os.environ["DGTF_SA_KEEP_TURNS"] = "1"
+        check("RF keep 下限钳到 2", RF.keep_recent_turns() == 2,
+              str(RF.keep_recent_turns()))
+        os.environ["DGTF_SA_KEEP_TURNS"] = "abc"
+        check("RF keep 非法值回落", RF.keep_recent_turns() == 4,
+              str(RF.keep_recent_turns()))
+        # autonomous 的薄封装必须与 RF 同源（不是另写一份解析）
+        import autonomous as AU
+        os.environ["DGTF_SA_COMPRESS_TURNS"] = "1"
+        check("autonomous 封装与 RF 一致(开)", AU._sa_flag_compress_turns() is True)
+        os.environ.pop("DGTF_SA_COMPRESS_TURNS", None)
+        check("autonomous 封装与 RF 一致(关)", AU._sa_flag_compress_turns() is False)
+    finally:
+        for k, v in saved_env.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
     # ---- 接线二：上下文轮次压缩 ----
     msgs = [{"role": "system", "content": "S"},
             {"role": "user", "content": "u1 " * 200},
@@ -113,7 +149,7 @@ def main():
     check("signals 提路径", sig[0] == ["a.py", "b.py"], str(sig[0]))
     check("signals action 需验证", sig[1] is True)
 
-    print("\nTOTAL %d · FAIL %d" % (22, len(FAILED)))
+    print("\nTOTAL %d · FAIL %d" % (37, len(FAILED)))
     return 1 if FAILED else 0
 
 
