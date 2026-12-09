@@ -74,12 +74,30 @@ def structure_gate_failure(gate_name, test_result, changed=None, limit=1500):
     lines = [ln.rstrip() for ln in out.splitlines() if ln.strip()]
     hits = [ln for ln in lines if re.search(
         r"(?i)FAIL|error|exception|traceback|assert|不通过|错误|失败", ln)]
+    # ★ 输出常是单行 JSON（如 check_ps_syntax），逐行匹配会把整行当一条诊断，
+    #   等于没有诊断。这里解析出失败的条目与它们的 issues。
+    json_hits = []
+    blob = out.strip()
+    if blob.startswith("{"):
+        try:
+            import json as _j
+            d = _j.loads(blob)
+            if isinstance(d, dict) and not d.get("ok", True):
+                for item in (d.get("results") or []):
+                    if isinstance(item, dict) and item.get("ok") is False:
+                        json_hits.append("%s: %s" % (
+                            item.get("path"), "；".join(
+                                str(x) for x in (item.get("issues") or [])[:4])))
+                if not json_hits and d.get("error"):
+                    json_hits.append(str(d.get("error"))[:200])
+        except Exception:
+            pass
     return {
         "gate": str(gate_name),
         "exit_code": test.get("code", -1),
         "elapsed_s": test.get("elapsed_s"),
         "changed_files": list(changed or [])[:20],
-        "diagnostics": (hits or lines)[-12:],
+        "diagnostics": (json_hits or hits or lines)[-12:],
         "hint": "先按 diagnostics 定位首个失败项修复，不要改判据语义；"
                 "若为环境依赖（服务未起/端口占用）判 SKIP 而不是放宽断言。",
     }
@@ -222,7 +240,7 @@ class Verifier:
                     "elapsed_s": 0, "gates": [], "changed": changed}
         total = 0.0
         for g in gates:
-            r = self.run_gate(g)
+            r = self.run_gate(g, files=changed)
             total += float(r.get("elapsed_s") or 0)
             if not r.get("ok"):
                 return {"ok": False, "code": r.get("code", -1),
@@ -282,8 +300,12 @@ class Verifier:
                             "excerpt": body[:600]})
         return {"ok": True, "files": checked}
 
-    def run_gate(self, name: str, timeout: int = 0) -> dict:
-        """按映射表里的命令跑单个门禁。"""
+    def run_gate(self, name: str, timeout: int = 0, files=None) -> dict:
+        """按映射表里的命令跑单个门禁。
+
+        files 非空且该门禁声明了 {files} 占位时，只扫描这些文件——
+        否则改一个文件也要全量扫，慢且错误信息会被截断淹没。
+        """
         data = load_gate_map(str(self.root))
         spec = (data.get("gates") or {}).get(name)
         if not spec:
@@ -293,6 +315,13 @@ class Verifier:
         if not cmd:
             return {"ok": False, "code": -1,
                     "output": "empty_gate_cmd:" + str(name), "elapsed_s": 0}
+        if "{files}" in cmd:
+            target = [str(f) for f in (files or []) if str(f)]
+            if target:
+                i = cmd.index("{files}")
+                cmd = cmd[:i] + target + cmd[i + 1:]
+            else:
+                cmd = [c for c in cmd if c != "{files}"]
         return _run(cmd, self.root, timeout or int(spec.get("timeout_s") or 600))
 
     def verify_and_retry(self, changed, goal=None, max_rounds: int = 3,
@@ -313,7 +342,7 @@ class Verifier:
             round_rec = {"round": rd, "results": {}}
             all_ok = True
             for g in gates:
-                t = self.run_gate(g)
+                t = self.run_gate(g, files=changed)
                 round_rec["results"][g] = t
                 if not t.get("ok"):
                     all_ok = False

@@ -62,7 +62,7 @@ def main() -> int:
     v = V.Verifier(str(ROOT))
     calls = {"n": 0, "fixed": 0}
 
-    def fake_run_gate(name, timeout=0):
+    def fake_run_gate(name, timeout=0, files=None):
         calls["n"] += 1
         if calls["n"] == 1:
             return {"ok": False, "code": 1, "elapsed_s": 0.1,
@@ -96,6 +96,38 @@ def main() -> int:
     res3 = v.verify_and_retry(["README.md"], max_rounds=3, fix_fn=refuse)
     check("fix 拒绝即停", res3.get("reason") == "fix_refused", str(res3.get("reason")))
     check("fix 拒绝后只跑一轮", calls["n"] == 1, "calls=%d" % calls["n"])
+
+    # 7) 定向扫描：变更文件会传给门禁（{files} 占位替换）
+    got_files = {}
+
+    def spy_run_gate(name, timeout=0, files=None):
+        got_files["files"] = files
+        return {"ok": True, "code": 0, "elapsed_s": 0, "output": "PASS"}
+
+    v.run_gate = spy_run_gate
+    v.verify_and_retry(["scripts/stop_app.ps1"], max_rounds=1)
+    check("变更文件传给了门禁", got_files.get("files") == ["scripts/stop_app.ps1"],
+          str(got_files.get("files")))
+
+    # 8) 映射表声明了 file_scoped，且 cmd 含 {files} 占位
+    gmap = V.load_gate_map(str(ROOT))
+    spec = (gmap.get("gates") or {}).get("ps_syntax") or {}
+    check("ps_syntax 声明 file_scoped", spec.get("file_scoped") is True)
+    check("ps_syntax cmd 含 {files} 占位", "{files}" in (spec.get("cmd") or []),
+          str(spec.get("cmd")))
+
+    # 9) JSON 输出能被结构化诊断解析（不是整行当一条）
+    jdiag = V.structure_gate_failure(
+        "ps_syntax",
+        {"code": 1, "output": json.dumps({
+            "schema": "dgtf.ps_syntax.v1", "ok": False, "scanned": 1,
+            "results": [{"path": "scripts/x.ps1", "ok": False,
+                         "issues": ["后台服务不应共享控制台"]}]}, ensure_ascii=False)},
+        ["scripts/x.ps1"])
+    check("JSON 诊断提取到问题条目",
+          any("scripts/x.ps1" in d and "后台服务" in d
+              for d in (jdiag.get("diagnostics") or [])),
+          str(jdiag.get("diagnostics")))
 
     print("\nTOTAL %d · FAIL %d" % (18, len(FAILED)))
     return 1 if FAILED else 0

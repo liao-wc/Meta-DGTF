@@ -18,9 +18,11 @@
       "timeout_s": 900
     },
     "ps_syntax": {
-      "cmd": ["python", "scripts/check_ps_syntax.py"],
+      "cmd": ["python", "scripts/check_ps_syntax.py", "{files}"],
       "kind": "syntax",
-      "timeout_s": 120
+      "timeout_s": 120,
+      "file_scoped": true,
+      "note": "{files} 由执行器替换为本次变更的相关文件；无变更文件时退化为全扫"
     },
     "py_compile": {
       "cmd": ["python", "-m", "py_compile"],
