@@ -162,7 +162,7 @@ def test_discovery():
                     "agent_worker", "agent_repair", "agent_daemon",
                     "acceptance_semantics", "gate_loop", "context_layers",
                     "task_complexity", "sa_wiring", "route_stats",
-                    "tool_parallel", "stale_goals", "stale_gate",
+                    "tool_parallel", "stale_goals", "stale_gate", "stale_chain",
                     "release_process_selftest",
                     "readme_numbers", "stability_guard", "dynamic_matrix",
                     "outputs_consistency", "v2_quality_consistency",
@@ -197,7 +197,7 @@ def test_discovery():
                     # 2026-12-04 前端链路互通：死 DOM 引用只许减不许增
                     "dead_dom_refs"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（52 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（53 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

@@ -454,6 +454,9 @@ def build_checks(engine=None) -> list:
          str(ROOT / "scripts" / "tests_stale_goals.py")]),
         ("stale_gate", [child_py(),
          str(ROOT / "scripts" / "tests_stale_gate.py")]),
+        # 2026-12-09 policy 链式验证（真实导入路径，不 monkeypatch）
+        ("stale_chain", [child_py(),
+         str(ROOT / "scripts" / "tests_stale_chain.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [child_py(),

@@ -213,8 +213,15 @@ class GoalStore:
             if not enabled:
                 return dict(rows[0])
             try:
-                from ..stale_goals import Ctx as _StaleCtx
-                from ..stale_goals import evaluate as _stale_eval
+                # 双路导入：包内走相对，顶层/动态加载走绝对。
+                #   只写相对导入会 ValueError 且被外层 except 吞掉 ⇒
+                #   stale gate 静默失效却看起来在工作（route_stats 踩过同坑）。
+                try:
+                    from ..stale_goals import Ctx as _StaleCtx
+                    from ..stale_goals import evaluate as _stale_eval
+                except (ImportError, ValueError):
+                    from dgtf_engine.sa.stale_goals import Ctx as _StaleCtx
+                    from dgtf_engine.sa.stale_goals import evaluate as _stale_eval
                 ctx = _StaleCtx(str(self.root))
                 for g in rows:
                     if _stale_eval(g, ctx).get("verdict") != "premise_dead":
