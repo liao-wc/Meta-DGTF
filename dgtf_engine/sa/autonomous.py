@@ -3778,15 +3778,14 @@ class AutonomousPhaseExecutor:
             ]
             messages.append({"role": "assistant", "content": content or None,
                              "tool_calls": assistant_calls})
-            safe_parallel = {"list_files", "read_file", "search_text"}
-            results = {}
-            parallel = [x for x in parsed if x[1] in safe_parallel]
-            if len(parallel) > 1:
-                def _run_safe(item):
-                    return item[0], self._call_tool(item[1], item[2])
-                with ThreadPoolExecutor(max_workers=min(4, len(parallel))) as pool:
-                    for cid, out in pool.map(_run_safe, parallel):
-                        results[cid] = out
+            # 2026-12-09 阶段五折中：只读工具并发调度提取到共享模块，
+            #   白名单/保序/异常隔离一处定义；此前内联硬编码且无判据覆盖。
+            from dgtf_engine.sa.parallel_tools import (
+                partition_calls as _pt_partition, run_parallel as _pt_run)
+            parallel, _serial_calls = _pt_partition(parsed)
+            results = _pt_run(
+                parallel, lambda name, args: self._call_tool(name, args),
+                max_workers=4)
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
