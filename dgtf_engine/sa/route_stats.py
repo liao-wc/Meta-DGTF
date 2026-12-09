@@ -51,18 +51,39 @@ def _save(root, data: dict) -> None:
         pass
 
 
-def route_key(task_class, model) -> str:
-    return "%s|%s" % (str(task_class or "qa")[:40], str(model or "unset")[:60])
+def route_key(task_class, identity) -> str:
+    return "%s|%s" % (str(task_class or "qa")[:40], str(identity or "unset")[:60])
+
+
+def resolve_identity(model, shape="") -> tuple:
+    """模型名优先；缺失时退化为执行形态（mode|layers）。
+
+    返回 (identity, identity_kind)。**不伪装成模型名**：kind 明确区分
+    model / shape / unset，避免「统计里全是某个模型」的假象。
+    """
+    m = str(model or "").strip()
+    if m and m.lower() != "unset":
+        return m[:60], "model"
+    s = str(shape or "").strip()
+    if s:
+        return s[:60], "shape"
+    return "unset", "unset"
 
 
 def record_route(root, task_class, model, ok, elapsed_ms=0.0, tokens=0,
-                 rounds=1, gate="") -> dict:
-    """记录一次「任务类型 × 模型」的收敛结果。返回该桶的最新记录。"""
+                 rounds=1, gate="", shape="") -> dict:
+    """记录一次「任务类型 × 路由标识」的收敛结果。返回该桶的最新记录。
+
+    shape 是执行形态（如 "native|1,all"）：plan 里没有模型名时用它做区分，
+    否则所有记录都会挤在 unset 桶里，统计形同虚设。
+    """
     data = _load(root)
-    k = route_key(task_class, model)
+    ident, kind = resolve_identity(model, shape)
+    k = route_key(task_class, ident)
     row = data["routes"].get(k) or {
         "task_class": str(task_class or "qa")[:40],
-        "model": str(model or "unset")[:60],
+        "model": ident,
+        "identity_kind": kind,
         "n": 0, "ok": 0, "fail": 0, "avg_ms": 0.0,
         "tokens": 0, "rounds_sum": 0, "gate_pass": 0, "gate_fail": 0,
         "last_at": ""}

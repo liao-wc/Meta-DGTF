@@ -104,9 +104,37 @@ def main():
         row = (snap.get("rows") or [{}])[0]
         check("捕获到模型名", row.get("model") == "deepseek",
               str(row.get("model")))
+        check("identity_kind=model", row.get("identity_kind") == "model",
+              str(row.get("identity_kind")))
         shutil.rmtree(td2, ignore_errors=True)
 
-        print("\nTOTAL %d · FAIL %d" % (17, len(FAILED)))
+        # 9) 无 backends 时退化为执行形态，而不是全挤进 unset
+        td3 = Path(tempfile.mkdtemp(prefix="route_shape_"))
+        O.record(td3, {"mode": "native", "layers": ["1", "all"],
+                       "task_class": "action", "backends": []},
+                 200.0, True, tokens=100)
+        O.record(td3, {"mode": "fast_tool", "layers": ["1"],
+                       "task_class": "action", "backends": []},
+                 80.0, True, tokens=10)
+        agg3 = R.aggregate(td3, "action")
+        ids = sorted(str(r.get("model")) for r in (agg3.get("rows") or []))
+        check("无 backends 时用形态区分（不再全 unset）",
+              len(ids) == 2 and all(i != "unset" for i in ids), str(ids))
+        kinds = {str(r.get("identity_kind")) for r in (agg3.get("rows") or [])}
+        check("identity_kind 标记为 shape", kinds == {"shape"}, str(kinds))
+        shutil.rmtree(td3, ignore_errors=True)
+
+        # 10) resolve_identity 三种情形
+        check("identity: 有模型名优先", R.resolve_identity("m1", "native|1")==("m1","model"),
+              str(R.resolve_identity("m1", "native|1")))
+        check("identity: 空模型退形态", R.resolve_identity("", "native|1")==("native|1","shape"),
+              str(R.resolve_identity("", "native|1")))
+        check("identity: 都空为 unset", R.resolve_identity("", "")==("unset","unset"),
+              str(R.resolve_identity("", "")))
+        check("identity: 字面 unset 当作空", R.resolve_identity("unset", "x|1")==("x|1","shape"),
+              str(R.resolve_identity("unset", "x|1")))
+
+        print("\nTOTAL %d · FAIL %d" % (26, len(FAILED)))
         return 1 if FAILED else 0
     finally:
         shutil.rmtree(td, ignore_errors=True)

@@ -69,9 +69,13 @@ def record(root, plan: dict, elapsed_ms: float, ok: bool,
         except (ImportError, ValueError):
             from route_stats import record_route as _record_route
         _p = plan or {}
-        _model = ",".join(str(b) for b in (_p.get("backends") or [])) or "unset"
+        _model = ",".join(str(b) for b in (_p.get("backends") or [])) or ""
+        # plan 常无 backends，此时用执行形态（mode|layers）做区分，
+        # 否则路由统计会全部落在 unset 桶里，等于没有统计。
+        _shape = "%s|%s" % (_p.get("mode") or "native",
+                            ",".join(str(x) for x in (_p.get("layers") or [])))
         _record_route(root, _p.get("task_class") or "qa", _model, bool(ok),
-                      elapsed_ms=ms, tokens=int(tokens or 0))
+                      elapsed_ms=ms, tokens=int(tokens or 0), shape=_shape)
     except Exception:
         pass
     return row
