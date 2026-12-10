@@ -128,7 +128,8 @@ class MCPClient:
             self.command, cwd=self.cwd, env=env,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
-            errors="replace", bufsize=1)
+            errors="replace", bufsize=1,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
             self.request("initialize", {
                 "protocolVersion": "2024-11-05",

@@ -6,7 +6,7 @@ port=8801
 td=Path(tempfile.mkdtemp()); cfg=td/'tsa_config.json'
 cfg.write_text(json.dumps({'provider':'rfc3161','tsa_url':'http://127.0.0.1:9/tsr','fallback':{'provider':'lan','tsa_url':f'http://127.0.0.1:{port}'}}),encoding='utf-8')
 os.environ['DGTF_TSA_CONFIG']=str(cfg)
-p=subprocess.Popen([sys.executable,str(ROOT/'scripts/tsa_lan_server.py'),'--port',str(port)],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+p=subprocess.Popen([sys.executable,str(ROOT/'scripts/tsa_lan_server.py'),'--port',str(port)],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 try:
     for _ in range(30):
         try:

@@ -117,7 +117,8 @@ def _run_once(argv=None) -> int:
         with out_log.open("w", encoding="utf-8", errors="replace") as fo, \
                 err_log.open("w", encoding="utf-8", errors="replace") as fe:
             proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo, stderr=fe,
-                                    env=env)
+                                    env=env,
+                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         deadline = time.time() + 120
         ready = False
         while time.time() < deadline:

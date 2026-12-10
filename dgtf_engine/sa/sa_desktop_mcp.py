@@ -322,7 +322,7 @@ def _process(args):
         argv = [exe]
         if isinstance(args.get("args"), list):
             argv += [str(x) for x in args["args"]]
-        p = subprocess.Popen(argv, shell=False)
+        p = subprocess.Popen(argv, shell=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return {"ok": True, "pid": p.pid, "argv": argv}
     if action == "stop":
         pid = int(args.get("pid") or 0)
@@ -550,7 +550,8 @@ def _record(args):
         try:
             _lf = open(log_path, "ab")
             p = subprocess.Popen(cmd, stdout=_lf, stderr=_lf,
-                                 stdin=subprocess.DEVNULL)
+                                 stdin=subprocess.DEVNULL,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (
                 type(exc).__name__, str(exc)[:200])}
@@ -666,7 +667,7 @@ def _window(args):
         if not app:
             return {"ok": False, "error": "app_or_path_required"}
         try:
-            p = subprocess.Popen([app])
+            p = subprocess.Popen([app], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return {"ok": True, "action": "open", "pid": p.pid, "app": app}
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (

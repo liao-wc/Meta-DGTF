@@ -66,7 +66,7 @@ def ensure_open(url: str = "https://creator.douyin.com/creator-micro/content/man
     if not edge.is_file():
         return {"ok": False, "error": "edge_not_found"}
     try:
-        subprocess.Popen([str(edge), str(url)])
+        subprocess.Popen([str(edge), str(url)], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
     import time as _t

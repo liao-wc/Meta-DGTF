@@ -21,7 +21,8 @@ def main():
     rows = []
     t0 = time.time()
     dummy = subprocess.Popen([sys.executable, "-c",
-                              "import time;time.sleep(60)"])
+                              "import time;time.sleep(60)"],
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         # live pid but fake start time => reuse detected
         LOCK.write_text("%d 1.0 1.0" % dummy.pid, encoding="utf-8")

@@ -200,7 +200,8 @@ def practice(force: bool = False) -> dict:
               "r=tk.Tk();r.title('SA WIN32 TEST');r.geometry('460x110');"
               "e=tk.Entry(r);e.pack();e.focus_set();r.mainloop()")
     proc = subprocess.Popen([sys.executable, "-c", script],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = {"ok": False, "checks": []}
     try:
         time.sleep(1.2)
@@ -320,7 +321,8 @@ def control_practice() -> dict:
         "$f.Controls.Add($t);[void]$f.ShowDialog()"
     )
     proc = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", script],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = {"ok": False, "checks": []}
     try:
         top = None
@@ -397,7 +399,8 @@ def click_practice() -> dict:
         "$f.Controls.Add($b1);$f.Controls.Add($b2);[void]$f.ShowDialog()"
     )
     proc = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", script],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = {"ok": False, "checks": []}
     try:
         top = None

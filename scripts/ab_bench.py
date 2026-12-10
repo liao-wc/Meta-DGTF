@@ -415,7 +415,8 @@ def cmd_run(args) -> int:
     try:
         proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True,
-                                encoding="utf-8", errors="replace", env=env)
+                                encoding="utf-8", errors="replace", env=env,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         tail = []
         for line in proc.stdout:
             logf.write(line)

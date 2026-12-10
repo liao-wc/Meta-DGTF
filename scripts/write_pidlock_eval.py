@@ -27,7 +27,8 @@ def main():
                        bool(r1.get("owner_dead_recovered")),
                  "result": r1})
     dummy = subprocess.Popen([sys.executable, "-c",
-                              "import time;time.sleep(60)"])
+                              "import time;time.sleep(60)"],
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         LOCK.write_text("%d 1.0" % dummy.pid, encoding="utf-8")
         old = time.time() - 3600

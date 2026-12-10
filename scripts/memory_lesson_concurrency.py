@@ -18,7 +18,8 @@ with tempfile.TemporaryDirectory() as td:
             [sys.executable, str(ROOT / "scripts" / "memory_lesson_worker.py"),
              path, "W%d" % i, str(EACH)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            encoding="utf-8", errors="replace"))
+            encoding="utf-8", errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
     outs = [p.communicate(timeout=120) for p in procs]
     store = MemoryStore(ROOT, path=path)
     raw_lines = [ln for ln in Path(path).read_text(

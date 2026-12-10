@@ -93,7 +93,8 @@ class ShellJob:
         self.proc = subprocess.Popen(
             self.cmd, cwd=str(cwd), shell=True, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-            errors="replace", env=env or dict(os.environ))
+            errors="replace", env=env or dict(os.environ),
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self._thread = threading.Thread(target=self._reader, daemon=True)
         self._thread.start()
 
@@ -372,7 +373,8 @@ class InteractiveShell:
         self.proc = subprocess.Popen(
             self.cmd, cwd=str(cwd), shell=True, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            encoding="utf-8", errors="replace", bufsize=1, env=env or dict(os.environ))
+            encoding="utf-8", errors="replace", bufsize=1, env=env or dict(os.environ),
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self._lock = threading.Lock()
         self._lines = []
         self._thread = threading.Thread(target=self._reader, daemon=True)

@@ -16,7 +16,8 @@ def start(d, p):
     return subprocess.Popen([sys.executable, "-m", "http.server", str(p),
                              "--bind", "127.0.0.1"], cwd=str(d),
                             stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
+                            stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def main():

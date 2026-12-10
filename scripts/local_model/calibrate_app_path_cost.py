@@ -70,7 +70,7 @@ def main():
     try:
         with (AUD / "appcal.out.log").open("w", encoding="utf-8") as fo, \
                 (AUD / "appcal.err.log").open("w", encoding="utf-8") as fe:
-            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo, stderr=fe, env=env)
+            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo, stderr=fe, env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         deadline = time.time() + 120
         ready = False
         while time.time() < deadline:

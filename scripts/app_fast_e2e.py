@@ -62,7 +62,8 @@ def main() -> int:
     srv = subprocess.Popen(
         [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
          "--port", PORT, "--http", "--token", TOKEN, "--no-agent-daemon"],
-        cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT, env=env)
+        cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT, env=env,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     result = {"ok": False, "server_pid": srv.pid,
           "requested_mode": (sys.argv[2] if len(sys.argv) > 2
                              else "daosheng_fast")}

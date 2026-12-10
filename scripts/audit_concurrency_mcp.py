@@ -17,7 +17,8 @@ for i in range(WORKERS):
          str(ROOT / "configs" / "mcp_desktop.json"),
          "desktop_windows", "{}"],
         cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, encoding="utf-8", errors="replace"))
+        text=True, encoding="utf-8", errors="replace",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
 outs = [p.communicate(timeout=180) for p in procs]
 ok_calls = 0
 for out, _err in outs:

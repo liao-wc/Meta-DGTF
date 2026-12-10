@@ -18,7 +18,7 @@ def holder(seconds=0.4):
             "p=Path(r'%s');p.write_text('%%d 1.0 1.0'%%os.getpid());"
             "time.sleep(%r);p.unlink(missing_ok=True);"
             "time.sleep(0.1)" % (LOCK, seconds))
-    return subprocess.Popen([PY, "-c", code], cwd=str(ROOT))
+    return subprocess.Popen([PY, "-c", code], cwd=str(ROOT), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def wait_lock():
@@ -52,7 +52,8 @@ def main():
         except Exception:
             pass
     dummy = subprocess.Popen([PY, "-c",
-                              "import time;time.sleep(60)"])
+                              "import time;time.sleep(60)"],
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         _ct = al._proc_create_time(dummy.pid) or 0
         LOCK.write_text("%d %.3f 1.0" % (dummy.pid, _ct), encoding="utf-8")

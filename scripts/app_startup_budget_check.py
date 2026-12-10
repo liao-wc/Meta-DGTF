@@ -171,7 +171,8 @@ def main() -> int:
                 prefix="dgtf_startup_err_", suffix=".log", delete=False, mode="wb")
             t0 = time.time()
             p = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
-                                 stdout=subprocess.DEVNULL, stderr=errfile)
+                                 stdout=subprocess.DEVNULL, stderr=errfile,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             ready = None; died = False
             try:
                 for _ in range(int(a.budget * 10) + 20):

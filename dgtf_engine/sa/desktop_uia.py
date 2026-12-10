@@ -45,7 +45,7 @@ def uia_open_app(command, window_hint="", timeout_s=12):
         except Exception:
             pass
     try:
-        proc = subprocess.Popen(cmd)
+        proc = subprocess.Popen(cmd, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception as exc:
         return {"ok": False, "error": "%s: %s" % (
             type(exc).__name__, str(exc)[:200])}

@@ -93,7 +93,7 @@ proc = None
 try:
     with (LOG_DIR / "fused_chain_server.out.log").open("w", encoding="utf-8") as fo, \
             (LOG_DIR / "fused_chain_server.err.log").open("w", encoding="utf-8") as fe:
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo, stderr=fe, env=env)
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo, stderr=fe, env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     ready = False
     deadline = time.time() + 120
     while time.time() < deadline:

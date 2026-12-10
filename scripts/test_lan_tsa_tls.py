@@ -3,7 +3,7 @@ import subprocess,sys,time,urllib.request,ssl
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 port=8803
-p=subprocess.Popen([sys.executable,str(ROOT/'scripts/tsa_lan_server.py'),'--port',str(port),'--tls'],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+p=subprocess.Popen([sys.executable,str(ROOT/'scripts/tsa_lan_server.py'),'--port',str(port),'--tls'],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 try:
     for _ in range(40):
         try:

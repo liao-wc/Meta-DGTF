@@ -30,7 +30,8 @@ def main() -> int:
     p = subprocess.Popen(cmd, cwd=cfg.get("cwd") or ".",
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.DEVNULL, text=True,
-                         encoding="utf-8", errors="replace", bufsize=1)
+                         encoding="utf-8", errors="replace", bufsize=1,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     n = {"v": 0}
 
     def rpc(method, params=None):

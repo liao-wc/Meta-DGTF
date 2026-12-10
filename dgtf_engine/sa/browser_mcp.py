@@ -36,7 +36,8 @@ def _ensure_edge(wait: float = 4.0) -> None:
     """浏览器 MCP 没有可接管窗口时，真实拉起 Edge 再重试。"""
     try:
         subprocess.Popen(["cmd", "/c", "start", "", "msedge.exe",
-                          "about:blank"], shell=False)
+                          "about:blank"], shell=False,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception:  # noqa: BLE001
         pass
     time.sleep(max(1.0, float(wait)))

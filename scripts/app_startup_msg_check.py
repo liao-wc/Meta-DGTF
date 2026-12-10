@@ -51,7 +51,8 @@ def main() -> int:
     try:
         with OUT.open("w", encoding="utf-8", errors="replace") as fh:
             proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fh,
-                                    stderr=subprocess.STDOUT, env=env)
+                                    stderr=subprocess.STDOUT, env=env,
+                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             deadline = time.time() + 90
             while time.time() < deadline:
                 time.sleep(1.0)

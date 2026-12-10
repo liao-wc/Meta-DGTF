@@ -27,7 +27,8 @@ def child_write(content):
             "{'path': r'%s', 'content': %r})))" % (ROOT, REL, content))
     return subprocess.Popen([PY, "-c", code], cwd=str(ROOT),
                             stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True)
+                            stderr=subprocess.PIPE, text=True,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def main():
@@ -60,7 +61,8 @@ def main():
     holder = subprocess.Popen([PY, "-c",
         "import os,time,sys;from pathlib import Path;"
         "p=Path(r'%s');p.write_text('%%d 1.0 1.0'%%os.getpid());"
-        "time.sleep(60)" % LOCK], cwd=str(ROOT))
+        "time.sleep(60)" % LOCK], cwd=str(ROOT),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         for _ in range(60):
             if LOCK.is_file():

@@ -17,7 +17,8 @@ with tempfile.TemporaryDirectory() as td:
             [sys.executable, str(ROOT / "scripts" / "audit_worker.py"),
              str(path), str(N_EACH), str(i)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, encoding="utf-8", errors="replace"))
+            text=True, encoding="utf-8", errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
     outs = [p.communicate(timeout=120) for p in procs]
     bad = [o for o in outs if o[1].strip()]
     ag.AUDIT_FILE = path

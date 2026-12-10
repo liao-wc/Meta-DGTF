@@ -78,7 +78,8 @@ def main():
         with (AUD / "tcp.out.log").open("w", encoding="utf-8") as fo, \
                 (AUD / "tcp.err.log").open("w", encoding="utf-8") as fe:
             proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fo,
-                                    stderr=fe, env=env)
+                                    stderr=fe, env=env,
+                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         deadline = time.time() + 120
         ready = False
         while time.time() < deadline:

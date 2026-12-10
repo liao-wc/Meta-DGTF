@@ -18,7 +18,8 @@ with tempfile.TemporaryDirectory() as td:
             [sys.executable, str(ROOT / "scripts" / "goal_store_worker.py"),
              path, "W%d" % i, str(EACH)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            encoding="utf-8", errors="replace"))
+            encoding="utf-8", errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
     outs = [p.communicate(timeout=180) for p in procs]
     store = GoalStore(ROOT, path=path)
     rows = store._load().get("goals") or []

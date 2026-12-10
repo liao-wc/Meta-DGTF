@@ -22,7 +22,8 @@ def main():
                             str(PORT), "--bind", "127.0.0.1"],
                            cwd=str(PAGE_DIR),
                            stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL)
+                           stderr=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     t0 = time.time()
     try:
         time.sleep(1.2)

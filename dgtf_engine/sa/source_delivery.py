@@ -59,7 +59,8 @@ def _run_cancellable(cwd, argv, timeout, cancel_path=None):
         pr = subprocess.Popen([str(x) for x in argv], cwd=str(cwd),
                               stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True,
-                              encoding="utf-8", errors="replace")
+                              encoding="utf-8", errors="replace",
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "code": -1, "canceled": False,
                 "output": "%s: %s" % (type(exc).__name__, exc)}

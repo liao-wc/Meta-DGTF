@@ -115,7 +115,8 @@ def main(argv=None) -> int:
            "--n-cpu-moe", str(args.n_cpu_moe), "--ctx", str(args.ctx)]
     print("START", " ".join(cmd))
     proc = subprocess.Popen(cmd, stdout=log.open("w", encoding="utf-8"),
-                            stderr=subprocess.STDOUT)
+                            stderr=subprocess.STDOUT,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     print(f"pid={proc.pid} log={log}")
     d = probe_models(args.port)
     if d is None:

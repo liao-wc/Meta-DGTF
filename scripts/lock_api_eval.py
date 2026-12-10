@@ -29,7 +29,8 @@ def main():
                  "ok": bool(s1.get("exists")) and
                        s1.get("owner_alive") is False, "result": s1})
     dummy = subprocess.Popen([sys.executable, "-c",
-                              "import time;time.sleep(60)"])
+                              "import time;time.sleep(60)"],
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         LOCK.write_text("%d 1.0 1.0" % dummy.pid, encoding="utf-8")
         c1 = al._exec_tool("clean_lock", {"path": REL})

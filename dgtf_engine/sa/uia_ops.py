@@ -118,7 +118,8 @@ def practice() -> dict:
         "$f.Controls.Add($b);[void]$f.ShowDialog()"
     )
     proc = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", script],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = {"ok": False, "checks": []}
     try:
         deadline = time.time() + 10

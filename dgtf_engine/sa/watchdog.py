@@ -124,7 +124,8 @@ def ensure_online(wait_s: int = 45) -> dict:
         return out
     killed = _kill_stale()
     p = subprocess.Popen([PYTHONW, "dgtf_app/server.py", "--port", "8765"], cwd=str(ROOT),
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     deadline = time.time() + max(10, int(wait_s))
     while time.time() < deadline:
         time.sleep(3)

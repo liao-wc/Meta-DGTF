@@ -3,6 +3,26 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261211_011905",
+      "case_id": "20261211_011905",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] [?] 让两端彼此发言  属性◈阳展开\n\n【ing 对撞】\n一、让两端彼此发言\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 探针不能把这些词全丢开——它们是问题里最不能散掉的部分：三态变化、因素、驱动（回来：https://www.example.com/3-state-changes-drivers｜增益0.6）\n\n【尚未触及的方面】\n  💭 {'queries': ['你要查的', '最多三条']}（anchor）\n  💭 {'queries': ['你关心哪些方面？']}（anchor）\n\n【view】\n好的，我明白了。以下是「一、让两端彼此发言",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-11T01:34:26"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261203_160257",
       "case_id": "20261203_160257",
       "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
@@ -6658,7 +6678,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 320,
+    "n": 321,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

@@ -24,7 +24,8 @@ def main():
         "import os,time;from pathlib import Path;"
         "p=Path(r'%s');p.write_text('%d 1.0 1.0'%%os.getpid());"
         "time.sleep(0.25);p.unlink(missing_ok=True);"
-        "time.sleep(0.2)" % (LOCK, 0)], cwd=str(ROOT))
+        "time.sleep(0.2)" % (LOCK, 0)], cwd=str(ROOT),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         for _ in range(80):
             if LOCK.is_file():
@@ -43,7 +44,7 @@ def main():
         except Exception:
             pass
         LOCK.unlink(missing_ok=True)
-    dummy = subprocess.Popen([PY, "-c", "import time;time.sleep(60)"])
+    dummy = subprocess.Popen([PY, "-c", "import time;time.sleep(60)"], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         ct = al._proc_create_time(dummy.pid) or 0
         LOCK.write_text("%d %.3f 1.0" % (dummy.pid, ct), encoding="utf-8")
