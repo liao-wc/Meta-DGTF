@@ -256,5 +256,21 @@ __all__ = ["DEFAULT_QUEUE", "DEFAULT_RESULTS", "DEFAULT_PROPOSALS",
            "run_cycle", "main"]
 
 
+def _hide_own_console():
+    """Windows 下隐藏自己的控制台窗口（无控制台时零操作）。"""
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.ShowWindow(hwnd, 0)  # SW_HIDE
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
+    # 常驻守护不应占用可见控制台；pythonw 启动时 GetConsoleWindow()==0，
+    # 此函数零副作用（不改 stdout/stderr，日志照旧写文件）。
+    _hide_own_console()
     raise SystemExit(main())

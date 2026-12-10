@@ -1,5 +1,5 @@
 # ============================================================
-# Meta-DGTF-道生三阶模型 · V2.4.5 配置文件
+# Meta-DGTF-道生三阶模型 · V2.4.6 配置文件
 # ============================================================
 #
 # ★ V2.4.5 全设计链路出厂口径：
@@ -1277,14 +1277,17 @@ api:
   # 【优先级】Super_Agent_API_KEY > DGTF_API_KEY > OPENAI_API_KEY > 本字段
   key: ""
 
-  # 【建议】保持默认 DeepSeek。
-  #   换其他端点需测试兼容性（尤其是 response_format: json_object）。
+  # 【默认已改为本地 35B（2026-12-11）】
+  #   与 Super Agent 的默认一致：127.0.0.1:8080 + qwen3.6-35b-a3b（35B MoE / 3B 激活）。
+  #   理由：本机从未配置云端 Key，DeepSeek 默认等于不可用；本地 35B 实测
+  #   支持 response_format=json_object 与 chat_template_kwargs 关闭思考。
   # 【环境变量】DGTF_BASE_URL 覆盖本字段
   # 【可选值】
-  #   https://api.deepseek.com/v1      （DeepSeek，默认）
-  #   https://api.openai.com/v1        （OpenAI）
-  #   https://api.moonshot.cn/v1       （Moonshot）
-  base_url: "https://api.deepseek.com/v1"
+  #   http://127.0.0.1:8080/v1         （本地 35B，默认）
+  #   http://127.0.0.1:8081/v1         （本地 4B / Forge）
+  #   http://127.0.0.1:8773/v1         （本地 0.5B 全链路段，仅供链路回归）
+  #   https://api.deepseek.com/v1      （DeepSeek，需 Key）
+  base_url: "http://127.0.0.1:8080/v1"
 
   # 【用途】大部分 LLM 调用（展开 / 对偶判断 / & 沉淀 / 探针 / self-check）
   # 【环境变量】DGTF_MODEL 可覆盖本字段
@@ -1293,12 +1296,9 @@ api:
   #      显式给出 default_model，_deep_merge 就会把它盖掉。
   #      与旧注释宣称的「环境变量优先」相反，别再照旧注释行事。
   #
-  # 【2026-10-02 迁移】原为 legacy 别名 "deepseek-chat"。
-  #   官方公告该别名 2026-07-24 停服；实测当天仍可用（官方对老别名一向延期），
-  #   但它是**第三方可控的间接层**：请求 deepseek-chat，返回体里的 model 却是
-  #   deepseek-flash —— 实际服务者不受我们控制，且此前无任何留痕。
-  #   现改显式 ID，语义对齐旧别名的实测行为（V4.1-Flash 非思考模式）。
-  default_model: "deepseek-flash"
+  # 【2026-12-11 迁移】默认改为本地 qwen3.6-35b-a3b，与 SA 默认一致。
+  #   旧默认 deepseek-flash 保留为可选（本机无 Key，实际不可用）。
+  default_model: "qwen3.6-35b-a3b"
 
   # 【用途】需要长链推理的两处：ing 对撞 / view 显形
   # 【环境变量】DGTF_REASONER_MODEL 可覆盖本字段
@@ -1313,8 +1313,9 @@ api:
   # ★ 本字段允许与 default_model **同名** —— 两者的区别只在下方 thinking 段，
   #   所以任何「拿 model 名反推是不是推理调用」的写法在这里都会失效。
   #
-  # 【2026-10-02 迁移】原为 legacy 别名 "deepseek-reasoner"，现为显式 ID。
-  reasoner_model: "deepseek-flash"
+  # 【2026-12-11 迁移】与 default_model 同步为本地 35B；思考开关仍由下方
+  #   api.thinking 段显式控制，不靠模型名推断。
+  reasoner_model: "qwen3.6-35b-a3b"
 
   # 【请求级思考模式】V4 系列起，thinking 是**请求参数**而不是另一个模型 ID。
   #   实测可用（2026-10-02）：type = disabled / enabled，effort = low / high / max

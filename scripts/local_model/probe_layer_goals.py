@@ -792,11 +792,30 @@ def main(argv=None) -> int:
         return 3
     print("复算口径引擎已加载：_LG_KEYS=%s" % eng._LG_KEYS)
 
+    # ★ 就绪判定跟着**实际使用的 base_url**走，不再写死 8772/8773。
+    #   原实现无论 DGTF_PROBE_BASE_URL 指向哪，只要 8772/8773 没起就直接退出，
+    #   导致「换到 SA 默认的 8080/35B 也跑不了」。这正是锚在固定值上的毛病。
     svc_ok = _up(8772, "/health")
     shim_ok = _up(8773, "/v1/models")
     shim_h = _health(8773, "/health") if shim_ok else None
-    print("本地服务：8772=%s 8773=%s%s"
+
+    # 解析实际后端端口：默认 8773（本地档）；显式覆盖时按覆盖值判定。
+    _probe_port = 8773
+    try:
+        from urllib.parse import urlparse as _urlparse
+        _pp = _urlparse(_BASE_URL)
+        if _pp.hostname in ("127.0.0.1", "localhost") and _pp.port:
+            _probe_port = int(_pp.port)
+    except Exception:  # noqa: BLE001
+        pass
+    backend_ok = _up(_probe_port, "/v1/models") if _probe_port != 8773 else shim_ok
+    if _probe_port == 8773:
+        # 本地档仍要求 8772 推理服务在（shim 依赖它）
+        backend_ok = svc_ok and shim_ok
+
+    print("本地服务：8772=%s 8773=%s ｜ 实际后端 %s=%s%s"
           % ("在" if svc_ok else "未起", "在" if shim_ok else "未起",
+             _probe_port, "在" if backend_ok else "未起",
              ("（shim stage_channel=%s）"
               % (shim_h or {}).get("stage_channel")
               if isinstance(shim_h, dict) else "")))
@@ -851,10 +870,13 @@ def main(argv=None) -> int:
               "真跑请等 Lead 的 GPU 窗口。")
         return 1 if FAIL else 0
 
-    # ── 真跑前置：两段本地服务必须在（没跑 ≠ 判红）。 ──
-    if not svc_ok or not shim_ok:
-        print("\n⚠ 本地服务未起（8772=%s / 8773=%s）：本判据无法执行"
-              "（不是判红，是没跑）" % (svc_ok, shim_ok))
+    # ── 真跑前置：**实际后端**必须可达（没跑 ≠ 判红）。 ──
+    #   本地档（8773）仍要求 8772+8773；显式覆盖为其它 OpenAI 兼容端点时
+    #   只要求该端点 /v1/models 可达（例如 SA 默认的 8080 35B）。
+    if not backend_ok:
+        print("\n⚠ 后端不可达（实际 %s=%s ｜ 8772=%s 8773=%s）：本判据无法执行"
+              "（不是判红，是没跑）" % (_probe_port, backend_ok,
+                                        svc_ok, shim_ok))
         return 2
     _ov = dict(OVERRIDES)
     if args.temperature is not None:
@@ -924,8 +946,12 @@ def main(argv=None) -> int:
         print("⚠ 配置生成失败（没跑通），中止")
         return 2
     txt = Path(cfg).read_text(encoding="utf-8", errors="replace")
-    ck("E3 配置确实指向 8773 适配层且 gates 不阻断",
-       "127.0.0.1:8773" in txt and "answer_gates" in txt)
+    # ★ 跟随实际后端：不再写死 8773。默认本地档就是 8773；显式切到 SA 默认
+    #   8080/35B 时也必须通过（2026-12-11 实战踩到）。
+    _want_host = str(_BASE_URL).rstrip("/")
+    ck("E3 配置指向实际后端且 gates 不阻断",
+       bool(_want_host) and _want_host in txt and "answer_gates" in txt,
+       "want=%s" % _want_host)
     # App 命令拼接（真入口）
     _probe_cmd = er.build_cmd(args.question, {"_config": str(cfg),
                                               "route": want_cases[0]["route"],
@@ -969,7 +995,11 @@ def main(argv=None) -> int:
             "readonly_playbook": bool(args.readonly_playbook
                                       or args.baseline_playbook),
             "services": {"8772": svc_ok, "8773": shim_ok,
-                         "shim_health": shim_h},
+                         "shim_health": shim_h,
+                         "backend_port": _probe_port,
+                         "backend_ok": backend_ok,
+                         "base_url": _BASE_URL,
+                         "model": _MODEL},
             "finished_at": time.strftime("%Y-%m-%d %H:%M:%S")}
     # ★ [2026-11-03] 只有全绿（无 FAIL、无 NOT_RUN）才覆盖 latest 证据；
     #   超时/没跑通时写 *_partial.json，保留上一份有效 latest 供发布门禁使用。
@@ -1008,7 +1038,10 @@ OVERRIDES = {
     "api.default_model": _MODEL,
     "api.reasoner_model": _MODEL,
     "web_search.enabled": False,
-    "api.circuit_breaker.enabled": True,
+    # ★ 2026-12-11：本地档关熔断。外部守护（App DSH → DeepSeek）会因余额不足
+    #   连续 402，若熔断开，主链 LLM 被连坐跳过（case1/both/all 全 NOT_RUN）。
+    #   探针验的是「四层读数在」，不是外部守护；关熔断只影响本临时配置。
+    "api.circuit_breaker.enabled": False,
     "output.answer_gates.enabled": True,
     # 本地档只留痕不阻断：探针验的是「读数在」，不是「答得准」。
     "output.answer_gates.block": False,
