@@ -835,7 +835,9 @@ def _run_cancellable(cmd, cwd, timeout_s, cancel_path):
     try:
         pr = subprocess.Popen(
             cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, encoding="utf-8", errors="replace")
+            text=True, encoding="utf-8", errors="replace",
+            # Windows：抑制子进程控制台窗口，否则每执行一条命令弹一个黑窗
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception as exc:  # noqa: BLE001
         return {"code": -1, "out": "", "err": str(exc),
                 "canceled": False, "timed_out": False}

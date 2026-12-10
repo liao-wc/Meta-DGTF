@@ -2158,7 +2158,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                                 stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace",
-                                bufsize=1)
+                                bufsize=1,
+                                creationflags=getattr(subprocess,
+                                                      "CREATE_NO_WINDOW", 0))
         with _AUTO_LOCK:
             _AUTO_ACTIVE[sid] = proc
             _AUTO_ACTIVE[rid] = proc

@@ -4134,7 +4134,8 @@ def _dev_server_start(proj, wait_s: float = 45):
         _DEV_LOG_HANDLES[str(proj.relative_to(_root()))] = fh
         kwargs = {}
         if os.name == "nt":
-            kwargs["creationflags"] = 0x00000200  # CREATE_NEW_PROCESS_GROUP
+            # NEW_PROCESS_GROUP 不抑制窗口，必须叠加 NO_WINDOW
+            kwargs["creationflags"] = 0x00000200 | 0x08000000
         proc = subprocess.Popen(
             [node, str(vite_bin), "--host", "127.0.0.1",
              "--port", str(port), "--strictPort"],
@@ -5936,7 +5937,8 @@ def _fullstack_e2e_task(proj):
         proc = subprocess.Popen(
             [sys.executable, "server.py", "--port", str(port), "--db", str(db)],
             cwd=str(proj), stdout=fh, stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL)
+            stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         base = "http://127.0.0.1:%d" % port
         ok = False
         for _ in range(40):
@@ -6186,7 +6188,8 @@ def _backend_perf_check(proj):
         proc = subprocess.Popen(
             [sys.executable, "server.py", "--port", str(port), "--db", str(db)],
             cwd=str(proj), stdout=fh, stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL)
+            stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         base = "http://127.0.0.1:%d" % port
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         up = False
@@ -6311,7 +6314,8 @@ def _local_deploy_verify(dst):
                 [sys.executable, "server.py", "--port", str(port),
                  "--db", str(dst / "runtime.db"), "--static", "dist"],
                 cwd=str(dst), stdout=fh, stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL)
+                stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             base = "http://127.0.0.1:%d" % port
             up = False

@@ -59,22 +59,57 @@ def main():
     check("每个 Popen 都带 creationflags=_NOWIN", n_popen >= 1 and n_flag >= n_popen,
           "Popen=%d flags=%d" % (n_popen, n_flag))
 
-    # 3) 变异体自检：确认实测能抓到"没设标志"的情形
-    #    直接用裸 Popen（无标志）起同样的探针，应当拿到非 0 句柄。
-    import subprocess
-    try:
-        p = subprocess.Popen([sys.executable, "-c", PROBE],
-                             stdout=subprocess.PIPE, text=True)
-        raw_out, _ = p.communicate(timeout=60)
-        # 注意：若当前进程本身有控制台，子进程会继承（hwnd 非 0）；
-        # 在无控制台环境（如 CI）下可能为 0。故这条只做记录不判红。
-        print("INFO 裸 Popen 的 GetConsoleWindow=%r（父进程有控制台时非 0）"
-              % raw_out.strip())
-        check("变异体对照可执行", True)
-    except Exception as exc:
-        check("变异体对照可执行", False, "%s: %s" % (type(exc).__name__, exc))
+    # 3) 常驻/高频路径逐个检查：每个 Popen 调用块内必须有 creationflags
+    #    （覆盖 2026-12-11 修的 6 处；这些是真会弹窗的地方）
+    CRITICAL = [
+        "dgtf_engine/sa/sa_core.py",
+        "dgtf_engine/sa/chat_orchestrator.py",
+        "dgtf_app/agent_console.py",
+        "dgtf_app/agent_scheduler.py",
+        "scripts/_subproc_safe.py",
+    ]
+    missing = []
+    total = 0
+    for rel in CRITICAL:
+        p = ROOT / rel
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        lines = text.splitlines()
+        for i, ln in enumerate(lines):
+            if "subprocess.Popen(" not in ln:
+                continue
+            total += 1
+            block = "\n".join(lines[i:i + 10])
+            # **kwargs / **kw 形态：标志在调用前几行设好，回文件里确认
+            if "**kwargs" in block:
+                ok = 'kwargs["creationflags"]' in text
+            elif "**kw" in block:
+                ok = 'kw["creationflags"]' in text
+            else:
+                ok = ("creationflags" in block or "startupinfo" in block)
+            if not ok:
+                missing.append("%s:%d" % (rel, i + 1))
+    check("常驻路径 Popen 均有窗口抑制", not missing,
+          "缺 %d 处: %s" % (len(missing), missing[:5]) if missing
+          else "检查 %d 个 Popen" % total)
+    check("常驻路径确有 Popen 被检查", total >= 6, "total=%d" % total)
 
-    print("\nTOTAL %d · FAIL %d" % (5, len(FAILED)))
+    # 4) 变异体自检：确认上面的扫描能抓到缺标志的调用
+    body = ("import subprocess\n"
+            "def f():\n"
+            "    return subprocess.Popen([\"x\"], stdout=None)\n")
+    mutant_missing = []
+    blines = body.splitlines()
+    for i, ln in enumerate(blines):
+        if "subprocess.Popen(" in ln:
+            block = "\n".join(blines[i:i + 10])
+            if "creationflags" not in block:
+                mutant_missing.append(i + 1)
+    check("扫描器能抓到缺标志变异体", len(mutant_missing) == 1,
+          str(mutant_missing))
+
+    print("\nTOTAL %d · FAIL %d" % (7, len(FAILED)))
     return 1 if FAILED else 0
 
 

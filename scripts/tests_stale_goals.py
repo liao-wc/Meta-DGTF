@@ -104,19 +104,36 @@ def main():
     check("前提信号为空", M.premise_signals(health_goal) == [],
           str(M.premise_signals(health_goal)))
 
-    # 9) 真实 goals 只读扫描（用注入 ctx，不碰真实 git/文件）
+    # 9) 真实 goals 只读扫描（注入 ctx，不碰真实 git/文件）
+    #    ★ 不断言 pending 的**具体个数**：agent_daemon 每 60s 消费真实目标，
+    #      个数随时变（实测 3 → 1），硬编码必然间歇性假红。
+    #      改为「自洽」断言：扫描行数 == 文件里的 pending 数。
     import json
     goals = json.loads((ROOT / "dgtf_memory" / "autonomy" / "goals.json")
                        .read_text(encoding="utf-8")).get("goals", [])
+    n_pending = sum(1 for g in goals if str(g.get("status")) == "pending")
     real = M.scan(goals, FakeCtx(files=set(), dirty=1))
-    check("真实 goals 扫描出 3 pending", len(real["rows"]) == 3,
-          str(real["counts"]))
-    check("真实扫描识别 g-d120b2c11a71 前提失效",
-          any(r["id"] == "g-d120b2c11a71" and r["verdict"] == "premise_dead"
-              for r in real["rows"]),
-          str([(r["id"], r["verdict"]) for r in real["rows"]]))
+    check("扫描行数等于真实 pending 数", len(real["rows"]) == n_pending,
+          "rows=%d pending=%d %s" % (len(real["rows"]), n_pending, real["counts"]))
+    # 每个 premise_dead 都必须给出可解释的理由前缀
+    check("premise_dead 理由可解释",
+          all(r["reason"].startswith(("dirty_workspace", "app_service"))
+              for r in real["stale"]),
+          str([(r["id"], r["reason"]) for r in real["stale"]][:3]))
+    # 若脏状态目标仍是 pending，必须被判前提失效（dirty_count 注入 1）
+    dirty_goal = next((g for g in goals
+                       if g.get("id") == "g-d120b2c11a71"
+                       and str(g.get("status")) == "pending"), None)
+    if dirty_goal is not None:
+        check("脏状态目标被判前提失效",
+              M.evaluate(dirty_goal, FakeCtx(files=set(), dirty=1))["verdict"]
+              == "premise_dead")
+    else:
+        check("脏状态目标已不在 pending（daemon 已消费，跳过该断言）", True,
+              "status=%s" % next((str(g.get("status")) for g in goals
+                                  if g.get("id") == "g-d120b2c11a71"), "missing"))
 
-    print("\nTOTAL %d · FAIL %d" % (17, len(FAILED)))
+    print("\nTOTAL %d · FAIL %d" % (18, len(FAILED)))
     return 1 if FAILED else 0
 
 
