@@ -3,6 +3,26 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261211_054349",
+      "case_id": "20261211_054349",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×0] [concept/event] 本层展开开始，池为空  ⚡& 属性◈阳展开\n\n【ing 对撞】\n明白了。我将以清醒、克制的态度来处理这个问题，让每个人明白0层的生成过程。\n\n### 一、让两端各自把话说完\n#### 这个阶段主要任务是让每个候选都明确表达自己的观点，并确保每一步的结论都是基于切分后的数据和事实。\n##### 小结：\n1. **解释逻辑**：先说明逻辑链（从“成年人正常心率是多少次每分钟”）是如何一步步得出答案的。\n2. **具体陈述**：对于每个环节的具体细节进行阐述，包括引用的相关资料或信息来源。\n\n---\n\n### 二、各推到极端\n\n- **请说出你对下一段内容的理解？**\n- **问你在多少岁时的心跳会有正常的范围吗？**\n\n##### 讨论方向：\n\n1. 先看看有没有其他的可能的答案？\n   - 当前没有相",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-11T05:44:30"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261211_052539",
       "case_id": "20261211_052539",
       "question": "成年人正常心率是多少次每分钟",
@@ -7038,7 +7058,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 339,
+    "n": 340,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

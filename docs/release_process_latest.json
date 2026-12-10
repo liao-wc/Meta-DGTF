@@ -1,14 +1,14 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1796938845.2686598,
- "iso": "2026-12-11T05:40:45",
+ "ts": 1796939146.2550578,
+ "iso": "2026-12-11T05:45:46",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
  "engine_version": "2.4.6",
  "app_version": "2.16.624",
  "pre_tag": false,
  "post_tag": false,
- "passed": 28,
- "failed": 6,
+ "passed": 31,
+ "failed": 3,
  "na": 2,
  "checks": [
   {
@@ -89,7 +89,7 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-11T05:40:37"
+   "detail": "2026-12-11T05:43:07"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -104,7 +104,7 @@
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（171.4h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（171.5h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -149,22 +149,22 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "632 个标签"
+   "detail": "635 个标签"
   },
   {
    "name": "V2.4.6",
-   "status": "FAIL",
-   "detail": "缺标签：V2.4.6"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "engine-V2.4.6",
-   "status": "FAIL",
-   "detail": "缺标签：engine-V2.4.6"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "app-V2.16.624",
-   "status": "FAIL",
-   "detail": "缺标签：app-V2.16.624"
+   "status": "PASS",
+   "detail": "App 未变版时标签指向其发布提交，不移动"
   },
   {
    "name": "file_integrity",

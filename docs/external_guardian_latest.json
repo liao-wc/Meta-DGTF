@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261211_052539",
+    "run_id": "20261211_054349",
     "question": "成年人正常心率是多少次每分钟",
     "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×0] [concept/event] 本层展开开始，池为空  ⚡& 属性◈阳展开\n\n【ing 对撞】\n明白了。我将以清醒、克制的态度来处理这个问题，让每个人明白0层的生成过程。\n\n### 一、让两端各自把话说完\n#### 这个阶段主要任务是让每个候选都明确表达自己的观点，并确保每一步的结论都是基于切分后的数据和事实。\n##### 小结：\n1. **解释逻辑**：先说明逻辑链（从“成年人正常心率是多少次每分钟”）是如何一步步得出答案的。\n2. **具体陈述**：对于每个环节的具体细节进行阐述，包括引用的相关资料或信息来源。\n\n---\n\n### 二、各推到极端\n\n- **请说出你对下一段内容的理解？**\n- **问你在多少岁时的心跳会有正常的范围吗？**\n\n##### 讨论方向：\n\n1. 先看看有没有其他的可能的答案？\n   - 当前没有相",
     "status": "error",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: ce095f86-cdba-4c21-982d-db6ad12f2d89)', 'type': 'insufficient_balance_error', 'param'",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c1535ee2-181d-4e36-810c-29b957b8135a)', 'type': 'insufficient_balance_error', 'param'",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-11T05:35:35",
+    "completed_at": "2026-12-11T05:44:30",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,11 +18,33 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: ce095f86-cdba-4c21-982d-db6ad12f2d89)', 'type）"
+      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c1535ee2-181d-4e36-810c-29b957b8135a)', 'type）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261211_054349",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×0] [concept/event] 本层展开开始，池为空  ⚡& 属性◈阳展开\n\n【ing 对撞】\n明白了。我将以清醒、克制的态度来处理这个问题，让每个人明白0层的生成过程。\n\n### 一、让两端各自把话说完\n#### 这个阶段主要任务是让每个候选都明确表达自己的观点，并确保每一步的结论都是基于切分后的数据和事实。\n##### 小结：\n1. **解释逻辑**：先说明逻辑链（从“成年人正常心率是多少次每分钟”）是如何一步步得出答案的。\n2. **具体陈述**：对于每个环节的具体细节进行阐述，包括引用的相关资料或信息来源。\n\n---\n\n### 二、各推到极端\n\n- **请说出你对下一段内容的理解？**\n- **问你在多少岁时的心跳会有正常的范围吗？**\n\n##### 讨论方向：\n\n1. 先看看有没有其他的可能的答案？\n   - 当前没有相",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c1535ee2-181d-4e36-810c-29b957b8135a)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-11T05:44:30",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c1535ee2-181d-4e36-810c-29b957b8135a)', 'type）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261211_052539",
@@ -4514,28 +4536,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 25858d8a-1519-42ae-a756-7bc17ac0ef79)', 'type）"
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261124_134852",
-      "question": "？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
-      "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 380049a4-c752-4d45-ad17-0fdaf32532a0)', 'type': 'insufficient_balance_error', 'param'",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-25T22:04:00",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 380049a4-c752-4d45-ad17-0fdaf32532a0)', 'type）"
       },
       "human_signoff_required": true
     }
