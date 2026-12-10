@@ -179,9 +179,12 @@ def _run_one(row):
         err_text = ""
         err = out.with_suffix(".err")
         with out.open("w", encoding="utf-8") as fh, err.open("w", encoding="utf-8") as eh:
+            # ★ 必须抑制控制台窗口：Windows 下裸 Popen 每跑一次任务就弹一个黑窗。
             p = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
                                  stdout=fh, stderr=eh,
-                                 text=True, encoding="utf-8", errors="replace")
+                                 text=True, encoding="utf-8", errors="replace",
+                                 creationflags=getattr(
+                                     subprocess, "CREATE_NO_WINDOW", 0))
             p.wait(timeout=180)
         try:
             err_text = err.read_text(encoding="utf-8", errors="replace").strip()[-2000:]

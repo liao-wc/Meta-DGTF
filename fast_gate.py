@@ -457,6 +457,12 @@ def build_checks(engine=None) -> list:
         # 2026-12-09 policy 链式验证（真实导入路径，不 monkeypatch）
         ("stale_chain", [child_py(),
          str(ROOT / "scripts" / "tests_stale_chain.py")]),
+        # 2026-12-09 判据自身卫生：不得锚在会变的外部状态（git/mtime/端口/真实数据）
+        ("gate_state_deps", [child_py(),
+         str(ROOT / "scripts" / "audit_gate_state_deps.py")]),
+        # 2026-12-11 子进程不得弹控制台窗口（用户实测「又弹命令窗口」）
+        ("no_console_window", [child_py(),
+         str(ROOT / "scripts" / "tests_no_console_window.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [child_py(),

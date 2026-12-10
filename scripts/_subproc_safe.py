@@ -19,6 +19,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
+# ★ Windows 下必须抑制子进程控制台窗口，否则每跑一个门禁就弹一次黑窗。
+#   非 Windows 平台没有该常量，保持 0。
+_NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
+
 
 def run_safe(args, cwd=None, env=None, timeout: float = 180.0,
              encoding: str = "utf-8") -> tuple:
@@ -28,14 +32,16 @@ def run_safe(args, cwd=None, env=None, timeout: float = 180.0,
         cmd, cwd=str(cwd or ROOT), env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, encoding=encoding, errors="replace")
+        text=True, encoding=encoding, errors="replace",
+        creationflags=_NOWIN)
     try:
         out, _ = proc.communicate(timeout=float(timeout))
         return proc.returncode, out or ""
     except subprocess.TimeoutExpired:
         try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
-                           capture_output=True, timeout=30)
+                           capture_output=True, timeout=30,
+                           creationflags=_NOWIN)
         except Exception:  # noqa: BLE001
             try:
                 proc.kill()
