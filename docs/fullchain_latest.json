@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.288,
- "pack": "20261124_142454_question.packed.json",
+ "wall_s": 0.514,
+ "pack": "20261201_154141_队列恢复测试只回答数字123.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_142454_question.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261201_154141_队列恢复测试只回答数字123.packed.json"
   },
   {
    "stage": "local_service",
@@ -30,13 +30,13 @@
    "stage": "engine_selection",
    "ok": true,
    "detail": {
-    "engine": "Meta-DGTF-V2.4.5.py"
+    "engine": "Meta-DGTF-V2.4.6.py"
    }
   },
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_142454_question.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261201_154141_队列恢复测试只回答数字123.ontology.json"
   },
   {
    "stage": "dgtf_trace",
@@ -46,7 +46,7 @@
     "hard": [],
     "ontology": true,
     "budget": {
-     "used": 906434,
+     "used": 19280,
      "effective_stop": 1940000,
      "ops_stop": 1640000,
      "stop_reason": "",

@@ -1,16 +1,16 @@
 {
  "ok": true,
- "generated_at": 1796770213.9789653,
+ "generated_at": 1796933894.8550663,
  "counts": {
   "packed": 255,
-  "md": 320,
-  "run_json": 636,
+  "md": 329,
+  "run_json": 640,
   "verified": 47,
   "needs_evidence": 5,
   "unverified": 203,
   "answer_ready_false": 217,
   "missing_quality": 0,
-  "stale_30d": 164
+  "stale_30d": 169
  },
  "qualities": {
   "verified": 47,
@@ -113,21 +113,21 @@
   "error": 32,
   "done": 425,
   "cancelled": 76,
-  "interrupted": 99,
+  "interrupted": 103,
   "?": 1,
   "paused": 3
  },
  "duplicate_questions": 25,
  "missing_md_n": 3,
- "missing_pack_n": 68,
+ "missing_pack_n": 77,
  "filters": {
   "since": "",
   "limit": 20,
   "first_pack_ts": "2026-10-27T08:27:57",
   "window": {
    "packed": 255,
-   "md": 320,
-   "run": 636
+   "md": 329,
+   "run": 640
   }
  },
  "strata": {
@@ -136,10 +136,10 @@
     "2026": 255
    },
    "md": {
-    "2026": 320
+    "2026": 329
    },
    "run": {
-    "2026": 636
+    "2026": 640
    }
   },
   "by_origin": {
@@ -147,10 +147,10 @@
     "root": 255
    },
    "md": {
-    "root": 320
+    "root": 329
    },
    "run": {
-    "root": 636
+    "root": 640
    }
   },
   "by_source": {
@@ -176,7 +176,7 @@
     "run_task": 58
    },
    "md": {
-    "direct": 177,
+    "direct": 184,
     "other": 1,
     "patrol": 14,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -195,6 +195,7 @@
     "run:Meta-DGTF-V2.4.5.py": 2,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 16,
     "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+    "run:mock_engine/daosheng": 2,
     "run_task": 61
    },
    "run": {
@@ -320,6 +321,7 @@
     "run:Meta-DGTF-V2.4.5.py/daosheng": 90,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,
+    "run:mock_engine/daosheng": 4,
     "run:元DGTF-V1.23.22.py": 9,
     "run:元DGTF-V1.23.23.py": 1,
     "run:元DGTF-V1.23.29.py": 1,
@@ -347,20 +349,20 @@
   },
   "by_pairing": {
    "both": 252,
-   "md_only": 68,
+   "md_only": 77,
    "packed_only": 3
   },
   "gap_reasons": {
-   "packed_missing_current": 51,
-   "run_without_packed": 17,
+   "packed_missing_current": 58,
+   "run_without_packed": 19,
    "answer_not_ready": 3
   },
   "gap_by_year": {
    "packed_missing_current": {
-    "2026": 51
+    "2026": 58
    },
    "run_without_packed": {
-    "2026": 17
+    "2026": 19
    },
    "answer_not_ready": {
     "2026": 3
@@ -368,12 +370,13 @@
   },
   "gap_by_source": {
    "packed_missing_current": {
-    "direct": 48,
+    "direct": 55,
     "run_task": 3
    },
    "run_without_packed": {
     "run:Meta-DGTF-V2.4.5.py": 2,
-    "run:Meta-DGTF-V2.4.5.py/daosheng": 15
+    "run:Meta-DGTF-V2.4.5.py/daosheng": 15,
+    "run:mock_engine/daosheng": 2
    },
    "answer_not_ready": {
     "patrol": 3
@@ -1075,6 +1078,26 @@
     "file_ts": "2026-12-04T07:09:58",
     "mtime": "2026-12-04T07:09:58",
     "file_ts_basis": "name"
+   },
+   {
+    "file": "20261211_034422_1+1等于几？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:mock_engine/daosheng",
+    "file_ts": "2026-12-11T03:44:22",
+    "mtime": "2026-12-11T03:44:22",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261211_034422_Meta-DGTF 道生三阶模型的项目当.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:mock_engine/daosheng",
+    "file_ts": "2026-12-11T03:44:22",
+    "mtime": "2026-12-11T03:44:22",
+    "file_ts_basis": "name"
    }
   ],
   "answer_not_ready": [
@@ -1116,8 +1139,8 @@
  "issues": [],
  "warnings": [
   "packed 无 md：3 条",
-  "md 无 packed：68 条",
-  "异常 run 状态：error=32, interrupted=99",
+  "md 无 packed：77 条",
+  "异常 run 状态：error=32, interrupted=103",
   "重复题目：25 组",
   "needs_evidence：5",
   "answer_ready=false：217"

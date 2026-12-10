@@ -4,151 +4,146 @@
  "planned_skips_total": 6,
  "learned_total": 1,
  "guard": {
-  "fact:both": "threads=7,duel_suspensions=5,adjudications=3,candidates=38,amps=8"
+  "fact:all": "decision"
  },
  "guard_n": 1,
  "rows": [
   {
-   "pack": "20261124_142454_question.packed.json",
+   "pack": "20261203_195832_x.packed.json",
    "source": "outputs",
    "qtype": "fact",
-   "planned_skips": [
-    "both"
-   ],
-   "learned": {
-    "both": [
-     "threads=7",
-     "duel_suspensions=5",
-     "adjudications=3",
-     "candidates=38",
-     "amps=8"
-    ]
-   },
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 1
+   "guard_n_after": 0
   },
   {
-   "pack": "20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "pack": "20261203_161047_读一下hello3txt文件告诉.packed.json",
    "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_070438_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261123_175418_为什么晚上总是有星星.packed.json",
-   "source": "outputs",
-   "qtype": "reasoning",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "20261123_171437_AccordingtoTimothy.packed.json",
-   "source": "outputs",
-   "qtype": "boundary",
+   "qtype": "fact",
    "planned_skips": [
     "both",
     "all"
    ],
    "learned": {},
-   "guard_n_after": 1
+   "guard_n_after": 0
   },
   {
-   "pack": "20261123_171025_你好.packed.json",
+   "pack": "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json",
    "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "all"
-   ],
+   "qtype": "decision",
+   "planned_skips": [],
    "learned": {},
-   "guard_n_after": 1
+   "guard_n_after": 0
   },
   {
-   "pack": "20261123_142825_我的简历有哪些技能.packed.json",
+   "pack": "patrol_20261203_ai.packed.json",
    "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "all"
-   ],
+   "qtype": "",
+   "planned_skips": [],
    "learned": {},
-   "guard_n_after": 1
+   "guard_n_after": 0
   },
   {
-   "pack": "20261123_133111_分析一下[REDACTED_NAME]的这份简历并给出适合他的职.packed.json",
+   "pack": "run_20261203_130806_4592_236f7b44_中科院空天院完成Tbps级星地激光通.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "patrol_20261202_society.packed.json",
+   "source": "outputs",
+   "qtype": "",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261202_213806_3636_69d0245a_中国将对法国等49国单方面免签政策延长至.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "patrol_20261202_philosophy.packed.json",
+   "source": "outputs",
+   "qtype": "",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261202_093742_14032_0d0a01a8_第十二届中华思想史高峰论坛提出以第二个.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "patrol_20261201_environment.packed.json",
+   "source": "outputs",
+   "qtype": "",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261201_213816_19064_6d2e4dbd_2026年910月形成了有监测记录以来.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "20261201_183558_统计项目根目录含子目录排除git.packed.json",
    "source": "outputs",
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 1
+   "guard_n_after": 0
   },
   {
-   "pack": "20261123_032435_你好.packed.json",
+   "pack": "20261201_154141_队列恢复测试只回答数字123.packed.json",
    "source": "outputs",
    "qtype": "fact",
    "planned_skips": [
+    "both",
     "all"
+   ],
+   "learned": {
+    "all": [
+     "decision"
+    ]
+   },
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261201_153857_队列恢复验证二只回答数字789.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "both"
    ],
    "learned": {},
    "guard_n_after": 1
   },
   {
-   "pack": "patrol_20261119_psych.packed.json",
+   "pack": "20261201_153850_队列恢复验证只回答数字456.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "both"
+   ],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "patrol_20261201_verify_changjiang.packed.json",
    "source": "outputs",
    "qtype": "",
    "planned_skips": [],
@@ -156,33 +151,33 @@
    "guard_n_after": 1
   },
   {
-   "pack": "run_20261119_221010_21056_be46c0f6_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+   "pack": "run_20261201_122827_25800_3e8706f6_长江的长度是多少千米请给出官方或权威来.packed.json",
    "source": "outputs",
-   "qtype": "boundary",
+   "qtype": "decision",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 1
   },
   {
-   "pack": "20261119_134232_SuperAgent启动自检检查.packed.json",
+   "pack": "patrol_20261201_economy_fixver.packed.json",
    "source": "outputs",
-   "qtype": "boundary",
+   "qtype": "",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 1
   },
   {
-   "pack": "20261119_120908_SuperAgent启动自检检查.packed.json",
+   "pack": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json",
    "source": "outputs",
-   "qtype": "boundary",
+   "qtype": "decision",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 1
   },
   {
-   "pack": "20261119_114807_SuperAgent启动自检检查.packed.json",
+   "pack": "patrol_20261201_economy.packed.json",
    "source": "outputs",
-   "qtype": "boundary",
+   "qtype": "",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 1

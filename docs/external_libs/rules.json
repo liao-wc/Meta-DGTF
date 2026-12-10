@@ -3,6 +3,259 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_052539",
+      "run_id": "20261211_052539",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×0] [concept/event] 本层展开开始，池为空  ⚡& 属性◈阳展开\n\n【ing 对撞】\n明白了。我将以清醒、克制的态度来处理这个问题，让每个人明白0层的生成过程。\n\n### 一、让两端各自把话说完\n#### 这个阶段主要任务是让每个候选都明确表达自己的观点，并确保每一步的结论都是基于切分后的数据和事实。\n##### 小结：\n1. **解释逻辑**：先说明逻辑链（从“成年人正常心率是多少次每分钟”）是如何一步步得出答案的。\n2. **具体陈述**：对于每个环节的具体细节进行阐述，包括引用的相关资料或信息来源。\n\n---\n\n### 二、各推到极端\n\n- **请说出你对下一段内容的理解？**\n- **问你在多少岁时的心跳会有正常的范围吗？**\n\n##### 讨论方向：\n\n1. 先看看有没有其他的可能的答案？\n   - 当前没有相",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:35:35"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_052401",
+      "run_id": "20261211_052401",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】当前问题/处境：如何提高睡眠质量\n\n【候选】\n  [0×1] HTTP 404 状态码表示什么？  ⚡& 属性◈阴展开\n  [0×0] 当前问题是关于如何提高睡眠质量的问题。我们需要具体了解这个问题的重要性、影响范围等详细情况  属性◈阴展开\n  [0×0] 提供两条解决方法：  属性◈阴展开\n\n【ing 对撞】\n明白了。接下来我将以“HTTP 404 状态码”为例，来说明如何使用可选行生成内容。\n\n### 如何表述\n\n假设我们已经知道当前问题/处境是关于提高睡眠质量的，现在希望从搜索引擎中获取一条与之相关的信息。\n\n**步骤一：让两端各自把话说完**\n\n1. 示例：\n```\n当然，我在网上查到了一些相关的信息。\n例如，https://www.sleepscience.com/sleep-quality.aspx\n这是一份关于提高睡眠质量的研究报告。\n2. 这条话可以被看作是对原一句话（[0×0] ",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:25:25"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_052142",
+      "run_id": "20261211_052142",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 连接热点效应与城市灯光分析  ⚡& 属性◈阴展开\n  [1×1] [topic/things-to-express/heat-island] 为什么城市热岛效应在夜间比白天更明显？  属性◈阳展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n我站在城市热岛效应的背景下，试图理解为什么在夜间这现象更加明显。这个问题让我们聚焦于数据与天气之间复杂的交互关系。\n\n#### 看看这个例子\n- [1×2] 阐明了“城市热岛”的概念。\n- [concept/event/heat-island] 描述了城市热岛效应的本质及表现形式之一——夜晚比白天更显著的现象。\n\n---\n\n### 二、各推到极端\n\n现在我们有了信息基础后，接下来的关键在于深入分析这些数据背后的原因和规律性。\n\n#### 探索原因\n- 在",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:23:46"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_051943",
+      "run_id": "20261211_051943",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person/object/question/thread/other] 初始信息差错！正确的描述应该是「为什么城市热岛效应在夜间比白天更明显？」而不是提到\"夜晚反而比白天更强\"  ⚡& 属性◈阴展开\n  [1×0] [concept/event/person/object/startpoint/question/thread/other] 下游问：城市热岛效应在夜间比白天更明显？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，以下是按照步骤展开的对话：\n\n### 一、让两端各自把话说完\n#### 第一步：明确问题核心（0）\n**提问者:** 城市热岛效应在夜间比白天更明显吗？\n- **答案部分展示的内容设定为提供一个具体的例子来回答这个问题。**\n\n### 二、各推到极端\n#### 第三步：提出事实",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:21:23"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_051756",
+      "run_id": "20261211_051756",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】当前问题/处境：如何提高睡眠质量\n\n【候选】\n  [0×0] HTTP 404 状态码表示什么？  属性◈阴展开\n  [0×0] 当前问题是关于如何提高睡眠质量的问题。我们需要具体了解这个问题的重要性、影响范围等详细情况  属性◈阴展开\n  [0×0] 提供两条解决方法：\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n### 三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 如何提高睡眠质量（回来：https://www.example.com/sleep-quality-guide｜增益0.8）\n\n【尚未触及的方面】\n  💭 卧室环境（anchor）\n  💭 睡前习惯（anchor）\n  💭 HTTP 404 状态码表示什么？",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:19:27"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261203_160257",
+      "run_id": "20261203_160257",
+      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
+      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:13:22"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_044948",
+      "run_id": "20261211_044948",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 1 · 线头 1\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×1] [concept/preposition] 当前心率  ⚡& 属性◈阴展开\n  [1×0] [concept/event/person/object/startpoint/question/thread/other]  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，以下是按照六步展开后的回答：\n\n### 一、让两端各自把话说完\n\n成年人正常心率的次数每分钟大约是65次到70次。这个数值在健康人群中较为常见。\n\n### 二、各推到极端\n\n- 当前心率（42.3）\n- 阳开｜外部事实未提；阴展开｜锚点直接指向成年人正常心率\n- 大家觉得这些数明显偏高吗？\n  \n### 三、找反转点\n\n根据上述信息和常识判断，实际成年人的心率为约68至71次/分。\n\n### 四、让对撞生成新东西（不是折中，是生成）\n\n现在我们知道成年人正常的平均心率范",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T05:00:23"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_044827",
+      "run_id": "20261211_044827",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 1 · 线头 1\n\n【锚点】当前问题/处境：如何提高睡眠质量\n\n【候选】\n  [0×1] HTTP 404 状态码表示什么？  ⚡& 属性◈阴展开\n  [0×0] 当前问题是关于如何提高睡眠质量的问题。我们需要具体了解这个问题的重要性、影响范围等详细情况  属性◈阴展开\n  [0×0] 提供两条解决方法：  属性◈阴展开\n\n【ing 对撞】\n明白了，以下是按六步展开的内容：\n\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  - [存在论] 未生成内容\n\n【悬空线头】\n  💭 一、让两端各自把话说完\n\n【探针回归】\n  ? 如何提高睡眠质量（回来：https://www.example.com/sleep-quality-guide｜增益0.8）\n\n【尚未触及的方面】\n  💭 卧室环境（",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T04:49:32"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_044644",
+      "run_id": "20261211_044644",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person] 城市热岛效应在夜间比白天更明显是由黄河公司20号文件反复证实的，这是普遍接受的事实  ⚡& 属性◈阴展开\n  [1×1] 城市热岛效应在夜间比白天更明显  属性◈阳展开\n  [1×1] 看到池里看不到什么  属性◈阳展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n1. **夜间比白天更明显**\n   - 这是城市热岛效应在夜晚相较于白天更为明显的证据。\n   \n2. **黄河公司20号文件反复证实**\n   - 黄河公司的20号文件强调了该现象，这是普遍接受的事实。\n\n3. **阴展开｜锚点直接指向黄河公司20号文件**\n   - 阴展开通过引用外部事实支持这一观点：河东区16-47号楼的《关于组织水价改革的工作方案》中提到“城市内涝问题严重影响人们的正常生活和工作”。\n\n-",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T04:48:06"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_044501",
+      "run_id": "20261211_044501",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other] 这个问题的初始陈述，无需展开  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n1. 城市热岛效应：白天与夜间两种不同的气候条件。\n2. 夜间在城市中比白天更为显著，可能是因为地表温度的差异导致。\n\n### 二、各推到极端\n\n#### 微观角度（从微观角度看）\n- **地表物体**：夜晚时，地面反射出更强烈的太阳光和热量。这会导致空气中的水蒸气凝结成小冰晶并更容易形成雨滴，增加降雨量。\n  \n#### 中宏观角度（从宏观角度看）\n- **建筑物高度**：高楼大厦对阳光反射的影响更大。夜晚光线强烈且穿透力强，会放大室内微风、尘埃等污染物的效果。\n  \n#### 高级视角（通过数据处理得出",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T04:46:25"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261211_044329",
+      "run_id": "20261211_044329",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】当前问题/处境：如何提高睡眠质量\n\n【候选】\n  [0×1] HTTP 404 状态码表示什么？  ⚡& 属性◈阴展开\n  [0×1] 当前问题是关于如何提高睡眠质量的问题。我们需要具体了解这个问题的重要性、影响范围等详细情况  ⚡& 属性◈阴展开\n  [0×1] 提供两条解决方法：  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 这里没有新的东西\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 卧室环境（anchor）\n  💭 睡前习惯（anchor）\n\n【view】\n好的，我明白了。请继续生成关于这件事的详细信息吧！\n\n【质量线索】position_all_sam",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-11T04:44:44"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261211_031839",
       "run_id": "20261211_031839",
       "question": "水的三态变化有哪些驱动因素",
@@ -207,29 +460,6 @@
       },
       "human_required": true,
       "ingested_at": "2026-12-11T01:34:26"
-    },
-    {
-      "schema": "dgtf.external_lib.rules.v1",
-      "case_id": "20261203_160257",
-      "run_id": "20261203_160257",
-      "question": "读一下 hello3.txt 文件，告诉我里面写了什么",
-      "answer_excerpt": "我无法读取 hello3.txt，因为当前对话中没有可访问的文件内容或文件读取结果。请把文件内容粘贴到消息中，或提供可访问的路径/附件，我就能告诉你里面写了什么。\n\n保留的张力/未判定：用户期望直接读取本地文件，但当前上下文未提供文件内容或可用的读取通道。\n残余风险：若文件实际存在但未被加载，直接回答会显得回避；若编造内容则会产生事实错误。\n证伪条件：当用户提供 hello3.txt 的正文或可访问附件后，若我能准确复述其内容，则当前“无法读取”的判断被证伪。",
-      "mode": "current",
-      "status": "fail",
-      "authority": "deterministic_rubric",
-      "deterministic_status": "fail",
-      "ai": {
-        "dsh": {
-          "label": "",
-          "reason": "review_failed"
-        },
-        "qwen": {
-          "label": "",
-          "reason": "review_failed"
-        }
-      },
-      "human_required": true,
-      "ingested_at": "2026-12-09T02:19:03"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -7635,8 +7865,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 323,
+    "n": 333,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-11T03:25:05"
+  "updated_at": "2026-12-11T05:35:35"
 }

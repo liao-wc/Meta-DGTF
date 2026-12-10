@@ -1,14 +1,14 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1796930762.637651,
- "iso": "2026-12-11T03:26:02",
+ "ts": 1796938845.2686598,
+ "iso": "2026-12-11T05:40:45",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
  "engine_version": "2.4.6",
  "app_version": "2.16.624",
  "pre_tag": false,
  "post_tag": false,
- "passed": 20,
- "failed": 14,
+ "passed": 28,
+ "failed": 6,
  "na": 2,
  "checks": [
   {
@@ -28,8 +28,8 @@
   },
   {
    "name": "NAMING 当前版本",
-   "status": "FAIL",
-   "detail": "版本不一致：2.4.1 != 2.4.6（dgtf_engine/dgtf_v2/NAMING.md）"
+   "status": "PASS",
+   "detail": "2.4.6"
   },
   {
    "name": "README 当前版本",
@@ -48,18 +48,18 @@
   },
   {
    "name": "Pages 引擎版本",
-   "status": "FAIL",
-   "detail": "版本不一致：2.4.5 != 2.4.6（docs/index.html）"
+   "status": "PASS",
+   "detail": "2.4.6"
   },
   {
    "name": "发布产物存在：V2.4.6-发布报告.md",
-   "status": "FAIL",
-   "detail": "缺失：V2.4.6-发布报告.md"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "发布产物存在：V2.4.6-收束报告.md",
-   "status": "FAIL",
-   "detail": "缺失：V2.4.6-收束报告.md"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "发布产物存在：V2.4.6.md",
@@ -68,18 +68,18 @@
   },
   {
    "name": "CHANGELOG 含本版段落",
-   "status": "FAIL",
-   "detail": "CHANGELOG 头部 12KB 内没有 【V2.4.6（"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "docs 索引登记发布说明",
-   "status": "FAIL",
-   "detail": "docs/README.md 未登记 V2.4.6"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "状态快照含本版",
-   "status": "FAIL",
-   "detail": "缺 docs/项目状态快照_20261211.md 或其中无 V2.4.6"
+   "status": "PASS",
+   "detail": "项目状态快照_20261211.md"
   },
   {
    "name": "App 版本一致性",
@@ -89,22 +89,22 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-11T02:54:56"
+   "detail": "2026-12-11T05:40:37"
   },
   {
-   "name": "v2_tests 证据新鲜",
-   "status": "FAIL",
-   "detail": "过旧（49.1h > 24h）：docs/v2_tests_latest.json"
+   "name": "v2_tests 证据新鲜且全绿",
+   "status": "PASS",
+   "detail": "2026-12-11T05:14:31"
   },
   {
    "name": "app_selftest 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-11T00:31:48"
+   "detail": "2026-12-11T05:16:23"
   },
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（169.2h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（171.4h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -114,12 +114,12 @@
   {
    "name": "证据时序（不早于当前引擎构件）",
    "status": "FAIL",
-   "detail": "V2:早 173894s；acceptance:早 606133s；app_selftest:早 7584s"
+   "detail": "acceptance:早 606133s"
   },
   {
    "name": "四层初衷保真门禁证据",
    "status": "FAIL",
-   "detail": "过旧（369.0h > 24h）：docs/fidelity_gate_latest.json"
+   "detail": "ok!=true"
   },
   {
    "name": "README ↔ v2_tests 数字",

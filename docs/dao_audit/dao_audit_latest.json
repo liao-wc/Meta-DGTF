@@ -1,27 +1,27 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-25 18:23:49",
+ "ts": "2026-12-11 04:20:08",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "20261124_142454_question.packed.json",
-  "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_070438_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
-  "20261123_175418_为什么晚上总是有星星.packed.json"
+  "20261203_195832_x.packed.json",
+  "20261203_161047_读一下hello3txt文件告诉.packed.json",
+  "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json",
+  "patrol_20261203_ai.packed.json",
+  "run_20261203_130806_4592_236f7b44_中科院空天院完成Tbps级星地激光通.packed.json",
+  "patrol_20261202_society.packed.json",
+  "run_20261202_213806_3636_69d0245a_中国将对法国等49国单方面免签政策延长至.packed.json",
+  "patrol_20261202_philosophy.packed.json",
+  "run_20261202_093742_14032_0d0a01a8_第十二届中华思想史高峰论坛提出以第二个.packed.json",
+  "patrol_20261201_environment.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 10
    }
   },
   {
@@ -32,28 +32,28 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 10
    }
   },
   {
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 9
+    "unclassified_zero": 10
    }
   },
   {
    "q": "& 是否被强行消解？",
-   "answer": "warnings",
+   "answer": "none",
    "signal": {
-    "both_entered_but_no_tension": 9
+    "both_entered_but_no_tension": 0
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 10
    }
   },
   {
@@ -64,7 +64,7 @@
    "q": "本轮是否允许被质疑/回退？",
    "answer": "pending_human",
    "signal": {
-    "falsifiability_weak": 6
+    "falsifiability_weak": 10
    }
   }
  ],

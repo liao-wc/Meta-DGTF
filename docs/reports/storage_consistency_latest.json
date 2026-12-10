@@ -4,25 +4,25 @@
   "count": 1346,
   "unique_ids": 1346,
   "statuses": {
-   "pending": 3,
+   "pending": 1,
    "active": 0,
    "done": 1136,
-   "failed": 207,
+   "failed": 209,
    "blocked": 0
   }
  },
  "memory": {
   "ok": true,
-  "lines": 2634,
-  "valid": 2634
+  "lines": 2640,
+  "valid": 2640
  },
  "lesson_index": {
   "ok": true,
-  "count": 1567
+  "count": 1573
  },
  "audit": {
   "ok": true,
-  "rows": 25663,
+  "rows": 25669,
   "broken": []
  },
  "app": {
