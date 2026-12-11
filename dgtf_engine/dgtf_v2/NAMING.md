@@ -1,6 +1,6 @@
 # Meta-DGTF-道生三阶模型 · 版本命名与迭代规范
 
-当前版本：**V2.4.6**（App 2.16.626；默认后端对齐 SA）
+当前版本：**V2.4.6**（App 2.16.627；默认后端对齐 SA）
 上一基线：V2.1.0（历史谱系融合）
 历史归档：V1.x（dgtf_engine/dgtf_v1/ 与 V1 历史归档）
 
@@ -19,7 +19,7 @@
 | 对象 | 命名 |
 |---|---|
 | 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py |
-| App | 2.16.626（codebuddy CLI 路径动态发现；标签 app-V2.16.626） |
+| App | 2.16.627（codebuddy 缺失原因可诊断；标签 app-V2.16.627） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
 | 融合实现 | Meta-DGTF-V2.3.1.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |

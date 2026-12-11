@@ -21,7 +21,7 @@
   {
    "name": "channel:qid",
    "ok": true,
-   "detail": "{'qid': 'q-92507d6259f4', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'pending', 'answer': '', 'created': 1797022008.9522, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797108408.9522007}"
+   "detail": "{'qid': 'q-b7eaeaf3ef75', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'pending', 'answer': '', 'created': 1797023458.703412, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797109858.7034125}"
   },
   {
    "name": "channel:pending_status",
@@ -36,7 +36,7 @@
   {
    "name": "channel:answered",
    "ok": true,
-   "detail": "{'qid': 'q-92507d6259f4', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'answered', 'answer': '不要删除', 'created': 1797022008.9522, 'answered_at': 1797022008.9669483, 'answered_by': 'aL', 'expires_at': 1797108408.9522007}"
+   "detail": "{'qid': 'q-b7eaeaf3ef75', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'answered', 'answer': '不要删除', 'created': 1797023458.703412, 'answered_at': 1797023458.711767, 'answered_by': 'aL', 'expires_at': 1797109858.7034125}"
   },
   {
    "name": "channel:answer_read_cross_process",
@@ -51,7 +51,7 @@
   {
    "name": "loop:awaiting_human",
    "ok": true,
-   "detail": "{'state': 'awaiting_human', 'goal': {'id': 'g-1a93384d7a82', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5370da93dba', 'goal_id': 'g-1a93384d7a82', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797022009.5677447, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797108409.5677452}, 'question_status': {'verdict': 'pending', 'qid': 'q-b5370"
+   "detail": "{'state': 'awaiting_human', 'goal': {'id': 'g-eefefa808dea', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5da3d8c9589', 'goal_id': 'g-eefefa808dea', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797023459.2049034, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797109859.2049036}, 'question_status': {'verdict': 'pending', 'qid': 'q-b5da3"
   },
   {
    "name": "loop:runner_zero_before_answer",
@@ -61,17 +61,17 @@
   {
    "name": "loop:question_persisted",
    "ok": true,
-   "detail": "{'qid': 'q-b5370da93dba', 'goal_id': 'g-1a93384d7a82', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797022009.5677447, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797108409.5677452}"
+   "detail": "{'qid': 'q-b5da3d8c9589', 'goal_id': 'g-eefefa808dea', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797023459.2049034, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797109859.2049036}"
   },
   {
    "name": "loop:emit_question_requested",
    "ok": true,
-   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-1a93384d7a82', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5370da93dba', 'goal_id': 'g-1a93384d7a82', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797022009.5677447, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797108409.5677452}}, {'state': 'awaiting_human', 'goal': {'id': 'g-1a933"
+   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-eefefa808dea', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5da3d8c9589', 'goal_id': 'g-eefefa808dea', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797023459.2049034, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797109859.2049036}}, {'state': 'awaiting_human', 'goal': {'id': 'g-eefef"
   },
   {
    "name": "loop:emit_awaiting",
    "ok": true,
-   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-1a93384d7a82', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5370da93dba', 'goal_id': 'g-1a93384d7a82', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797022009.5677447, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797108409.5677452}}, {'state': 'awaiting_human', 'goal': {'id': 'g-1a933"
+   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-eefefa808dea', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-b5da3d8c9589', 'goal_id': 'g-eefefa808dea', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1797023459.2049034, 'answered_at': 0, 'answered_by': '', 'expires_at': 1797109859.2049036}}, {'state': 'awaiting_human', 'goal': {'id': 'g-eefef"
   },
   {
    "name": "loop:runner_runs_after_answer",

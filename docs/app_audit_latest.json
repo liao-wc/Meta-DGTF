@@ -1,13 +1,12 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1797021762.363938,
- "n": 66,
+ "ts": 1797024145.650193,
+ "n": 65,
  "fails": [
-  "UI 自动化回归: n跑完 / 浅跑\\n40 / 97 · 137 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地健康\\n深\"\n  },\n  {\n   \"name\": \"读数台首行未被"
+  "UI 自动化回归: 跑完 / 浅跑\\n38 / 97 · 135 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用\\n深\"\n  },\n  {\n   \"name\": \"读数台首行未被"
  ],
  "warnings": [
-  "SA 延迟守卫: \": 0, \"health_ms\": 71, \"coverage_ms\": 50, \"action_ms\": 531, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 9, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 6",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -19,82 +18,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 673ms"
+   "detail": "code=200 742ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 492ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 48ms"
+   "detail": "code=200 92ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 23ms"
+   "detail": "code=200 40ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 123ms"
+   "detail": "code=200 446ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 105ms"
+   "detail": "code=200 358ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 816ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 365ms"
+   "detail": "code=200 660ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 53ms"
+   "detail": "code=200 98ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 149ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 70ms"
+   "detail": "code=200 183ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.625-release"
+   "detail": "2.16.627-release"
   },
   {
    "name": "GET /static/index.html",
@@ -144,12 +143,7 @@
   {
    "name": "本地模型服务 /health",
    "ok": true,
-   "detail": "code=200"
-  },
-  {
-   "name": "本地模型服务 ready",
-   "ok": true,
-   "detail": "ready"
+   "detail": "legacy 8772 off（hybrid）"
   },
   {
    "name": "守护提示包含 App 全方位检查",
@@ -269,17 +263,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "80706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 114566,\n   \"error\": \"\",\n   \"sha256\": \"3bbeae62a7e3e4a44fb9fd6dbda20d0655952d79a6dc5b56cec2f41d1fcc1b74\"\n  },\n  {\n   \"file"
+   "detail": "80706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 114566,\n   \"error\": \"\",\n   \"sha256\": \"ad23d572fb65f8986d19b1d477194b14a89e09c9f21df0859395ab9fd3be1c9d\"\n  },\n  {\n   \"file"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.625\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.625\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.625\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE 自动区存在\",\n   \"ok\": true,\n   \"detail\": \"docs/PEND"
+   "detail": "ANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.627\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.627\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.627\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE 自动区存在\",\n   \"ok\": true,\n   \"detail\": \"docs/PEND"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=6.31s"
+   "detail": "startup=7.81s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -289,7 +283,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1128717B/18.3ms"
+   "detail": "app.js=1128717B/16.3ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -319,12 +313,12 @@
   {
    "name": "UI 自动化回归",
    "ok": false,
-   "detail": "n跑完 / 浅跑\\n40 / 97 · 137 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地健康\\n深\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
+   "detail": "跑完 / 浅跑\\n38 / 97 · 135 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用\\n深\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
   },
   {
    "name": "SA 延迟守卫",
-   "ok": false,
-   "detail": "\": 0, \"health_ms\": 71, \"coverage_ms\": 50, \"action_ms\": 531, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 9, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 60, \"coverage_ms\": 262, \"action_ms\": 335, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 9, \"a"
+   "ok": true,
+   "detail": "verage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 29, \"coverage_ms\": 34, \"action_ms\": 70}, \"rows\": [{\"i\": 0, \"health_ms\": 9, \"coverage_ms\": 7, \"action_ms\": 51, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": null, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 10, \"coverage_ms\": 9, \"action_ms"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

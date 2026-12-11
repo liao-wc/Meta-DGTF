@@ -175,6 +175,23 @@ def codebuddy_cmd() -> list:
     return [node, str(p)] if node and p.is_file() else []
 
 
+def codebuddy_missing() -> str:
+    """codebuddy_cmd() 为空时**说清缺哪一样**。
+
+    原来三处只报「codebuddy CLI 或 node 解释器不存在」，排查时分不清是
+    入口路径失效、还是 node 没装 —— 2026-12-12 实测为此多绕了一圈。
+    返回 "" 表示两样都在；否则返回可直接进日志的原因。
+    """
+    node = _find_node()
+    entry = codebuddy_entry()
+    if not node:
+        return "node 解释器不存在（PATH 无 node，.workbuddy/binaries 下也没扫到）"
+    if not entry.is_file():
+        return ("codebuddy CLI 入口不存在（找过 versions/*/resources"
+                "/app.asar.unpacked/cli/bin/codebuddy 与旧硬编码路径）")
+    return ""
+
+
 def _decode(b) -> str:
     data = b or b""
     for enc in ("utf-8", "gbk"):
@@ -891,7 +908,7 @@ class WorkBuddyChatBackend(BackendPort):
 
     def available(self, ctx):
         if not codebuddy_cmd():
-            return False, "codebuddy CLI 或 node 解释器不存在"
+            return False, (codebuddy_missing() or "codebuddy CLI 不可用")
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
@@ -904,7 +921,7 @@ class WorkBuddyChatBackend(BackendPort):
     def _call(self, prompt: str, extra=None) -> tuple:
         cmd = codebuddy_cmd()
         if not cmd:
-            return False, "codebuddy CLI 或 node 解释器不存在"
+            return False, (codebuddy_missing() or "codebuddy CLI 不可用")
         # ★ 以 Super Agent 身份回答：不让底层 CLI 自称 CodeBuddy Code，
         #   否则用户在统一对话框里看到的是工具身份、体验割裂。
         sa_sys = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
@@ -982,7 +999,7 @@ class WorkBuddyToolsBackend(BackendPort):
 
     def available(self, ctx):
         if not codebuddy_cmd():
-            return False, "codebuddy CLI 或 node 解释器不存在"
+            return False, (codebuddy_missing() or "codebuddy CLI 不可用")
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
