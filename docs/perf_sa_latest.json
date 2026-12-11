@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "57.8ms (baseline 45.6, samples=[57.8])"
+   "detail": "59.0ms (baseline 45.6, samples=[59.0])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "1.340ms"
+   "detail": "1.080ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "101ms"
+   "detail": "108ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "101.1ms (samples=[101.1])"
+   "detail": "309.0ms (samples=[309.0])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-12T05:45:11",
+  "created": "2026-12-12T06:28:23",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 46.09,
-   "p95": 57.77,
-   "min": 37.09,
-   "max": 114.57,
-   "mean": 49.68
+   "p50": 43.59,
+   "p95": 59.0,
+   "min": 32.49,
+   "max": 82.4,
+   "mean": 43.79
   },
   "plan_ms": {
    "n": 100,
-   "p50": 1.03,
-   "p95": 1.34,
-   "min": 0.83,
-   "max": 1.52,
-   "mean": 1.06
+   "p50": 0.87,
+   "p95": 1.08,
+   "min": 0.75,
+   "max": 1.34,
+   "mean": 0.9
   },
-  "plan_per_call_ms": 1.034,
+  "plan_per_call_ms": 0.867,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
-   "min": 17636,
+   "min": 17635,
    "max": 17640,
    "mean": 17638.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 25536.0,
    "p95": 25538.0,
-   "min": 25534,
+   "min": 25533,
    "max": 25538,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 100.84,
-  "cold_import_backend_impls_ms": 52.75,
+  "cold_import_dgtf_arch_ms": 108.12,
+  "cold_import_backend_impls_ms": 45.62,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 61.13,
-   "p95": 101.09,
-   "min": 53.18,
-   "max": 101.09,
-   "mean": 67.23
+   "p50": 69.27,
+   "p95": 308.99,
+   "min": 54.47,
+   "max": 308.99,
+   "mean": 114.79
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

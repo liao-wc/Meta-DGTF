@@ -1,9 +1,9 @@
 {
-  "ok": false,
+  "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 660.5,
+  "wall_sec": 177.9,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261212_043542_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261212_062755_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_contract",
@@ -73,110 +73,108 @@
       "reason": "非关系类问题"
     },
     "qtype": "fact",
-    "answer_sha": "4f34864b3eb8d426",
-    "answer_chars": 1439
+    "answer_sha": "cc48c98cd4c6effb",
+    "answer_chars": 1722
   },
   "llm_by_stage": [
     {
       "stage": "dual_judge",
-      "calls": 27,
-      "tokens": 50324,
-      "ms": 54386
+      "calls": 15,
+      "tokens": 25422,
+      "ms": 28720
+    },
+    {
+      "stage": "ing",
+      "calls": 13,
+      "tokens": 23171,
+      "ms": 25855
     },
     {
       "stage": "expand_pair_merged",
       "calls": 13,
-      "tokens": 27218,
-      "ms": 88627
+      "tokens": 23000,
+      "ms": 13339
     },
     {
-      "stage": "manifest",
+      "stage": "expand_pair_merged_fixup",
       "calls": 13,
-      "tokens": 25753,
-      "ms": 139851
-    },
-    {
-      "stage": "ing",
-      "calls": 12,
-      "tokens": 25638,
-      "ms": 146598
+      "tokens": 22276,
+      "ms": 6002
     },
     {
       "stage": "he_amps",
       "calls": 12,
-      "tokens": 23533,
-      "ms": 21147
+      "tokens": 21835,
+      "ms": 5898
     },
     {
-      "stage": "expand_pair_merged_fixup",
-      "calls": 11,
-      "tokens": 22209,
-      "ms": 67904
-    },
-    {
-      "stage": "re_anchor",
-      "calls": 11,
-      "tokens": 16487,
-      "ms": 10893
+      "stage": "manifest",
+      "calls": 13,
+      "tokens": 17183,
+      "ms": 37824
     },
     {
       "stage": "self_check",
       "calls": 12,
-      "tokens": 15023,
-      "ms": 19752
+      "tokens": 11680,
+      "ms": 5775
     },
     {
-      "stage": "probe_meta",
-      "calls": 2,
-      "tokens": 4112,
-      "ms": 3182
+      "stage": "re_anchor",
+      "calls": 11,
+      "tokens": 11487,
+      "ms": 1780
     },
     {
       "stage": "phase_probe",
       "calls": 2,
-      "tokens": 4021,
-      "ms": 9528
+      "tokens": 3739,
+      "ms": 24
     },
     {
       "stage": "json_repair",
-      "calls": 20,
-      "tokens": 2058,
+      "calls": 8,
+      "tokens": 3297,
       "ms": 0
     },
     {
-      "stage": "re_evaluate_pool",
-      "calls": 4,
-      "tokens": 1658,
-      "ms": 2909
+      "stage": "probe_meta",
+      "calls": 2,
+      "tokens": 3271,
+      "ms": 6366
     },
     {
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
-      "tokens": 1549,
-      "ms": 7923
+      "tokens": 1488,
+      "ms": 53
     },
     {
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 3955
+      "ms": 1668
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
       "tokens": 599,
-      "ms": 1629
+      "ms": 10
+    },
+    {
+      "stage": "re_evaluate_pool",
+      "calls": 1,
+      "tokens": 399,
+      "ms": 9
     },
     {
       "stage": "decompose_koan",
       "calls": 1,
-      "tokens": 357,
-      "ms": 2067
+      "tokens": 338,
+      "ms": 6
     }
   ],
-  "llm_calls": 145,
+  "llm_calls": 121,
   "checks": 18,
-  "fails": [
-    "✗ E15 ★ 成本：整跑墙钟在预算内（压缩前单次调用就要 110s） — 墙钟 660.5s（服务端增量 166 / 本脚本 145）"
-  ]
+  "fails": []
 }

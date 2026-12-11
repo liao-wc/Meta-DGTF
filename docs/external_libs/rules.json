@@ -3,6 +3,144 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_062516",
+      "run_id": "20261212_062516",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×1] 成年人正常心率是多少次每分钟  ⚡& 属性◈阴展开\n  [1×0] 源自第三层的 **未被回溯** 可判定  ⚡& 属性◈阳展开\n  [1×0] 目前信息缺口：  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n1. 由成年人正常心率是多少次每分钟（来源：阴展开｜锚点直接提成年人正常心率）\n2. 源自第三层的未被回溯可判定方向，锚点未提\n3. 目前信息缺口（来源：阳展开｜信息缺口未被回溯）\n\n三、找反转点\n- 成年人正常心率是60—100次/分，提供一个合理的范围。\n- 需要进一步确认以确保准确性。\n\n四、让对撞生成新东西（不是折中，是生成）\n我们希望找到最准确的答案，并将其发布出来。在这过程中可能会有新的发现或修正之处出现。\n\n五、标出撞不动的地方（用 '&' 标记）\n此处无据，请填写相应的符号",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:28:03"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_062442",
+      "run_id": "20261212_062442",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：什么是当前处境\n\n【候选】\n  [0×0] HTTP 404 状态码表示当前操作或服务上找不到所需资源  属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] 本层面的初始状态  属性◈阳展开\n\n【ing 对撞】\n好的，我已经准备好了。请告诉我下一步该怎么做？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 HTTP 404 状态码表示当前操作或服务上找不到所需资源（judge）\n\n【view】\n好的，我已经准备好了。请告诉我下一步该怎么做？\n\n【候选】\n  - HTTP 404 状态码表示当前操作或服务上找不到所需资源\n  - [concept/event/person/object/startpoint/",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:25:04"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_062342",
+      "run_id": "20261212_062342",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的气温（anchor）\n\n【view】\n好的，我已经将内容整理完毕，以下是最终的版本：\n\n---\n\n### 一、这一路看到了什么\n- 线头与 &：悬空线头（不知道下一步往哪走）、印记（碰到了但撞不动）。\n★ 我决定不碰什么 + 原因 + 保持了多久 + 状态(active/stable)。\n\n### 三、我决定不碰什么，为什么\n\n#### 不碰什么：\n未看清  \n原因：需要更多的信息来做出决策。  \n\n#### 车辆无法启动的原因 \n未看清  \n原因：缺乏必要的系统配置或电源问题。   \n\n**结论**: 需要更详细的车辆检查和诊断才能确定具体的问题所在。 \n\n### 四、",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:24:29"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_062308",
+      "run_id": "20261212_062308",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：｜增益0.6）\n\n【尚未触及的方面】\n  💭 白天的气温（anchor）\n\n【view】\n好的，我已经按照规定的格式完成了这个任务。如果您有任何问题或需要进一步的帮助，请随时告诉我！\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:23:26"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_062220",
+      "run_id": "20261212_062220",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 1 · 线头 2\n\n【锚点】当下要处理：什么是当前处境\n\n【候选】\n  [0×1] HTTP 404 状态码表示当前操作或服务上找不到所需资源  ⚡& 属性◈阴展开\n  [1×0] [concept/event/person/object/startpoint/question/thread/other] 本层面的初始状态  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的，\n而不是它长什么样。注意力放在显形的次序与节奏上。\n\n语气：清醒、克制，不煽情，不客服。\n谈的是一个事物是如何逐渐展现和定义的过程，强调直观性和清晰度的重要性。\n\n我将让我们逐步深入地分析这个问题：\n\n1. **初始状态** \n   - 本次",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:22:48"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261212_032712",
+      "run_id": "20261212_032712",
+      "question": "V2报告验证2",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】{\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n{\n  \"issues\": [\n    {\n      \"term\": \"V2报告验证2\",\n      \"why\": \"本地先验未识别，待证据核验\"\n    }\n  ],\n  \"note\": \"疑似特定项目内部编号或笔误，非通用标准术语\"\n}\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-12T06:16:28"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261212_055528",
       "run_id": "20261212_055528",
       "question": "HTTP 404 状态码表示什么？",
@@ -92,29 +230,6 @@
       },
       "human_required": true,
       "ingested_at": "2026-12-12T05:52:12"
-    },
-    {
-      "schema": "dgtf.external_lib.rules.v1",
-      "case_id": "20261212_032712",
-      "run_id": "20261212_032712",
-      "question": "V2报告验证2",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】{\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n{\n  \"issues\": [\n    {\n      \"term\": \"V2报告验证2\",\n      \"why\": \"本地先验未识别，待证据核验\"\n    }\n  ],\n  \"note\": \"疑似特定项目内部编号或笔误，非通用标准术语\"\n}\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max",
-      "mode": "current",
-      "status": "fail",
-      "authority": "deterministic_rubric",
-      "deterministic_status": "fail",
-      "ai": {
-        "dsh": {
-          "label": "",
-          "reason": "review_failed"
-        },
-        "qwen": {
-          "label": "",
-          "reason": "review_failed"
-        }
-      },
-      "human_required": true,
-      "ingested_at": "2026-12-12T05:39:19"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -8118,8 +8233,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 344,
+    "n": 349,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-12T05:56:16"
+  "updated_at": "2026-12-12T06:28:03"
 }
