@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.28,
+ "wall_s": 0.339,
  "pack": "20261212_033722_V2报告验证2.packed.json",
  "stages": [
   {

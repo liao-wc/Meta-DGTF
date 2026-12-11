@@ -1,13 +1,15 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-12T06:23:02",
+ "at": "2026-12-12T07:34:11",
  "domains": [
   {
    "domain": "app_health",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "version": "2.16.629",
-    "warnings": []
+    "version": "2.16.630",
+    "warnings": [
+     "dsh_web"
+    ]
    },
    "gap": "health warnings"
   },
@@ -77,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 647,
-    "last_run": "2026-12-12T06:11:42"
+    "runs": 649,
+    "last_run": "2026-12-12T07:11:53"
    },
    "gap": "learning not active"
   },
@@ -86,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1676
+    "runs": 1681
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +142,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-00907f3f54",
+    "latest_id": "sa-2c02293e43",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -148,12 +150,14 @@
   },
   {
    "domain": "health_recovery",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "warnings": [],
+    "warnings": [
+     "dsh_web"
+    ],
     "storage_ok": true,
-    "storage_age_s": 1773.5
+    "storage_age_s": 2400.7
    },
    "gap": "health/storage recovery not current"
   },
@@ -201,7 +205,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1132
+    "scripts_py": 1133
    },
    "gap": "no scripts"
   },
@@ -209,7 +213,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3739
+    "docs_md": 3740
    },
    "gap": "no docs"
   },
@@ -218,7 +222,7 @@
    "ok": true,
    "evidence": {
     "packed": 256,
-    "md": 339
+    "md": 336
    },
    "gap": "no packed artifacts"
   },
@@ -244,11 +248,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 18,
+ "passed": 16,
  "total": 21,
- "coverage_ratio": 0.857,
+ "coverage_ratio": 0.762,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.857,
+ "actionable_ratio": 0.762,
  "ok": false
 }

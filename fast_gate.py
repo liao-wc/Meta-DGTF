@@ -387,6 +387,10 @@ def build_checks(engine=None) -> list:
         # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
         ("sa_kernel_port", [child_py(),
          str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),
+        # ★ 2026-12-12：kernel 快照必须与主引擎最新版一致（发版自动同步）。
+        #   历史事故：硬编码 V2.4.1 而主引擎到 V2.4.6，SA 静默落后 5 版。
+        ("kernel_snapshot", [child_py(),
+         str(ROOT / "scripts" / "sync_kernel_engine_snapshot.py"), "--check"]),
         # M0：32 条纯对话 golden，逐字答案/11 层/审计/发布
         ("sa_chat_parity", [child_py(),
          str(ROOT / "scripts" / "test_sa_chat_parity.py")]),

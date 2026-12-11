@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.release_readiness.v1",
- "app_version": "2.16.625",
+ "app_version": "2.16.630",
  "engine_version": "V2.4.1",
  "gate": {
   "pass": 396,
@@ -24,7 +24,7 @@
  },
  "cloud_endpoints_ok": true,
  "cloud_dialectic_start_ok": true,
- "tags_count": 636,
+ "tags_count": 640,
  "latest_tags": [
   "v2.16.293",
   "v2.16.295",

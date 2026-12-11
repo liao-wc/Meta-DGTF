@@ -11349,24 +11349,41 @@ class LLM:
 
     @staticmethod
     def parse_json(raw: str) -> Optional[dict]:
+        """解析 LLM 输出为 **dict 或 None**（契约，不是建议）。
+
+        ★ 2026-12-12 修：json.loads 对顶层数组 `[...]` 也合法返回 list，
+          但 39 处调用全是 `parse_json(...) or {}` 当 dict 用。LLM 偶发把
+          `{"issues":[...]}` 回成 `[{"issues":[...]}]` 或直接 `[...]`，
+          旧实现把 list 原样泄漏 ⇒ 调用点 `.get()` 崩溃（实测 main 崩在
+          _check_input_sanity）。这里在所有返回路径归一：list 取首个 dict，
+          其它非 dict 返回 None 交给调用方 `or {}` 兜底。
+        """
+        def _as_dict(v):
+            if isinstance(v, dict):
+                return v
+            if isinstance(v, list):
+                for _x in v:
+                    if isinstance(_x, dict):
+                        return _x
+            return None
         if not raw:
             return None
         raw = raw.strip()
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
         raw = re.sub(r"\s*```$", "", raw)
         try:
-            return json.loads(raw)
+            return _as_dict(json.loads(raw))
         except json.JSONDecodeError:
             pass
         s, e = raw.find("{"), raw.rfind("}")
         if s != -1 and e > s:
             chunk = raw[s:e+1]
             try:
-                return json.loads(chunk)
+                return _as_dict(json.loads(chunk))
             except json.JSONDecodeError:
                 try:
                     fixed = re.sub(r",\s*([}\]])", r"\1", chunk)
-                    return json.loads(fixed)
+                    return _as_dict(json.loads(fixed))
                 except Exception:
                     return None
         return None

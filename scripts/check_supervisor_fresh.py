@@ -60,6 +60,64 @@ def _pid_alive(pid) -> bool:
         return False
 
 
+def _app_server_fresh() -> tuple:
+    """★ 2026-12-12 补的盲区：运行中的 App server.py 是否比磁盘旧。
+
+    原判据只比对 supervisor **脚本自身**的 sha，不检查真正服务请求的
+    `dgtf_app/server.py`。于是改了 server.py 但没重启 App 时门禁照绿，
+    运行中的却是旧代码——实测造成 `sa_arch_e2e` 断连，注入诊断后重启
+    同一判据立刻退出码 0（证明是「守护加载旧代码」，不是业务 bug）。
+
+    做法：精确定位**真正 LISTEN 8765** 的进程（不能按 cmdline 猜——supervisor
+    会留下多个同名僵尸/中间态进程），比它的启动时间与 server.py 的 mtime。
+    返回 (status, detail)，status ∈ ok / stale / skip。
+    """
+    srv = ROOT / 'dgtf_app' / 'server.py'
+    if not srv.is_file():
+        return 'skip', 'server.py 不存在'
+    port = 8765
+    try:
+        import os as _os
+        port = int(_os.environ.get('DGTF_APP_PORT') or 8765)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import psutil  # 系统 python 有（见 fast_gate 依赖口径）
+    except Exception as exc:  # noqa: BLE001
+        return 'skip', 'psutil 不可用：%s' % exc
+    pids = set()
+    try:
+        for c in psutil.net_connections(kind='inet'):
+            if c.status == psutil.CONN_LISTEN and c.laddr and c.laddr.port == port and c.pid:
+                pids.add(c.pid)
+    except Exception as exc:  # noqa: BLE001
+        return 'skip', '枚举监听端口失败：%s' % exc
+    if not pids:
+        return 'skip', '无进程监听 %d（App 未启动）' % port
+    mt = srv.stat().st_mtime
+    worst = None
+    for pid in pids:
+        try:
+            p = psutil.Process(pid)
+            ct = p.create_time()
+            if mt > ct + 2.0:  # 2s 容忍：编辑原子替换与进程启动的竞态
+                if worst is None or (mt - ct) > (mt - worst[1]):
+                    worst = (pid, ct)
+        except Exception:  # noqa: BLE001
+            continue
+    if worst is None:
+        return 'ok', 'pid=%s 启动不早于 server.py 磁盘版本' % sorted(pids)
+    pid, ct = worst
+    return ('stale',
+            'pid=%s 监听 %d，启动于 %s，但 server.py 磁盘更新于 %s（旧 %.0fs）：'
+            '**运行中的是旧代码**。判据实测曾因此误判 sa_arch_e2e 断连。'
+            '→ 重启 App：powershell -File scripts/start_app.ps1 -Stop；'
+            '再 powershell -File scripts/start_app.ps1 -NoBrowser'
+            % (pid, port,
+               time.strftime('%H:%M:%S', time.localtime(ct)),
+               time.strftime('%H:%M:%S', time.localtime(mt)), mt - ct))
+
+
 def main() -> int:
     cur = _sha12(SCRIPT)
     if not BUILD_FILE.is_file():
@@ -89,6 +147,15 @@ def main() -> int:
                 note = '；提示：server.py 近 %.0fs 内有语法错误记录（编辑中间态）' % age
     except Exception:  # noqa: BLE001
         pass
+    # ★ server.py 新鲜度：supervisor 脚本新 ≠ 它拉起的 server.py 也新。
+    st, detail = _app_server_fresh()
+    if st == 'stale':
+        print('supervisor_fresh: FAIL server.py 旧代码仍在跑 —— %s' % detail)
+        return 1
+    if st == 'ok':
+        note += '；' + detail
+    else:
+        note += '；server.py 新鲜度跳过（%s）' % detail
     print('supervisor_fresh: PASS pid=%s build=%s%s' % (pid, run_build, note))
     return 0
 

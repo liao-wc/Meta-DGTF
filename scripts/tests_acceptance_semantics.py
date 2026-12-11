@@ -195,9 +195,11 @@ def test_discovery():
                     # 2026-12-02 守护加载旧代码（语法预检从未生效）⇒ 新增指纹门禁
                     "supervisor_fresh",
                     # 2026-12-04 前端链路互通：死 DOM 引用只许减不许增
-                    "dead_dom_refs"}
+                    "dead_dom_refs",
+                    # 2026-12-12 kernel 快照必须跟随主引擎最新版（发版自动同步）
+                    "kernel_snapshot"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（55 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（56 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",
