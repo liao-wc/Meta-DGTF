@@ -26,9 +26,14 @@ BACKOFF = (60, 120, 300, 600)
 NL = chr(10)
 
 TARGETS = [
+    # ★ 2026-12-12 修弹窗：原来这里写 ENV_PY（python.exe，控制台程序）。
+    #   与下面 forge/lodedb 用的 RUN_PY 不一致 —— 漏了这一处，导致
+    #   start_wackmall.py 以 python.exe 启动，Windows 11 默认终端是 Windows
+    #   Terminal ⇒ 实测冒出一个 WT 窗口（标题就是 python.exe 路径）。
+    #   改用 RUN_PY（pythonw，无控制台）从根上没有窗口可弹。
     {"id": "llama_8080", "url": "http://127.0.0.1:8080/v1/models",
      "port": 8080, "grace": 150,
-     "cmd": [str(ENV_PY), str(ROOT / "scripts" / "local_model" / (
+     "cmd": [str(RUN_PY), str(ROOT / "scripts" / "local_model" / (
          "start_wackmall.py" if (ROOT / "tools" / "llama-wackMall-hybrid-full"
                                   / "build-main-sm75-ninja" / "bin"
                                   / "llama-server.exe").is_file()
@@ -145,8 +150,12 @@ def tick(*, restart: bool = True, probe_fn=probe, spawn_fn=None, now: float | No
                 # 注入的 spawn 保持两参数签名（测试依赖），flags 由默认实现负责。
                 proc = spawn_fn(_cmd, fh)
             else:
-                _base = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                         | getattr(subprocess, "DETACHED_PROCESS", 0x00000008))
+                # ★ 2026-12-12：只用 CREATE_NO_WINDOW，**不再叠加 DETACHED_PROCESS**。
+                #   两者语义冲突：DETACHED_PROCESS 要求"不继承/不要控制台"，
+                #   而控制台程序（python.exe）仍会被系统分配一个；Win11 默认
+                #   终端是 Windows Terminal ⇒ 弹出一个 WT 窗口。
+                #   只用 CREATE_NO_WINDOW：有控制台但不显示（conhost 在，窗口不在）。
+                _base = getattr(subprocess, "CREATE_NO_WINDOW", 0)
                 try:
                     # 优先脱离 Job，终端/工具退出时不连带被杀。
                     proc = subprocess.Popen(_cmd, cwd=str(ROOT), stdout=fh, stderr=fh,

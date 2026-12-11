@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-12-11 04:20:04",
+ "ts": "2026-12-12 04:51:10",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261201_154141_队列恢复测试只回答数字123.packed.json       1.0000 —            yes\n20261201_153857_队列恢复验证二只回答数字789.packed.json      1.0000 —            no\n20261201_153850_队列恢复验证只回答数字456.packed.json       1.0000 —            yes\n20261201_003215_并行读取状态文件.packed.json             1.0000 —            yes\n20261130_213636_分析一下当前项目.packed.json             1.0000 —            yes\n20261130_193804_为什么晚上总是有星星.packed.json           1.0000 —            yes\n20261130_074259_你好.packed.json                   1.0000 —            yes\n20261128_150515_一加一等于几只回答数字.packed.json          1.0000 —            yes\n20261128_032300_只回复两个字收到.packed.json             1.0000 —            yes\n20261124_142454_question.packed.json             1.0000 —            yes\n20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            no\n20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261123_032435_你好.packed.json                   1.0000 —            yes\n20261118_183054_SuperAgent启动自检检查.packed.json     1.0000 —            yes\n20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json    1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=18\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261212_033722_V2报告验证2.packed.json              1.0000 —            yes\n20261201_154141_队列恢复测试只回答数字123.packed.json       1.0000 —            yes\n20261201_153857_队列恢复验证二只回答数字789.packed.json      1.0000 —            no\n20261201_153850_队列恢复验证只回答数字456.packed.json       1.0000 —            yes\n20261201_003215_并行读取状态文件.packed.json             1.0000 —            yes\n20261130_213636_分析一下当前项目.packed.json             1.0000 —            yes\n20261130_193804_为什么晚上总是有星星.packed.json           1.0000 —            yes\n20261130_074259_你好.packed.json                   1.0000 —            yes\n20261128_150515_一加一等于几只回答数字.packed.json          1.0000 —            yes\n20261128_032300_只回复两个字收到.packed.json             1.0000 —            yes\n20261124_142454_question.packed.json             1.0000 —            yes\n20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            no\n20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261123_032435_你好.packed.json                   1.0000 —            yes\n20261118_183054_SuperAgent启动自检检查.packed.json     1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=18\n",
     "stderr_tail": ""
    }
   },
@@ -88,7 +88,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
     "rc": 0,
-    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261201_154141_队列恢复测试只回答数字123.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261212_033722_V2报告验证2.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 10,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261203_195832_x.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261203_161047_读一下hello3txt文件告诉.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"patrol_20261203_ai.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261203_130806_4592_236f7b44_中科院空天院完成Tbps级星地激光通.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 10,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261212_033722_V2报告验证2.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261203_195832_x.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261203_161047_读一下hello3txt文件告诉.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"patrol_20261203_ai.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 40,\n \"planned_skips\": 8,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261203_195832_x.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261203_161047_读一下hello3txt文件告诉.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json\"\n  },\n  {\n   \"route\": [],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [],\n   \"pack\": \"patrol_20261203_ai.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 41,\n \"planned_skips\": 8,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261212_033722_V2报告验证2.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261203_195832_x.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261203_161047_读一下hello3txt文件告诉.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -439,7 +439,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_route_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"counts\": {\n  \"descend\": 2,\n  \"ascend\": 15,\n  \"dialectic\": 3\n },\n \"cost_if_all_dialectic\": 4338120,\n \"cost_if_suggested\": 2115172,\n \"estimated_saving_ratio\": 0.512\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"counts\": {\n  \"descend\": 2,\n  \"ascend\": 16,\n  \"dialectic\": 2\n },\n \"cost_if_all_dialectic\": 4338120,\n \"cost_if_suggested\": 1985096,\n \"estimated_saving_ratio\": 0.542\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 6\n",
+    "stdout_tail": "TOTAL 0 FAIL 5\n",
     "stderr_tail": ""
    }
   },
@@ -1437,9 +1437,9 @@
    "name": "external_validation_app",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_validation_app.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_external_validation_app.py\", line 19, in <module>\n    assert 'data-ext-action=\\\"edit\\\"' in js and 'data-ext-field' in js\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL external validation App page: sidebar + searchbar layout + GET endpoint\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -1491,9 +1491,9 @@
    "name": "browser_e2e_evidence",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_browser_e2e_evidence.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_browser_e2e_evidence.py\", line 6, in <module>\n    assert d.get('ok') is True, d\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: {'schema': 'dgtf.browser_e2e.v1', 'ok': False, 'steps': [{'step': 'load_app', 'ok': True, 'detail': 'Meta-DGTF · 个人工作台'}, {'step': 'drawer_open', 'ok': True, 'detail': 'drawer.open=True'}, {'step': 'signoff_page', 'ok': True, 'detail': '已签署库（0）'}, {'step': 'signed_list', 'ok': True, 'detail': '最终验收包 · human_signed_partial\\n门禁：379/-\\u3000待签：3\\u3000已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：41\\u3000已签署：96\\n人类结论：solved 7\\u3000partial 72\\u3000unsolved 14\\u3000rejected 3\\n最近签署：20261201_181859\\u3000结论：unsolved\\u3000签署人：aL\\u3000时间：2026-12-01T19:39:26\\n全部结论\\nsolved\\nparti'}], 'error': 'RuntimeError: signed row missing'}\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL browser e2e evidence: real Edge clicks signed/external/version checks\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -1807,7 +1807,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ai_dual_review_auto.py",
     "rc": 0,
-    "stdout_tail": "A1-A5 通过：reviewers=['dsh']｜证据行=309｜dsh=197｜qwen(含兜底)=197\nTOTAL 0 FAIL external validation at run time: rules+AI+benchmark before human signoff\n",
+    "stdout_tail": "A1-A5 通过：reviewers=['dsh']｜证据行=326｜dsh=197｜qwen(含兜底)=197\nTOTAL 0 FAIL external validation at run time: rules+AI+benchmark before human signoff\n",
     "stderr_tail": ""
    }
   },
@@ -2112,9 +2112,9 @@
    "name": "rfc3161_public",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_rfc3161_public.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "gtf-public-rfc3161-check', 'timestamp_utc': '2026-12-10T20:22:29+00:00', 'note': '自建局域网 TSA：信任范围仅限部署方', 'token': 'eyJoYXNoIjogImRndGYtcHVibGljLXJmYzMxNjEtY2hlY2siLCAiaGFzaF9hbGciOiAic2hhMjU2IiwgImtleV9pZCI6ICJkZTljOTAwYjU5MDM0OTJhIiwgInByb3ZpZGVyIjogImxhbiIsICJwdWJsaWNfa2V5IjogImlYNGs2c3hkMFVaa2xKWWFwWTJhRmFLQlJTVlV1dzR4bk92MnNsdGhCZWc9IiwgInNjaGVtYSI6ICJkZ3RmLnRzYV9sYW5fdG9rZW4udjEiLCAic2lnbmF0dXJlIjogIkJ3OXVBSXd3SXpnV0hIcFpwbWxVMFRtZnlHeEpWcjRIWmRjMHVzZ2Q4VFRwVVhLVjJ0YWZGRWxjMFdQbk9FTENFWTR2Z09yWEppaUk0QUtyRnozRERBPT0iLCAidGltZXN0YW1wX3V0YyI6ICIyMDI2LTEyLTEwVDIwOjIyOjI5KzAwOjAwIn0=', 'fallback_from': 'rfc3161', 'fallback_reason': 'RuntimeError: rfc3161_request_failed: TimestampingError: (\"Unable to send the request to \\'https://freetsa.org/tsr\\'\", ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host=\\'freetsa.org\\', port=443): Read timed out. (read timeout=12)\")))'} {'ok': True, 'trusted': True, 'trust_scope': 'lan', 'provider': 'lan', 'timestamp_utc': '2026-12-10T20:22:29+00:00'}\n"
+    "rc": 0,
+    "stdout_tail": "SKIP public RFC3161 (network unreachable): RuntimeError: rfc3161_request_failed: TimestampingError: (\"Unable to send the request to 'https://freetsa.org/tsr'\", ReadTimeout(ReadTimeoutError(\"HTTPSConnecti\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -2148,8 +2148,8 @@
    "name": "browser_e2e_gate",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
-    "rc": 1,
-    "stdout_tail": "{\"ok\": false, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（0）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：41　已签署：96\\n人类结论：solved 7　partial 72　unsolved 14　rejected 3\\n最近签署：20261201_181859　结论：unsolved　签署人：aL　时间：2026-12-01T19:39:26\\n全部结论\\nsolved\\nparti\"}], \"error\": \"RuntimeError: signed row missing\"}\n\n\n",
+    "rc": 0,
+    "stdout_tail": "l\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：41　已签署：96\\n人类结论：solved 7　partial 72　unsolved 14　rejected 3\\n最近签署：20261201_181859　结论：unsolved　签署人：aL　时间：2026-12-01T19:39:26\\n全部结论\\nsolved\\nparti\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"sa_feedback_list\", \"ok\": true, \"detail\": \"SA\\nsa-takeover-ws\\nanswer\\nok\\n回答质量\\nreward=0.732\\nhuman=1\\n入库 12-04 00:33\\n选择反馈\\n查看项目 README 和目录结构\\nbrowser e2e SA feedback\\nSA\\nsa-f90c35658a19\\nnative\\nok\\nreward=0.804\\nhuman=-\\n入库 12-03 22:50\\n选择反馈\\n它和微调有什么区别？\\nSA\\n\"}, {\"step\": \"sa_feedback_form\", \"ok\": true, \"detail\": \"SA\\nsa-takeover-ws\\nanswer · ok · reward=0.732\\n问题\\n查看项目 README 和目录结构\\n过程 16 步\\n哲学：原则/约束已应用：dgtf-arch-11-v1\\n交互：请求已归一化\\n输入前\\n编排：路线：1,all\\noracle 决策：engine=backend_chain need=research\\n符号与方法：路线=1,all 停止原因表=13\\n输入后\"}, {\"step\": \"sa_feedback_submit\", \"ok\": true, \"detail\": \"刷新全部库\\nSuper Agent 配置\\n知识检索\\n外部投递\\n查询\\n库去重\\n实时信息屏\\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\\n更新于 04:53:24\\n任务队列\\n消费者结果\\n修复提案\\n技术知识\\nSuper Agent 会话\\nSuper Agent 产物\\n最近运行\\nV2 调度\\n自洽审计\\n热门话题库\\nSA 反馈\\n小SA\\nSA可视化\\nGi\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：成年人正常心率是多少次每分钟\\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 修行 · entry=0 ━━━ > **本层速览**：跑了 0 圈 · 候选 4 · & 0 · 线头 1 【锚点】当下要处理：成年人正常心率是多少次每分钟 【候选】 [0×1] 成人正常心率 ⚡& 属性◈阴展开 [0×0] 当前基础的知识点：成年人的正常心率为每分钟126次 属性◈阴展开 [1×0] 空闲心率的概念介绍 ⚡& 属性◈阳展开 [1×0] 成年人正常的心跳频率通常为基准心跳数次每分钟，这个数值是标准化的、常量 ⚡& 属性◈阳展开 【ing 对撞】 好的，\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3300,9 +3300,9 @@
    "name": "md_design",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_md_design.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_md_design.py\", line 13, in <module>\n    assert (mds[0].with_name(mds[0].stem+'.legacy.md')).exists()\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL v2 product report: conclusion-first, numbered sections, legacy preserved（结论态：兜底）\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -3462,8 +3462,8 @@
    "name": "soul_acceptance",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
-    "rc": 1,
-    "stdout_tail": "ASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_fused\nPASS oracle_task_state\nPASS oracle_jump_arbitrary\nPASS oracle_jump_policy\nPASS oracle_jump_consistency\nPASS oracle_fused_real\nPASS oracle_case_matrix\nPASS oracle_stats_n4\nPASS oracle_switch_rule\nPASS real_scenario_sim\nPASS historical_i5\nPASS default_fused\nPASS history_repair\nPASS concurrency\nPASS ops_panel\nPASS real_dual\nPASS real_dual_converged\nPASS paused_ui\nPASS budget_guard\nPASS paused_e2e\nFAIL md_design\n\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_md_design.py\", line 13, in <module>\n    assert (mds[0].with_name(mds[0].stem+'.legacy.md')).exists()\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n\nPASS oracle_online\nPASS online_oracle_integration\nPASS online_guard\nPASS real_online_oracle\nPASS real_batch_low\nPASS real_n20\nPASS real_paired\nPASS real_paired_quality\nPASS real_paired_quality_proxy\nPASS confidence_gate\nPASS active_probe\nPASS real_consistency\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
+    "rc": 0,
+    "stdout_tail": "_unfinished\nPASS switch_converge_replay\nPASS minimal_engine_wiring\nPASS deferred_stop_reason\nPASS deferred_real\nPASS natural_real\nPASS multiresume_real\nPASS p6_fallback\nPASS p3_live_switch_converge\nPASS boundary_matrix\nPASS p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_fused\nPASS oracle_task_state\nPASS oracle_jump_arbitrary\nPASS oracle_jump_policy\nPASS oracle_jump_consistency\nPASS oracle_fused_real\nPASS oracle_case_matrix\nPASS oracle_stats_n4\nPASS oracle_switch_rule\nPASS real_scenario_sim\nPASS historical_i5\nPASS default_fused\nPASS history_repair\nPASS concurrency\nPASS ops_panel\nPASS real_dual\nPASS real_dual_converged\nPASS paused_ui\nPASS budget_guard\nPASS paused_e2e\nPASS md_design\nPASS oracle_online\nPASS online_oracle_integration\nPASS online_guard\nPASS real_online_oracle\nPASS real_batch_low\nPASS real_n20\nPASS real_paired\nPASS real_paired_quality\nPASS real_paired_quality_proxy\nPASS confidence_gate\nPASS active_probe\nPASS real_consistency\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
     "stderr_tail": ""
    }
   },
@@ -3481,7 +3481,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-12-11 04:24:19\", \"ok\": true, \"wall_s\": 0.65, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.624\", \"live_name\": \"20261203_195832_x.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-12-12 04:55:07\", \"ok\": true, \"wall_s\": 0.81, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.625\", \"live_name\": \"20261212_033722_V2报告验证2.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3583,7 +3583,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 390,
- "fail": 6,
- "ok": false
+ "pass": 396,
+ "fail": 0,
+ "ok": true
 }

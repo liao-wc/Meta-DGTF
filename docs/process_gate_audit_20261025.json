@@ -1,13 +1,13 @@
 {
- "n_packs_with_trace": 238,
+ "n_packs_with_trace": 239,
  "n_fixture_packs": 65,
- "n_fact": 125,
+ "n_fact": 126,
  "n_four_layer": 112,
  "four_layer_standard_true": 84,
  "four_layer_standard_ratio": 0.75,
  "four_layer_audit_unrepaired_rows": 0,
- "n_fact_only": 45,
- "fact_only_ok": 45,
+ "n_fact_only": 46,
+ "fact_only_ok": 46,
  "fact_only_ok_ratio": 1.0,
  "all_standard_true": 48,
  "audit_repaired_rows": 64,
@@ -15,7 +15,7 @@
  "waived_runs": 2,
  "fact_fail_layers": {
   "1": 47,
-  "both": 73,
+  "both": 74,
   "all": 72,
   "0": 56
  },
@@ -4707,6 +4707,23 @@
     "1",
     "both",
     "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261212_033722_V2报告验证2.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both"
    ],
    "audit_bad": 0,
    "audit_repaired": 0

@@ -3,6 +3,141 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_042514",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 4 · & 0 · 线头 1\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×1] 成人正常心率  ⚡& 属性◈阴展开\n  [0×0] 当前基础的知识点：成年人的正常心率为每分钟126次  属性◈阴展开\n  [1×0] 空闲心率的概念介绍  ⚡& 属性◈阳展开\n  [1×0] 成年人正常的心跳频率通常为基准心跳数次每分钟，这个数值是标准化的、常量  ⚡& 属性◈阳展开\n\n【ing 对撞】\n好的，按照六步展开的方式对撞这个问题：\n\n---\n\n一、让两端各自把话说完\n\n二、各推到极端\n---\n三、找反转点\n-----\n四、找到关键线索并进行解释\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境。\n\n【本层侧重】这个过程是逐步显现的顺序。不再是简单地描述事物或提供信息。\n语气：清醒而克制，不煽情也不妥协。\n\n**思路**: 首先明确\"成年人正常心率每分钟126次是什么意思？\"\"然后分析为什么成人心脏跳动",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: acd4535c-7481-4659-adb4-c1dbd5b4dec1)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:35:54",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: acd4535c-7481-4659-adb4-c1dbd5b4dec1)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_042335",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】当下要处理：如何让一觉睡得真正解乏\n\n【候选】\n  [1×1] concept/event/person/object/question/thread/other  属性◈阳展开\n  [1×0] 相关条目的描述：HTTP 404 状态码 是 HTTP 方法失败的标志，表示请求的操作未能成功完成。它通常由客户端发送给服务器来告知遇到不可达或数据错误的情况  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n```\n0层侧面清单\n1. 传统娱乐和休闲活动对身体的负担大。\n2. 睡眠不是唯一解乏的方式，还有其他方法。\n\n**此处未生**\n6. **长时间保持同一状态（比如每天熬夜）可能会导致生理及心理问题。**\n\n以下是一段关于如何解决睡眠难题的建议：\n\n---\n\n### 如何让一觉睡得真正解乏？\n\n合理安排作息时间可以有效缓解疲劳感。首先，确保充足的睡眠时间，成人一般需要每晚7-9小时；",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 6b15fb53-d66d-4d32-a6f8-de862e3ec311)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:24:52",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 6b15fb53-d66d-4d32-a6f8-de862e3ec311)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_042200",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] 本层的“池”部分  属性◈阳展开\n\n【ing 对撞】\n【原始问题/处境】\n为什么城市热岛效应在夜间比白天更明显？\n\n### 1×1\n\n#### 池（无）\n\n---\n\n## File metadata and controls\n\n58 lines (34 loc)。这些是 Agent 实时检索知识，引用须带 URL。\n\n**{{ message }}**\n\n---\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 城市热岛效应在夜间比白天更明显\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n明白了，我会按照您的指导进行更新和总结。以下是经过编辑后的版本：\n\n---\n\n### 1×1\n\n#### 池",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:23:18",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_042035",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other] 微观效应：密度影响，夜间城市热岛效果比白天更为显著  ⚡& 属性◈阴展开\n  [1×1] [concept/event/person/object/question/thread/other] 阅读并了解城市热岛效应的成因  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：｜增益0.6）\n\n【尚未触及的方面】\n  💭 白天的气温分布（a",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:21:40",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_041829",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 2 · 线头 0\n\n【锚点】当下要处理：如何让一觉睡得真正解乏\n\n【候选】\n  [1×1] concept/event/person/object/question/thread/other  属性◈阳展开\n  [1×1] 相关条目的描述：HTTP 404 状态码 是 HTTP 方法失败的标志，表示请求的操作未能成功完成。它通常由客户端发送给服务器来告知遇到不可达或数据错误的情况  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n1. 0层：一言难尽，但问题核心在于如何在睡梦中真正解乏。\n\n2. 固定答案（无）：\n   - \"如何让一觉睡得真解乏？\"\n   \n3. 换位思考：\n\n- 睡眠时的舒适度和状态往往与当前的情绪息息相关。\n- 夜间是人们容易陷入深度沉思或者冥想的状态。放松技巧的有效性对睡眠质量有很大影响。\n  \n4. 全局视角分析：\n\n- **情绪管理**：睡前避免过度刺激和娱乐活动可能有助",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；总验证未返回产物自评。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:20:18",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "",
+        "explicit": false
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261212_032712",
+      "question": "V2报告验证2",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】{\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n{\n  \"issues\": [\n    {\n      \"term\": \"V2报告验证2\",\n      \"why\": \"本地先验未识别，待证据核验\"\n    }\n  ],\n  \"note\": \"疑似特定项目内部编号或笔误，非通用标准术语\"\n}\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: f943fb17-aabe-403a-9f16-0a2a02e380e0)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-12T04:13:04",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: f943fb17-aabe-403a-9f16-0a2a02e380e0)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261211_054349",
       "question": "成年人正常心率是多少次每分钟",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×0] [concept/event] 本层展开开始，池为空  ⚡& 属性◈阳展开\n\n【ing 对撞】\n明白了。我将以清醒、克制的态度来处理这个问题，让每个人明白0层的生成过程。\n\n### 一、让两端各自把话说完\n#### 这个阶段主要任务是让每个候选都明确表达自己的观点，并确保每一步的结论都是基于切分后的数据和事实。\n##### 小结：\n1. **解释逻辑**：先说明逻辑链（从“成年人正常心率是多少次每分钟”）是如何一步步得出答案的。\n2. **具体陈述**：对于每个环节的具体细节进行阐述，包括引用的相关资料或信息来源。\n\n---\n\n### 二、各推到极端\n\n- **请说出你对下一段内容的理解？**\n- **问你在多少岁时的心跳会有正常的范围吗？**\n\n##### 讨论方向：\n\n1. 先看看有没有其他的可能的答案？\n   - 当前没有相",
@@ -7166,7 +7301,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 316,
+    "n": 322,
     "authority": "dsh_agent_guardian"
   },
   "records": []

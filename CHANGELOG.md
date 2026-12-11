@@ -1,3 +1,5 @@
+【App 2.16.626（2026-12-12）codebuddy CLI 路径动态发现（恢复 q=4 后端）】 · 引擎 V2.4.6
+【App 2.16.625（2026-12-12）签署库 tab 切换修复 + 编辑界面补回 + watchdog 弹窗根治】 · 引擎 V2.4.6
 【V2.4.6（2026-12-11）默认后端对齐 SA：本地 8080 / qwen3.6-35b-a3b】
 【混合本地链路 + DNT 接入 SA（2026-11-27）】· 引擎 V2.4.5 · 默认 legacy 不变
 【链路】新增 dgtf_app/hybrid_chain.py：DGTF_LOCAL_CHAIN=legacy|hybrid 开关 + 四通道健康快照；hybrid 走 8081(Forge 护栏) → 8773(shim) → 8772(推理)，默认 legacy 产出零覆盖。server.py /api/health 只加 hybrid_chain 读数，不动现有字段。

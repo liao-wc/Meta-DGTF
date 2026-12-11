@@ -5,6 +5,22 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261212_033722_V2报告验证2.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261203_195832_x.packed.json",
    "qtype": "fact",
    "actual": [
@@ -346,19 +362,6 @@
     "1",
     "both",
     "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "patrol_20261201_economy.packed.json",
-   "qtype": "open",
-   "actual": [],
-   "selected": [
-    "0"
-   ],
-   "execution": [
-    "0"
    ],
    "skipped": [],
    "risks": []

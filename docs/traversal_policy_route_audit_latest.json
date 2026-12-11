@@ -3,10 +3,23 @@
  "n": 20,
  "counts": {
   "descend": 2,
-  "ascend": 15,
-  "dialectic": 3
+  "ascend": 16,
+  "dialectic": 2
  },
  "rows": [
+  {
+   "pack": "20261212_033722_V2报告验证2.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0"
+   ]
+  },
   {
    "pack": "20261203_195832_x.packed.json",
    "policy": "ascend",
@@ -272,23 +285,10 @@
     "1",
     "0"
    ]
-  },
-  {
-   "pack": "patrol_20261201_economy.packed.json",
-   "policy": "dialectic",
-   "why": "整合/决策目标",
-   "suggested_layers": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "cost_ref": 216906,
-   "actual_route": []
   }
  ],
  "cost_if_all_dialectic": 4338120,
- "cost_if_suggested": 2115172,
- "estimated_saving_ratio": 0.512,
+ "cost_if_suggested": 1985096,
+ "estimated_saving_ratio": 0.542,
  "note": "成本参考来自同题真跑；不是质量保证；建议未执行"
 }

@@ -71,13 +71,23 @@ def test_budget_modes():
     f = plan("你好", {"budget_mode": "frugal"}, r)["chain"]
     # remote 云端 402 时不可用 ⇒ 正确降级到 quality=4 的 chat/hybrid。
     # 锁「可用后端里最高质优先」，不锁具体后端名；remote 恢复可用则必须回首。
+    # ★ 2026-12-12 同 test_sa_dispatch_policy：口径收窄到**主档内**。
+    #   plan() 是 kind 分档优先（纯对话 CHAT/HYBRID 在前），跨档比 quality
+    #   会在云端/DSH 全不可用时把"设计如此"判成回归。
+    from dgtf_engine.sa.backend_dispatch import (
+        KIND_CHAT, KIND_HYBRID, needs_tools)
     unavailable = {str(x.get("name")) for x in (pd.get("unavailable") or [])}
-    cands = [b for b in r.all() if b.name not in unavailable]
-    best_q = max(int(getattr(b, "quality", 0) or 0) for b in cands)
+    _primary = ((("tools", KIND_HYBRID)) if needs_tools("你好")
+                else (KIND_CHAT, KIND_HYBRID))
+    _tier = [r.get(n) for n in d]
+    _tier = [b for b in _tier
+             if b is not None and getattr(b, "kind", "") in _primary]
+    assert _tier, "主档候选链为空（判据无对象可测）"
+    best_q = max(int(getattr(b, "quality", 0) or 0) for b in _tier)
     first = r.get(d[0])
     assert first is not None and int(getattr(first, "quality", 0) or 0) >= best_q, \
-        "默认未按可用最高质优先：%s best_q=%s unavailable=%s" % (
-            d[:2], best_q, sorted(unavailable))
+        "默认未按同档最高质优先：%s best_q=%s tier=%s" % (
+            d[:2], best_q, [b.name for b in _tier])
     if "remote" not in unavailable:
         assert d[0] == "remote", "remote 可用却未排第一：%s" % d[:2]
     # frugal：首位必须是免费档（cost=0）

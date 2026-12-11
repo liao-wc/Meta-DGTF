@@ -1,14 +1,14 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1796939146.2550578,
- "iso": "2026-12-11T05:45:46",
+ "ts": 1797019590.4843714,
+ "iso": "2026-12-12T04:06:30",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
  "engine_version": "2.4.6",
- "app_version": "2.16.624",
+ "app_version": "2.16.625",
  "pre_tag": false,
  "post_tag": false,
- "passed": 31,
- "failed": 3,
+ "passed": 30,
+ "failed": 4,
  "na": 2,
  "checks": [
   {
@@ -78,18 +78,18 @@
   },
   {
    "name": "状态快照含本版",
-   "status": "PASS",
-   "detail": "项目状态快照_20261211.md"
+   "status": "FAIL",
+   "detail": "缺 docs/项目状态快照_20261212.md 或其中无 V2.4.6"
   },
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.16.624"
+   "detail": "App 2.16.625"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-11T05:43:07"
+   "detail": "2026-12-12T04:06:24"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -104,7 +104,7 @@
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（171.5h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（193.8h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -118,8 +118,8 @@
   },
   {
    "name": "四层初衷保真门禁证据",
-   "status": "FAIL",
-   "detail": "ok!=true"
+   "status": "PASS",
+   "detail": "2026-12-12 03:57:42"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -162,9 +162,9 @@
    "detail": ""
   },
   {
-   "name": "app-V2.16.624",
-   "status": "PASS",
-   "detail": "App 未变版时标签指向其发布提交，不移动"
+   "name": "app-V2.16.625",
+   "status": "FAIL",
+   "detail": "缺标签：app-V2.16.625"
   },
   {
    "name": "file_integrity",

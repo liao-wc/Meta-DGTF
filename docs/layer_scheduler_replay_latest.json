@@ -1,10 +1,25 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 40,
+ "entries": 41,
  "planned_skips": 8,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261212_033722_V2报告验证2.packed.json"
+  },
   {
    "route": [
     "0",
@@ -415,13 +430,6 @@
     }
    ],
    "pack": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261201_economy.packed.json"
   }
  ],
  "guard": {},

@@ -1,10 +1,11 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-12-11 04:20:08",
+ "ts": "2026-12-12 04:51:16",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261212_033722_V2报告验证2.packed.json",
   "20261203_195832_x.packed.json",
   "20261203_161047_读一下hello3txt文件告诉.packed.json",
   "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json",
@@ -13,8 +14,7 @@
   "patrol_20261202_society.packed.json",
   "run_20261202_213806_3636_69d0245a_中国将对法国等49国单方面免签政策延长至.packed.json",
   "patrol_20261202_philosophy.packed.json",
-  "run_20261202_093742_14032_0d0a01a8_第十二届中华思想史高峰论坛提出以第二个.packed.json",
-  "patrol_20261201_environment.packed.json"
+  "run_20261202_093742_14032_0d0a01a8_第十二届中华思想史高峰论坛提出以第二个.packed.json"
  ],
  "questions": [
   {

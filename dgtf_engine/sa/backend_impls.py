@@ -15,7 +15,58 @@ from .backend_dispatch import (BackendPort, BackendResult, BackendRegistry,
                                KIND_CHAT, KIND_TOOLS, KIND_HYBRID,
                                COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
 
+# ★ 2026-12-12 修：原值写死 "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"，
+#   但 WorkBuddy 实际装在**版本化目录** `E:/workbuddy/versions/<ver>/resources/...`，
+#   少了 `versions/<ver>` 这一段 ⇒ codebuddy_entry() 永远 False ⇒
+#   workbuddy_chat / workbuddy_tools 两个 q=4 后端恒不可用，SA 只能退到
+#   deepseek_web(q=1)。这里保留旧值作**最后兜底**，实际用动态度发现。
 CODEBUDDY_REL = "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"
+_CODEBUDDY_SUFFIX = Path("resources/app.asar.unpacked/cli/bin/codebuddy")
+
+
+def _discover_codebuddy() -> str:
+    """按优先级找一个真实存在的 CLI 入口。
+
+    顺序：
+      1. DGTF_CODEBUDDY_EXE（显式覆盖）
+      2. 已知安装根的 versions/*/resources/app.asar.unpacked/cli/bin/codebuddy
+         （WorkBuddy 版本化安装：5.12.x 等；取版本号最大的）
+      3. 旧硬编码 CODEBUDDY_REL（非版本化安装的后备）
+    找不到就返回 ""，由调用方明确报「CLI 不存在」，**绝不猜**。
+    """
+    env = str(os.getenv("DGTF_CODEBUDDY_EXE") or "").strip()
+    if env and Path(env).is_file():
+        return env
+    # 安装根候选：旧硬编码的上两级 + 常见盘符
+    roots = []
+    try:
+        roots.append(Path(CODEBUDDY_REL).parents[4])
+    except Exception:  # noqa: BLE001
+        pass
+    for _d in ("E:", "D:", "C:"):
+        roots.append(Path(_d + "/workbuddy"))
+    seen = set()
+    for root in roots:
+        key = str(root).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        vers = root / "versions"
+        if not vers.is_dir():
+            continue
+
+        def _vkey(p: Path):
+            import re as _re
+            nums = _re.findall(r"\d+", p.name)
+            return tuple(int(x) for x in nums) if nums else (0,)
+
+        for vd in sorted([d for d in vers.iterdir() if d.is_dir()],
+                         key=_vkey, reverse=True):
+            cand = vd / _CODEBUDDY_SUFFIX
+            if cand.is_file():
+                return str(cand)
+    fallback = Path(CODEBUDDY_REL)
+    return str(fallback) if fallback.is_file() else ""
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -43,7 +94,7 @@ def _hybrid_mode() -> bool:
 
 
 def codebuddy_exe() -> Path:
-    return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
+    return Path(_discover_codebuddy() or CODEBUDDY_REL)
 
 
 def _wb_auth_token() -> str:
@@ -100,7 +151,7 @@ def codebuddy_entry() -> Path:
     env = str(os.getenv("DGTF_CODEBUDDY_EXE") or "").strip()
     if env and Path(env).is_file():
         return Path(env)
-    default = Path(CODEBUDDY_REL)
+    default = Path(_discover_codebuddy() or CODEBUDDY_REL)
     dist = default.parent.parent / "dist"
     # 标准入口只有在它依赖的 dist 文件齐备时才认
     deps = ("codebuddy", "codebuddy.js", "codebuddy-headless",

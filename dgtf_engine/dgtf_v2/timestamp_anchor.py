@@ -78,12 +78,48 @@ class LANTSAProvider(TimestampProvider):
 
 
 def _rfc3161_certs(url: str):
+    """按 TSA **主机名**取证书；绝不跨 TSA 混用。
+
+    ★ 2026-12-12 修 bug：原实现不论 url 是哪个 TSA，一律读
+      `freetsa_tsa.pem` / `freetsa_ca.pem`。实测把 URL 换成
+      digicert / sectigo / ai.moda / dfn 后，拿 freetsa 的证书去验别人的
+      签名，报 `InvalidSignature` —— 看起来像"签名坏了"，实际是**证书错配**。
+      这四个公共 TSA 实测都不返回内嵌证书（忽略 certReq），证书必须外部提供。
+
+    解析顺序：
+      1. 显式 DGTF_RFC3161_CERT / DGTF_RFC3161_CA
+      2. dgtf_memory/tsa_certs/<host>_tsa.pem / <host>_ca.pem
+      3. 仅 freetsa.org 允许在线补下载（其余 TSA 不猜 URL，缺就明确 None）
+      4. 都没有 ⇒ 返回 (None, None)，让 verify_token 报 missing_tsa_certificate
+         （比拿错证书验出 InvalidSignature 诚实）
+    """
     from pathlib import Path as _P
-    cert = _P(os.environ.get("DGTF_RFC3161_CERT") or "dgtf_memory/tsa_certs/freetsa_tsa.pem")
-    ca = _P(os.environ.get("DGTF_RFC3161_CA") or "dgtf_memory/tsa_certs/freetsa_ca.pem")
+    from urllib.parse import urlparse as _urlparse
+    host = (_urlparse(str(url or "")).hostname or "").strip().lower()
+    base = _P("dgtf_memory/tsa_certs")
+    _env_cert = os.environ.get("DGTF_RFC3161_CERT")
+    _env_ca = os.environ.get("DGTF_RFC3161_CA")
+    if _env_cert or _env_ca:
+        cert = _P(_env_cert or base / "tsa.pem")
+        ca = _P(_env_ca or base / "ca.pem")
+    else:
+        # 文件名两种约定都认：`<host 下划线化>_tsa.pem`（精确）与
+        # `<host 第一段>_tsa.pem`（如 freetsa_tsa.pem，历史文件名）。
+        _stems = [s for s in (host.replace(".", "_"),
+                              host.split(".")[0]) if s]
+        cert = ca = None
+        for _s in _stems:
+            _c = base / (_s + "_tsa.pem")
+            _a = base / (_s + "_ca.pem")
+            if _c.is_file():
+                cert, ca = _c, _a
+                break
+        if cert is None:
+            cert = base / (_stems[0] + "_tsa.pem")
+            ca = base / (_stems[0] + "_ca.pem")
     cert_b = cert.read_bytes() if cert.is_file() else None
     ca_b = ca.read_bytes() if ca.is_file() else None
-    if cert_b is None and "freetsa.org" in str(url):
+    if cert_b is None and "freetsa.org" in host:
         try:
             import urllib.request as _u
             cert.parent.mkdir(parents=True, exist_ok=True)

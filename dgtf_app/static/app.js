@@ -18469,6 +18469,18 @@ function renderSignoff() {
   box.innerHTML = h;
 }
 
+// ★ 2026-12-12 补回：2.16.606 删孤儿函数时误删了 openSignoffLib。
+//   它由 index.html 的按钮 `data-sig-action="lib-pending|lib-signed"`
+//   经字符串动态调用，孤儿扫描看不见 ⇒ 判成没人用。
+//   实测后果：点「已签署库」tab 完全无反应，_signoffView 永远停在 'pending'，
+//   96 条已签署记录一条都显示不出来（tab 却显示（96），数据在、渲染不触发）。
+function openSignoffLib(kind) {
+  _signoffView = (kind === 'signed') ? 'signed' : 'pending';
+  _signoffSelected = '';
+  _signoffSignedSelected = '';
+  renderSignoff();
+}
+
 async function loadSignoff() {
   const box = document.querySelector('#signoff-body');
   if (!box) return;
@@ -18555,6 +18567,75 @@ let _guardianFilterRunner = 'all';
 let _extFilterStatus = 'all';
 let _extFilterHuman = 'all';
 let _extSaveMsg = '';
+
+function _extBool(v) { return v ? '开' : '关'; }
+
+function _extCardsHtml() {
+  const c = _extCfg || {};
+  const r = c.rules || {};
+  const a = c.ai || {};
+  const b = c.benchmark || {};
+  const btn = function (sec) {
+    return '<button class="ghost" data-ext-action="edit" data-section="' + sec + '">设置</button>';
+  };
+  return '<div class="signoff-auto"><h4>规则验证 ' + btn('rules') + '</h4>'
+    + '<p>启用：' + _extBool(r.enabled) + '　要求答案：' + _extBool(r.require_answer)
+    + '　要求证据：' + _extBool(r.require_evidence) + '　要求不确定性：' + _extBool(r.require_uncertainty) + '</p></div>'
+    + '<div class="signoff-auto"><h4>AI 双评 ' + btn('ai') + '</h4>'
+    + '<p>启用：' + _extBool(a.enabled) + '　评审：' + esc(String((a.reviewers || []).join(' + ') || '-'))
+    + '　样本数：' + esc(String(a.sample_size || 10)) + '</p></div>'
+    + '<div class="signoff-auto"><h4>外部基准 ' + btn('benchmark') + '</h4>'
+    + '<p>启用：' + _extBool(b.enabled) + '　最少记录：' + esc(String(b.min_records || 0))
+    + '　来源：' + esc(String(b.source || '-')) + '</p></div>'
+    + '<div class="signoff-auto"><h4>DSH Agent 总验证 ' + btn('guardian') + '</h4>'
+    + '<p>启用：' + _extBool((c.guardian || {}).enabled) + '　模型：' + esc(String((c.guardian || {}).model || '-'))
+    + '　要求自评：' + _extBool((c.guardian || {}).require_self_eval)
+    + '　仅pass待签：' + _extBool((c.guardian || {}).require_pass_for_signoff) + '</p></div>';
+}
+
+function _extEditorHtml() {
+  const c = _extCfg || {};
+  if (!_extEditSection) return '';
+  const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' };
+  let f = '<div class="signoff-auto"><h4>' + esc(_names[_extEditSection] || _extEditSection)
+    + ' <span class="signoff-hint">· 点击即应用</span></h4><div class="ext-options">';
+  if (_extEditSection === 'rules') {
+    const r = c.rules || {};
+    f += '<label><input type="checkbox" data-ext-field="rules.enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_answer" ' + (r.require_answer ? 'checked' : '') + '> 要求答案</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_evidence" ' + (r.require_evidence ? 'checked' : '') + '> 要求证据</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_uncertainty" ' + (r.require_uncertainty ? 'checked' : '') + '> 要求不确定性</label>';
+  } else if (_extEditSection === 'ai') {
+    const a = c.ai || {};
+    const rev = a.reviewers || [];
+    f += '<label><input type="checkbox" data-ext-field="ai.enabled" ' + (a.enabled ? 'checked' : '') + '> 启用 AI 双评</label>'
+      + '<label><input type="checkbox" data-ext-field="ai.dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
+      + '<label><input type="checkbox" data-ext-field="ai.qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label>'
+      + '<label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" data-ext-field="ai.sample_size" value="' + esc(String(a.sample_size || 10)) + '"></label>';
+  } else if (_extEditSection === 'benchmark') {
+    const b = c.benchmark || {};
+    const src = String(b.source || 'external:GSM8K-public-mini-v1');
+    const _opts = [['external:GSM8K-public-mini-v1','GSM8K 公开题（external）'],['ai-proxy','AI 双评代理（ai-proxy）'],['external:custom','自定义外部来源']];
+    f += '<label><input type="checkbox" data-ext-field="benchmark.enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label>'
+      + '<label>最少记录 <input id="ext-b-min" type="number" min="0" data-ext-field="benchmark.min_records" value="' + esc(String(b.min_records || 0)) + '"></label>'
+      + '<label>来源 <select id="ext-b-source" data-ext-field="benchmark.source">'
+      + _opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===src?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')
+      + '</select></label>';
+  } else {
+    const g = c.guardian || {};
+    f += '<label><input type="checkbox" data-ext-field="guardian.enabled" ' + (g.enabled ? 'checked' : '') + '> 启用总验证</label>'
+      + '<label>模型 <input type="text" data-ext-field="guardian.model" value="' + esc(String(g.model || 'deepseek-chat')) + '"></label>'
+      + '<label>执行器 <select data-ext-field="guardian.runner"><option value="app-dsh-headless"'+(g.runner==='app-dsh-headless'?' selected':'')+'>App DSH headless</option><option value="model"'+(g.runner==='model'?' selected':'')+'>DSH 模型直调</option></select></label>'
+      + '<label><input type="checkbox" data-ext-field="guardian.require_self_eval" ' + (g.require_self_eval ? 'checked' : '') + '> 要求产物自评</label>'
+      + '<label><input type="checkbox" data-ext-field="guardian.require_pass_for_signoff" ' + (g.require_pass_for_signoff ? 'checked' : '') + '> 仅 pass 进入待签署</label>'
+      + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 120)) + '"></label>';
+  }
+  f += '</div></div>';
+  f += '<p><button class="ghost" data-ext-action="save" data-section="' + esc(_extEditSection) + '">保存配置</button>'
+    + ' <span class="signoff-hint" id="ext-save-msg">' + esc(_extSaveMsg || '') + '</span></p>';
+  return f;
+}
+
 
 function _extDetailHtml(rows) {
   let h = '<hr><h3>自动验证明细</h3>';

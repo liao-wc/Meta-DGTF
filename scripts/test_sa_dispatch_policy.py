@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dgtf_engine.sa.backend_dispatch import needs_tools, plan, write_intent  # noqa: E402
+from dgtf_engine.sa.backend_dispatch import (  # noqa: E402
+    KIND_CHAT, KIND_HYBRID, KIND_TOOLS, needs_tools, plan, write_intent)
 from dgtf_engine.sa.backend_impls import build_registry  # noqa: E402
 
 REG = build_registry({})
@@ -53,12 +54,31 @@ def test_chain_quality_first():
     unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
     cands = [b for b in REG.all() if b.name not in unavailable]
     assert cands, "可用后端集合为空，判据无对象可测"
-    best_q = max(int(getattr(b, "quality", 0) or 0) for b in cands)
+    # ★ 2026-12-12 收窄口径：只在**与链首同档**的可用后端里比 quality。
+    #   原判据拿"全部可用后端"的最高 quality 比，而 plan() 是 **kind 分档优先**
+    #   （纯对话先 CHAT/HYBRID，工具型 engine 归后档）。云端/DSH 全不可用时，
+    #   CHAT 档只剩 deepseek_web(q=1)，而 TOOLS 档 engine(q=3) 更高 ⇒ 原判据
+    #   必然红，但它红的是"设计如此"，不是回归。
+    #   收窄后仍锁排序规则本身：**同档内最高质必须排第一**，低质抢首照样判红。
+    _want_tools = needs_tools("你好", {"budget_mode": "balanced"})
+    _primary = ((KIND_TOOLS, KIND_HYBRID) if _want_tools
+                else (KIND_CHAT, KIND_HYBRID))
     first = REG.get(p["chain"][0])
     assert first is not None, "链首后端不在注册表：%s" % p["chain"][0]
+    # ★ 用 plan 返回的 chain 作为候选序列，**不要用 REG.all() - unavailable 重建**：
+    #   plan 内部会按意图剔除 mission/local（纯对话不派巡检后端），但这些剔除
+    #   不写进 unavailable ⇒ 重建会多算 mission(q=2) 造成假红。
+    _tier_chain = [REG.get(n) for n in p["chain"]]
+    _tier_chain = [b for b in _tier_chain
+                   if b is not None and getattr(b, "kind", "") in _primary]
+    assert _tier_chain, "主档候选链为空（判据无对象可测）"
+    best_q = max(int(getattr(b, "quality", 0) or 0) for b in _tier_chain)
     assert int(getattr(first, "quality", 0) or 0) >= best_q, \
-        "最高质可用后端未排第一：chain=%s best_q=%s unavailable=%s" % (
-            p["chain"][:3], best_q, sorted(unavailable))
+        "同档最高质可用后端未排第一：chain=%s best_q=%s tier=%s" % (
+            p["chain"][:3], best_q, [b.name for b in _tier_chain])
+    # 链首本身必须属于主档（不许跨档抢首）
+    assert getattr(first, "kind", "") in _primary, \
+        "链首不在主档：%s kind=%s" % (first.name, getattr(first, "kind", ""))
     assert p["chain"][0] not in ("mission", "local"), \
         "本地兜底后端抢首：%s" % p["chain"][:3]
     # remote 可用时仍必须排第一（云端恢复后这一支自动生效）
