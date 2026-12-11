@@ -24,6 +24,18 @@ CODEBUDDY_REL = "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"
 _CODEBUDDY_SUFFIX = Path("resources/app.asar.unpacked/cli/bin/codebuddy")
 
 
+def _ver_key(p) -> tuple:
+    """版本目录名按**数字元组**比较（不按字符串）。
+
+    ★ 字符串排序会把 22.9.0 排在 22.23.4 之前（'9' > '2'），从而选中更旧的
+      版本。`_find_node` 原用 sorted(..., reverse=True) 就有这个隐患，只是本机
+      当时只有一个版本没暴露。此处统一，两处共用一份实现。
+    """
+    import re as _re
+    nums = _re.findall(r"\d+", str(getattr(p, "name", p)))
+    return tuple(int(x) for x in nums) if nums else (0,)
+
+
 def _discover_codebuddy() -> str:
     """按优先级找一个真实存在的 CLI 入口。
 
@@ -55,13 +67,8 @@ def _discover_codebuddy() -> str:
         if not vers.is_dir():
             continue
 
-        def _vkey(p: Path):
-            import re as _re
-            nums = _re.findall(r"\d+", p.name)
-            return tuple(int(x) for x in nums) if nums else (0,)
-
         for vd in sorted([d for d in vers.iterdir() if d.is_dir()],
-                         key=_vkey, reverse=True):
+                         key=_ver_key, reverse=True):
             cand = vd / _CODEBUDDY_SUFFIX
             if cand.is_file():
                 return str(cand)
@@ -133,8 +140,10 @@ def _find_node() -> str:
     import shutil
     node = str(os.getenv("DGTF_NODE_EXE") or "") or (shutil.which("node") or "")
     if not node:
+        # ★ 按版本号数字元组降序（原 reverse=True 是字符串序，见 _ver_key）
         for cand in sorted(Path.home().glob(
-                ".workbuddy/binaries/node/versions/*/node.exe"), reverse=True):
+                ".workbuddy/binaries/node/versions/*/node.exe"),
+                key=lambda c: _ver_key(c.parent), reverse=True):
             if cand.is_file():
                 node = str(cand)
                 break
