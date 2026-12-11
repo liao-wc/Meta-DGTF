@@ -30,6 +30,28 @@ def _port_root() -> Path:
                 / "dgtf_super_agent" / "src" / "dgtf_v2_port")
 
 
+def _engine_ver(name: str) -> tuple:
+    """从 `Meta-DGTF-V2.4.6.py` 提取版本元组 (2, 4, 6)。"""
+    import re as _re
+    m = _re.search(r"V(\d+(?:\.\d+)+)", str(name or ""))
+    if not m:
+        return (0,)
+    return tuple(int(x) for x in m.group(1).split("."))
+
+
+def _production_engine_version() -> tuple:
+    """主引擎目录里的**最高**版本（按数字元组，不按字符串）。"""
+    d = _port_root().parent.parent / "dgtf_v2" / "engine"
+    if not d.is_dir():
+        return (0,)
+    vers = [_engine_ver(p.name) for p in d.glob("Meta-DGTF-V*.py")]
+    return max(vers) if vers else (0,)
+
+
+def _ver_text(v: tuple) -> str:
+    return ".".join(str(x) for x in v) if v and v != (0,) else ""
+
+
 def status() -> dict:
     """Kernel port status: manifest counts, key imports, engine snapshot."""
     out = {"ok": False, "pkg": PKG, "root": str(_port_root()),
@@ -52,6 +74,13 @@ def status() -> dict:
             bad.append(name)
     engine = _port_root() / "engine" / "Meta-DGTF-V2.4.1.py"
     out["engine_exists"] = engine.is_file()
+    # ★ 版本漂移显式化：kernel 跑的是移植快照，可能与主引擎不同步。
+    #   只报数、不改执行路径（换执行路径需用户确认）。
+    snap_v = _engine_ver(engine.name)
+    prod_v = _production_engine_version()
+    out["engine_version"] = _ver_text(snap_v)
+    out["production_engine_version"] = _ver_text(prod_v)
+    out["engine_stale"] = bool(prod_v > snap_v)
     out["ok"] = (not bad) and out["engine_exists"] and out["modules"] > 0
     return out
 

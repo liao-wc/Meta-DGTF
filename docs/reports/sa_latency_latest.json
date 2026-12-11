@@ -1,5 +1,5 @@
 {
- "ok": true,
+ "ok": false,
  "schema": "meta_dgtf.sa.latency_guard.v1",
  "thresholds": {
   "health_ms": 2000,
@@ -8,15 +8,15 @@
  },
  "max": {
   "health_ms": 29,
-  "coverage_ms": 34,
-  "action_ms": 70
+  "coverage_ms": 23,
+  "action_ms": 89
  },
  "rows": [
   {
    "i": 0,
-   "health_ms": 9,
-   "coverage_ms": 7,
-   "action_ms": 51,
+   "health_ms": 55,
+   "coverage_ms": 13,
+   "action_ms": 95,
    "health_warnings": [
     "dsh_web"
    ],
@@ -25,9 +25,9 @@
   },
   {
    "i": 1,
-   "health_ms": 10,
-   "coverage_ms": 9,
-   "action_ms": 53,
+   "health_ms": 15,
+   "coverage_ms": 23,
+   "action_ms": 89,
    "health_warnings": [
     "dsh_web"
    ],
@@ -36,9 +36,9 @@
   },
   {
    "i": 2,
-   "health_ms": 29,
-   "coverage_ms": 7,
-   "action_ms": 60,
+   "health_ms": 16,
+   "coverage_ms": 17,
+   "action_ms": 81,
    "health_warnings": [
     "dsh_web"
    ],
@@ -47,24 +47,24 @@
   },
   {
    "i": 3,
-   "health_ms": 10,
-   "coverage_ms": 8,
-   "action_ms": 70,
+   "health_ms": 29,
+   "coverage_ms": 12,
+   "action_ms": 80,
    "health_warnings": [
     "dsh_web"
    ],
-   "coverage_active": null,
+   "coverage_active": 11,
    "action_ok": true
   },
   {
    "i": 4,
-   "health_ms": 10,
-   "coverage_ms": 34,
-   "action_ms": 55,
+   "health_ms": 17,
+   "coverage_ms": 13,
+   "action_ms": 89,
    "health_warnings": [
     "dsh_web"
    ],
-   "coverage_active": null,
+   "coverage_active": 11,
    "action_ok": true
   }
  ]

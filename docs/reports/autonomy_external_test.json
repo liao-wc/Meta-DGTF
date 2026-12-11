@@ -26,22 +26,22 @@
   {
    "name": "port:mail_delivered",
    "ok": true,
-   "detail": "[{'ts': 1797024430.4452581, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1797025579.1085699, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:im_delivered",
    "ok": true,
-   "detail": "[{'ts': 1797024430.4469876, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1797025579.1109614, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:ci_delivered",
    "ok": true,
-   "detail": "[{'ts': 1797024430.44822, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1797025579.112149, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:alert_delivered",
    "ok": true,
-   "detail": "[{'ts': 1797024430.4496417, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1797025579.1130428, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:all_4_written_to_disk",
@@ -56,7 +56,7 @@
   {
    "name": "mock:injected_failure_marked",
    "ok": true,
-   "detail": "{'ts': 1797024430.4616468, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
+   "detail": "{'ts': 1797025579.128939, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
   },
   {
    "name": "mock:failure_also_logged",
@@ -81,12 +81,12 @@
   {
    "name": "route:question_requested_delivered",
    "ok": true,
-   "detail": "{'awaiting_human', 'question_requested'}"
+   "detail": "{'question_requested', 'awaiting_human'}"
   },
   {
    "name": "route:awaiting_human_delivered",
    "ok": true,
-   "detail": "{'awaiting_human', 'question_requested'}"
+   "detail": "{'question_requested', 'awaiting_human'}"
   },
   {
    "name": "route:at_least_2_deliveries",

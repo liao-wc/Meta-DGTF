@@ -1,15 +1,13 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-12T05:22:52",
+ "at": "2026-12-12T06:03:21",
  "domains": [
   {
    "domain": "app_health",
-   "ok": false,
+   "ok": true,
    "evidence": {
-    "version": "2.16.627",
-    "warnings": [
-     "dsh_web"
-    ]
+    "version": "2.16.629",
+    "warnings": []
    },
    "gap": "health warnings"
   },
@@ -79,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 645,
-    "last_run": "2026-12-12T05:10:47"
+    "runs": 646,
+    "last_run": "2026-12-12T05:41:04"
    },
    "gap": "learning not active"
   },
@@ -88,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1672
+    "runs": 1676
    },
    "gap": "no feedback runs"
   },
@@ -142,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-6cabbba1e8",
+    "latest_id": "sa-aa6f6875a1",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -150,14 +148,12 @@
   },
   {
    "domain": "health_recovery",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "warnings": [
-     "dsh_web"
-    ],
+    "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 1826.9
+    "storage_age_s": 572.9
    },
    "gap": "health/storage recovery not current"
   },
@@ -179,8 +175,8 @@
    "evidence": {
     "counts": {
      "packed": 256,
-     "md": 339,
-     "run_json": 646,
+     "md": 330,
+     "run_json": 641,
      "verified": 47,
      "needs_evidence": 5,
      "unverified": 204,
@@ -189,7 +185,7 @@
      "stale_30d": 172
     },
     "missing_md_n": 3,
-    "missing_pack_n": 86
+    "missing_pack_n": 77
    },
    "gap": "outputs audit unavailable"
   },
@@ -213,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3736
+    "docs_md": 3738
    },
    "gap": "no docs"
   },
@@ -222,7 +218,7 @@
    "ok": true,
    "evidence": {
     "packed": 256,
-    "md": 330
+    "md": 342
    },
    "gap": "no packed artifacts"
   },
@@ -240,19 +236,19 @@
   },
   {
    "domain": "ui_api",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "latency_guard_ok": true
+    "latency_guard_ok": false
    },
    "gap": "latency/health failed"
   }
  ],
- "passed": 17,
+ "passed": 18,
  "total": 21,
- "coverage_ratio": 0.81,
+ "coverage_ratio": 0.857,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.81,
+ "actionable_ratio": 0.857,
  "ok": false
 }

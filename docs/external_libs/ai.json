@@ -3,6 +3,86 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261212_055528",
+      "case_id": "20261212_055528",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：什么是当前处境\n\n【候选】\n  [0×0] HTTP 404 状态码表示当前操作或服务上找不到所需资源  属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] 本层面的初始状态  属性◈阳展开\n\n【ing 对撞】\n好的，我已经准备好了。请告诉我下一步该怎么做？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 HTTP 404 状态码表示当前操作或服务上找不到所需资源（judge）\n\n【view】\n好的，我已经准备好了。请告诉我下一步该怎么做？\n\n【候选】\n  - HTTP 404 状态码表示当前操作或服务上找不到所需资源\n  - [concept/event/person/object/startpoint/",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-12T05:56:16"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261212_055343",
+      "case_id": "20261212_055343",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×0] [concept/event] 城市热岛效应在夜间比白天更明显这个问题的定义和核心现象  属性◈阴展开\n  [0×0] **[task]** 解释为什么城市热岛效应在夜间比白天更明显  属性◈阴展开\n  [0×1] 描述：\"因为夜晚温度下降，城区内的热量自然腾涌而出。相比之下，在白昼气温升高、风速减缓的情况下，原本由物态变化造成的地表辐射会被反射回太空。\"  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n在现实世界中，城市热岛效应是指由于大量建筑物和人口密集地区导致的局部温度升高现象。这种情况下，在夜间比白天更明显的原因确实存在很多可能性。\n\n二、各推到极端\n\n1. 首先分析城市夜间的环境条件：\n   - 白天：气温较高\n   - 晚上：温度相对较低（尤其对于大型建筑或众多居民点）\n\n2. 分析地表辐射的变化：\n",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-12T05:55:03"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261212_055236",
+      "case_id": "20261212_055236",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：｜增益0.6）\n\n【尚未触及的方面】\n  💭 白天的气温（anchor）\n\n【view】\n好的，我已经按照规定的格式完成了这个任务。如果您有任何问题或需要进一步的帮助，请随时告诉我！\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-12T05:53:24"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261212_055039",
+      "case_id": "20261212_055039",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 1 · 线头 2\n\n【锚点】当下要处理：什么是当前处境\n\n【候选】\n  [0×1] HTTP 404 状态码表示当前操作或服务上找不到所需资源  ⚡& 属性◈阴展开\n  [1×0] [concept/event/person/object/startpoint/question/thread/other] 本层面的初始状态  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的，\n而不是它长什么样。注意力放在显形的次序与节奏上。\n\n语气：清醒、克制，不煽情，不客服。\n谈的是一个事物是如何逐渐展现和定义的过程，强调直观性和清晰度的重要性。\n\n我将让我们逐步深入地分析这个问题：\n\n1. **初始状态** \n   - 本次",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-12-12T05:52:12"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261212_032712",
       "case_id": "20261212_032712",
       "question": "V2报告验证2",
@@ -19,7 +99,7 @@
       "authority": "deterministic_rubric",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-12-12T05:07:36"
+      "ingested_at": "2026-12-12T05:39:19"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",
@@ -7178,7 +7258,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 346,
+    "n": 350,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

@@ -1,42 +1,42 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1797021431.7042563,
- "iso": "2026-12-12T04:37:11",
+ "ts": 1797025590.3866425,
+ "iso": "2026-12-12T05:46:30",
  "with_service": true,
  "skip_service": false,
  "require_all": false,
- "passed": 56,
+ "passed": 53,
  "skipped": 1,
- "failed": 4,
+ "failed": 7,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 131.3,
+   "sec": 133.7,
    "reason": ""
   },
   {
    "name": "app_perf_budget",
    "status": "PASS",
-   "sec": 3.6,
+   "sec": 2.7,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 4.1,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 1.1,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 302.0,
+   "sec": 377.7,
    "reason": ""
   },
   {
@@ -54,86 +54,86 @@
   {
    "name": "bandit_shadow",
    "status": "PASS",
-   "sec": 4.4,
+   "sec": 5.2,
    "reason": ""
   },
   {
    "name": "meta_fallback_v244",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 2.8,
    "reason": ""
   },
   {
    "name": "meta_fallback_v245",
    "status": "PASS",
-   "sec": 2.8,
+   "sec": 3.6,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 2.8,
+   "sec": 3.2,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 2.3,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 1.7,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 1.7,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "local_ranks_last",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 1.0,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 34.9,
+   "sec": 50.5,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "judge_fastfail",
-   "status": "PASS",
-   "sec": 16.6,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.5,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：[SKIP 标记] SKIP: 服务不可达（<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）"
   },
   {
    "name": "generate_batch",
-   "status": "PASS",
-   "sec": 6.0,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.4,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：[SKIP 标记] SKIP: 服务不可达（<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）"
   },
   {
    "name": "graph_decode",
-   "status": "PASS",
-   "sec": 8.8,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.6,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：[SKIP 标记] SKIP: 服务不可达（<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）"
   },
   {
    "name": "probe_cover_wide",
@@ -144,13 +144,13 @@
   {
    "name": "ab_repeat_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 2.8,
    "reason": ""
   },
   {
@@ -162,19 +162,19 @@
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.1,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.7,
    "reason": ""
   },
   {
@@ -186,79 +186,79 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 16.4,
+   "sec": 23.1,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.7,
+   "sec": 1.5,
    "reason": ""
   },
   {
    "name": "app_selftest",
    "status": "PASS",
-   "sec": 99.6,
+   "sec": 107.1,
    "reason": ""
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 11.7,
+   "sec": 12.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.6,
+   "sec": 5.5,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
-   "status": "PASS",
-   "sec": 311.2,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.6,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：exit=2 前置服务未起/不可达（没跑）：SKIP: 服务不可达（8772/8773 未起，本判据没跑）"
   },
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "auto_mode_local",
-   "status": "PASS",
-   "sec": 89.4,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.4,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：exit=2 前置服务未起/不可达（没跑）：SKIP: 服务不可达（8772/8773 未起，本判据没跑）"
   },
   {
    "name": "e2e_app_local",
    "status": "FAIL",
-   "sec": 662.9,
-   "reason": "exit=1：17/18 通过，1 项判红"
+   "sec": 2.5,
+   "reason": "--with-service 要求服务可用，但该步骤没跑：exit=2 前置服务未起/不可达（没跑）：⚠ 本地推理服务 8772 未起，本判据无法执行（不是判红，是没跑）"
   },
   {
    "name": "sa_dispatch_policy",
-   "status": "FAIL",
-   "sec": 1.0,
-   "reason": "exit=1：AssertionError: 最高质可用后端未排第一：chain=['deepseek_web', 'workbuddy_web', 'engine'] best_q=3 unavailable=['actions', 'dry', 'dsh', 'local', 'planned_actions', 'remote"
+   "status": "PASS",
+   "sec": 0.5,
+   "reason": ""
   },
   {
    "name": "sa_architecture_contract",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "sa_kernel_port",
    "status": "PASS",
-   "sec": 20.8,
+   "sec": 11.6,
    "reason": ""
   },
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 2.0,
+   "sec": 2.2,
    "reason": ""
   },
   {
@@ -270,13 +270,13 @@
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 13.1,
+   "sec": 6.0,
    "reason": ""
   },
   {
    "name": "dgtf_native",
    "status": "PASS",
-   "sec": 3.6,
+   "sec": 3.5,
    "reason": ""
   },
   {
@@ -288,56 +288,56 @@
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 2.5,
    "reason": ""
   },
   {
    "name": "sa_official_capability",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.2,
    "reason": ""
   },
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "sa_all_capabilities",
-   "status": "FAIL",
-   "sec": 0.8,
-   "reason": "exit=1：AssertionError: 默认未按可用最高质优先：['deepseek_web', 'workbuddy_web'] best_q=3 unavailable=['actions', 'dry', 'dsh', 'local', 'planned_actions', 'remote', 'workbuddy_ch"
+   "status": "PASS",
+   "sec": 1.6,
+   "reason": ""
   },
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "sa_arch_e2e",
    "status": "PASS",
-   "sec": 3.4,
+   "sec": 28.3,
    "reason": ""
   },
   {
    "name": "zerocost_login_probe",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "sa_autonomy_gaps",
-   "status": "FAIL",
-   "sec": 18.2,
-   "reason": "exit=1：{\"total\": 8, \"passed\": 7, \"failed\": [\"remote_balance\"]}"
+   "status": "PASS",
+   "sec": 29.7,
+   "reason": ""
   },
   {
    "name": "token_router",
@@ -354,7 +354,7 @@
   {
    "name": "adapter_pool",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -366,14 +366,14 @@
   {
    "name": "audit_recorder",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 1.1,
    "reason": ""
   },
   {
    "name": "local_service",
-   "status": "PASS",
-   "sec": 2.0,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.6,
+   "reason": "exit=1：{\"base\": \"http://127.0.0.1:8772\", \"ts\": \"2026-12-12 05:46:28\", \"error\": \"服务不可达: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>\"}"
   }
  ],
  "ok": false
