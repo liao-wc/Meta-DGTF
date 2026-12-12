@@ -87,6 +87,19 @@ def main() -> int:
     print("metrics: total=%s avg_ms=%s by_stage=%s errors=%s"
           % (st.get("requests_total"), out["metrics_after"].get("avg_ms"),
              st.get("by_stage"), st.get("errors")))
+    # ★ 2026-12-13 补：原实现**只在服务不可达时 return 1**，其余无条件 return 0
+    #   ⇒ 本轮请求全失败也会 PASS（恒绿）。实测 metrics errors=51/53 却退出码 0，
+    #   就是这条漏过去的。现在真判本次 runs 的 ok 与串行化。
+    bad = [r for r in out["runs"] if not r.get("ok")]
+    if bad:
+        print("FAIL 本次 generate 有 %d/%d 失败：%s"
+              % (len(bad), len(out["runs"]),
+                 "; ".join(str(r.get("error") or "ok=false")[:80] for r in bad[:3])))
+        return 1
+    if out["serialized"] and n > 1:
+        print("FAIL 并发 %d 请求被串行化：总耗时 %.2fs 超过单请求 1.5 倍"
+              % (n, out["total_wall_s"]))
+        return 1
     return 0
 
 
