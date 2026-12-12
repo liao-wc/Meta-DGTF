@@ -34,10 +34,40 @@ PORTS = {
     8771: "RAG embedding",
     8774: "lodedb 检索",
     8788: "TSA LAN",
-    8080: "llama-server",
     8081: "forge.proxy",
     11434: "ollama",
 }
+
+
+def _llm_backend_port():
+    """★ 2026-12-13：LLM 后端端口从 dgtf_config.yaml 的 api.base_url 读，
+    不再硬编码 8080。
+
+    原 PORTS 写死 8080:llama-server，但 base_url 是**配置项**（可指向 8773 的
+    0.5B 链路、或换成别的本地端口）。改配置后巡检仍只盯 8080 ⇒ 假红
+    「未监听」，而真正在用的端口没人看。这属于「锚不钉会变的东西」。
+    返回 (port, label) 或 None（非回环地址/读不到时不检查）。
+    """
+    try:
+        import urllib.parse as _up
+        import yaml as _yaml
+        cfg = ROOT / "dgtf_config.yaml"
+        if not cfg.is_file():
+            return None
+        d = _yaml.safe_load(cfg.read_text(encoding="utf-8", errors="replace")) or {}
+        base = str(((d.get("api") or {}) if isinstance(d, dict) else {}).get("base_url") or "")
+        u = _up.urlparse(base)
+        host = (u.hostname or "").lower()
+        if host not in ("127.0.0.1", "localhost", "::1"):
+            return None  # 云端后端：没有本地端口要探
+        port = u.port or (443 if u.scheme == "https" else 80)
+        model = str(((d.get("api") or {})).get("default_model") or "")
+        return int(port), ("LLM 后端(%s)" % (model or "config"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+CHAIN_PORTS = {8772: "本地推理", 8773: "OpenAI 适配"}
 
 
 def _dsh_gui_port() -> int:
@@ -120,6 +150,13 @@ def check_health() -> dict:
 def check_ports():
     bad = []
     ports = dict(PORTS)
+    # LLM 后端端口按配置走（不钉 8080）
+    _llm = _llm_backend_port()
+    if _llm is not None:
+        ports[_llm[0]] = _llm[1]
+    else:
+        # 读不到配置或云端后端时，仍探一下 8080（默认档），但不作为硬要求
+        ports[8080] = "llama-server(默认档)"
     ports[_dsh_gui_port()] = "DSH GUI"
     for port, label in ports.items():
         try:
