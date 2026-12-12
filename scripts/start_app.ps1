@@ -115,6 +115,10 @@ function Format-TokenBrief([string]$Token) {
   return ($Token.Substring(0, 6) + "…（len=" + $Token.Length + "）")
 }
 
+# 单停 App 端口（不含守护与本地链路）。
+# ★ 2026-12-13：-Stop / -Restart 已改用 Stop-AllDaemonsAndChain —— 只停 App
+#   会被 autonomy_daemon / app_service_supervisor 拉回、链路会被 watchdog 拉回。
+#   本函数保留作为「只停 App 实例、不动其它」的辅助（当前无调用点）。
 function Stop-AppProcesses {
   $state = @(Get-PortState)
   if ($state.Count -eq 0) {
@@ -136,6 +140,68 @@ function Stop-AppProcesses {
     Fail ("端口 " + $Port + " 停止后仍被占用")
   }
   Write-Host ("端口 " + $Port + " 已释放")
+}
+
+# ---------- 停所有守护 + 它拉起的服务 ----------
+# ★ 2026-12-13 修：原 -Stop 只停 App 端口，不管三件守护：
+#   · hybrid_chain_watchdog（20s 轮询）→ 把 8080/8081/8774 拉回
+#   · app_service_supervisor → 把 server.py 拉回
+#   · autonomy_daemon → 也会拉 App（实测 App 父进程就是它）
+#   结果 -Stop 之后 20~60 秒全部复活，违反拉起处写明的
+#   「开 App 就有本地链路，不开则一条都不跑」，实测害排查绕远。
+#   顺序很重要：先停会「拉 App」的守护，再停 App 与链路，否则边停边被拉回。
+function Stop-AllDaemonsAndChain {
+  # 1) 先停守护（按「会拉起 App」优先）
+  $daemonPat = @(
+    'autonomy_daemon\.py',
+    'app_service_supervisor\.py',
+    'agent_daemon\.py',
+    'hybrid_chain_watchdog\.py'
+  )
+  foreach ($pat in $daemonPat) {
+    # 只认 python* 解释器进程，避免匹配到「检查命令本身」（实测踩过：
+    # PowerShell 自己的 -Command 串里含 watchdog.py 字样，被一并误杀）。
+    $ds = @(Get-CimInstance Win32_Process | Where-Object {
+      $_.Name -like 'python*' -and $_.CommandLine -and $_.CommandLine -match $pat
+    })
+    foreach ($d in $ds) {
+      Write-Host ("停止守护：" + $pat.Replace('\.py','') + " pid=" + $d.ProcessId)
+      Stop-Process -Id $d.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+  }
+  Start-Sleep -Milliseconds 600
+  # 2) 再停 App 端口（守护已停，不会再被拉回）
+  $st = @(Get-PortState)
+  foreach ($item in $st) {
+    if ($item.IsDgtf) {
+      Write-Host ("停止 DGTF app：pid=" + $item.Pid)
+      Stop-Process -Id $item.Pid -Force -ErrorAction SilentlyContinue
+    }
+  }
+  for ($i = 0; $i -lt 24; $i++) {
+    Start-Sleep -Milliseconds 250
+    if (@(Get-AppListeners).Count -eq 0) { break }
+  }
+  # 3) 最后停本地模型链路
+  $chainPorts = @(8080, 8081, 8774, 11434, 8772, 8773, 8771)
+  foreach ($p in $chainPorts) {
+    $c = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
+    if ($null -eq $c) { continue }
+    $own = [int]$c.OwningProcess
+    if ($own -le 0) { continue }
+    $pr = Get-Process -Id $own -ErrorAction SilentlyContinue
+    if ($null -eq $pr) { continue }
+    Write-Host ("停止本地链路服务：端口 " + $p + " pid=" + $own + " " + $pr.ProcessName)
+    Stop-Process -Id $own -Force -ErrorAction SilentlyContinue
+  }
+  for ($i = 0; $i -lt 16; $i++) {
+    Start-Sleep -Milliseconds 250
+    $still = @($chainPorts | Where-Object {
+      $null -ne (Get-NetTCPConnection -LocalPort $_ -State Listen -ErrorAction SilentlyContinue)
+    })
+    if ($still.Count -eq 0) { break }
+  }
+  Write-Host "守护与本地链路已回收（不开 App 时一条都不跑）"
 }
 
 function Invoke-BoundedHttpGet([string]$Url, [int]$TimeoutSec = 4) {
@@ -334,14 +400,14 @@ Enter-LauncherLock
 
 # ---------- 仅停止 ----------
 if ($Stop -and -not $Restart) {
-  Stop-AppProcesses
+  Stop-AllDaemonsAndChain
   Write-Host ("DGTF app 已停止（端口 " + $Port + "）")
   exit 0
 }
 
 # ---------- 重启：先停（端口为空时 Stop-AppProcesses 会提示无需停止） ----------
 if ($Restart) {
-  Stop-AppProcesses
+  Stop-AllDaemonsAndChain
   $portState = @(Get-PortState)
   $runningDgtf = @()
   $runningOther = @()
@@ -356,7 +422,7 @@ if ($runningOther.Count -gt 0) {
 }
 if ($runningDgtf.Count -gt 0 -and -not $KeepToken) {
   Write-Host "默认每次启动轮换口令：先停止现有 DGTF app 实例..." -ForegroundColor Yellow
-  Stop-AppProcesses
+  Stop-AllDaemonsAndChain
   $portState = @(Get-PortState)
   $runningDgtf = @($portState | Where-Object { $_.IsDgtf })
   $runningOther = @($portState | Where-Object { -not $_.IsDgtf })
@@ -389,7 +455,7 @@ if ($runningDgtf.Count -gt 0) {
   if (-not $health.Ok) {
     Write-Host ("已有 DGTF app 但健康检查失败：" + $health.Message) -ForegroundColor Yellow
     Write-Host "自动停止该实例并重新启动（避免双击后发现应用卡死无法恢复）..." -ForegroundColor Yellow
-    Stop-AppProcesses
+    Stop-AllDaemonsAndChain
     $runningDgtf = @()
   } else {
     $url = ($health.Scheme + "://127.0.0.1:" + $Port + "/?t=" + $token)
