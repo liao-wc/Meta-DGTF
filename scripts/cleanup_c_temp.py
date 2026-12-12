@@ -87,6 +87,17 @@ def main() -> int:
             continue
         if not any(name.startswith(p) for p in PREFIXES):
             continue
+        # ★ 2026-12-13：`tmp` 前缀太通用（Python tempfile.mkdtemp 产物统一叫
+        #   tmpXXXXXXXX），换台机器就可能清掉别的程序的临时目录。
+        #   本机实测 13862 个 tmp* 里全是本项目判据的沙盒（内含 dgtf_memory +
+        #   sample.py），但那是"本机成立、换机不成立"的假设。这里加内容校验：
+        #   只有确实含 dgtf_memory 子目录的才清 —— 只会少删，不会多删。
+        if name.startswith("tmp"):
+            try:
+                if not os.path.isdir(os.path.join(e.path, "dgtf_memory")):
+                    continue
+            except OSError:
+                continue
         try:
             st = e.stat(follow_symlinks=False)
         except OSError:

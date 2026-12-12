@@ -62,6 +62,9 @@ KNOWN_WARN = {
 
 rows = []
 
+#: App 是否未启动（check_health 落定）。为 True 时，配套端口/进程缺失属预期。
+APP_NOT_RUNNING = False
+
 
 def add(name, status, detail=""):
     rows.append({"name": name, "status": status, "detail": str(detail)[:400]})
@@ -85,7 +88,26 @@ def check_health() -> dict:
                 context=ssl._create_unverified_context()) as r:
             d = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as exc:  # noqa: BLE001
-        add("App /api/health", "FAIL", "%s: %s" % (type(exc).__name__, exc))
+        # ★ 2026-12-13：「App 没开」是**合法状态**（用户按需起、用完就停），
+        #   不是故障。判 FAIL 会让人（和 AI）误以为要去修 —— 实测因此误判过
+        #   一次「服务全挂=运维缺口」。这里降为 WARN 并明确说清。
+        #   但若 App 端口在听却连不通，那才是真故障，仍 FAIL。
+        _port_up = False
+        try:
+            with socket.create_connection(("127.0.0.1", 8765), timeout=2):
+                _port_up = True
+        except OSError:
+            _port_up = False
+        global APP_NOT_RUNNING
+        APP_NOT_RUNNING = not _port_up
+        if APP_NOT_RUNNING:
+            add("App /api/health", "WARN",
+                "App 未启动（端口 8765 空闲）。按需手动起："
+                "scripts\\start_app.ps1；不用时应保持停着")
+        else:
+            add("App /api/health", "FAIL",
+                "端口在听但 health 失败：%s: %s"
+                % (type(exc).__name__, exc))
         return {}
     ok = d.get("ok") is True
     ver = (d.get("app") or {}).get("version")
@@ -105,6 +127,11 @@ def check_ports():
                 pass
         except OSError:
             bad.append("%s:%s" % (port, label))
+    # ★ App 未启动时，配套服务不在是预期，不判红（见 check_health 的说明）。
+    if bad and APP_NOT_RUNNING:
+        add("端口监听", "WARN",
+            "App 未启动，未监听（预期）: " + ", ".join(bad))
+        return
     add("端口监听", "PASS" if not bad else "FAIL",
         ("全部在线" if not bad else "未监听: " + ", ".join(bad)))
 
@@ -127,6 +154,10 @@ def check_procs():
     got = {k: bool([ln for ln in out.splitlines() if re.search(pat, ln, re.I)])
            for k, pat in PROCS.items()}
     missing = [k for k, v in got.items() if not v]
+    if missing and APP_NOT_RUNNING:
+        add("核心进程", "WARN",
+            "App 未启动，以下进程不在（预期）: " + ", ".join(missing))
+        return
     add("核心进程", "PASS" if not missing else "FAIL",
         ("全部在跑" if not missing else "缺失: " + ", ".join(missing)))
 
@@ -153,10 +184,12 @@ def check_tasks():
         add("计划任务", "FAIL", "%s: %s" % (type(exc).__name__, exc))
         return
     got = {str(x.get("name")): int(x.get("last") or 0) for x in data}
-    bad, warns = [], []
+    absent, bad, warns = [], [], []
     for name in TASKS:
         if name not in got:
-            bad.append(name + "(不存在)")
+            # ★ 2026-12-13：「任务不存在」= 自启/维护任务未安装，是**可选部署**
+            #   （用户选择按需手动起，见 OPERATIONS_RUNBOOK §4）。不判红。
+            absent.append(name)
             continue
         rc = got[name]
         if rc == 0:
@@ -164,10 +197,18 @@ def check_tasks():
         if rc == 267009:
             warns.append(name + "(正在运行)")
         else:
+            # 任务**装了但跑失败**才是真问题。
             bad.append("%s(rc=%s)" % (name, rc))
-    status = "FAIL" if bad else ("WARN" if warns else "PASS")
-    add("计划任务", status,
-        "; ".join(bad + warns) if (bad or warns) else "五个任务均 Last Result=0")
+    if bad:
+        status, detail = "FAIL", "执行失败: " + ", ".join(bad)
+    elif absent and not warns:
+        status, detail = "WARN", ("未安装（按需模式，可选）: " + ", ".join(absent))
+    else:
+        status = "WARN" if (warns or absent) else "PASS"
+        detail = "; ".join(
+            ([("未安装（可选）: " + ", ".join(absent))] if absent else [])
+            + ([", ".join(warns)] if warns else [])) or "五个任务均 Last Result=0"
+    add("计划任务", status, detail)
 
 
 def check_startup():
@@ -178,8 +219,13 @@ def check_startup():
         r"%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"))
     need = ["DGTF-后台守护.vbs", "Meta-DGTF-后台服务.lnk"]
     missing = [n for n in need if not (folder / n).is_file()]
-    add("登录启动项", "PASS" if not missing else "FAIL",
-        "齐全" if not missing else "缺失: " + ", ".join(missing))
+    # ★ 2026-12-13：登录自启**未安装是用户的有意选择**（不用时不起进程，
+    #   见 OPERATIONS_RUNBOOK §4）。文案说清「重启后需手动起」，但不判红，
+    #   否则会让人/AI 误以为要去补装自启 —— 实测因此误判过。
+    add("登录启动项", "WARN" if missing else "PASS",
+        ("未安装（有意选择，按需手动起）：" + ", ".join(missing)
+         + "；重启后需手动 scripts\\start_app.ps1")
+        if missing else "齐全")
 
 
 def check_disk():
@@ -363,6 +409,41 @@ def check_data_integrity():
         else ("扫描 %d 个 JSON/JSONL，全部可解析" % checked))
 
 
+def check_evidence_freshness():
+    """★ 2026-12-13：证据新鲜度（只 WARN，不判红）。
+
+    背景：`docs/acceptance_latest.json` 曾 9 天未更新，而 README 的数字就引自
+    它 —— 记忆里「证据层会让门禁恒绿」的典型形态：门禁读存量证据，证据不刷新，
+    被测物再坏也能显示绿。
+    不判红的原因：`final_acceptance --with-service` 要 30 分钟且依赖本地服务，
+    用户是「按需起、用完就停」，长期不跑是合理选择。但**陈旧必须可见**。
+    """
+    import time as _t
+    limits = {
+        "docs/fast_gate_latest.json": 24.0,
+        "docs/fidelity_gate_latest.json": 72.0,
+        "docs/app_selftest_latest.json": 72.0,
+        "docs/v2_tests_latest.json": 72.0,
+        "docs/acceptance_latest.json": 168.0,  # 7 天：长跑，给足窗口
+    }
+    stale, missing = [], []
+    for rel, limit_h in limits.items():
+        p = ROOT / rel
+        if not p.is_file():
+            missing.append(rel.split("/")[-1])
+            continue
+        age_h = (_t.time() - p.stat().st_mtime) / 3600.0
+        if age_h > limit_h:
+            stale.append("%s(%.0fh>%.0fh)" % (rel.split("/")[-1], age_h, limit_h))
+    if missing:
+        add("证据新鲜度", "WARN", "缺失: " + ", ".join(missing))
+    elif stale:
+        add("证据新鲜度", "WARN", "陈旧: " + ", ".join(stale)
+            + "；README 数字可能已与实测脱节，重跑对应判据刷新")
+    else:
+        add("证据新鲜度", "PASS", "五项关键证据均在窗口内")
+
+
 CHECKS = (
     ("App /api/health", check_health),
     ("端口监听", check_ports),
@@ -375,6 +456,7 @@ CHECKS = (
     ("HTTPS 证书", check_tls),
     ("guard 异常", check_guard),
     ("重启频率", check_restarts),
+    ("证据新鲜度", check_evidence_freshness),
 )
 
 # 深度检查（--deep）：慢但更彻底，适合每周/发布前。
