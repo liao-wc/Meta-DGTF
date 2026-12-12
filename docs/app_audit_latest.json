@@ -1,13 +1,13 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1797031351.1200197,
- "n": 66,
+ "ts": 1797097878.3590817,
+ "n": 65,
  "fails": [
-  "UI 自动化回归:   },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-stats\"\n  },\n  {\n   \"name\": \"读数台内容正常\",\n   \"ok\": true,\n   \"detail\": \"深究轮次\\n228\\n近 7 天 / 30 天\\n13 / 112\\n产物文件\\n341 份 · "
+  "UI 自动化回归: \\n跑完 / 浅跑\\n38 / 101 · 139 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用\"\n  },\n  {\n   \"name\": \"读数台首行未被"
  ],
  "warnings": [
-  "SA 延迟守卫: age_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 145, \"coverage_ms\": 58, \"action_ms\": 149}, \"rows\": [{\"i\": 0, \"health_ms\": 222, \"coverage_ms\": 31, \"action_ms\": 151, \"health_",
+  "SA 延迟守卫: : {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 30, \"coverage_ms\": 29, \"action_ms\": 70}, \"rows\": [{\"i\": 0, \"health_ms\": 32, \"coverage_ms\": 34, \"",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -19,82 +19,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 30ms"
+   "detail": "code=200 120ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 984ms"
+   "detail": "code=200 2705ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 725ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 69ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 132ms"
+   "detail": "code=200 362ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 102ms"
+   "detail": "code=200 175ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 50ms"
+   "detail": "code=200 624ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 395ms"
+   "detail": "code=200 303ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 78ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 100ms"
+   "detail": "code=200 131ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.629-release"
+   "detail": "2.16.630-release"
   },
   {
    "name": "GET /static/index.html",
@@ -144,12 +144,7 @@
   {
    "name": "本地模型服务 /health",
    "ok": true,
-   "detail": "code=200"
-  },
-  {
-   "name": "本地模型服务 ready",
-   "ok": true,
-   "detail": "ready"
+   "detail": "legacy 8772 off（hybrid）"
   },
   {
    "name": "守护提示包含 App 全方位检查",
@@ -269,17 +264,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "80706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 114566,\n   \"error\": \"\",\n   \"sha256\": \"6c99908d05f7408506f1eba3b9220762a46ffd3820786784158d0200d5b24f3c\"\n  },\n  {\n   \"file"
+   "detail": "280706,\n   \"error\": \"\",\n   \"sha256\": \"47113fa5f4d4ebc9d1c270fab9d8376127dbd03c808bf8ae0c293673186a17ef\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 114566,\n   \"error\": \"\",\n   \"sha256\": \"17ed4bdf51171454815092df7c3f5cf40bed7c73f70141b8f1ccc91af26e655f\"\n  },\n  {\n   \"fil"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.629\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.629\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.629\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE 自动区存在\",\n   \"ok\": true,\n   \"detail\": \"docs/PEND"
+   "detail": "ANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.630\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.630\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.630\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE 自动区存在\",\n   \"ok\": true,\n   \"detail\": \"docs/PEND"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=6.63s"
+   "detail": "startup=5.42s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -289,7 +284,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1128717B/13.4ms"
+   "detail": "app.js=1128717B/14.6ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -319,12 +314,12 @@
   {
    "name": "UI 自动化回归",
    "ok": false,
-   "detail": "  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-stats\"\n  },\n  {\n   \"name\": \"读数台内容正常\",\n   \"ok\": true,\n   \"detail\": \"深究轮次\\n228\\n近 7 天 / 30 天\\n13 / 112\\n产物文件\\n341 份 · 10.9 MB\\n累计调用\\n9,926 次\\n累计 token\\n63.72 M · 228/228 轮有读数\\n跑完 / 浅跑\\n39 / 101 · 140 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/cap"
+   "detail": "\\n跑完 / 浅跑\\n38 / 101 · 139 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
   },
   {
    "name": "SA 延迟守卫",
    "ok": false,
-   "detail": "age_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 145, \"coverage_ms\": 58, \"action_ms\": 149}, \"rows\": [{\"i\": 0, \"health_ms\": 222, \"coverage_ms\": 31, \"action_ms\": 151, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 145, \"coverage_ms\": 58, \"action"
+   "detail": ": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 30, \"coverage_ms\": 29, \"action_ms\": 70}, \"rows\": [{\"i\": 0, \"health_ms\": 32, \"coverage_ms\": 34, \"action_ms\": 607, \"health_warnings\": [], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 22, \"coverage_m"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

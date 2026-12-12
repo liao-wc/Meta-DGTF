@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-12T07:33:37",
+ "at": "2026-12-13T01:50:43",
  "iterations_considered": 11,
  "derived": [
   {
@@ -662,8 +662,8 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 771,
-    "fail_count": 43,
+    "success_count": 774,
+    "fail_count": 44,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
@@ -1480,15 +1480,19 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-12T07:33:07",
+    "updated": "2026-12-13T01:50:34",
     "last_used": 1796110230.1493614,
     "last_validation": {
-     "passed": true,
+     "passed": false,
      "note": "local tools",
-     "at": "2026-12-12T07:33:07"
+     "at": "2026-12-13T01:50:34"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
