@@ -82,6 +82,9 @@ PROCS = {
     "app_supervisor": r"app_service_supervisor\.py",
     "agent_daemon": r"agent_daemon\.py",
     "autonomy_guard": r"autonomy_daemon\.py",
+    # ★ 2026-12-13 补：原清单漏了它。watchdog 挂了不会立刻有症状，
+    #   但 8080/8081/8774 会逐渐掉且不再自愈 —— 判据范围不够比没判据更危险。
+    "chain_watchdog": r"hybrid_chain_watchdog\.py",
 }
 # guard 的「已知噪声」：设计内读数或释出流程外部重启导致，只 WARN 不判红。
 KNOWN_WARN = {
