@@ -370,9 +370,9 @@ if ($DryRun) {
   Write-Host ("日志: " + $Log)
   Write-Host ("错误日志: " + $ErrLog)
   if ($Restart) {
-    Write-Host ("动作: 先停止端口 " + $Port + " 上由本启动器管理的 DGTF app，再启动新实例")
+    Write-Host ("动作: 先停止 App + 它拉起的守护与本地链路，再启动新实例（端口 " + $Port + "）")
   } elseif ($Stop) {
-    Write-Host ("动作: 仅停止端口 " + $Port + " 的 DGTF app")
+    Write-Host ("动作: 停止 App(端口 " + $Port + ") + 它拉起的守护与本地链路（要连 TSA 一起停请用 scripts\stop_app.ps1）")
   } elseif ($runningOther.Count -gt 0) {
     Write-Host ("动作: 端口被非 DGTF 进程占用（pid=" + ((@($runningOther | ForEach-Object { $_.Pid })) -join ",") + "），真正启动会中止")
   } elseif ($runningDgtf.Count -gt 0) {
