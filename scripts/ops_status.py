@@ -76,7 +76,12 @@ def _dsh_gui_port() -> int:
     m = re.search(r":(\d{2,5})/?$", url.strip())
     return int(m.group(1)) if m else 63262
 TASKS = ("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans",
-         "DGTF-EmGC", "DGTF-CleanEditBaks")
+         "DGTF-EmGC", "DGTF-CleanEditBaks",
+         # ★ 2026-12-13 补：机器上实际有 6 个 DGTF* 任务，原清单漏了这一个。
+         #   它是 2026-11-30 的一次性救急脚本（硬重启 DeepSeek Harness）被误
+         #   注册成计划任务，用带控制台的解释器跑（违反项目无头约定），
+         #   上次结果 0xC000013A（进程被终止）。补进清单让问题可见。
+         "DGTF_DSH_HardRestart")
 PROCS = {
     "app_server": r"dgtf_app[\\/]server\.py",
     "app_supervisor": r"app_service_supervisor\.py",
@@ -208,9 +213,12 @@ def check_tasks():
         return
     # 不用 schtasks 文本输出：它的键名会随语言/管道变化（实测管道下是中文键、
     # GBK 编码），改用 ScheduledTasks 模块拿对象再转 JSON，与语言无关。
+    # ★ 用 [long] 不是 [int]：失败的 HRESULT（如 0xC000013A=3221225786）
+    #   超出 int32 范围，[int] 转换会抛错、该任务整个进不了 $o，于是被误判成
+    #   「任务不存在」而静默丢掉 —— 实测漏掉 DGTF_DSH_HardRestart 的执行失败。
     ps = ("$o=@(); foreach($n in @('" + "','".join(TASKS) + "')){ "
           "$i=Get-ScheduledTaskInfo -TaskName $n -ErrorAction SilentlyContinue; "
-          "if($i){ $o += [pscustomobject]@{ name=$n; last=[int]$i.LastTaskResult } } }; "
+          "if($i){ $o += [pscustomobject]@{ name=$n; last=[long]$i.LastTaskResult } } }; "
           "$o | ConvertTo-Json -Compress")
     try:
         out = subprocess.run(
@@ -234,21 +242,33 @@ def check_tasks():
         rc = got[name]
         if rc == 0:
             continue
-        if rc == 267009:
+        if rc == 267009:          # 0x41301 正在运行
             warns.append(name + "(正在运行)")
+        elif rc == 0xFFFD0000:
+            # ★ 2026-12-13：这个码不是标准退出码，实测 DGTF-BrowserE2E /
+            #   DGTF-CleanOrphans 长期是这个值，且对应任务「依赖未就绪就起不来」
+            #   （BrowserE2E 日志停在 12-06，之后每天 9:00 无任何输出）。
+            #   含义不确定，不判红；但要显式说出来，不能当 0。
+            warns.append("%s(rc=0xFFFD0000 任务未正常完成，需人工确认)" % name)
         else:
             # 任务**装了但跑失败**才是真问题。
-            bad.append("%s(rc=%s)" % (name, rc))
+            bad.append("%s(rc=%s/0x%X)" % (name, rc, rc & 0xFFFFFFFF))
+    # ★ bad 与 absent 可能同时存在：不能因为 bad 非空就把 absent 吞掉
+    #   （原实现只打 bad，会掩盖「还有任务没装」这层信息）。
+    parts = []
     if bad:
-        status, detail = "FAIL", "执行失败: " + ", ".join(bad)
-    elif absent and not warns:
-        status, detail = "WARN", ("未安装（按需模式，可选）: " + ", ".join(absent))
+        parts.append("执行失败: " + ", ".join(bad))
+    if absent:
+        parts.append("未安装（按需模式，可选）: " + ", ".join(absent))
+    if warns:
+        parts.append(", ".join(warns))
+    if bad:
+        status = "FAIL"
+    elif absent or warns:
+        status = "WARN"
     else:
-        status = "WARN" if (warns or absent) else "PASS"
-        detail = "; ".join(
-            ([("未安装（可选）: " + ", ".join(absent))] if absent else [])
-            + ([", ".join(warns)] if warns else [])) or "五个任务均 Last Result=0"
-    add("计划任务", status, detail)
+        status = "PASS"
+    add("计划任务", status, "; ".join(parts) or "全部任务 Last Result=0")
 
 
 def check_startup():
