@@ -1,5 +1,5 @@
 {
- "ok": false,
+ "ok": true,
  "version": "2.16.635",
  "cache_tags": [
   "2.16.635-release"
@@ -67,8 +67,8 @@
   },
   {
    "name": "README 实测数字与证据一致",
-   "ok": false,
-   "detail": "['fast_gate 58/58 -> 59/59', 'fast_gate 表格 58/58 -> 59/59']"
+   "ok": true,
+   "detail": ""
   }
  ]
 }
