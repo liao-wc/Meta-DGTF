@@ -1,3 +1,13 @@
+【V2.4.7（2026-12-14）张力动作接线（opt-in）+ runtime 契约影子复判 + 符号对照落地】
+
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py`（从 V2.4.6 复制，CRLF）
+- 张力：`dgtf_v2/tension.py` + `LayerScheduler(tension_v1=…)` 记录；
+  `DGTF_TENSION_V1=1` 时高张力加圈/升温/放宽 min_gain；默认关，行为不变
+- runtime：`dgtf_v2/runtime_shadow.py`；`DGTF_RUNTIME=1` 时对 F2–F5 复判并写
+  `packed.runtime_contract`；只读不阻断
+- 判据：`tests_tension_scheduler.py`（19）、`tests_runtime_contract.py`（4）
+- 文档：符号对照、README 单一事实源、85/85 证据入库
+
 【App 2.16.636（2026-12-14）DSH 未运行降级修复 + 门禁 60 项】 · 引擎 V2.4.6
 【App 2.16.635（2026-12-14）四层契约硬闸补判据 + 门禁 59 项】 · 引擎 V2.4.6
 【App 2.16.634（2026-12-14）答案卫生门补判据 + 门禁 58 项】 · 引擎 V2.4.6

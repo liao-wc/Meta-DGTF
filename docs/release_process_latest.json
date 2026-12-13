@@ -1,68 +1,68 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1797019590.4843714,
- "iso": "2026-12-12T04:06:30",
- "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
- "engine_version": "2.4.6",
- "app_version": "2.16.625",
- "pre_tag": false,
+ "ts": 1797198335.107898,
+ "iso": "2026-12-14T05:45:35",
+ "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.7.py",
+ "engine_version": "2.4.7",
+ "app_version": "2.16.636",
+ "pre_tag": true,
  "post_tag": false,
- "passed": 30,
- "failed": 4,
- "na": 2,
+ "passed": 23,
+ "failed": 7,
+ "na": 3,
  "checks": [
   {
    "name": "引擎动态发现",
    "status": "PASS",
-   "detail": "Meta-DGTF-V2.4.6.py（V2.4.6）"
+   "detail": "Meta-DGTF-V2.4.7.py（V2.4.7）"
   },
   {
    "name": "App find_engine 对齐",
    "status": "PASS",
-   "detail": "Meta-DGTF-V2.4.6.py"
+   "detail": "Meta-DGTF-V2.4.7.py"
   },
   {
    "name": "dgtf_config.yaml 头",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
    "name": "NAMING 当前版本",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
    "name": "README 当前版本",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
    "name": "PROJECT_MAP 生产入口",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
    "name": "PROJECT_LAYOUT 生产入口",
-   "status": "PASS",
-   "detail": "2.4.6"
+   "status": "FAIL",
+   "detail": "版本不一致：2.4.6 != 2.4.7（PROJECT_LAYOUT.md）"
   },
   {
    "name": "Pages 引擎版本",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
-   "name": "发布产物存在：V2.4.6-发布报告.md",
+   "name": "发布产物存在：V2.4.7-发布报告.md",
    "status": "PASS",
    "detail": ""
   },
   {
-   "name": "发布产物存在：V2.4.6-收束报告.md",
+   "name": "发布产物存在：V2.4.7-收束报告.md",
    "status": "PASS",
    "detail": ""
   },
   {
-   "name": "发布产物存在：V2.4.6.md",
+   "name": "发布产物存在：V2.4.7.md",
    "status": "PASS",
    "detail": ""
   },
@@ -78,48 +78,48 @@
   },
   {
    "name": "状态快照含本版",
-   "status": "FAIL",
-   "detail": "缺 docs/项目状态快照_20261212.md 或其中无 V2.4.6"
+   "status": "PASS",
+   "detail": "项目状态快照_20261214.md"
   },
   {
    "name": "App 版本一致性",
-   "status": "PASS",
-   "detail": "App 2.16.625"
+   "status": "FAIL",
+   "detail": "app_version_latest.json 缺失或 ok!=true"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-12T04:06:24"
+   "detail": "2026-12-14T05:45:31"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-11T05:14:31"
+   "detail": "2026-12-14T05:42:58"
   },
   {
-   "name": "app_selftest 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-12-11T05:16:23"
+   "name": "app_selftest 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（46.7h > 24h）：docs/app_selftest_latest.json"
   },
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（193.8h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（243.5h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
    "status": "PASS",
-   "detail": "2.4.6"
+   "detail": "2.4.7"
   },
   {
    "name": "证据时序（不早于当前引擎构件）",
    "status": "FAIL",
-   "detail": "acceptance:早 606133s"
+   "detail": "acceptance:早 876065s；app_selftest:早 167488s；probe:早 267117s"
   },
   {
    "name": "四层初衷保真门禁证据",
-   "status": "PASS",
-   "detail": "2026-12-12 03:57:42"
+   "status": "FAIL",
+   "detail": "过旧（46.2h > 24h）：docs/fidelity_gate_latest.json"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -143,53 +143,38 @@
   },
   {
    "name": "四层 probe 全绿且版本对齐",
-   "status": "PASS",
+   "status": "FAIL",
    "detail": "pass=85 fail=0 engine=V2.4.6"
   },
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "635 个标签"
+   "detail": "647 个标签"
   },
   {
-   "name": "V2.4.6",
-   "status": "PASS",
-   "detail": ""
-  },
-  {
-   "name": "engine-V2.4.6",
-   "status": "PASS",
-   "detail": ""
-  },
-  {
-   "name": "app-V2.16.625",
-   "status": "FAIL",
-   "detail": "缺标签：app-V2.16.625"
-  },
-  {
-   "name": "file_integrity",
-   "status": "PASS",
-   "detail": ""
-  },
-  {
-   "name": "verify_project_paths",
-   "status": "PASS",
-   "detail": ""
-  },
-  {
-   "name": "dsh_loop_check PASS 项",
-   "status": "PASS",
-   "detail": "4 项"
-  },
-  {
-   "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
+   "name": "V2.4.7",
    "status": "N/A",
-   "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）"
+   "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "dsh_loop_check 退出码",
+   "name": "engine-V2.4.7",
    "status": "N/A",
-   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
+   "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
+  },
+  {
+   "name": "app-V2.16.636",
+   "status": "PASS",
+   "detail": "App 未变版时标签指向其发布提交，不移动"
+  },
+  {
+   "name": "file_integrity（evidence）",
+   "status": "PASS",
+   "detail": "bad=0"
+  },
+  {
+   "name": "dsh_loop_check",
+   "status": "N/A",
+   "detail": "run_scripts=False（构造性测试/离线模式）"
   }
  ],
  "ok": false

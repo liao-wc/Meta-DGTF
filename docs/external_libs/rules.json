@@ -14,7 +14,7 @@
       "ai": {
         "dsh": {
           "label": "solved",
-          "reason": "答案给出了温室效应的科学定义、主要温室气体清单，并清晰界定了其与全球变暖的因果链条、归因边界及非唯一因子，完整回应了问题。"
+          "reason": "答案给出了温室效应的科学定义、主要温室气体，并清晰说明了其与全球变暖的因果关系边界及归因限制。"
         },
         "qwen": {
           "label": "solved",
@@ -24,7 +24,7 @@
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-14T05:17:45"
+      "ingested_at": "2026-12-14T05:47:18"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -8286,5 +8286,5 @@
     "n": 351,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-14T05:17:45"
+  "updated_at": "2026-12-14T05:47:18"
 }

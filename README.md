@@ -14,7 +14,7 @@
 - **当前版本**：V2.4.7（引擎 V2.4.7 / App 2.16.636；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py
 - **发布说明**：docs/releases/V2.4.7.md
-- **状态快照**：docs/项目状态快照_20261212.md
+- **状态快照**：docs/项目状态快照_20261214.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
 - **人用界面**：dgtf_app/（App 2.16.636，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
@@ -27,12 +27,12 @@
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
 > **2026-12-14 状态同步（引擎 V2.4.7 / App 2.16.636）**
 > 
-> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1267 项检查，SKIP 1）**；fast_gate **61 / 61 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0；answer_language 答案语言守卫）；
+> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **84 / 84 PASS（1303 项检查，SKIP 4）**；fast_gate **61 / 61 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0；answer_language 答案语言守卫）；
 > App selftest **627/0**（自动门）；一键验收 **PASS 53 / SKIP 7 / FAIL 0**（docs/acceptance_latest.json，2026-12-04T02:15:59 默认无服务；60 steps，7 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
 | **四层目标探针**（route 0/1/0,1,both/0,1,all） | **85 / 85 PASS**（V2.4.6 复跑：4 case 共 131 calls，墙钟 1658.5s；证据 `docs/probe_layer_goals_latest.json`）；层0 未测出（excavate）/ 层1 受阻（settle=0.0）/ both 受阻（fuse=0.0）/ all 未达成（crystallize=0.500） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
-> 完整现状见 `docs/项目状态快照_20261212.md`。
+> 完整现状见 `docs/项目状态快照_20261214.md`。
 
 ## 快速开始
 
@@ -199,7 +199,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py -c configs/方案Q-可判�
 | 门 | 结果 |
 |---|---|
 | fast_gate | **61 / 61 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算；answer_language 答案语言守卫） |
-| V2 tests_*.py | **79 / 79 PASS（1267 项检查，SKIP 1）**（`docs/v2_tests_latest.json`，2026-12-12） |
+| V2 tests_*.py | **84 / 84 PASS（1303 项检查，SKIP 4）**（`docs/v2_tests_latest.json`，2026-12-12） |
 | App selftest | **PASS 627 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py` | **PASS 53 / SKIP 7 / FAIL 0**（60 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
 | **APP→引擎→本地模型 e2e** | **18 / 18 PASS**，冷缓存真跑 **14.7～106.7s**（本地链路验证档；V2.2.15 同判据 124.9～157.9s；热缓存不计），零 API 成本 |
@@ -392,4 +392,4 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 - 截图快捷键：`Ctrl+Alt+A`（拖拽选区，复制到剪贴板）。
 ## 版本与快照索引
 - 当前版本**：V2.4.7（引擎）
-- 状态快照：docs/项目状态快照_20261212.md
+- 状态快照：docs/项目状态快照_20261214.md

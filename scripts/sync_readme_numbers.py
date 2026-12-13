@@ -211,6 +211,11 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
 
     text2 = re.sub(pat_v2, _r_v2, text2, count=1)
 
+    # 顶部摘要行：V2 **N / M PASS（C 项检查，SKIP S）**
+    pat_v2b = (r"(V2 \*\*)(\d+)( / )(\d+)"
+               r"( PASS（)(\d+)( 项检查，SKIP )(\d+)(）\*\*)")
+    text2 = re.sub(pat_v2b, _r_v2, text2, count=1)
+
     # 初衷保真门：门禁 N/N（唯一来源 docs/fidelity_gate_latest.json）
     if f["fid_pass"]:
         pat_fid = r"(门禁 )(\d+)(/)(\d+)"

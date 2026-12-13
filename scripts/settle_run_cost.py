@@ -58,6 +58,15 @@ def main() -> int:
             return 2
     else:
         ts = p.stat().st_mtime
+    # ★ 2026-12-14 巡检新增：run_id 分账。共享 API key 下，单次跑的成本必须能
+    #   按 run_id 归集；否则余额下滑无法判定是巡检、SA 自主循环还是人工跑造成。
+    prov = d.get("provenance") or {}
+    run_id = str(prov.get("engine_pack_id") or prov.get("run_id")
+                 or d.get("engine_pack_id") or "")
+    usage = d.get("usage") or {}
+    llm_calls = int(usage.get("llm_calls") or d.get("llm_calls") or 0)
+    llm_tokens = int(usage.get("llm_tokens") or d.get("llm_tokens") or 0)
+    native = usage.get("native_at_stop_usage") or d.get("native_at_stop_usage") or {}
     row = {"ts": ts, "model": a.model, "prompt_tokens": prompt,
            "cache_hit_tokens": hit, "cache_miss_tokens": miss,
            "completion_tokens": out_tokens}
@@ -76,6 +85,10 @@ def main() -> int:
                    "total": prompt + out_tokens},
         "cost_cny": cost,
         "currency": "CNY",
+        "run_id": run_id,
+        "llm_calls_reported": llm_calls,
+        "llm_tokens_reported": llm_tokens,
+        "native_at_stop_usage": native,
         "note": "按官方单价计算，不是服务商账单；账单以官方控制台为准。",
     }
     out_path = Path(a.out_dir) / (p.stem + ".cost.json")
@@ -86,6 +99,38 @@ def main() -> int:
         tmp = p.with_suffix(p.suffix + ".tmp")
         tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(p)
+        # run_id 分账账本（幂等）：同一 run_id+packed 只记一次，重复 settle 只更新金额。
+        try:
+            ledger = Path(a.out_dir) / "ledger.jsonl"
+            rec = {"ts": settlement["settled_at"], "window_start": settlement["window_start"],
+                   "run_id": run_id or ("packed:" + p.name),
+                   "packed": str(p).replace(str(ROOT) + "\\", "").replace("\\", "/"),
+                   "model": a.model, "peak": peak,
+                   "tokens_total": prompt + out_tokens,
+                   "prompt_tokens": prompt, "completion_tokens": out_tokens,
+                   "cost_cny": cost,
+                   "llm_calls_reported": llm_calls,
+                   "llm_tokens_reported": llm_tokens}
+            rows = []
+            if ledger.is_file():
+                for ln in ledger.read_text(encoding="utf-8", errors="replace").splitlines():
+                    try:
+                        r = json.loads(ln)
+                    except Exception:
+                        continue
+                    if (str(r.get("run_id")) == rec["run_id"]
+                            and str(r.get("packed")) == rec["packed"]):
+                        continue      # 幂等：同一次跑已有账，替换为新值
+                    rows.append(r)
+            rows.append(rec)
+            ledger.parent.mkdir(parents=True, exist_ok=True)
+            tmp_l = ledger.with_name(ledger.name + ".tmp")
+            tmp_l.write_text("\n".join(json.dumps(x, ensure_ascii=False)
+                                        for x in rows) + "\n", encoding="utf-8")
+            tmp_l.replace(ledger)
+            settlement["ledger"] = str(ledger)
+        except Exception as _le:  # noqa: BLE001
+            settlement["ledger_error"] = str(_le)[:200]
         st_path = Path(a.state)
         if st_path.is_file():
             st = json.loads(st_path.read_text(encoding="utf-8"))

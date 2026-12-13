@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "packed": "outputs\\verify_20261214_metering.packed.json",
+ "settled_at": "2026-12-14T05:17:52+08:00",
+ "method": "official-deepseek-price-v2026-11",
+ "model": "deepseek-chat",
+ "peak": false,
+ "window_start": "2026-12-14T05:17:46+08:00",
+ "window_end": "2026-12-14T05:21:18+08:00",
+ "tokens": {
+  "prompt": 0,
+  "cache_hit": 0,
+  "cache_miss": 0,
+  "completion": 0,
+  "total": 0
+ },
+ "cost_cny": 0.0,
+ "currency": "CNY",
+ "note": "按官方单价计算，不是服务商账单；账单以官方控制台为准。",
+ "settlement_file": "docs\\cost_settlements\\verify_20261214_metering.packed.cost.json"
+}
