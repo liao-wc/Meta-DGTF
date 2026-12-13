@@ -1,28 +1,26 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-14T05:53:18",
+ "at": "2026-12-14T06:14:44",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.636",
-    "warnings": [
-     "health_warming"
-    ]
+    "version": "2.16.637",
+    "warnings": []
    },
    "gap": "health warnings"
   },
   {
    "domain": "execution_backends",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 12,
-    "backend_effective_available": 12,
-    "backend_active": 12,
-    "backend_unavailable": 0,
-    "backend_native_unavailable": 0,
+    "backend_native_available": 11,
+    "backend_effective_available": 11,
+    "backend_active": 11,
+    "backend_unavailable": 1,
+    "backend_native_unavailable": 1,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -36,7 +34,7 @@
    "ok": true,
    "evidence": {
     "cycles": 0,
-    "last_error": ""
+    "last_error": "low_balance_stop"
    },
    "gap": "autopilot not running"
   },
@@ -79,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 673,
-    "last_run": "2026-12-14T05:43:46"
+    "runs": 674,
+    "last_run": "2026-12-14T06:14:10"
    },
    "gap": "learning not active"
   },
@@ -88,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1746
+    "runs": 1748
    },
    "gap": "no feedback runs"
   },
@@ -150,22 +148,24 @@
   },
   {
    "domain": "health_recovery",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "warnings": [
-     "health_warming"
-    ],
-    "storage_ok": null,
-    "storage_age_s": null
+    "warnings": [],
+    "storage_ok": true,
+    "storage_age_s": 1244.8
    },
    "gap": "health/storage recovery not current"
   },
   {
    "domain": "external_links",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "balance": {}
+    "balance": {
+     "amount_cny": 0.55,
+     "threshold_cny": 1.0,
+     "low": true
+    }
    },
    "gap": "balance/external link issue"
   },
@@ -218,7 +218,7 @@
    "ok": true,
    "evidence": {
     "packed": 260,
-    "md": 340
+    "md": 356
    },
    "gap": "no packed artifacts"
   },
@@ -244,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 17,
+ "passed": 16,
  "total": 21,
- "coverage_ratio": 0.81,
+ "coverage_ratio": 0.762,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.81,
+ "actionable_ratio": 0.762,
  "ok": false
 }
