@@ -1,5 +1,5 @@
 {
- "ok": false,
+ "ok": true,
  "tests": [
   {
    "name": "页面标题",
@@ -54,7 +54,7 @@
   {
    "name": "读数台内容正常",
    "ok": true,
-   "detail": "深究轮次\n227\n近 7 天 / 30 天\n12 / 111\n产物文件\n336 份 · 10.9 MB\n累计调用\n9,926 次\n累计 token\n63.72 M · 227/227 轮有读数\n跑完 / 浅跑\n38 / 101 · 139 轮可判\n账户余额\n¥-0.01\n动态后端路由\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用"
+   "detail": "深究轮次\n227\n近 7 天 / 30 天\n12 / 111\n产物文件\n336 份 · 10.9 MB\n累计调用\n9,926 次\n累计 token\n63.72 M · 227/227 轮有读数\n跑完 / 浅跑\n38 / 101 · 139 轮可判\n账户余额\n¥7.14\n动态后端路由\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地不可用\n深链路"
   },
   {
    "name": "读数台首行未被滚动容器裁掉",
@@ -63,9 +63,9 @@
   },
   {
    "name": "无浏览器 SEVERE 错误",
-   "ok": false,
-   "detail": "[{\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797161981754}, {\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797161983180}]"
+   "ok": true,
+   "detail": "[]"
   }
  ],
- "ts": 1797161985.6401222
+ "ts": 1797195758.4441264
 }

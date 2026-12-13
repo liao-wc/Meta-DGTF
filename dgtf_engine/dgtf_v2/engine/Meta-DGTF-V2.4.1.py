@@ -34694,6 +34694,16 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 _as = result.get(_ak)
                 if isinstance(_as, dict):
                     _as["answer_ready"] = False
+        else:
+            # ★ 2026-12-14 巡检修复：最终审计已无缺失时必须同步清空
+            #   quality.answer_contract_missing。旧实现只在「有缺失」时写该字段，
+            #   于是更早一次（修复前/停止点前）留下的 ['整合后的回答', ...] 会一直挂着，
+            #   与 route_answer_audit.missing=[] 自相矛盾（实测：route 审计覆盖 1.0，
+            #   最终门却报 4 项全缺）。
+            _q_final = result.setdefault("quality", {})
+            if _q_final.get("answer_contract_missing"):
+                _q_final["answer_contract_missing"] = []
+                _q_final["answer_contract_missing_cleared_by"] = "final_audit"
     except Exception:  # noqa: BLE001
         pass
     # ★ 最终 route audit / solve_decision 已算出后，重建分层答案，避免
