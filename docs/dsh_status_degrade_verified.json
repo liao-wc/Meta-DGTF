@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.dsh_status_degrade_verified.v1",
+ "at": "2026-12-14T01:38:00",
+ "app_version": "2.16.636",
+ "purpose": "端到端确认：DSH 未运行时 /api/dsh/current/status 不再返回 500（前一轮仅纯函数级证据，本条补真实 HTTP 入口）",
+ "method": "临时实例（随机端口 58854 + --no-agent-daemon + --local-chain-watchdog off），不碰用户 8765；调用目标端点后立即 terminate",
+ "result": {
+  "http_status": 200,
+  "degraded": "dsh_rpc_busy",
+  "body_excerpt": "{\"ok\": false, \"degraded\": \"dsh_rpc_busy\", \"retry_after_s\": 1, \"error\": \"dsh_rpc_busy: priority waiter pending\", ...}",
+  "verdict": "pass"
+ },
+ "before_fix": {
+  "http_status": 500,
+  "error": "ValueError: unknown url type: '/api/session/list'",
+  "note": "见 docs/ui_audit_latest.json 的『无浏览器 SEVERE 错误』"
+ },
+ "cleanup": {
+  "temp_instance_stopped": true,
+  "residual_daemons": 0,
+  "ports_listening": []
+ },
+ "note": "错误消息为 priority waiter pending 而非『web base 探测为空』——说明还有第二条 dsh_rpc_busy 路径同样生效；两条都归入可降级，结论一致"
+}
