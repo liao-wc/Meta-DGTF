@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.631"
+APP_VERSION = "2.16.632"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -35343,18 +35343,25 @@ def main() -> int:
     except Exception as _e:  # noqa: BLE001
         print("  本地链路守护初始化失败（忽略）：%s" % _e)
 
-    # ★ 2026-11-28：Meta-DGTF 混合链 watchdog 自愈。App 启动即确保 8080/8081/8774
-    #   的常驻 watchdog 在线，并每 60s 复查；legacy 模式零副作用。
-    #   拉起用 pythonw + DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB（无控制台）。
+    # ★ 2026-12-13 修：这段原是**无条件**启动 hybrid watchdog 自愈线程，
+    #   既不检查 --no-agent-daemon，也不检查 --local-chain-watchdog off。
+    #   于是验收/测试模式起的临时 server（app_startup_budget_check）会拉起
+    #   hybrid_chain_watchdog.py --interval 20 独立进程；server 被 terminate 后
+    #   留下孤儿，把 8080/8081/11434/8774 全拉起来。
+    #   实测诊断：watchdog 父进程就是那个带 --no-agent-daemon 的临时 server。
+    #   现在与另外两处守护启动对齐：验收/测试模式一律不起。
     try:
         import hybrid_chain_supervisor as _wbs
-        _wb_start = _wbs.start_thread()
-        if _wb_start.get("action") == "started":
-            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已启动（60s 复查）")
-        elif _wb_start.get("action") == "already_started":
-            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已在运行")
+        if args.no_agent_daemon or _local_chain_mode() == "off":
+            print("  Meta-DGTF 混合链守护：验收/测试模式跳过（避免残留进程）")
         else:
-            print("  Meta-DGTF 混合链守护：legacy 模式跳过")
+            _wb_start = _wbs.start_thread()
+            if _wb_start.get("action") == "started":
+                print("  Meta-DGTF 混合链守护：watchdog 自愈线程已启动（60s 复查）")
+            elif _wb_start.get("action") == "already_started":
+                print("  Meta-DGTF 混合链守护：watchdog 自愈线程已在运行")
+            else:
+                print("  Meta-DGTF 混合链守护：legacy 模式跳过")
     except Exception as _e:  # noqa: BLE001
         print("  Meta-DGTF 混合链守护初始化失败（忽略）：%s" % _e)
 
