@@ -8,7 +8,11 @@
 #   命令行创建的默认是 Stop On Battery / No Start On Batteries，笔记本拔电源时
 #   维护任务会被静默跳过。
 param(
-  [switch]$RunNow
+  [switch]$RunNow,
+  # ★ 2026-12-13：登录自启默认**不安装**。用户立场是「没开 App 就别起进程」，
+  #   而原脚本每次跑都会把 supervisor 的 vbs 塞进启动文件夹。
+  #   要装必须显式 -InstallStartup（少数需要开箱自恢复的机器才用）。
+  [switch]$InstallStartup
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -38,7 +42,13 @@ function Write-HiddenVbs([string]$name, [string]$cmdLine, [bool]$wait) {
     [void]$sb.Append("sh.Run c, 0, False`r`n")
   }
   $path = Join-Path $hiddenDir $name
-  [IO.File]::WriteAllText($path, $sb.ToString(), $ansi)
+  # ★ 2026-12-13：原来用系统 ANSI（本机 GBK=936）写 .vbs，脚本里又含中文路径
+  #   （D:\Meta-DGTF-道生三阶模型\...）。cscript 读 .vbs 的行为实测：UTF-16（带 BOM）
+  #   与 UTF-8 都正常，GBK 字节按 ANSI 解释后中文路径被读坏 ⇒ 内层进程根本没起来，
+  #   任务退出码 2（找不到文件）。实测 DGTF_CleanC_Temp 12-12 起每天 rc=2，
+  #   日志整天没有记录（不是清理失败，是压根没执行）。
+  #   改为 UTF-16 LE + BOM：Windows 脚本引擎的原生识别编码，换机换代码页都不会读坏。
+  [IO.File]::WriteAllText($path, $sb.ToString(), [Text.Encoding]::Unicode)
   return $path
 }
 
@@ -149,10 +159,19 @@ New-HeadlessTask "DGTF-CleanEditBaks" "每周日 04:30：清理旧发布前快�
 #    启动项用 VBS + 隐藏窗口，登录时**不闪黑窗**（旧的 .cmd 会闪）。
 $startup = [Environment]::GetFolderPath("Startup")
 $vbsPath = Join-Path $startup "DGTF-后台守护.vbs"
-Copy-Item -LiteralPath $supVbs -Destination $vbsPath -Force
 $oldCmd = Join-Path $startup "DGTF-后台守护.cmd"
-if (Test-Path -LiteralPath $oldCmd) { Remove-Item -LiteralPath $oldCmd -Force }
-Write-Host ("[ok] 启动文件夹: " + $vbsPath + "（已移除旧的 .cmd）")
+if ($InstallStartup) {
+  Copy-Item -LiteralPath $supVbs -Destination $vbsPath -Force
+  Write-Host ("[ok] 启动文件夹: " + $vbsPath + "（已移除旧的 .cmd）")
+} else {
+  # 默认按需模式：清掉历史装上的登录自启，避免「没开 App 却在后台拉守护」。
+  foreach ($f in @($vbsPath, $oldCmd)) {
+    if (Test-Path -LiteralPath $f) {
+      Remove-Item -LiteralPath $f -Force
+      Write-Host ("[ok] 已移除登录自启: " + $f + "（按需模式；要恢复用 -InstallStartup）")
+    }
+  }
+}
 
 if ($RunNow) {
   foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC", "DGTF-CleanEditBaks")) {

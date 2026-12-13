@@ -1,4 +1,4 @@
-﻿# daily browser E2E: ensure App, run gate, log
+﻿# daily browser E2E: run gate if App is up; SKIP (not start) when App is down
 # ★ 2026-11-28 运维修复（该任务自 11-24 起每天 09:00 失败，Last Result=1，E2E 从未跑成）：
 #   ① 本文件原来没有 UTF-8 BOM，却内含中文快捷方式名 —— Windows PowerShell 5.1
 #      按 ANSI 读脚本，中文路径被读坏，Start-Process 报
@@ -34,26 +34,18 @@ function Test-AppOk {
 
 try {
   $ok = Test-AppOk
-  if (-not $ok) {
-    Log "app not healthy; starting via scripts\start_app.ps1 -NoBrowser -KeepToken"
-    $argList = @("-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                 (Join-Path $Root "scripts\start_app.ps1"),
-                 "-NoBrowser", "-KeepToken", "-HealthTimeoutSec", "90")
-    try {
-      $sp = Start-Process -FilePath "powershell" -ArgumentList $argList `
-            -WorkingDirectory $Root -WindowStyle Hidden -PassThru
-      $sp.WaitForExit(240000) | Out-Null
-      Log ("start_app exit=" + $sp.ExitCode)
-    } catch {
-      Log ("start_app failed: " + $_.Exception.Message)
-    }
-    for ($i = 0; $i -lt 240; $i++) {
-      Start-Sleep -Milliseconds 500
-      if (Test-AppOk) { $ok = $true; break }
-    }
-  }
   Log ("health=" + $ok)
-  if (-not $ok) { Log "App 仍不可用，跳过 browser E2E"; exit 1 }
+  # ★ 2026-12-13：App 不在线就**跳过**，不再自动拉起。
+  #   用户立场是「没开 App 就不该起进程」，而本任务原逻辑每天 09:00
+  #   探不到 health 就 Start-Process 调 start_app.ps1 把 App 拉起来 ——
+  #   违背该立场，且实测它自己跑不成（Last Result=0xFFFD0000），
+  #   BrowserE2E 日志自 12-06 起没有任何输出。
+  #   现在：App 在线才跑 E2E（保留巡检价值）；不在线记一行后 exit 0，
+  #   按 SKIP 处理，不冒充失败也不偷偷起进程。
+  if (-not $ok) {
+    Log "App 未启动（按需手动起），本次跳过 browser E2E；exit 0"
+    exit 0
+  }
   # ★ 2026-11-28：E2E 在机器忙时会在「SA 反馈列表」一步偶发 TimeoutException
   #   （该步要拉全量任务/结果）。日检是证据、不是发布门禁 —— 失败后隔 15s 重试一次，
   #   两次取最后一次结果，避免把负载抖动记成「功能坏了」。

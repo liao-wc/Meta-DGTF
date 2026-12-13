@@ -113,7 +113,7 @@ print("── D openai_shim.py 接线 ──")
 ck("D1 call_upstream 接受 json_mode",
    re.search(r"def call_upstream\([^)]*json_mode", SHIM, re.S) is not None)
 ck("D2 请求体带 json_mode（服务端才收得到）",
-   re.search('"json_mode": bool\(json_mode\)', SHIM) is not None)
+   re.search(r'"json_mode": bool\(json_mode\)', SHIM) is not None)
 ck("D3 兼容 response_format=json_object", "json_object" in SHIM)
 ck("D4 回包 dgtf_local 留痕 json_mode",
    re.search(r'"dgtf_local": \{[^}]*"json_mode"', SHIM, re.S) is not None)
@@ -139,7 +139,7 @@ def _wired(src_service, src_shim, src_engine) -> dict:
     return {
         "service_mask": "masked_fill(~_lead_mask" in src_service,
         "service_stop": "if json_done(_jt):" in src_service,
-        "shim_pass": re.search('"json_mode": bool\(json_mode\)', src_shim) is not None,
+        "shim_pass": re.search(r'"json_mode": bool\(json_mode\)', src_shim) is not None,
         "engine_decl": re.search(r'_eb\["json_mode"\] = True', src_engine) is not None,
     }
 
