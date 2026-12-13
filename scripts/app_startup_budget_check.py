@@ -57,6 +57,88 @@ def _tail(path: str, n: int = 12) -> str:
         return ""
 
 
+# ★ 2026-12-13：验收模式「零残留」判据。
+#   背景：同类 bug 连出两次（2.16.631 agent_daemon、2.16.632 hybrid watchdog）
+#   都是「验收开关在部分启动路径没被尊重」，而门禁没有任何判据能拦。
+#   本判据测**链**：起一个带 --no-agent-daemon 的临时 server → 关掉 → 断言没留下守护。
+_DAEMON_MARKERS = (
+    "agent_daemon.py",
+    "app_service_supervisor.py",
+    "autonomy_daemon.py",
+    "hybrid_chain_watchdog.py",
+)
+
+
+def _daemon_pids():
+    """当前跑着的项目守护 PID 集合。
+
+    ★ 只认 python*/pythonw* 解释器 + 命令行含项目路径 —— 不纯用文本匹配，
+      否则会把「检查命令自身」也算进去（实测踩过：自己的 -Command 串里
+      含 watchdog 字样，被一并误杀）。
+    """
+    if sys.platform != "win32":
+        return set()
+    ps = ("Get-CimInstance Win32_Process -Filter "
+          "\"Name='python.exe' OR Name='pythonw.exe'\" | "
+          "ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CommandLine }")
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                              "-Command", ps],
+                             capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=30,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except Exception:  # noqa: BLE001
+        return set()
+    pids = set()
+    for line in (out or "").splitlines():
+        pid, sep, cmd = line.partition("|")
+        if not sep or "Meta-DGTF" not in cmd:
+            continue
+        if any(m in cmd for m in _DAEMON_MARKERS):
+            try:
+                pids.add(int(pid.strip()))
+            except ValueError:
+                pass
+    return pids
+
+
+def _leak_pids(before, after):
+    """纯函数：只算**新增**的守护 PID（纯增量，用户本来在跑 App 不算泄漏）。"""
+    return sorted(set(after) - set(before))
+
+
+def _selfcheck_leak_detector():
+    """变异体自检：证明这条判据有牙，不是恒绿。
+
+    两档：① 纯函数喂一个「新增 PID」样本必须判泄漏；
+          ② 真起一个命令行带 marker 的短命进程，枚举必须抓到它。
+    任一档失手就抛错 —— 门禁判红，而不是静默放行。
+    """
+    if _leak_pids({101, 102}, {101, 102, 103}) != [103]:
+        raise AssertionError("leak detector has no teeth: pump sample undetected")
+    if _leak_pids({101, 102}, {101, 102}) != []:
+        raise AssertionError("leak detector false positive on identical sets")
+    if sys.platform != "win32":
+        return
+    import uuid
+    marker = "hybrid_chain_watchdog.py"
+    tag = "Meta-DGTF_" + uuid.uuid4().hex[:8]
+    probe = subprocess.Popen(
+        [sys.executable, "-c",
+         "import time; time.sleep(8)  # %s %s" % (marker, tag)],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        time.sleep(0.5)
+        if probe.pid not in _daemon_pids():
+            raise AssertionError("daemon enumerator has no teeth: live probe not seen")
+    finally:
+        try:
+            probe.terminate(); probe.wait(timeout=5)
+        except Exception:  # noqa: BLE001
+            try: probe.kill()
+            except Exception: pass
+
+
 def _write(a, out):
     Path(a.json_out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.json_out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -143,6 +225,10 @@ def main() -> int:
     busy_log = []
     busy_before = _wait_quiet(a.busy_pct, a.busy_wait_s, busy_log)
 
+    # ★ 验收模式零残留：先做变异体自检（证明判据有牙），再采 baseline。
+    _selfcheck_leak_detector()
+    daemon_before = _daemon_pids()
+
     # ★ 2026-11-28 运维：临时实例的 server.py 启动时会把 --token 写进**共享**的
     #   dgtf_memory/.access_token（server.py 的「统一写入口令文件」）。
     #   旧实现给临时实例随机 token，于是每次测冷启动都会把真实口令覆盖几秒~几十秒，
@@ -224,23 +310,51 @@ def main() -> int:
         except Exception:
             pass
 
+    # 变异体注入钩子：仅当显式设置 DGTF_TEST_LEAK_INJECT 时生效。
+    # 用途：端到端证明「新增守护」能被这条链抓到（不是恒绿）。
+    # 正常门禁不设这个 env，走不到这里。
+    if os.getenv("DGTF_TEST_LEAK_INJECT"):
+        try:
+            subprocess.Popen(
+                [sys.executable, "-c",
+                 "import time; time.sleep(12)  # hybrid_chain_watchdog.py Meta-DGTF"],
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except Exception:  # noqa: BLE001
+            pass
+    # 等一拍再采：detached 守护可能在 server 退出后才完成 spawn。
+    time.sleep(1.0)
+    daemon_after = _daemon_pids()
+    leaked = _leak_pids(daemon_before, daemon_after)
+
     good = [x for x in attempts if x is not None]
     best = min(good) if good else None
     busy_after = _cpu_busy_pct()
     ok = best is not None and best <= a.budget
+    # 零残留是硬要求：验收模式起了守护就是 bug（2.16.631/632 同类事故）。
+    # 它独立于冷启动耗时判定 —— 即便耗时达标，泄漏也要判红。
+    leak_free = not leaked
     # 只跳过「确实测到了耗时、但测量前机器本来就忙」的情况；
     # 崩溃 / 等不到 health（best 为空）一律不跳过 —— 那可能是真挂死。
     over = best is not None and best > a.budget
     skipped_busy = bool(over and busy_before is not None
                         and busy_before >= a.busy_pct)
-    verdict = "pass" if ok else ("skipped_busy" if skipped_busy else "over_budget")
-    out = {"schema": "dgtf.app_startup_budget.v1", "ok": ok,
+    verdict = ("daemon_leak" if leaked else
+               "pass" if ok else ("skipped_busy" if skipped_busy else "over_budget"))
+    out = {"schema": "dgtf.app_startup_budget.v1", "ok": ok and leak_free,
            "skipped": skipped_busy, "verdict": verdict,
            "startup_s": best, "attempts": attempts, "attempt_detail": detail,
            "interpreter": server_py, "budget_s": a.budget,
            "cpu_busy_before_pct": busy_before,
            "cpu_busy_after_pct": busy_after,
            "busy_threshold_pct": a.busy_pct,
+           # 验收模式零残留审计（自带变异体自检，见 _selfcheck_leak_detector）
+           "daemon_audit": {
+               "markers": list(_DAEMON_MARKERS),
+               "before_pids": sorted(daemon_before),
+               "after_pids": sorted(daemon_after),
+               "leaked_pids": leaked,
+               "leak_free": leak_free,
+           },
            "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if skipped_busy:
         out["skip_reason"] = (
@@ -250,7 +364,7 @@ def main() -> int:
     if busy_log:
         out["busy_log"] = busy_log[-4:]
     _write(a, out)
-    return 0 if (ok or skipped_busy) else 1
+    return 0 if ((ok or skipped_busy) and leak_free) else 1
 
 
 if __name__ == "__main__":
