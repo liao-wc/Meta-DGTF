@@ -33,6 +33,13 @@ except Exception:  # noqa: BLE001
     _valid_layer = lambda x: str(x)
     _valid_policy = lambda x: str(x)
 
+try:
+    from .tension import band_for as _band_for
+    from .tension import compute_tension as _compute_tension
+except Exception:  # noqa: BLE001
+    _band_for = None
+    _compute_tension = None
+
 
 def _d(x) -> dict:
     return x if isinstance(x, dict) else {}
@@ -86,7 +93,8 @@ class LayerScheduler:
                  guard: dict | None = None, guard_path=None,
                  allow_relaxed: bool = False, max_added: int = 2,
                  policy_source: str = "explicit", auto_jump: bool = False,
-                 dialectic_entry: str = "descend"):
+                 dialectic_entry: str = "descend",
+                 tension_v1: bool = False):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
@@ -131,6 +139,8 @@ class LayerScheduler:
         # ★ 完成 all 后允许一次状态回跳（0/1/both），不只沿途前进。
         self.reentry_left = 1
         self.trace = []
+        # ★ 张力强度记录（默认关；只记录，不改变既有动作）
+        self.tension_v1 = bool(tension_v1)
         # ★ JumpStack 正式接入主状态机：跳层/跳 policy 都压调用栈，子帧完成回父帧。
         try:
             from .jump_stack import JumpStack as _JS
@@ -147,6 +157,7 @@ class LayerScheduler:
             "actions_all": 0, "residual_all": 0,
             "tension_seen": False, "decision_goal": self._decision_goal(),
             "fact_goal": self._fact_goal(),
+            "tension_score": 0.0, "tension_band": "low",
         }
 
     def _entry_route(self, policy: str) -> list:
@@ -248,6 +259,26 @@ class LayerScheduler:
             pass
         if self.state["threads_both"] > 0 or self.state["amps0"] > 0:
             self.state["tension_seen"] = True
+        if self.tension_v1 and _compute_tension is not None:
+            try:
+                _t = _compute_tension(self.state, v)
+                _prev = str(self.state.get("tension_band") or "low")
+                _band = _band_for(_t["score"], _prev)
+                self.state["tension_score"] = float(_t["score"])
+                self.state["tension_band"] = _band
+                self.trace.append({
+                    "layer": entry, "action": "tension",
+                    "score": float(_t["score"]), "band": _band,
+                    "inputs": _t.get("inputs") or {},
+                    "missing": list(_t.get("missing") or []),
+                    "entry_policy": self.entry_policy,
+                    "enforced": self.enforce, "shadow": not self.enforce})
+            except Exception as _exc:  # noqa: BLE001
+                self.trace.append({"layer": entry, "action": "tension_error",
+                                   "why": str(_exc),
+                                   "entry_policy": self.entry_policy,
+                                   "enforced": self.enforce,
+                                   "shadow": not self.enforce})
         added = []
         # 按状态“增加”缺失层：不是只跳过
         if entry == "1" and "both" not in self.route \
@@ -845,4 +876,3 @@ class LayerScheduler:
                                  "trace": list(self.jump_stack.trace[-20:])}
                                 if self.jump_stack is not None else None),
                 "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
-

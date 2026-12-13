@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.stale_red_baseline.v1",
- "updated_at": "2026-12-14T01:31:00",
+ "updated_at": "2026-12-14T01:48:37",
  "note": "已知红证据指纹；新 ts 仍红即判红。用 --rebuild 更新。",
  "known": {
   "ui_audit_latest.json": {
@@ -8,6 +8,13 @@
    "ok": false,
    "fails": [
     "无浏览器 SEVERE 错误"
+   ]
+  },
+  "quick_gate_latest.json": {
+   "ts": 1795471021.091,
+   "ok": false,
+   "fails": [
+    "unit"
    ]
   }
  }

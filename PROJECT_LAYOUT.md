@@ -98,16 +98,16 @@
 
 ## 状态
 
-- V2 生产入口：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.6.py
+- V2 生产入口：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py
 - App：2.16.636（DSH 健康状态 + 熔断降级 + 自动拉起 + profile 预检 + 本地链路两段守护 + /api/health local_chain 读数 + 本地档预设 + 道生专属模式 + 三体动态计划 + 预算守卫 + DSH 实时视图 + 读数缓存 + V2 帕累托图 + BGE 缓存 + 动作执行器（六件套 + run_cmd 白名单命令））
-- Engine：2.4.1（状态机/遍历/输出调度全链路）
-- V2 tests：78 个测试文件（tests.py + tests_*.py，逐文件独立子进程；覆盖 stage 登记 / 四层目标契约 / 题型判定 / 元层清算 / 判定审计 / 帕累托判据）
+- Engine：2.4.7（张力动作 opt-in + runtime 影子复判）
+- V2 tests：79 个测试文件（tests.py + tests_*.py，逐文件独立子进程；覆盖 stage 登记 / 四层目标契约 / 题型判定 / 元层清算 / 判定审计 / 帕累托判据）
 - F5：生成机制完成
 - 历史融合：178 个版本 / 17 条能力轴 / readiness 1.00
 - 行为融合：5 个 arm / auto 调度 / outcome UCB
 - V2 命名：见 dgtf_engine/dgtf_v2/NAMING.md
-- fast_gate：42 / 42 PASS（动态选最高版引擎；managed python 与系统 python 同口径，约 50s；3 项预算判据独占测量）
-- selftest：PASS 582 / FAIL 0（证据 docs/app_selftest_latest.json，2026-11-24）
+- fast_gate：61 / 61 PASS（动态选最高版引擎；managed python 与系统 python 同口径；3 项预算判据独占测量）
+- selftest：PASS 627 / FAIL 0（证据 docs/app_selftest_latest.json，2026-12-12）
 
 
 ## 2026-11-10 根目录再分类

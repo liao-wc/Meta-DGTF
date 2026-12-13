@@ -3,6 +3,5 @@
  "closed_tabs": [],
  "closed_notepad": [],
  "removed_files": [],
- "killed_drivers": [],
- "tabs_error": "AttributeError: 'str' object has no attribute 'get'"
+ "killed_drivers": []
 }

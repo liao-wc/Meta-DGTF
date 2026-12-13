@@ -19,6 +19,13 @@ def _load(rel: str) -> dict:
         return {}
 
 
+def _read_license() -> str:
+    try:
+        return (ROOT / "LICENSE").read_text(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _facts() -> dict:
     sel = _load("docs/app_selftest_latest.json")
     probe = _load("docs/probe_layer_goals_latest.json") or _load(
@@ -43,6 +50,12 @@ def _facts() -> dict:
             pass
     acc = _load("docs/acceptance_latest.json")
     pv = _load("docs/probe_variance_20261030.json")
+    fid = _load("docs/fidelity_gate_latest.json")
+    try:
+        _snaps = sorted((ROOT / "docs").glob("项目状态快照_*.md"))
+        snap_name = _snaps[-1].name if _snaps else ""
+    except Exception:  # noqa: BLE001
+        snap_name = ""
     eng = ""
     try:
         av = _load("docs/app_version_latest.json")
@@ -85,8 +98,13 @@ def _facts() -> dict:
         "probe_wall": ((probe.get("meta") or {}).get("wall_sec") or 0.0),
         "v2_pass": int(v2.get("passed") or 0),
         "v2_total": int(v2.get("files") or 0),
+        "v2_checks": int(v2.get("checks") or 0),
+        "v2_skips": int(v2.get("skips") or 0),
         "fg_pass": int(fg.get("passed") or 0),
         "fg_total": int(fg.get("total") or 0),
+        "fid_pass": int(fid.get("pass") or 0),
+        "fid_total": int(fid.get("pass") or 0) + int(fid.get("fail") or 0),
+        "snap_name": snap_name,
         "acc_pass": int(acc.get("passed") or 0),
         "acc_skip": int(acc.get("skipped") or 0),
         "acc_fail": int(acc.get("failed") or 0),
@@ -134,7 +152,7 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
                    m.group("v"), f["probe_calls"],
                    f["probe_wall"]))
 
-    text2 = re.sub(pat2, _r2, text2, count=1)
+    text2 = re.sub(pat2, _r2, text2)
     pat3 = r"(App selftest \*\*)(\d+)(/0\*\*)"
 
     def _r3(m):
@@ -172,6 +190,96 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
                                f["fg_total"], m.group(5))
 
     text2 = re.sub(pat5, _r5, text2, count=1)
+
+    # V2 tests 行：| V2 tests_*.py | **N / M PASS（C 项检查，SKIP S）**
+    pat_v2 = (r"(\| V2 tests_\*\.py \| \*\*)(\d+)( / )(\d+)"
+              r"( PASS（)(\d+)( 项检查，SKIP )(\d+)(）\*\*)")
+
+    def _r_v2(m):
+        if (int(m.group(2)) != f["v2_pass"]
+                or int(m.group(4)) != f["v2_total"]
+                or int(m.group(6)) != f["v2_checks"]
+                or int(m.group(8)) != f["v2_skips"]):
+            notes.append(
+                "V2 tests %s/%s checks=%s skip=%s -> %s/%s checks=%s skip=%s"
+                % (m.group(2), m.group(4), m.group(6), m.group(8),
+                   f["v2_pass"], f["v2_total"], f["v2_checks"],
+                   f["v2_skips"]))
+        return "%s%d%s%d%s%d%s%d%s" % (
+            m.group(1), f["v2_pass"], m.group(3), f["v2_total"], m.group(5),
+            f["v2_checks"], m.group(7), f["v2_skips"], m.group(9))
+
+    text2 = re.sub(pat_v2, _r_v2, text2, count=1)
+
+    # 初衷保真门：门禁 N/N（唯一来源 docs/fidelity_gate_latest.json）
+    if f["fid_pass"]:
+        pat_fid = r"(门禁 )(\d+)(/)(\d+)"
+
+        def _r_fid(m):
+            if (int(m.group(2)) != f["fid_pass"]
+                    or int(m.group(4)) != f["fid_total"]):
+                notes.append("fidelity gate %s/%s -> %s/%s"
+                             % (m.group(2), m.group(4), f["fid_pass"],
+                                f["fid_total"]))
+            return "%s%d%s%d" % (m.group(1), f["fid_pass"], m.group(3),
+                                 f["fid_total"])
+
+        text2 = re.sub(pat_fid, _r_fid, text2, count=1)
+
+    # 引擎路径：命令行里的 Meta-DGTF-Vx.y.z.py 必须是最高版
+    pat_cmd = r"(python\s+dgtf_engine/dgtf_v2/engine/Meta-DGTF-V)([\d.]+)(\.py)"
+
+    def _r_cmd(m):
+        if m.group(2) != f["engine"]:
+            notes.append("engine cmd V%s -> V%s" % (m.group(2), f["engine"]))
+        return m.group(1) + f["engine"] + m.group(3)
+
+    text2 = re.sub(pat_cmd, _r_cmd, text2)
+
+    # 目录表「当前生产引擎」行
+    pat_cur = (r"(\| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V)([\d.]+)"
+               r"(\.py \| 当前生产引擎（App )([\d.]+)(）)")
+
+    def _r_cur(m):
+        if m.group(2) != f["engine"]:
+            notes.append("engine row V%s -> V%s" % (m.group(2), f["engine"]))
+        if m.group(4) != f["app"]:
+            notes.append("engine row App %s -> %s" % (m.group(4), f["app"]))
+        return (m.group(1) + f["engine"] + m.group(3) + f["app"]
+                + m.group(5))
+
+    text2 = re.sub(pat_cur, _r_cur, text2, count=1)
+
+    # App 版本（2.16.xxx）统一到 APP_VERSION
+    if f["app"]:
+        pat_app = r"(?<!\d)2\.16\.\d{3}(?!\d)"
+
+        def _r_app(m):
+            if m.group(0) != f["app"]:
+                notes.append("App version %s -> %s"
+                             % (m.group(0), f["app"]))
+            return f["app"]
+
+        text2 = re.sub(pat_app, _r_app, text2)
+
+    # 当前状态快照：只允许一个最新日期
+    if f["snap_name"]:
+        pat_snap = r"docs/项目状态快照_\d{8}\.md"
+
+        def _r_snap(m):
+            want = "docs/" + f["snap_name"]
+            if m.group(0) != want:
+                notes.append("snapshot %s -> %s" % (m.group(0), want))
+            return want
+
+        text2 = re.sub(pat_snap, _r_snap, text2)
+
+    # 许可/仓库状态必须与 LICENSE 一致（只报，不自动改）
+    if "Apache License" in _read_license():
+        if "仓库状态：**private**" in text2 or "许可证：私有" in text2:
+            notes.append("README 开源状态与 LICENSE(Apache-2.0) 冲突")
+        if "App 已冻结在 2.4.1" in text2:
+            notes.append("README 仍写「App 已冻结在 2.4.1」")
     # 四层读数方差行（顶部摘要 + 明细行）按前缀整行重写
     _pv_cases = f.get("pv") or {}
 

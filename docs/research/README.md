@@ -12,6 +12,9 @@
 | R-CREATIVITY | 创造本质：生成性指标是否独立于质量分 | 盲评 + 指标相关性 | 指标与盲评无关 | not_started |
 | R-FATE | 命运可预测性：能否区分周期/混沌/随机 | 合成系统预测误差曲线 | 三类不可区分 | not_started |
 
+> 符号说明：本文保留旧符号 `0/1/ing/&/all`；与当前 `0/1/both/all` 的对应关系见
+> [符号对照](../history/Meta-DGTF-道生三阶模型-符号对照.md)。
+
 ## 工具
 
 - research/agenda_v0.json：议程源文件；

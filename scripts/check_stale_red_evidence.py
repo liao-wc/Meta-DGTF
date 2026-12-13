@@ -33,6 +33,9 @@ WATCH = [
     ("app_selftest_latest.json", "App selftest"),
     ("v2_tests_latest.json", "V2 测试"),
     ("acceptance_latest.json", "一键验收"),
+    # ★ 2026-12-14 补：quick_round_gate 含 SA 核心单测，20 天前那轮就 ok=False
+    #   （test_sa_core 5 项失败），此前漏在监控范围外。
+    ("quick_gate_latest.json", "快速回合门禁"),
 ]
 
 # 环境类失败关键词：这些不是代码红
@@ -88,6 +91,10 @@ def _fail_items(name, d):
     elif name.startswith("acceptance"):
         if d.get("failed"):
             add("acceptance failed=%s" % d.get("failed"), "")
+    elif name.startswith("quick_gate"):
+        for r in (d.get("rows") or []):
+            if not r.get("ok"):
+                add(r.get("name"), r.get("tail"))
     return out
 
 

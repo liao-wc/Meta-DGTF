@@ -2,19 +2,198 @@
  "meta": {
   "question": "水的三态变化有哪些驱动因素",
   "rounds": 2,
-  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
-  "engine_version": "V2.4.1",
-  "partial": false,
-  "cases_done": 4,
-  "wall_sec": 753.5,
-  "merged_cases": [
-   "1",
-   "all",
-   "0",
-   "both"
-  ]
+  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
+  "engine_version": "V2.4.6",
+  "app_engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
+  "wall_sec": 1658.5,
+  "isolate_eml": false,
+  "temperature": null,
+  "config_set": [],
+  "fresh_playbook": false,
+  "baseline_playbook": "",
+  "readonly_playbook": false,
+  "services": {
+   "8772": false,
+   "8773": false,
+   "shim_health": null,
+   "backend_port": 8080,
+   "backend_ok": true,
+   "base_url": "http://127.0.0.1:8080/v1",
+   "model": "qwen3.6-35b-a3b"
+  },
+  "finished_at": "2026-12-11 03:25:07"
  },
  "cases": [
+  {
+   "case": "0",
+   "route": "0",
+   "targets": [
+    "0"
+   ],
+   "requested_rounds": 2,
+   "replay_used": false,
+   "replay_from": "",
+   "question": "水的三态变化有哪些驱动因素",
+   "cmd": [
+    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-u",
+    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
+    "水的三态变化有哪些驱动因素",
+    "--config",
+    "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
+    "--route",
+    "0",
+    "--rounds",
+    "2"
+   ],
+   "exit": 0,
+   "wall_sec": 482.6,
+   "layers": [
+    {
+     "case": "0",
+     "layer": "0",
+     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_030526_水的三态变化有哪些驱动因素.packed.json",
+     "checks": [
+      {
+       "name": "P2 goal_now 落盘",
+       "ok": true,
+       "detail": "{\"excavate\": null, \"excavate_closed\": null, \"excavate_basis\": \"2pt\", \"n_hist\": 2, \"n_aspects\": 0, \"rounds_run\": 2, \"conv_state\": \"\", \"converging\": fal"
+      },
+      {
+       "name": "P2b goal_now 含主读数键 excavate",
+       "ok": true,
+       "detail": "['conv_state', 'converging', 'excavate', 'excavate_basis', 'excavate_closed', 'n_aspects', 'n_hist', 'rounds_run']"
+      },
+      {
+       "name": "P3 goal_now 与独立复算逐字段一致",
+       "ok": true,
+       "detail": ""
+      },
+      {
+       "name": "P2c 依据字段齐 excavate_basis/n_hist/n_aspects",
+       "ok": true,
+       "detail": "缺：[]"
+      },
+      {
+       "name": "P2d 修行层口径标注合法（2pt/halves/None）",
+       "ok": true,
+       "detail": "2pt"
+      },
+      {
+       "name": "P2e 修行层 aspect_hist 逐圈点数 = n_hist",
+       "ok": true,
+       "detail": "hist=[0, 0] n_hist=2"
+      },
+      {
+       "name": "P1 verdict 非空",
+       "ok": true,
+       "detail": "state=unmeasured raw=本层目标（修行·挖尽）：excavate=未测出（层面累计存量为 0：没东西可挖 ≠ 已挖尽（不冒充读数））"
+      },
+      {
+       "name": "P1b verdict 标签/键与引擎口径一致",
+       "ok": true,
+       "detail": "label=修行·挖尽 key=excavate"
+      },
+      {
+       "name": "P1c 未测出原因可指认（非空、非「未知」）",
+       "ok": true,
+       "detail": "'层面累计存量为 0：没东西可挖 ≠ 已挖尽（不冒充读数）'"
+      },
+      {
+       "name": "P5 同为未测出（verdict 未测出 => goal_now 主读数 None）",
+       "ok": true,
+       "detail": "verdict 未测出但 goal_now=None"
+      },
+      {
+       "name": "P2f 主读数形态合法（None 或 [0,1]）",
+       "ok": true,
+       "detail": "None"
+      },
+      {
+       "name": "P4 goal_trace 条数 = rounds_run（2）",
+       "ok": true,
+       "detail": "trace=2 rounds_run=2"
+      },
+      {
+       "name": "P4b 圈号严格递增 1..N",
+       "ok": true,
+       "detail": "[1.0, 2.0]"
+      },
+      {
+       "name": "P4c 每圈都含主读数键 excavate",
+       "ok": true,
+       "detail": "缺键圈：[]"
+      },
+      {
+       "name": "P4d 逐圈读数形态合法（None 或 [0,1]）",
+       "ok": true,
+       "detail": "[None, None]"
+      },
+      {
+       "name": "P4e 同层读数链条完整（verdict+goal_now+trace 互不打架）",
+       "ok": true,
+       "detail": "—"
+      },
+      {
+       "name": "P7 目标判定可解释（未测出）",
+       "ok": true,
+       "detail": "主读数 excavate 为 None"
+      },
+      {
+       "name": "P2g 目标层 rounds_run 在 [请求 2, 判据上限 2]（不许少跑；all 允许多 0 圈）",
+       "ok": true,
+       "detail": "rounds_run=2 allow_range=[2,2]"
+      }
+     ],
+     "target_status": "unmeasured",
+     "main_value": null,
+     "verdict": "本层目标（修行·挖尽）：excavate=未测出（层面累计存量为 0：没东西可挖 ≠ 已挖尽（不冒充读数））",
+     "trace": [
+      {
+       "round": 1,
+       "excavate": null,
+       "n_aspects": 0,
+       "converging": false,
+       "conv_state": ""
+      },
+      {
+       "round": 2,
+       "excavate": null,
+       "n_aspects": 0,
+       "converging": false,
+       "conv_state": ""
+      }
+     ],
+     "goal_now": {
+      "excavate": null,
+      "excavate_closed": null,
+      "excavate_basis": "2pt",
+      "n_hist": 2,
+      "n_aspects": 0,
+      "rounds_run": 2,
+      "conv_state": "",
+      "converging": false
+     },
+     "recomputed": {
+      "excavate": null,
+      "excavate_closed": null,
+      "excavate_basis": "2pt",
+      "n_hist": 2,
+      "n_aspects": 0,
+      "rounds_run": 2,
+      "conv_state": "",
+      "converging": false
+     },
+     "target_why": "主读数 excavate 为 None"
+    }
+   ],
+   "ok": true,
+   "not_run": null,
+   "failed_records": 6,
+   "tristate_no_vote": false,
+   "llm_calls": 31,
+   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_030526_水的三态变化有哪些驱动因素.packed.json"
+  },
   {
    "case": "1",
    "route": "0,1",
@@ -22,11 +201,13 @@
     "1"
    ],
    "requested_rounds": 2,
+   "replay_used": false,
+   "replay_from": "",
    "question": "2025年全球主要经济体的GDP增速分别是多少？",
    "cmd": [
     "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
     "-u",
-    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
+    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
     "2025年全球主要经济体的GDP增速分别是多少？",
     "--config",
     "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
@@ -36,12 +217,12 @@
     "2"
    ],
    "exit": 0,
-   "wall_sec": 753.4,
+   "wall_sec": 430.5,
    "layers": [
     {
      "case": "1",
      "layer": "1",
-     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261116_005120_2025年全球主要经济体的GDP增速分别.packed.json",
+     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_031237_2025年全球主要经济体的GDP增速分别.packed.json",
      "checks": [
       {
        "name": "P2 goal_now 落盘",
@@ -66,7 +247,7 @@
       {
        "name": "P2d 研究层 settlement 真落盘（answered/total）",
        "ok": true,
-       "detail": "{'clean': True, 'leftover': 0, 'coverage': 0.0, 'answered': 0, 'total': 2, 'decidable_channel': {'answers': [], 'coverag"
+       "detail": "{'clean': True, 'leftover': 0, 'coverage': 0.0, 'answered': 0, 'total': 1, 'decidable_channel': {}, 'undecidable_channel"
       },
       {
        "name": "P1 verdict 非空",
@@ -171,329 +352,10 @@
    ],
    "ok": true,
    "not_run": null,
-   "failed_records": 0,
-   "tristate_no_vote": true,
-   "llm_calls": 47,
-   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261116_005120_2025年全球主要经济体的GDP增速分别.packed.json"
-  },
-  {
-   "case": "all",
-   "route": "0,1,all",
-   "targets": [
-    "all"
-   ],
-   "requested_rounds": 2,
-   "question": "水的三态变化有哪些驱动因素",
-   "cmd": [
-    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
-    "-u",
-    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
-    "水的三态变化有哪些驱动因素",
-    "--config",
-    "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
-    "--route",
-    "0,1,all",
-    "--rounds",
-    "2"
-   ],
-   "exit": 0,
-   "wall_sec": 2072.0,
-   "layers": [
-    {
-     "case": "all",
-     "layer": "all",
-     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261116_015915_水的三态变化有哪些驱动因素.packed.json",
-     "checks": [
-      {
-       "name": "P2 goal_now 落盘",
-       "ok": true,
-       "detail": "{\"crystallize\": 0.75, \"n_hits\": 3, \"meta_clean\": true, \"crystallize_detail\": {\"closure\": true, \"lookback_items\": 0.0, \"engagements\": 0, \"suspensions\":"
-      },
-      {
-       "name": "P2b goal_now 含主读数键 crystallize",
-       "ok": true,
-       "detail": "['crystallize', 'crystallize_detail', 'meta_clean', 'n_hits']"
-      },
-      {
-       "name": "P3 goal_now 与独立复算逐字段一致",
-       "ok": true,
-       "detail": ""
-      },
-      {
-       "name": "P2c 依据字段齐 crystallize/n_hits/crystallize_detail",
-       "ok": true,
-       "detail": "缺：[]"
-      },
-      {
-       "name": "P1 verdict 非空",
-       "ok": true,
-       "detail": "state=valued raw=本层目标（元·结晶）：crystallize=0.750"
-      },
-      {
-       "name": "P1b verdict 标签/键与引擎口径一致",
-       "ok": true,
-       "detail": "label=元·结晶 key=crystallize"
-      },
-      {
-       "name": "P5 verdict 数值与 goal_now 一致",
-       "ok": true,
-       "detail": "verdict=0.75 goal_now=0.75"
-      },
-      {
-       "name": "P2f 主读数形态合法（None 或 [0,1]）",
-       "ok": true,
-       "detail": "0.75"
-      },
-      {
-       "name": "P4 goal_trace 条数 = rounds_run（3）",
-       "ok": true,
-       "detail": "trace=3 rounds_run=3"
-      },
-      {
-       "name": "P4b 圈号严格递增 1..N",
-       "ok": true,
-       "detail": "[1.0, 2.0, 3.0]"
-      },
-      {
-       "name": "P4c 每圈都含主读数键 crystallize",
-       "ok": true,
-       "detail": "缺键圈：[]"
-      },
-      {
-       "name": "P4d 逐圈读数形态合法（None 或 [0,1]）",
-       "ok": true,
-       "detail": "[0.0, 0.25, 0.0]"
-      },
-      {
-       "name": "P4e 同层读数链条完整（verdict+goal_now+trace 互不打架）",
-       "ok": true,
-       "detail": "—"
-      },
-      {
-       "name": "P7 目标判定可解释（未达成）",
-       "ok": true,
-       "detail": "crystallize=0.750 < 1.0（四件事留痕 3/4）"
-      },
-      {
-       "name": "P2g 目标层 rounds_run 在 [请求 2, 判据上限 3]（不许少跑；all 允许多 1 圈）",
-       "ok": true,
-       "detail": "rounds_run=3 allow_range=[2,3]"
-      }
-     ],
-     "target_status": "not_achieved",
-     "main_value": 0.75,
-     "verdict": "本层目标（元·结晶）：crystallize=0.750",
-     "trace": [
-      {
-       "round": 1,
-       "crystallize": 0.0,
-       "n_hits": 0
-      },
-      {
-       "round": 2,
-       "crystallize": 0.25,
-       "n_hits": 1
-      },
-      {
-       "round": 3,
-       "crystallize": 0.0,
-       "n_hits": 0
-      }
-     ],
-     "goal_now": {
-      "crystallize": 0.75,
-      "n_hits": 3,
-      "meta_clean": true,
-      "crystallize_detail": {
-       "closure": true,
-       "lookback_items": 0.0,
-       "engagements": 0,
-       "suspensions": 1
-      }
-     },
-     "recomputed": {
-      "crystallize": 0.75,
-      "n_hits": 3,
-      "meta_clean": true,
-      "crystallize_detail": {
-       "closure": true,
-       "lookback_items": 0.0,
-       "engagements": 0,
-       "suspensions": 1
-      }
-     },
-     "target_why": "crystallize=0.750 < 1.0（四件事留痕 3/4）"
-    }
-   ],
-   "ok": true,
-   "not_run": null,
-   "failed_records": 8,
+   "failed_records": 6,
    "tristate_no_vote": false,
-   "llm_calls": 132,
-   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261116_015915_水的三态变化有哪些驱动因素.packed.json"
-  },
-  {
-   "case": "0",
-   "route": "0",
-   "targets": [
-    "0"
-   ],
-   "requested_rounds": 2,
-   "question": "水的三态变化有哪些驱动因素",
-   "cmd": [
-    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
-    "-u",
-    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
-    "水的三态变化有哪些驱动因素",
-    "--config",
-    "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
-    "--route",
-    "0",
-    "--rounds",
-    "2"
-   ],
-   "exit": 0,
-   "wall_sec": 1301.0,
-   "layers": [
-    {
-     "case": "0",
-     "layer": "0",
-     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261115_222217_水的三态变化有哪些驱动因素.packed.json",
-     "checks": [
-      {
-       "name": "P2 goal_now 落盘",
-       "ok": true,
-       "detail": "{\"excavate\": 0.0, \"excavate_closed\": 1.0, \"excavate_basis\": \"2pt\", \"n_hist\": 2, \"n_aspects\": 1, \"rounds_run\": 2, \"conv_state\": \"\", \"converging\": false"
-      },
-      {
-       "name": "P2b goal_now 含主读数键 excavate",
-       "ok": true,
-       "detail": "['conv_state', 'converging', 'excavate', 'excavate_basis', 'excavate_closed', 'n_aspects', 'n_hist', 'rounds_run']"
-      },
-      {
-       "name": "P3 goal_now 与独立复算逐字段一致",
-       "ok": true,
-       "detail": ""
-      },
-      {
-       "name": "P2c 依据字段齐 excavate_basis/n_hist/n_aspects",
-       "ok": true,
-       "detail": "缺：[]"
-      },
-      {
-       "name": "P2d 修行层口径标注合法（2pt/halves/None）",
-       "ok": true,
-       "detail": "2pt"
-      },
-      {
-       "name": "P2e 修行层 aspect_hist 逐圈点数 = n_hist",
-       "ok": true,
-       "detail": "hist=[1, 1] n_hist=2"
-      },
-      {
-       "name": "P1 verdict 非空",
-       "ok": true,
-       "detail": "state=valued raw=本层目标（修行·挖尽）：excavate=0.000（边际新增率·趋零即挖尽）"
-      },
-      {
-       "name": "P1b verdict 标签/键与引擎口径一致",
-       "ok": true,
-       "detail": "label=修行·挖尽 key=excavate"
-      },
-      {
-       "name": "P5 verdict 数值与 goal_now 一致",
-       "ok": true,
-       "detail": "verdict=0.0 goal_now=0.0"
-      },
-      {
-       "name": "P2f 主读数形态合法（None 或 [0,1]）",
-       "ok": true,
-       "detail": "0.0"
-      },
-      {
-       "name": "P4 goal_trace 条数 = rounds_run（2）",
-       "ok": true,
-       "detail": "trace=2 rounds_run=2"
-      },
-      {
-       "name": "P4b 圈号严格递增 1..N",
-       "ok": true,
-       "detail": "[1.0, 2.0]"
-      },
-      {
-       "name": "P4c 每圈都含主读数键 excavate",
-       "ok": true,
-       "detail": "缺键圈：[]"
-      },
-      {
-       "name": "P4d 逐圈读数形态合法（None 或 [0,1]）",
-       "ok": true,
-       "detail": "[None, 0.0]"
-      },
-      {
-       "name": "P4e 同层读数链条完整（verdict+goal_now+trace 互不打架）",
-       "ok": true,
-       "detail": "—"
-      },
-      {
-       "name": "P7 目标判定可解释（达成）",
-       "ok": true,
-       "detail": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖）"
-      },
-      {
-       "name": "P2g 目标层 rounds_run 在 [请求 2, 判据上限 2]（不许少跑；all 允许多 0 圈）",
-       "ok": true,
-       "detail": "rounds_run=2 allow_range=[2,2]"
-      }
-     ],
-     "target_status": "achieved",
-     "main_value": 0.0,
-     "verdict": "本层目标（修行·挖尽）：excavate=0.000（边际新增率·趋零即挖尽）",
-     "trace": [
-      {
-       "round": 1,
-       "excavate": null,
-       "n_aspects": 1,
-       "converging": false,
-       "conv_state": ""
-      },
-      {
-       "round": 2,
-       "excavate": 0.0,
-       "n_aspects": 1,
-       "converging": false,
-       "conv_state": ""
-      }
-     ],
-     "goal_now": {
-      "excavate": 0.0,
-      "excavate_closed": 1.0,
-      "excavate_basis": "2pt",
-      "n_hist": 2,
-      "n_aspects": 1,
-      "rounds_run": 2,
-      "conv_state": "",
-      "converging": false
-     },
-     "recomputed": {
-      "excavate": 0.0,
-      "excavate_closed": 1.0,
-      "excavate_basis": "2pt",
-      "n_hist": 2,
-      "n_aspects": 1,
-      "rounds_run": 2,
-      "conv_state": "",
-      "converging": false
-     },
-     "target_why": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖）"
-    }
-   ],
-   "ok": true,
-   "not_run": null,
-   "failed_records": 4,
-   "tristate_no_vote": true,
-   "llm_calls": 200,
-   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261115_222217_水的三态变化有哪些驱动因素.packed.json"
+   "llm_calls": 26,
+   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_031237_2025年全球主要经济体的GDP增速分别.packed.json"
   },
   {
    "case": "both",
@@ -502,11 +364,13 @@
     "both"
    ],
    "requested_rounds": 2,
+   "replay_used": false,
+   "replay_from": "",
    "question": "水的三态变化有哪些驱动因素",
    "cmd": [
     "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
     "-u",
-    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
+    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
     "水的三态变化有哪些驱动因素",
     "--config",
     "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
@@ -516,17 +380,17 @@
     "2"
    ],
    "exit": 0,
-   "wall_sec": 2078.4,
+   "wall_sec": 343.9,
    "layers": [
     {
      "case": "both",
      "layer": "both",
-     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261115_233453_水的三态变化有哪些驱动因素.packed.json",
+     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_031821_水的三态变化有哪些驱动因素.packed.json",
      "checks": [
       {
        "name": "P2 goal_now 落盘",
        "ok": true,
-       "detail": "{\"fuse_raw\": 0.0, \"fuse\": 0.0, \"sem_stagnation\": 0.0962, \"n_new\": 0, \"n_upstream\": 2}"
+       "detail": "{\"fuse_raw\": 0.0, \"fuse\": 0.0, \"sem_stagnation\": null, \"n_new\": 0, \"n_upstream\": 2}"
       },
       {
        "name": "P2b goal_now 含主读数键 fuse",
@@ -612,35 +476,35 @@
        "round": 1,
        "fuse": 0.0,
        "fuse_raw": 0.0,
-       "sem_stagnation": 0.125,
+       "sem_stagnation": null,
        "n_new": 0
       },
       {
        "round": 2,
        "fuse": 0.0,
        "fuse_raw": 0.0,
-       "sem_stagnation": 0.1429,
+       "sem_stagnation": null,
        "n_new": 0
       },
       {
        "round": 3,
        "fuse": 0.0,
        "fuse_raw": 0.0,
-       "sem_stagnation": 0.0962,
+       "sem_stagnation": null,
        "n_new": 0
       }
      ],
      "goal_now": {
       "fuse_raw": 0.0,
       "fuse": 0.0,
-      "sem_stagnation": 0.0962,
+      "sem_stagnation": null,
       "n_new": 0,
       "n_upstream": 2
      },
      "recomputed": {
       "fuse_raw": 0.0,
       "fuse": 0.0,
-      "sem_stagnation": 0.0962,
+      "sem_stagnation": null,
       "n_new": 0,
       "n_upstream": 2
      },
@@ -649,13 +513,166 @@
    ],
    "ok": true,
    "not_run": null,
-   "failed_records": 3,
-   "tristate_no_vote": true,
-   "llm_calls": 97,
-   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261115_233453_水的三态变化有哪些驱动因素.packed.json"
+   "failed_records": 0,
+   "tristate_no_vote": false,
+   "llm_calls": 36,
+   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_031821_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "case": "all",
+   "route": "0,1,all",
+   "targets": [
+    "all"
+   ],
+   "requested_rounds": 2,
+   "replay_used": false,
+   "replay_from": "",
+   "question": "水的三态变化有哪些驱动因素",
+   "cmd": [
+    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-u",
+    "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.6.py",
+    "水的三态变化有哪些驱动因素",
+    "--config",
+    "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\_layer_goals_cfg.yaml",
+    "--route",
+    "0,1,all",
+    "--rounds",
+    "2"
+   ],
+   "exit": 0,
+   "wall_sec": 399.9,
+   "layers": [
+    {
+     "case": "all",
+     "layer": "all",
+     "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_032501_水的三态变化有哪些驱动因素.packed.json",
+     "checks": [
+      {
+       "name": "P2 goal_now 落盘",
+       "ok": true,
+       "detail": "{\"crystallize\": 0.5, \"n_hits\": 2, \"meta_clean\": true, \"crystallize_detail\": {\"closure\": true, \"lookback_items\": 0.0, \"engagements\": 0, \"suspensions\": "
+      },
+      {
+       "name": "P2b goal_now 含主读数键 crystallize",
+       "ok": true,
+       "detail": "['crystallize', 'crystallize_detail', 'meta_clean', 'n_hits']"
+      },
+      {
+       "name": "P3 goal_now 与独立复算逐字段一致",
+       "ok": true,
+       "detail": ""
+      },
+      {
+       "name": "P2c 依据字段齐 crystallize/n_hits/crystallize_detail",
+       "ok": true,
+       "detail": "缺：[]"
+      },
+      {
+       "name": "P1 verdict 非空",
+       "ok": true,
+       "detail": "state=valued raw=本层目标（元·结晶）：crystallize=0.500"
+      },
+      {
+       "name": "P1b verdict 标签/键与引擎口径一致",
+       "ok": true,
+       "detail": "label=元·结晶 key=crystallize"
+      },
+      {
+       "name": "P5 verdict 数值与 goal_now 一致",
+       "ok": true,
+       "detail": "verdict=0.5 goal_now=0.5"
+      },
+      {
+       "name": "P2f 主读数形态合法（None 或 [0,1]）",
+       "ok": true,
+       "detail": "0.5"
+      },
+      {
+       "name": "P4 goal_trace 条数 = rounds_run（2）",
+       "ok": true,
+       "detail": "trace=2 rounds_run=2"
+      },
+      {
+       "name": "P4b 圈号严格递增 1..N",
+       "ok": true,
+       "detail": "[1.0, 2.0]"
+      },
+      {
+       "name": "P4c 每圈都含主读数键 crystallize",
+       "ok": true,
+       "detail": "缺键圈：[]"
+      },
+      {
+       "name": "P4d 逐圈读数形态合法（None 或 [0,1]）",
+       "ok": true,
+       "detail": "[0.0, 0.0]"
+      },
+      {
+       "name": "P4e 同层读数链条完整（verdict+goal_now+trace 互不打架）",
+       "ok": true,
+       "detail": "—"
+      },
+      {
+       "name": "P7 目标判定可解释（未达成）",
+       "ok": true,
+       "detail": "crystallize=0.500 < 1.0（四件事留痕 2/4）"
+      },
+      {
+       "name": "P2g 目标层 rounds_run 在 [请求 2, 判据上限 3]（不许少跑；all 允许多 1 圈）",
+       "ok": true,
+       "detail": "rounds_run=2 allow_range=[2,3]"
+      }
+     ],
+     "target_status": "not_achieved",
+     "main_value": 0.5,
+     "verdict": "本层目标（元·结晶）：crystallize=0.500",
+     "trace": [
+      {
+       "round": 1,
+       "crystallize": 0.0,
+       "n_hits": 0
+      },
+      {
+       "round": 2,
+       "crystallize": 0.0,
+       "n_hits": 0
+      }
+     ],
+     "goal_now": {
+      "crystallize": 0.5,
+      "n_hits": 2,
+      "meta_clean": true,
+      "crystallize_detail": {
+       "closure": true,
+       "lookback_items": 0.0,
+       "engagements": 0,
+       "suspensions": 0
+      }
+     },
+     "recomputed": {
+      "crystallize": 0.5,
+      "n_hits": 2,
+      "meta_clean": true,
+      "crystallize_detail": {
+       "closure": true,
+       "lookback_items": 0.0,
+       "engagements": 0,
+       "suspensions": 0
+      }
+     },
+     "target_why": "crystallize=0.500 < 1.0（四件事留痕 2/4）"
+    }
+   ],
+   "ok": true,
+   "not_run": null,
+   "failed_records": 6,
+   "tristate_no_vote": false,
+   "llm_calls": 38,
+   "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261211_032501_水的三态变化有哪些驱动因素.packed.json"
   }
  ],
- "pass": 64,
+ "pass": 85,
  "fail": 0,
  "not_run": []
 }
