@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.630"
+APP_VERSION = "2.16.631"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -35252,7 +35252,11 @@ def main() -> int:
         print(f"  闹钟恢复失败（忽略）：{_al_e}")
 
     try:
-        if _autopilot_cfg_load().get("enabled", True):
+        # ★ 2026-12-13 修：`--no-agent-daemon` 必须连这里一起生效。
+        #   原实现只看 autopilot 配置开关，绕过 CLI 开关 ⇒ 验收/测试模式下
+        #   临时 server 起来后仍会拉起 agent_daemon，进程被 terminate 后留下孤儿。
+        #   实测 fast_gate 跑完残留 agent_daemon + hybrid_chain_watchdog。
+        if not args.no_agent_daemon and _autopilot_cfg_load().get("enabled", True):
             _ads = start_agent_daemon(interval=60.0)
             if _ads.get("running"):
                 print("  Agent 常驻：运行中（pid=%s）" % (_ads.get("pid") or "复用"))
