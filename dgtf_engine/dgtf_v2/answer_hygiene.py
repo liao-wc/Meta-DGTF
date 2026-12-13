@@ -23,6 +23,54 @@ CONTRADICTION_PATTERNS = [
 ]
 
 
+_KANA = re.compile(r"[\u3040-\u30ff]")
+_HANGUL = re.compile(r"[\uac00-\ud7af]")
+_HAN = re.compile(r"[\u4e00-\u9fff]")
+
+# ★ [V2.4.6+/2026-12-14] 答案语言守卫。
+#   背景（真 API 诊断 docs/diag_answer_language_20261030.json）：HTTP 404 题曾
+#   整句输出日文（「…は…で…示します」），且其中一次 answer_ready=True —— 日文
+#   答案被当成合格答案放出去了。V2.2.79 只在**证据选择**阶段给日文降权
+#   （evidence.py score -= 0.9），**最终答案层没有任何守卫**：证据再干净，
+#   模型仍可能用错语言作答，链条断在最后一步。
+#   这里补上末端守卫：中文题被日文/韩文主导 ⇒ answer_ready=False（只降 ready，
+#   不改写答案语义，与本模块「只检测」的定位一致）。
+#   阈值保守，避免误伤「中文答案里引用日文专名」（如 アニメ 3 字）。
+_LANG_KANA_MIN = 8      # 假名 >= 8 字才认为是被日文主导（引用专名远低于此）
+_LANG_HANGUL_MIN = 8
+_LANG_MIXED_RATIO = 0.15  # 非中文目标语言占答案非空白字符的比例下限
+
+
+def language_audit(question: str, answer: str) -> dict:
+    """答案语言与问题语言是否匹配（只给读数和判定，不改写答案）。"""
+    q = str(question or "")
+    a = str(answer or "")
+    q_han, q_kana, q_hang = (len(_HAN.findall(q)), len(_KANA.findall(q)),
+                             len(_HANGUL.findall(q)))
+    # 问题语言：中文题 = 有汉字、且几乎不含假名/韩文
+    q_is_zh = bool(q_han) and q_kana == 0 and q_hang == 0
+    a_kana, a_hang, a_han = (len(_KANA.findall(a)), len(_HANGUL.findall(a)),
+                             len(_HAN.findall(a)))
+    nospace = max(1, len(re.sub(r"\s+", "", a)))
+    kana_ratio = a_kana / nospace
+    hangul_ratio = a_hang / nospace
+    mismatch = []
+    if q_is_zh:
+        if a_kana >= _LANG_KANA_MIN and kana_ratio >= _LANG_MIXED_RATIO:
+            mismatch.append("answer dominated by Japanese kana (%d chars, %.0f%%)"
+                            % (a_kana, kana_ratio * 100))
+        if a_hang >= _LANG_HANGUL_MIN and hangul_ratio >= _LANG_MIXED_RATIO:
+            mismatch.append("answer dominated by Korean Hangul (%d chars, %.0f%%)"
+                            % (a_hang, hangul_ratio * 100))
+    return {"question_lang": "zh" if q_is_zh else "other",
+            "question_script": {"han": q_han, "kana": q_kana, "hangul": q_hang},
+            "answer_script": {"han": a_han, "kana": a_kana, "hangul": a_hang},
+            "kana_ratio": round(kana_ratio, 3),
+            "hangul_ratio": round(hangul_ratio, 3),
+            "mismatch": mismatch,
+            "ok": not mismatch}
+
+
 def scan(text: str) -> dict:
     t = str(text or "")
     found = [m for m in MARKERS if m in t]
@@ -46,6 +94,8 @@ def report(packed: dict) -> dict:
         except Exception:  # noqa: BLE001
             parts.append(str(v))
     res = scan("\n".join(parts))
+    res["language"] = language_audit(str(packed.get("question") or ""),
+                                     str(packed.get("answer") or ""))
     res["schema"] = "dgtf.answer_hygiene.v0"
     res["note"] = "只检测，不自动改答案语义"
     return res
@@ -59,10 +109,19 @@ def guard(packed: dict, answer_text: str = "") -> dict:
     except Exception:  # noqa: BLE001
         views_txt = str(packed.get("views") or {})
     rep = scan(str(answer_text or "") + "\n" + views_txt)
+    # ★ 语言守卫：中文题被日文/韩文主导 ⇒ 不可 ready（见 language_audit 注释）
+    _lang = language_audit(str(packed.get("question") or ""),
+                           str(answer_text or ""))
+    rep["language"] = _lang
     rep["schema"] = "dgtf.answer_hygiene.v0"
     rep["note"] = "只检测，不自动改答案语义"
     packed["answer_hygiene"] = rep
     dt = packed.get("decision_trace") or {}
+    if _lang.get("mismatch") and dt.get("answer_ready"):
+        dt["raw_answer_ready"] = bool(dt.get("raw_answer_ready") or True)
+        dt["answer_ready"] = False
+        dt["answer_ready_reason"] = (
+            "答案语言与问题不符，禁止 ready：" + "; ".join(_lang["mismatch"])[:120])
     if rep.get("self_defeat") and dt.get("answer_ready"):
         dt["raw_answer_ready"] = bool(dt.get("raw_answer_ready") or True)
         dt["answer_ready"] = False

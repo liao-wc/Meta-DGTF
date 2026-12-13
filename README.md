@@ -11,7 +11,7 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.6（引擎 V2.4.6 / App 2.16.632；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **当前版本**：V2.4.6（引擎 V2.4.6 / App 2.16.633；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.6.py
 - **发布说明**：docs/releases/V2.4.6.md
 - **状态快照**：docs/项目状态快照_20261114.md
@@ -27,7 +27,7 @@
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
 > **2026-11-12 发布同步（引擎 V2.4.1 / App 2.11.270）**
 > 
-> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1267 项检查，SKIP 1）**；fast_gate **56 / 56 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
+> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1267 项检查，SKIP 1）**；fast_gate **57 / 57 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0；answer_language 答案语言守卫）；
 > App selftest **627/0**（自动门）；一键验收 **PASS 53 / SKIP 7 / FAIL 0**（docs/acceptance_latest.json，2026-12-04T02:15:59 默认无服务；60 steps，7 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
 | **四层目标探针**（route 0/1/0,1,both/0,1,all） | **64 / 64 PASS**（V2.4.3 复跑：4 case 共 476 calls，墙钟 753.5s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
@@ -197,7 +197,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **56 / 56 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算） |
+| fast_gate | **57 / 57 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算；answer_language 答案语言守卫） |
 | V2 tests_*.py | **73 / 73 PASS（1243 项检查，SKIP 0）** |
 | App selftest | **PASS 627 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py` | **PASS 53 / SKIP 7 / FAIL 0**（60 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
