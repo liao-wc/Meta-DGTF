@@ -426,6 +426,9 @@ def build_checks(engine=None) -> list:
         # ★ 2026-12-14：答案语言守卫。真 API 曾整句输出日文且 answer_ready=True；
         #   V2.2.79 只在证据选择降权，最终答案层无守卫 —— 这条锁末端。
         ("answer_language", [child_py(), "-c", "import dgtf_v2.tests_answer_language as t;raise SystemExit(t.main())"]),
+        # ★ 2026-12-14：答案卫生门。guard() 是唯一能把 answer_ready 打掉的机制
+        #   （模板泄漏/危险标记/自陈换题），此前**零判据** —— 坏了没人知道。
+        ("answer_hygiene", [child_py(), "-c", "import dgtf_v2.tests_answer_hygiene as t;raise SystemExit(t.main())"]),
         ("agent_bridge", [child_py(), "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
         ("agent_worker", [child_py(), "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
         ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),
