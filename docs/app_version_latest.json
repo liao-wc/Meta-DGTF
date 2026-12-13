@@ -1,54 +1,54 @@
 {
- "ok": true,
- "version": "2.16.634",
+ "ok": false,
+ "version": "2.16.635",
  "cache_tags": [
-  "2.16.634-release"
+  "2.16.635-release"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.634-release']"
+   "detail": "['2.16.635-release']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.16.634"
+   "detail": "2.16.635"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -58,17 +58,17 @@
   {
    "name": "PENDING_RELEASE 发布状态仅一处",
    "ok": true,
-   "detail": "['2.16.634']"
+   "detail": "['2.16.635']"
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
    "ok": true,
-   "detail": "released=2.16.634 current=2.16.634"
+   "detail": "released=2.16.635 current=2.16.635"
   },
   {
    "name": "README 实测数字与证据一致",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "['fast_gate 58/58 -> 59/59', 'fast_gate 表格 58/58 -> 59/59']"
   }
  ]
 }

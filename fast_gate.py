@@ -429,6 +429,10 @@ def build_checks(engine=None) -> list:
         # ★ 2026-12-14：答案卫生门。guard() 是唯一能把 answer_ready 打掉的机制
         #   （模板泄漏/危险标记/自陈换题），此前**零判据** —— 坏了没人知道。
         ("answer_hygiene", [child_py(), "-c", "import dgtf_v2.tests_answer_hygiene as t;raise SystemExit(t.main())"]),
+        # ★ 2026-12-14：四层契约硬闸。validate_result 守着三条红线（0 层不许给
+        #   答案 / both 层不许删败方 / all 层必须写 not_do+residual_risks），
+        #   被 6 个模块依赖却**零判据** —— 架构约束可能静默失效。
+        ("contracts", [child_py(), "-c", "import dgtf_v2.tests_contracts as t;raise SystemExit(t.main())"]),
         ("agent_bridge", [child_py(), "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
         ("agent_worker", [child_py(), "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
         ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),
