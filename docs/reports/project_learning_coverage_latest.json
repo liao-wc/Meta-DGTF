@@ -1,28 +1,28 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-14T04:52:37",
+ "at": "2026-12-14T05:53:18",
  "domains": [
   {
    "domain": "app_health",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "version": "2.16.636",
     "warnings": [
-     "storage_consistency"
+     "health_warming"
     ]
    },
    "gap": "health warnings"
   },
   {
    "domain": "execution_backends",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 10,
-    "backend_effective_available": 10,
-    "backend_active": 10,
-    "backend_unavailable": 2,
-    "backend_native_unavailable": 2,
+    "backend_native_available": 12,
+    "backend_effective_available": 12,
+    "backend_active": 12,
+    "backend_unavailable": 0,
+    "backend_native_unavailable": 0,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -36,15 +36,15 @@
    "ok": true,
    "evidence": {
     "cycles": 0,
-    "last_error": "low_balance_stop"
+    "last_error": ""
    },
    "gap": "autopilot not running"
   },
   {
    "domain": "pending_queue",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "pending": 0,
+    "pending": 3,
     "policy_holds": 4
    },
    "gap": "pending proposals remain"
@@ -79,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 671,
-    "last_run": "2026-12-14T04:43:28"
+    "runs": 673,
+    "last_run": "2026-12-14T05:43:46"
    },
    "gap": "learning not active"
   },
@@ -88,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1740
+    "runs": 1746
    },
    "gap": "no feedback runs"
   },
@@ -142,7 +142,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-eceb6920ad",
+    "latest_id": "sa-ffdcac455a",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -154,10 +154,10 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "storage_consistency"
+     "health_warming"
     ],
-    "storage_ok": false,
-    "storage_age_s": 75912.1
+    "storage_ok": null,
+    "storage_age_s": null
    },
    "gap": "health/storage recovery not current"
   },
@@ -165,11 +165,7 @@
    "domain": "external_links",
    "ok": true,
    "evidence": {
-    "balance": {
-     "amount_cny": 7.98,
-     "threshold_cny": 1.0,
-     "low": false
-    }
+    "balance": {}
    },
    "gap": "balance/external link issue"
   },
@@ -186,7 +182,7 @@
      "unverified": 204,
      "answer_ready_false": 218,
      "missing_quality": 0,
-     "stale_30d": 172
+     "stale_30d": 174
     },
     "missing_md_n": 3,
     "missing_pack_n": 83
@@ -197,7 +193,7 @@
    "domain": "engine",
    "ok": true,
    "evidence": {
-    "engine_py": 213
+    "engine_py": 217
    },
    "gap": "no engine files"
   },
@@ -205,7 +201,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1135
+    "scripts_py": 1137
    },
    "gap": "no scripts"
   },
@@ -213,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3751
+    "docs_md": 3778
    },
    "gap": "no docs"
   },
@@ -221,16 +217,16 @@
    "domain": "artifacts",
    "ok": true,
    "evidence": {
-    "packed": 256,
-    "md": 336
+    "packed": 260,
+    "md": 340
    },
    "gap": "no packed artifacts"
   },
   {
    "domain": "dsh_mcp",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "config_mcp_sa": true,
+    "config_mcp_sa": false,
     "verified_marker": true,
     "direct_tool_proof": true,
     "blocked_external": false,

@@ -177,3 +177,40 @@
 
 这套东西没有停在哲学，也没有被工程噪音盖住——**映射、边界、回滚、张力入口都已落地为可执行的库与判据**；
 剩下的只有两件：把张力动作接到引擎（需要版本化 + A/B），以及决定 engine-only 何时公开发布。
+
+## 9. V2.4.7 收束（2026-12-14 执行）
+
+### 9.1 已交付
+
+| 项 | 内容 |
+|---|---|
+| 引擎 | `Meta-DGTF-V2.4.7.py`（从 V2.4.6 复制；张力动作 opt-in；runtime 影子复判 opt-in） |
+| 张力 | `dgtf_v2/tension.py`；`LayerScheduler(tension_v1=…)`；`DGTF_TENSION_V1=1` 时加圈/升温/放宽 min_gain |
+| runtime | `dgtf_v2/runtime_shadow.py`；`DGTF_RUNTIME=1` 时写 `packed.runtime_contract` |
+| 判据 | `tests_tension_scheduler.py`（19）+ `tests_runtime_contract.py`（4） |
+| 版本 | 8 处锚点、SA kernel 快照 2.4.7、docs index、矩阵/总览/App README |
+| 发布 | `docs/releases/V2.4.7.md`、`V2.4.7-发布报告.md`、`V2.4.7-收束报告.md`、`docs/项目状态快照_20261214.md` |
+
+### 9.2 门禁
+
+| 门 | 读数 |
+|---|---|
+| fast_gate | **61 / 61 PASS**（05:45 复跑） |
+| V2 tests | **84 / 84 · 1303 checks · SKIP 4**（05:42 复跑，302.7s） |
+| audit70 | **71 / 0** |
+| snapshot_numbers | **23 / 0** |
+| kernel_snapshot | **PASS（2.4.7 / 2.4.7）** |
+| release_process_check --pre-tag | **23 PASS / 7 FAIL / 3 N/A**（剩余项见 9.3） |
+
+### 9.3 release_process_check 的 7 项失败（均为“证据新鲜度/真跑”类）
+
+1. `PROJECT_LAYOUT 生产入口`：已修（2.4.6→2.4.7），下次复跑应转绿；
+2. `App 版本一致性`：`docs/app_version_latest.json` 已重生成（ok=true）；
+3. `app_selftest 证据新鲜`：重跑中（`scripts/app_selftest_gate.py`）；
+4. `acceptance 证据新鲜`：待重跑（`scripts/final_acceptance.py`）；
+5. `证据时序`：需 3/4/6 重跑后自然满足；
+6. `四层保真门禁证据`：待重跑（`scripts/fidelity_gate.py`）；
+7. `四层 probe 全绿且版本对齐`：**V2.4.7 真跑中**（`probe_layer_goals.py --evidence docs/probe_layer_goals_latest.json`）。
+
+> 这些不是代码失败，是“发版必须用本版真跑证据”的流程项；跑完后 `release_process_check`
+> 应接近全绿（标签项在 pre-tag 下本就 N/A）。本任务不会用旧证据冒充新版本（红线 10）。

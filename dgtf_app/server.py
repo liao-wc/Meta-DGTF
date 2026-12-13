@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.636"
+APP_VERSION = "2.16.637"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -35359,9 +35359,14 @@ def main() -> int:
     #   留下孤儿，把 8080/8081/11434/8774 全拉起来。
     #   实测诊断：watchdog 父进程就是那个带 --no-agent-daemon 的临时 server。
     #   现在与另外两处守护启动对齐：验收/测试模式一律不起。
+    # ★ 2026-12-14 修（2.16.637）：上一版把 `_local_chain_mode() == "off"` 也当成
+    #   「验收/测试模式」——但 hybrid 部署下 resolve_mode(None) 的**正常默认就是 off**
+    #   （8772/8773 旧 0.5B 本地链已退役）。结果正常 App 也跳过混合链守护线程，
+    #   watchdog 被 fast_gate 清掉后没人再拉起 → 8080/8081/11434/8774 全掉、
+    #   侧栏「本地 LLM」灯灰。混合链守护与旧本地链开关无关，只按验收/测试模式跳过。
     try:
         import hybrid_chain_supervisor as _wbs
-        if args.no_agent_daemon or _local_chain_mode() == "off":
+        if args.no_agent_daemon:
             print("  Meta-DGTF 混合链守护：验收/测试模式跳过（避免残留进程）")
         else:
             _wb_start = _wbs.start_thread()
