@@ -433,6 +433,11 @@ def build_checks(engine=None) -> list:
         #   答案 / both 层不许删败方 / all 层必须写 not_do+residual_risks），
         #   被 6 个模块依赖却**零判据** —— 架构约束可能静默失效。
         ("contracts", [child_py(), "-c", "import dgtf_v2.tests_contracts as t;raise SystemExit(t.main())"]),
+        # ★ 2026-12-14：DSH 未运行时的降级契约。DSH 没起曾导致
+        #   /api/dsh/current/status 返 500 → 浏览器 SEVERE → ui_audit 判红。
+        #   「没起」不是「坏」，必须给可降级信号。
+        ("dsh_unavailable", [child_py(),
+         str(ROOT / "scripts" / "tests_dsh_unavailable.py")]),
         ("agent_bridge", [child_py(), "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
         ("agent_worker", [child_py(), "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
         ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),

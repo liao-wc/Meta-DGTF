@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.635"
+APP_VERSION = "2.16.636"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4873,6 +4873,15 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
         raise RuntimeError("dsh_rpc_busy: client queue timeout")
     try:
         base = _dsh_current_web_base()
+        # ★ 2026-12-14 修：DSH 未运行时 _dsh_current_web_base() 返回空串。
+        #   旧实现继续拼 base + "/api/..." ⇒ `ValueError: unknown url type:
+        #   '/api/session/list'`，这条不含 timeout/dsh_rpc_busy，走到最后的裸
+        #   `raise`，让 /api/dsh/current/status 返回 **500**，浏览器 console 记
+        #   SEVERE，ui_audit「无浏览器 SEVERE 错误」判红（实测复现）。
+        #   「没起」不是「坏」：这里直接抛可降级信号，复用既有 dsh_rpc_busy
+        #   通道，消息里写明真实原因（留痕），DSH 起来后下一跳轮询自愈。
+        if not base:
+            raise RuntimeError("dsh_rpc_busy: DSH 未运行（web base 探测为空）")
         cookie_name, cookie_value = _dsh_current_cookie(base)
         envelope = {
             "type": "client-request",
