@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """每轮巡回复核 audit 提案：更新证据；指标归零则自动关闭。"""
 from __future__ import annotations
-import hashlib, json, time, sys
+import hashlib, json, os, time, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -192,7 +192,23 @@ def main() -> int:
            "skipped": skipped, "details": details, "knowledge": kn}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    # ★ 2026-12-14 巡检修复：并发巡检/SA 会同时替换 docs/*.json，直接 write_text
+    #   实测会偶发 OSError: [Errno 22] Invalid argument（整轮复核被打断、REASSESS_RC=1）。
+    #   改为「临时文件 + 原子替换 + 短重试」，与 review_pending_proposals 同款。
+    _txt = json.dumps(out, ensure_ascii=False, indent=1)
+    _tmp = REPORT.with_name(REPORT.name + ".tmp")
+    _tmp.write_text(_txt, encoding="utf-8")
+    _last = None
+    for _i in range(6):
+        try:
+            os.replace(_tmp, REPORT)
+            _last = None
+            break
+        except OSError as _e:  # noqa: PERF203
+            _last = _e
+            time.sleep(0.05 * (_i + 1))
+    if _last is not None:
+        raise _last
     print("JSON_OUT", REPORT)
     return 0
 

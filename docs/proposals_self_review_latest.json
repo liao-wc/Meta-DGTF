@@ -1,34 +1,55 @@
 {
  "ok": true,
- "ts": 1797160100.7379992,
- "pending": 0,
+ "ts": 1797195752.7797315,
+ "pending": 1,
  "pending_observations": 0,
  "total": 278,
  "status_counts": {
   "expired": 116,
   "superseded": 38,
   "applied": 18,
-  "rejected": 24,
+  "rejected": 23,
   "failed": 3,
+  "pending": 1,
   "closed": 79
  },
  "closed": 79,
  "expired": 116,
- "reviewed_total": 0,
+ "reviewed_total": 1,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 0,
- "statuses": {},
- "verdicts": {},
- "risks": {},
+ "human_confirmation_required": 1,
+ "statuses": {
+  "pending": 1
+ },
+ "verdicts": {
+  "human_review": 1
+ },
+ "risks": {
+  "medium": 1
+ },
  "auto_fix_candidates": 0,
- "need_human": 0,
+ "need_human": 1,
  "controlled_eval_registered": 0,
- "items": [],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261202_1137.md",
- "report_written": false,
- "report_fingerprint": "83c499e5a7cbac3c0914e4c1dd8d9a4d2c89ac1f"
+ "items": [
+  {
+   "id": "prop-audit-026c5489a4",
+   "title": "重复题目需人工确认：26 组",
+   "origin": "",
+   "status": "pending",
+   "verdict": "human_review",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "类别/优先级/方案未达到自动修复门槛",
+   "next_action": "人工确认后再执行",
+   "reviewed_at": 1797195752.6764264,
+   "source": "general"
+  }
+ ],
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261214_0502.md",
+ "report_written": true,
+ "report_fingerprint": "85517e592698d3ddc57ff78dd9e93f3b3ca4998a"
 }
