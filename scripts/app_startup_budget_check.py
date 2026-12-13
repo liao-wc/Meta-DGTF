@@ -107,6 +107,27 @@ def _leak_pids(before, after):
     return sorted(set(after) - set(before))
 
 
+def _app_online() -> bool:
+    """用户的主 App 是否在线（默认 8765）。守护有没有主、靠它区分。"""
+    try:
+        with socket.create_connection(("127.0.0.1", 8765), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def _stale_orphans(before, app_up: bool):
+    """baseline 里就有的守护：App 在线 ⇒ 是用户正常开的；不在线 ⇒ 历史泄漏孤儿。
+
+    ★ 2026-12-14：只做纯增量会漏掉「上一轮泄漏留下的守护」——
+      第一次判红后，第二次 baseline 里已有那个孤儿，就再也抓不到了（恒绿）。
+      这里用「守护有没有主」拆因：App 没开却有守护 = 孤儿，照样判红。
+    """
+    if app_up or not before:
+        return []
+    return sorted(set(before))
+
+
 def _selfcheck_leak_detector():
     """变异体自检：证明这条判据有牙，不是恒绿。
 
@@ -118,6 +139,11 @@ def _selfcheck_leak_detector():
         raise AssertionError("leak detector has no teeth: pump sample undetected")
     if _leak_pids({101, 102}, {101, 102}) != []:
         raise AssertionError("leak detector false positive on identical sets")
+    # 历史孤儿：App 不在线时 baseline 里的守护必须算泄漏；在线时不算。
+    if _stale_orphans({101}, False) != [101]:
+        raise AssertionError("orphan detector has no teeth when App is down")
+    if _stale_orphans({101}, True) != []:
+        raise AssertionError("orphan detector false positive when App is up")
     if sys.platform != "win32":
         return
     import uuid
@@ -227,7 +253,9 @@ def main() -> int:
 
     # ★ 验收模式零残留：先做变异体自检（证明判据有牙），再采 baseline。
     _selfcheck_leak_detector()
+    app_up_before = _app_online()
     daemon_before = _daemon_pids()
+    stale = _stale_orphans(daemon_before, app_up_before)
 
     # ★ 2026-11-28 运维：临时实例的 server.py 启动时会把 --token 写进**共享**的
     #   dgtf_memory/.access_token（server.py 的「统一写入口令文件」）。
@@ -325,6 +353,8 @@ def main() -> int:
     time.sleep(1.0)
     daemon_after = _daemon_pids()
     leaked = _leak_pids(daemon_before, daemon_after)
+    # App 没开却有守护 ⇒ 上一轮泄漏留下的孤儿，也要算进泄漏（否则恒绿）。
+    all_leaks = sorted(set(leaked) | set(stale))
 
     good = [x for x in attempts if x is not None]
     best = min(good) if good else None
@@ -332,13 +362,13 @@ def main() -> int:
     ok = best is not None and best <= a.budget
     # 零残留是硬要求：验收模式起了守护就是 bug（2.16.631/632 同类事故）。
     # 它独立于冷启动耗时判定 —— 即便耗时达标，泄漏也要判红。
-    leak_free = not leaked
+    leak_free = not all_leaks
     # 只跳过「确实测到了耗时、但测量前机器本来就忙」的情况；
     # 崩溃 / 等不到 health（best 为空）一律不跳过 —— 那可能是真挂死。
     over = best is not None and best > a.budget
     skipped_busy = bool(over and busy_before is not None
                         and busy_before >= a.busy_pct)
-    verdict = ("daemon_leak" if leaked else
+    verdict = ("daemon_leak" if all_leaks else
                "pass" if ok else ("skipped_busy" if skipped_busy else "over_budget"))
     out = {"schema": "dgtf.app_startup_budget.v1", "ok": ok and leak_free,
            "skipped": skipped_busy, "verdict": verdict,
@@ -350,9 +380,12 @@ def main() -> int:
            # 验收模式零残留审计（自带变异体自检，见 _selfcheck_leak_detector）
            "daemon_audit": {
                "markers": list(_DAEMON_MARKERS),
+               "app_online_before": app_up_before,
                "before_pids": sorted(daemon_before),
                "after_pids": sorted(daemon_after),
-               "leaked_pids": leaked,
+               "new_leaked_pids": leaked,
+               "stale_orphan_pids": stale,
+               "leaked_pids": all_leaks,
                "leak_free": leak_free,
            },
            "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
