@@ -438,6 +438,12 @@ def build_checks(engine=None) -> list:
         #   「没起」不是「坏」，必须给可降级信号。
         ("dsh_unavailable", [child_py(),
          str(ROOT / "scripts" / "tests_dsh_unavailable.py")]),
+        # ★ 2026-12-14：红证据监控。fast_gate 零服务，不消费 ui_audit/app_audit，
+        #   曾出现「门禁 PASS 60 但 ui_audit ok=False（status 500）」的分层矛盾，
+        #   只能靠人肉核对发现。这条把它变成判据：只对**新产生的红**判红
+        #   （基线记指纹，证据刷新后仍红才算）。
+        ("stale_red_evidence", [child_py(),
+         str(ROOT / "scripts" / "check_stale_red_evidence.py")]),
         ("agent_bridge", [child_py(), "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
         ("agent_worker", [child_py(), "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
         ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),

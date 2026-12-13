@@ -55,7 +55,12 @@ def main() -> int:
     fails = []
 
     def ck(name, ok, detail="", hard=True):
-        checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:300]})
+        # ★ 2026-12-14 修：原实现只把硬失败写进 fails、软失败写进 warnings，
+        #   但 checks[] 里**不含 hard 字段** ⇒ 下游（红证据监控等）看到
+        #   ok=False 无法区分「硬失败」和「软失败（hard=False，设计上不阻塞）」，
+        #   会把软失败误判成代码红。这里把 hard 一并留痕（向后兼容：加字段）。
+        checks.append({"name": name, "ok": bool(ok), "hard": bool(hard),
+                       "detail": str(detail)[:300]})
         if not ok:
             (fails if hard else warns).append(name + (": " + str(detail)[:180] if detail else ""))
 
