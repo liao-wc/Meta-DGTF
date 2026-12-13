@@ -64,8 +64,8 @@
   {
    "name": "无浏览器 SEVERE 错误",
    "ok": false,
-   "detail": "[{\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797097872497}, {\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797097873519}]"
+   "detail": "[{\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797161981754}, {\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1797161983180}]"
   }
  ],
- "ts": 1797097876.3740108
+ "ts": 1797161985.6401222
 }

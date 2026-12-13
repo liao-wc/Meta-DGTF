@@ -1,13 +1,13 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1797097878.3590817,
+ "ts": 1797161986.7091107,
  "n": 65,
  "fails": [
   "UI 自动化回归: \\n跑完 / 浅跑\\n38 / 101 · 139 轮可判\\n账户余额\\n¥-0.01\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地不可用\"\n  },\n  {\n   \"name\": \"读数台首行未被"
  ],
  "warnings": [
-  "SA 延迟守卫: : {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 30, \"coverage_ms\": 29, \"action_ms\": 70}, \"rows\": [{\"i\": 0, \"health_ms\": 32, \"coverage_ms\": 34, \"",
+  "SA 延迟守卫: \"i\": 0, \"health_ms\": 19, \"coverage_ms\": 14, \"action_ms\": 46, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"health_ms\":",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -19,77 +19,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 120ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 2705ms"
+   "detail": "code=200 559ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 1018ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 69ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 362ms"
+   "detail": "code=200 67ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 175ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 624ms"
+   "detail": "code=200 41ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 303ms"
+   "detail": "code=200 126ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 78ms"
+   "detail": "code=200 48ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 32ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 131ms"
+   "detail": "code=200 38ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 13ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -274,7 +274,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.42s"
+   "detail": "startup=3.36s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -284,7 +284,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1128717B/14.6ms"
+   "detail": "app.js=1128717B/16.7ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -319,7 +319,7 @@
   {
    "name": "SA 延迟守卫",
    "ok": false,
-   "detail": ": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 30, \"coverage_ms\": 29, \"action_ms\": 70}, \"rows\": [{\"i\": 0, \"health_ms\": 32, \"coverage_ms\": 34, \"action_ms\": 607, \"health_warnings\": [], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 22, \"coverage_m"
+   "detail": "\"i\": 0, \"health_ms\": 19, \"coverage_ms\": 14, \"action_ms\": 46, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 11, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 15, \"coverage_ms\": 15, \"action_ms\": 45, \"health_warnings\": [\"dsh_web\", \"storage_consistency\"], \"coverage_active\": 11, \""
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
