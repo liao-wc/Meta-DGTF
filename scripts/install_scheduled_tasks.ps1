@@ -133,6 +133,8 @@ $emlVbs = Write-HiddenVbs "run_eml_gc.vbs" `
   ($py + ' "' + (Join-Path $Root "scripts\eml_gc_maintenance.py") + '"') $true
 $baksVbs = Write-HiddenVbs "run_clean_edit_baks.vbs" `
   ($py + ' "' + (Join-Path $Root "scripts\cleanup_edit_backups.py") + '" --apply --keep 20 --days 7') $true
+$backupVbs = Write-HiddenVbs "run_backup_scheduled.vbs" `
+  ($py + ' "' + (Join-Path $Root "scripts\backup_scheduled.py") + '" --keep 14') $true
 
 # 1) 每日 09:00：确保 App 在线 + 浏览器 E2E 证据
 New-HeadlessTask "DGTF-BrowserE2E" "每日 09:00：App 探活 + 浏览器 E2E（无头）" `
@@ -154,6 +156,10 @@ New-HeadlessTask "DGTF-EmGC" "每周日 04:00：EML 热记忆归档 + 备份保�
 New-HeadlessTask "DGTF-CleanEditBaks" "每周日 04:30：清理旧发布前快照（无头）" `
   (Weekly-Trigger "Sunday" "04:30") $baksVbs
 
+# 3.7) 每日 03:30：加密备份（口令来自 .env 的 backup_password）+ 逐文件校验，保留最新 14 份
+New-HeadlessTask "DGTF-Backup" "每日 03:30：加密备份 + 校验（无头）" `
+  (Daily-Trigger "03:30") $backupVbs
+
 # 4) 登录时：拉起 App 总守护（幂等，已在跑则直接退出）。
 #    ONLOGON 计划任务需要管理员（实测 Access is denied），走启动文件夹；
 #    启动项用 VBS + 隐藏窗口，登录时**不闪黑窗**（旧的 .cmd 会闪）。
@@ -174,7 +180,7 @@ if ($InstallStartup) {
 }
 
 if ($RunNow) {
-  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC", "DGTF-CleanEditBaks")) {
+  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC", "DGTF-CleanEditBaks", "DGTF-Backup")) {
     & schtasks.exe /run /tn $n | Out-Null
     Write-Host ("[run] " + $n)
   }

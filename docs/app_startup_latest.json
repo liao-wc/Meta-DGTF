@@ -1,27 +1,27 @@
 {
  "schema": "dgtf.app_startup_budget.v1",
- "ok": true,
- "skipped": false,
- "verdict": "pass",
- "startup_s": 7.6,
+ "ok": false,
+ "skipped": true,
+ "verdict": "skipped_busy",
+ "startup_s": 11.87,
  "attempts": [
-  10.6,
-  7.6
+  21.93,
+  11.87
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 10.6
+   "startup_s": 21.93
   },
   {
    "attempt": 1,
-   "startup_s": 7.6
+   "startup_s": 11.87
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 47.9,
- "cpu_busy_after_pct": 28.6,
+ "cpu_busy_before_pct": 91.1,
+ "cpu_busy_after_pct": 31.7,
  "busy_threshold_pct": 55.0,
  "daemon_audit": {
   "markers": [
@@ -33,16 +33,16 @@
   "app_online_before": true,
   "before_pids": [
    564,
-   16112,
    19752,
-   30752,
+   20196,
+   26736,
    35500
   ],
   "after_pids": [
    564,
-   16112,
    19752,
-   30752,
+   20196,
+   26736,
    35500
   ],
   "new_leaked_pids": [],
@@ -50,5 +50,9 @@
   "leaked_pids": [],
   "leak_free": true
  },
- "at": "2026-12-16T04:10:25"
+ "at": "2026-12-16T04:30:24",
+ "skip_reason": "machine_busy：测量前整机 CPU 91.1% ≥ 55.0%，本次冷启动 11.87s 超预算不可信（门禁放行，需空闲重测；不冒充达标）",
+ "busy_log": [
+  "机器忙 → 实测仍按忙处理（cpu=91.1% ≥ 55.0%）"
+ ]
 }

@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-16T03:23:17",
+ "at": "2026-12-16T04:24:13",
  "domains": [
   {
    "domain": "app_health",
@@ -33,7 +33,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 0,
+    "cycles": 6,
     "last_error": "low_balance_stop"
    },
    "gap": "autopilot not running"
@@ -42,7 +42,7 @@
    "domain": "pending_queue",
    "ok": false,
    "evidence": {
-    "pending": 3,
+    "pending": 2,
     "policy_holds": 4
    },
    "gap": "pending proposals remain"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 737,
-    "last_run": "2026-12-16T03:14:26"
+    "runs": 739,
+    "last_run": "2026-12-16T04:14:42"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1936
+    "runs": 1942
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-b123dd8b38",
+    "latest_id": "sa-1212e1cfd7",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 3576.2
+    "storage_age_s": 3409.3
    },
    "gap": "health/storage recovery not current"
   },
@@ -201,7 +201,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1137
+    "scripts_py": 1139
    },
    "gap": "no scripts"
   },
