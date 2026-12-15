@@ -56,12 +56,24 @@ def _facts() -> dict:
         snap_name = _snaps[-1].name if _snaps else ""
     except Exception:  # noqa: BLE001
         snap_name = ""
+    # ★ 2026-12-16：App 版本必须读源码常量这个真相源，不能读
+    #   docs/app_version_latest.json —— 那份证据由 app_version_check 在流程**最后**
+    #   才写，app_release 里先跑本同步时会读到上一版数字；于是 README 被写成旧版，
+    #   紧接着的版本检查必然红，每次发版都要人工再跑一次 --write 才能过。
     eng = ""
     try:
-        av = _load("docs/app_version_latest.json")
-        eng = str(av.get("version") or "")
+        _srv = (ROOT / "dgtf_app" / "server.py").read_text(
+            encoding="utf-8", errors="replace")
+        _mver = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', _srv)
+        eng = _mver.group(1) if _mver else ""
     except Exception:  # noqa: BLE001
         pass
+    if not eng:
+        try:
+            av = _load("docs/app_version_latest.json")
+            eng = str(av.get("version") or "")
+        except Exception:  # noqa: BLE001
+            pass
     ver = ""
     try:
         files = list((ROOT / "dgtf_engine" / "dgtf_v2" / "engine").glob(

@@ -35,6 +35,16 @@ def main() -> int:
     v = json.loads((ROOT / "docs/app_version_latest.json").read_text(encoding="utf-8"))
     ck("app_version_check_ok", v.get("ok") is True, v.get("ok"))
     ck("app_version_consistent", str(v.get("version")) == ver, v.get("version"))
+    # ★ 回归判据（2026-12-16）：README 同步的 App 版本必须直接取 server.py 的
+    #   APP_VERSION。过去读 docs/app_version_latest.json（流程末尾才写），
+    #   app_release 里先同步后检查 ⇒ README 被写成上一版、发版必红且需人工补写。
+    try:
+        import sync_readme_numbers as _srn  # noqa: PLC0415
+        ck("readme_facts_app_from_source",
+           str(_srn._facts().get("app") or "") == ver,
+           "facts=%s server=%s" % (_srn._facts().get("app"), ver))
+    except Exception as _exc_facts:  # noqa: BLE001
+        ck("readme_facts_app_from_source", False, str(_exc_facts)[:160])
     tags = v.get("cache_tags") or []
     # 口径与 app_version_check 单源一致：允许裸版本（历史证据就是 ?v=2.16.66）
     # 或带发布后缀（app_release 默认 <ver>-release）；只要求同属当前版本。
