@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "48.2ms (baseline 45.6, samples=[48.2])"
+   "detail": "37.7ms (baseline 45.6, samples=[37.7])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "1.000ms"
+   "detail": "0.890ms"
   },
   {
    "name": "run.json size",
@@ -24,42 +24,42 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "65ms"
+   "detail": "123ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "SKIP: URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+   "detail": "85.4ms (samples=[85.4])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-12-14T06:55:23",
+  "created": "2026-12-16T02:27:01",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 30.88,
-   "p95": 48.16,
-   "min": 26.44,
-   "max": 75.35,
-   "mean": 35.2
+   "p50": 35.28,
+   "p95": 37.74,
+   "min": 31.04,
+   "max": 72.71,
+   "mean": 36.67
   },
   "plan_ms": {
    "n": 100,
-   "p50": 0.83,
-   "p95": 1.0,
-   "min": 0.63,
-   "max": 1.29,
-   "mean": 0.82
+   "p50": 0.73,
+   "p95": 0.89,
+   "min": 0.66,
+   "max": 1.11,
+   "mean": 0.75
   },
-  "plan_per_call_ms": 0.828,
+  "plan_per_call_ms": 0.729,
   "run_json_bytes": {
    "n": 20,
    "p50": 17638.0,
    "p95": 17640.0,
    "min": 17635,
-   "max": 17641,
+   "max": 17640,
    "mean": 17638.0
   },
   "artifact_files": {
@@ -75,15 +75,19 @@
    "p50": 25536.0,
    "p95": 25538.0,
    "min": 25533,
-   "max": 25539,
+   "max": 25538,
    "mean": 25536.0
   },
-  "cold_import_dgtf_arch_ms": 65.0,
-  "cold_import_backend_impls_ms": 30.8,
+  "cold_import_dgtf_arch_ms": 123.18,
+  "cold_import_backend_impls_ms": 29.08,
   "app_dry_run_ms": {
-   "ok": false,
-   "reason": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
-   "samples_ms": []
+   "ok": true,
+   "n": 5,
+   "p50": 68.35,
+   "p95": 85.37,
+   "min": 55.7,
+   "max": 85.37,
+   "mean": 69.56
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

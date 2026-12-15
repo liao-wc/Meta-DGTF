@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-16T01:52:38",
+ "at": "2026-12-16T02:23:26",
  "domains": [
   {
    "domain": "app_health",
@@ -8,7 +8,7 @@
    "evidence": {
     "version": "2.16.638",
     "warnings": [
-     "agent_daemon"
+     "storage_consistency"
     ]
    },
    "gap": "health warnings"
@@ -79,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 734,
-    "last_run": "2026-12-16T01:44:06"
+    "runs": 735,
+    "last_run": "2026-12-16T02:14:15"
    },
    "gap": "learning not active"
   },
@@ -88,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1927
+    "runs": 1930
    },
    "gap": "no feedback runs"
   },
@@ -154,10 +154,10 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "agent_daemon"
+     "storage_consistency"
     ],
-    "storage_ok": true,
-    "storage_age_s": 2373.1
+    "storage_ok": false,
+    "storage_age_s": 4212.8
    },
    "gap": "health/storage recovery not current"
   },

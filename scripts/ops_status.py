@@ -71,9 +71,18 @@ CHAIN_PORTS = {8772: "本地推理", 8773: "OpenAI 适配"}
 
 
 def _dsh_gui_port() -> int:
-    """DSH Web GUI 端口是每次启动动态分配的：优先读 DSH_WEB_URL，回落老的 63262。"""
-    url = os.environ.get("DSH_WEB_URL") or ""
-    m = re.search(r":(\d{2,5})/?$", url.strip())
+    """DSH Web GUI 端口是每次启动动态分配的：优先读 DSH_WEB_URL，其次读 App
+    持久化的 dgtf_memory/dsh_web_url.txt（App 探测到新端口会写这里），
+    都没有才回落老的 63262。"""
+    url = (os.environ.get("DSH_WEB_URL") or "").strip()
+    if not url:
+        try:
+            _p = ROOT / "dgtf_memory" / "dsh_web_url.txt"
+            if _p.is_file():
+                url = _p.read_text(encoding="utf-8", errors="replace").strip()
+        except Exception:
+            url = ""
+    m = re.search(r":(\d{2,5})/?$", url)
     return int(m.group(1)) if m else 63262
 TASKS = ("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans",
          "DGTF-EmGC", "DGTF-CleanEditBaks",

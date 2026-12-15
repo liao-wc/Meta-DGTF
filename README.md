@@ -28,7 +28,7 @@
 > **2026-12-14 状态同步（引擎 V2.4.7 / App 2.16.638）**
 > 
 > 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **84 / 84 PASS（1311 项检查，SKIP 1）**；fast_gate **61 / 61 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0；answer_language 答案语言守卫）；
-> App selftest **627/0**（自动门）；一键验收 **PASS 51 / SKIP 9 / FAIL 0**（docs/acceptance_latest.json，2026-12-14T06:58:17 默认无服务；60 steps，9 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
+> App selftest **627/0**（自动门）；一键验收 **PASS 53 / SKIP 7 / FAIL 0**（docs/acceptance_latest.json，2026-12-16T02:28:42 默认无服务；60 steps，7 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
 | **四层目标探针**（route 0/1/0,1,both/0,1,all） | **85 / 85 PASS**（V2.4.6 复跑：4 case 共 131 calls，墙钟 1658.5s；证据 `docs/probe_layer_goals_latest.json`）；层0 未测出（excavate）/ 层1 受阻（settle=0.0）/ both 受阻（fuse=0.0）/ all 未达成（crystallize=0.500） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
@@ -201,7 +201,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py -c configs/方案Q-可判�
 | fast_gate | **61 / 61 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算；answer_language 答案语言守卫） |
 | V2 tests_*.py | **84 / 84 PASS（1311 项检查，SKIP 1）**（`docs/v2_tests_latest.json`，2026-12-12） |
 | App selftest | **PASS 627 / FAIL 0**（含本地链路 11 项） |
-| 一键验收 `scripts/final_acceptance.py` | **PASS 51 / SKIP 9 / FAIL 0**（60 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
+| 一键验收 `scripts/final_acceptance.py` | **PASS 53 / SKIP 7 / FAIL 0**（60 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
 | **APP→引擎→本地模型 e2e** | **18 / 18 PASS**，冷缓存真跑 **14.7～106.7s**（本地链路验证档；V2.2.15 同判据 124.9～157.9s；热缓存不计），零 API 成本 |
 | **JSON 结构门受控 A/B**（17 条固定真实 prompt） | JSON 解析率 35%→**59%**、撞上限率 41%→**6%**、总墙钟 −**55%**（详见 docs/releases/V2.2.16.md） |
 | **本地 prompt 瘦身**（584 条真实 prompt 离线 + 16 条机制级 A/B） | 可省 **45.3%** token（schema 零丢失）；机制级 prompt 字符 −38.7%、token −15.4%（受 2048 截断上限所限）；尾部指令不再被右截断（详见 docs/releases/V2.2.17.md） |
@@ -383,7 +383,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 - **本地模型默认**：v8b（mixed 配方，质量持平 v6、p50/p95 更快；训练/评测/切换全链证据）
 - **事实成本档**：fast+web 20 类领域 verified，质量 0.92–0.99、tokens 570–750K、
   墙钟 190–290s；场景矩阵事实 **60 行** + App e2e **12 行**
-- **一键验收**：`python scripts/final_acceptance.py` → PASS 51 / SKIP 9 / FAIL 0（三态语义，SKIP 单列）
+- **一键验收**：`python scripts/final_acceptance.py` → PASS 53 / SKIP 7 / FAIL 0（三态语义，SKIP 单列）
 - **发布流程门**：`python scripts/release_process_check.py --pre-tag`（提交前）/ `--post-tag`（打标签后）→ 版本/文档/证据/标签/N-A 逐项核对
 - **本地全链路**：`python scripts/local_model/e2e_app_local.py`（18/18）与 `python scripts/local_model/probe_layer_goals.py`（四层目标，85/85）
 - 已知边界：检索依赖、跨片段语义（成年年龄）、多值列举；0.5B 本地底座结构化输出能力（层1/both/all 的「达成」需更强模型）；本地档非生产质量档

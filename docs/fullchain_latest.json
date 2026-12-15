@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
- "ok": false,
- "wall_s": 2.497,
+ "ok": true,
+ "wall_s": 2.458,
  "pack": "20261212_033722_V2报告验证2.packed.json",
  "stages": [
   {
@@ -11,8 +11,12 @@
   },
   {
    "stage": "local_service",
-   "ok": false,
-   "detail": "URLError(ConnectionRefusedError(10061, '由于目标计算机积极拒绝，无法连接。', None, 10061, None))"
+   "ok": true,
+   "detail": {
+    "mode": "hybrid_llama_8080",
+    "status": "ok",
+    "legacy_err": "URLError(ConnectionRefusedError(10061, '由于目标计算机积极拒绝，无法连接。', None, 10061, None))"
+   }
   },
   {
    "stage": "cloud_credential",

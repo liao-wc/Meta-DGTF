@@ -56,17 +56,37 @@ def main() -> int:
     d = json.loads(pk.read_text(encoding="utf-8", errors="replace"))
 
     # 0a) 本地推理服务（只读 health；不启动/不重启）
-    try:
+    # ★ 2026-12-16：legacy 0.5B 8772 在 hybrid 模式已退役（App 2.16.125 起）；
+    #   原判据只探 8772 ⇒ 正常 hybrid 部署被判红。先探 legacy 8772，不通再探
+    #   hybrid llama-server 8080 /health（200 且 status=ok/ready 才算可用）。
+    def _local_health(url, want):
         import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:8772/health", timeout=3) as resp:
+        with urllib.request.urlopen(url, timeout=3) as resp:
+            if int(getattr(resp, "status", 200) or 200) != 200:
+                raise RuntimeError("http %s" % getattr(resp, "status", 0))
             h = json.loads(resp.read().decode("utf-8", errors="replace"))
-        ok = bool(h.get("ok")) and h.get("status") == "ready"
-        stages.append({"stage": "local_service", "ok": ok,
-                       "detail": {"status": h.get("status"),
-                                  "model": Path(str(h.get("model") or "")).name,
-                                  "queue_depth": h.get("queue_depth")}})
+        ok = bool(h.get("ok")) or str(h.get("status") or "").lower() in want
+        return ok, h
+
+    try:
+        _ok, _h = _local_health("http://127.0.0.1:8772/health", ("ready",))
+        stages.append({"stage": "local_service", "ok": _ok,
+                       "detail": {"mode": "legacy_8772",
+                                  "status": _h.get("status"),
+                                  "model": Path(str(_h.get("model") or "")).name,
+                                  "queue_depth": _h.get("queue_depth")}})
     except Exception as e:  # noqa: BLE001
-        stages.append({"stage": "local_service", "ok": False, "detail": repr(e)[:160]})
+        _legacy_err = repr(e)[:160]
+        try:
+            _ok2, _h2 = _local_health("http://127.0.0.1:8080/health", ("ok", "ready"))
+            stages.append({"stage": "local_service", "ok": _ok2,
+                           "detail": {"mode": "hybrid_llama_8080",
+                                      "status": _h2.get("status") or "ok",
+                                      "legacy_err": _legacy_err}})
+        except Exception as e2:  # noqa: BLE001
+            stages.append({"stage": "local_service", "ok": False,
+                           "detail": "legacy 8772: %s | hybrid 8080: %s"
+                                     % (_legacy_err, repr(e2)[:160])})
 
     # 0b) 云凭证（只查配置存在，不发请求/不花钱）
     try:

@@ -9,22 +9,20 @@
       "answer_excerpt": "温室效应是指行星大气中某些气体对地表长波辐射的选择性吸收与再辐射，使地表和对流层低层温度高于无大气时的平衡温度的过程。科学定义可表述为：太阳短波辐射穿过大气到达地表并被吸收，地表以长波红外辐射向外发射；温室气体在红外波段有吸收带，吸收部分向上长波辐射并向下再辐射，从而增大地表净辐射收支，使地表平均温度升高。无温室效应时地球平均温度约为-18℃，实际约为15℃。主要温室气体包括水汽（H2O，贡献最大且随温度反馈）、二氧化碳（CO2）、甲烷（CH4）、氧化亚氮（N2O）、臭氧（O3）以及氟化气体（CFCs、HFCs、PFCs、SF6等）。因果关系边界：温室效应本身是自然物理过程，不是全球变暖的同义词；全球变暖指工业革命以来全球平均地表温度上升，其主因是人类活动导致温室气体浓度增加，增强了温室效应（辐射强迫为正），叠加气溶胶、土地利用、太阳与火山等自然因子的净效应。归因需区分：温室气体增加→辐射强迫→能量收支失衡→升温，这一链条有观测与模式证据支持；但单次天气事件、区域温度波动不能直接归因于温室效应，需通过概率归因与多因子检测归因方法判定。水汽是强反馈而非主要人为强迫；臭氧既有温室作用也受污",
       "mode": "current",
       "status": "fail",
-      "authority": "ai_dual_review",
+      "authority": "deterministic_rubric",
       "deterministic_status": "fail",
       "ai": {
         "dsh": {
-          "label": "solved",
-          "reason": "答案给出了温室效应的科学定义、主要温室气体，并清晰说明了其与全球变暖的因果关系边界及归因限制。"
+          "label": "",
+          "reason": "review_failed"
         },
         "qwen": {
-          "label": "solved",
-          "reason": "答案给出了温室效应的科学定义、主要温室气体，并清晰说明了其与全球变暖的因果关系边界及归因限制。",
-          "fallback": "dsh-deepseek",
-          "fallback_reason": "review_failed"
+          "label": "",
+          "reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-14T06:49:13"
+      "ingested_at": "2026-12-16T02:19:23"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -8311,5 +8309,5 @@
     "n": 352,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-14T06:49:13"
+  "updated_at": "2026-12-16T02:19:23"
 }

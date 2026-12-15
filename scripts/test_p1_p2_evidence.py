@@ -22,6 +22,10 @@ ui=json.loads((ROOT/'docs/backup_restore_ui_latest.json').read_text(encoding='ut
 assert ui.get('ok') and ui.get('has_list')
 assert (ROOT/'docs/backup_restore_ui.png').is_file()
 readme=(ROOT/'README.md').read_text(encoding='utf-8')
-assert '不再公开' in readme and 'github.io' not in readme
+# 2026-12-16：README 现文案为「不再发布 App Release」「无公开 GitHub Pages」，
+# 判据按其语义更新（仍需明确声明不再公开发布，且不得出现 github.io）。
+_public_closed = ('不再公开' in readme or '不再发布 App Release' in readme
+                  or '无公开 GitHub Pages' in readme)
+assert _public_closed and 'github.io' not in readme
 assert (ROOT/'docs/HISTORICAL_DOCS.md').is_file()
 print('TOTAL 0 FAIL P1/P2: cold TSA, key backup/restore, private pkg, multi-sign, backup UI, docs cleanup')

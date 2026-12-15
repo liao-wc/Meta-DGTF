@@ -8,7 +8,7 @@ import os
 os.environ['DGTF_API_KEY']='test-key'
 os.environ['DGTF_BASE_URL']='https://example.invalid/v1'
 a._load_env=lambda: None
-a._call=lambda base,key,text: json.dumps({'answer':'此刻可用答案：证据不足，不能判定；需核实铜鼎归属与墓葬背景。','tension':'疑现 vs 已证','residual_risk':'材料为空','falsifier':'若发现官方发掘记录明确铜鼎属该墓，则改判。'},ensure_ascii=False)
+a._call=lambda base,key,text: (json.dumps({'answer':'此刻可用答案：证据不足，不能判定；需核实铜鼎归属与墓葬背景。','tension':'疑现 vs 已证','residual_risk':'材料为空','falsifier':'若发现官方发掘记录明确铜鼎属该墓，则改判。'},ensure_ascii=False), None)
 try:
     r={'question':'M39号墓葬疑现随葬铜鼎说明了什么？','answer_summary':{'answer':'','answer_ready':False},'quality':{'coverage':0.0},'views':{}}
     out=a.synthesize(r)
