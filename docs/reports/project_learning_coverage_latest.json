@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-16T04:24:13",
+ "at": "2026-12-16T05:24:40",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.640",
+    "version": "2.16.641",
     "warnings": []
    },
    "gap": "health warnings"
@@ -16,11 +16,11 @@
    "ok": false,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 9,
+    "backend_native_available": 8,
     "backend_effective_available": 9,
     "backend_active": 9,
     "backend_unavailable": 3,
-    "backend_native_unavailable": 3,
+    "backend_native_unavailable": 4,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -33,16 +33,16 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 6,
+    "cycles": 0,
     "last_error": "low_balance_stop"
    },
    "gap": "autopilot not running"
   },
   {
    "domain": "pending_queue",
-   "ok": false,
+   "ok": true,
    "evidence": {
-    "pending": 2,
+    "pending": 0,
     "policy_holds": 4
    },
    "gap": "pending proposals remain"
@@ -77,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 739,
-    "last_run": "2026-12-16T04:14:42"
+    "runs": 741,
+    "last_run": "2026-12-16T05:15:00"
    },
    "gap": "learning not active"
   },
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1942
+    "runs": 1948
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-1212e1cfd7",
+    "latest_id": "sa-6f7830c368",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 3409.3
+    "storage_age_s": 3010.5
    },
    "gap": "health/storage recovery not current"
   },
@@ -201,7 +201,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1139
+    "scripts_py": 1140
    },
    "gap": "no scripts"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3785
+    "docs_md": 3787
    },
    "gap": "no docs"
   },
@@ -236,19 +236,19 @@
   },
   {
    "domain": "ui_api",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "latency_guard_ok": false
+    "latency_guard_ok": true
    },
    "gap": "latency/health failed"
   }
  ],
- "passed": 16,
+ "passed": 18,
  "total": 21,
- "coverage_ratio": 0.762,
+ "coverage_ratio": 0.857,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.762,
+ "actionable_ratio": 0.857,
  "ok": false
 }

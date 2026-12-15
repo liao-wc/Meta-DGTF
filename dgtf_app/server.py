@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.640"
+APP_VERSION = "2.16.641"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -35374,6 +35374,13 @@ def main() -> int:
     mock = "开" if os.environ.get("DGTF_APP_MOCK") == "1" else "关"
     _local_url = f"{scheme}://127.0.0.1:{args.port}"
     print(f"Meta-DGTF 应用已启动： {_local_url}", flush=True)
+    # ★ 2026-12-16（App 2.16.641）：HTTP 服务先进 accept 循环，后续同步预热并行。
+    #   原实现把约 7s 的预热放在 serve_forever() 之前，冷启动实测 8.8-20.6s
+    #   （10s 预算门禁反复红）；/api/health 本身已有 warming 快路径，无需等待预热。
+    #   关闭路径对应加 srv.shutdown()，保证后台 serve 线程干净退出。
+    _http_serve_thread = _threading.Thread(
+        target=srv.serve_forever, daemon=True, name="http-serve")
+    _http_serve_thread.start()
     if token:
         print("  本机访问口令已启用：不在启动日志打印；"
               "请运行 scripts/show_access_url.ps1 获取带口令地址，或读取 dgtf_memory/.access_token", flush=True)
@@ -35924,7 +35931,7 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     try:
-        srv.serve_forever()
+        _http_serve_thread.join()
     except KeyboardInterrupt:
         print("\n已停止")
     finally:
@@ -35941,6 +35948,10 @@ def main() -> int:
         try:
             if _SCHED_AUTO_STOP is not None:
                 _SCHED_AUTO_STOP.set()
+        except Exception:
+            pass
+        try:
+            srv.shutdown()
         except Exception:
             pass
         srv.server_close()
