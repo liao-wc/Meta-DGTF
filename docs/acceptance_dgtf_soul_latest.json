@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-12-14 06:11:45",
+  "ts": "2026-12-16 01:52:53",
   "ok": true,
   "checks": [
     {
@@ -1249,7 +1249,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "scend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.637\", \"live_name\": \"run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "scend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.638\", \"live_name\": \"run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -1350,7 +1350,7 @@
     "_visit_subgoal": true,
     "subgoal_why_jump": true,
     "dialectic_start_contract": true,
-    "app_version": "2.16.637",
+    "app_version": "2.16.638",
     "app_version_ok": true
   },
   "real_api": "not run (DeepSeek 402 insufficient balance)",

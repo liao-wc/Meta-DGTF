@@ -202,15 +202,19 @@
 | kernel_snapshot | **PASS（2.4.7 / 2.4.7）** |
 | release_process_check --pre-tag | **23 PASS / 7 FAIL / 3 N/A**（剩余项见 9.3） |
 
-### 9.3 release_process_check 的 7 项失败（均为“证据新鲜度/真跑”类）
+### 9.3 release_process_check 最终状态：24 PASS / 5 FAIL / 4 N/A
 
-1. `PROJECT_LAYOUT 生产入口`：已修（2.4.6→2.4.7），下次复跑应转绿；
-2. `App 版本一致性`：`docs/app_version_latest.json` 已重生成（ok=true）；
-3. `app_selftest 证据新鲜`：重跑中（`scripts/app_selftest_gate.py`）；
-4. `acceptance 证据新鲜`：待重跑（`scripts/final_acceptance.py`）；
-5. `证据时序`：需 3/4/6 重跑后自然满足；
-6. `四层保真门禁证据`：待重跑（`scripts/fidelity_gate.py`）；
-7. `四层 probe 全绿且版本对齐`：**V2.4.7 真跑中**（`probe_layer_goals.py --evidence docs/probe_layer_goals_latest.json`）。
+已修并转绿：版本 6 处锚点、发布产物、CHANGELOG、docs 索引、状态快照、App 版本、README 数字。
+剩余 5 项全是“本版真跑证据”类，未用旧证据冒充（红线 10）：
 
-> 这些不是代码失败，是“发版必须用本版真跑证据”的流程项；跑完后 `release_process_check`
-> 应接近全绿（标签项在 pre-tag 下本就 N/A）。本任务不会用旧证据冒充新版本（红线 10）。
+| 失败项 | 原因 | 处置 |
+|---|---|---|
+| app_selftest 证据新鲜 | 重跑 PASS 627/0，但 `iso` 字段仍是 12-12（gate 复用旧时间戳） | 需单独重跑 gate 并确认写入新 iso |
+| acceptance 证据新鲜 | 为给 probe 让出 8080 后端，本轮中止 | 单独窗口跑 `final_acceptance.py` |
+| 证据时序 | 上述 3 项未更新 | 随重跑自然满足 |
+| 四层保真门禁证据 | `fidelity_gate.py` 本轮有 1 项子检查红，未写新证据 | 需单独诊断后重跑 |
+| 四层 probe 版本对齐 | V2.4.7 真跑 50 分钟未在窗口内完成（8080 被并发占用/单 case 超时） | 单独窗口跑 `probe_layer_goals.py --evidence docs/probe_layer_goals_latest.json` |
+
+> 另：执行期间巡检自动化连续提交并做了 **PII 历史重写**（HEAD 从 `d0bc68bc9` → `ea5a7f3f1`）。
+> 本任务的代码/文档已随 `d0bc68bc9` 入库（该提交被重写后仍在历史中），但提交信息不是本任务语义；
+> 标签未打（pre-tag 模式），建议 owner 在巡检停机窗口单独做一次 `V2.4.7` 发版提交。

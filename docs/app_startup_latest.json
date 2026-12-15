@@ -1,29 +1,27 @@
 {
  "schema": "dgtf.app_startup_budget.v1",
- "ok": false,
- "skipped": true,
- "verdict": "skipped_busy",
- "startup_s": 15.09,
+ "ok": true,
+ "skipped": false,
+ "verdict": "pass",
+ "startup_s": 7.29,
  "attempts": [
-  15.09,
-  null
+  12.71,
+  7.29
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 15.09
+   "startup_s": 12.71
   },
   {
    "attempt": 1,
-   "startup_s": null,
-   "error": "server exited before ready (rc=1)",
-   "stderr_tail": "  File \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\server.py\", line 9658\n    _dc[\"meta\"][\"permission_guard\"] = \"direct_executed\"\nSyntaxError: expected 'except' or 'finally' block"
+   "startup_s": 7.29
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 100.0,
- "cpu_busy_after_pct": 100.0,
+ "cpu_busy_before_pct": 18.2,
+ "cpu_busy_after_pct": 76.8,
  "busy_threshold_pct": 55.0,
  "daemon_audit": {
   "markers": [
@@ -34,27 +32,21 @@
   ],
   "app_online_before": true,
   "before_pids": [
-   344,
-   13420,
-   17580,
-   22220,
-   22316
+   16656,
+   26184,
+   26636,
+   33784
   ],
   "after_pids": [
-   344,
-   13420,
-   17580,
-   22220,
-   22316
+   16656,
+   26184,
+   26636,
+   33784
   ],
   "new_leaked_pids": [],
   "stale_orphan_pids": [],
   "leaked_pids": [],
   "leak_free": true
  },
- "at": "2026-12-14T06:21:31",
- "skip_reason": "machine_busy：测量前整机 CPU 100.0% ≥ 55.0%，本次冷启动 15.09s 超预算不可信（门禁放行，需空闲重测；不冒充达标）",
- "busy_log": [
-  "机器忙 → 实测仍按忙处理（cpu=100.0% ≥ 55.0%）"
- ]
+ "at": "2026-12-16T01:49:34"
 }

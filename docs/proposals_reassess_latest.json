@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1797195744.5960302,
+ "ts": 1797354880.0999699,
  "reviewed": 1,
  "updated": 1,
  "closed": 0,
@@ -10,16 +10,21 @@
   {
    "id": "prop-audit-026c5489a4",
    "category": "duplicate",
-   "previous": 26,
-   "current": 26,
+   "previous": 28,
+   "current": 28,
    "verdict": "unchanged"
   }
  ],
  "knowledge": {
-  "reviewed": 0,
-  "updated": 0,
+  "reviewed": 1,
+  "updated": 1,
   "closed": 0,
   "skipped": 103,
-  "details": []
+  "details": [
+   {
+    "id": "prop-kn-41fae34f0c61462b",
+    "triage": "evaluate"
+   }
+  ]
  }
 }

@@ -1,43 +1,44 @@
 {
  "ok": true,
- "ts": 1797195752.7797315,
- "pending": 1,
- "pending_observations": 0,
- "total": 278,
+ "ts": 1797354810.4296074,
+ "pending": 3,
+ "pending_observations": 1,
+ "total": 280,
  "status_counts": {
   "expired": 116,
   "superseded": 38,
   "applied": 18,
   "rejected": 23,
   "failed": 3,
-  "pending": 1,
+  "pending": 3,
   "closed": 79
  },
  "closed": 79,
  "expired": 116,
- "reviewed_total": 1,
+ "reviewed_total": 3,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 1,
+ "human_confirmation_required": 2,
  "statuses": {
-  "pending": 1
+  "pending": 3
  },
  "verdicts": {
-  "human_review": 1
+  "human_review": 2,
+  "needs_controlled_eval": 1
  },
  "risks": {
-  "medium": 1
+  "medium": 3
  },
  "auto_fix_candidates": 0,
- "need_human": 1,
+ "need_human": 2,
  "controlled_eval_registered": 0,
  "items": [
   {
    "id": "prop-audit-026c5489a4",
-   "title": "重复题目需人工确认：26 组",
+   "title": "重复题目需人工确认：28 组",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -45,11 +46,40 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1797195752.6764264,
+   "reviewed_at": 1797354810.376238,
+   "source": "general"
+  },
+  {
+   "id": "prop-kn-41fae34f0c61462b",
+   "title": "技术知识待复评：更新日志 | DeepSeek API Docs",
+   "origin": "agent_daemon_knowledge",
+   "status": "pending",
+   "verdict": "needs_controlled_eval",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "评估项需要受控 A/B、样本量或外部数据；当前证据不足，直接改代码会把评估结论当成事实",
+   "next_action": "先设计离线/受控 A/B，记录成本、质量与失败边界，并登记到 docs/controlled_eval_register.json",
+   "triage": "evaluate",
+   "knowledge_url": "https://api-docs.deepseek.com/zh-cn/updates/",
+   "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
+   "reviewed_at": 1797354810.3906717,
+   "source": "agent_daemon_knowledge"
+  },
+  {
+   "id": "prop-manual-c89bc84af2",
+   "title": "真跑计量异常（llm_calls=0 但余额-¥1）与 solve/最终契约口径矛盾",
+   "origin": "",
+   "status": "pending",
+   "verdict": "human_review",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "类别/优先级/方案未达到自动修复门槛",
+   "next_action": "人工确认后再执行",
+   "reviewed_at": 1797354810.4262805,
    "source": "general"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261214_0502.md",
- "report_written": true,
- "report_fingerprint": "85517e592698d3ddc57ff78dd9e93f3b3ca4998a"
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261214_1724.md",
+ "report_written": false,
+ "report_fingerprint": "0c66f9e6a7b6114710517d3d64f92234b815884f"
 }

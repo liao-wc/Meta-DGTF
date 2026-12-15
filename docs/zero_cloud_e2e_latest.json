@@ -1,15 +1,15 @@
 {
   "schema": "dgtf.zero_cloud_e2e.v1",
-  "ts": "2026-12-14 06:11:47",
+  "ts": "2026-12-16 01:52:55",
   "ok": true,
-  "wall_s": 1.06,
+  "wall_s": 0.73,
   "matrix_cases": [
     "descend",
     "ascend",
     "dialectic_descend",
     "dialectic_ascend"
   ],
-  "app_version": "2.16.637",
+  "app_version": "2.16.638",
   "live_name": "run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.md",
   "live_n_categories": 15,
   "live_category_names": [

@@ -5,6 +5,68 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "patrol_20261214_universe.packed.json",
+   "qtype": "open",
+   "actual": [],
+   "selected": [
+    "0"
+   ],
+   "execution": [
+    "0"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "verify_20261214_metering.packed.json",
+   "qtype": "open",
+   "actual": [],
+   "selected": [
+    "0"
+   ],
+   "execution": [
+    "0"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261214_050236_28516_f0d88394_2026年12月11日我国成功.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261212_033722_V2报告验证2.packed.json",
    "qtype": "fact",
    "actual": [
@@ -300,70 +362,6 @@
     "both",
     "all"
    ],
-   "risks": []
-  },
-  {
-   "pack": "patrol_20261201_verify_changjiang.packed.json",
-   "qtype": "open",
-   "actual": [],
-   "selected": [
-    "0"
-   ],
-   "execution": [
-    "0"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261201_122827_25800_3e8706f6_长江的长度是多少千米请给出官方或权威来.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "patrol_20261201_economy_fixver.packed.json",
-   "qtype": "open",
-   "actual": [],
-   "selected": [
-    "0"
-   ],
-   "execution": [
-    "0"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
    "risks": []
   }
  ],

@@ -4,21 +4,21 @@
   "count": 1354,
   "unique_ids": 1354,
   "statuses": {
-   "pending": 2,
+   "pending": 1,
    "active": 0,
    "done": 1136,
-   "failed": 216,
+   "failed": 217,
    "blocked": 0
   }
  },
  "memory": {
   "ok": true,
-  "lines": 2663,
-  "valid": 2663
+  "lines": 2665,
+  "valid": 2665
  },
  "lesson_index": {
   "ok": true,
-  "count": 1596
+  "count": 1598
  },
  "audit": {
   "ok": true,

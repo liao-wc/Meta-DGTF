@@ -6,6 +6,62 @@
  "risk_rows": 0,
  "rows": [
   {
+   "route": [],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [],
+   "pack": "patrol_20261214_universe.packed.json"
+  },
+  {
+   "route": [],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [],
+   "pack": "verify_20261214_metering.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261214_050236_28516_f0d88394_2026年12月11日我国成功.packed.json"
+  },
+  {
    "route": [
     "0"
    ],
@@ -374,62 +430,6 @@
     }
    ],
    "pack": "20261201_153850_队列恢复验证只回答数字456.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261201_verify_changjiang.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261201_122827_25800_3e8706f6_长江的长度是多少千米请给出官方或权威来.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261201_economy_fixver.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json"
   }
  ],
  "guard": {},

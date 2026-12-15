@@ -132,3 +132,14 @@
 2026-12-13T09:00:23   
 2026-12-13T22:38:54 health=False
 2026-12-13T22:38:54 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
+2026-12-14T09:00:05 health=False
+2026-12-14T09:00:05 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
+2026-12-15T09:13:17 health=True
+2026-12-15T09:13:37 gate attempt=1 rc=1
+2026-12-15T09:13:37   {"ok": false, "steps": [{"step": "load_app", "ok": true, "detail": "Meta-DGTF · 个人工作台"}, {"step": "drawer_open", "ok": true, "detail": "drawer.open=True"}, {"step": "signoff_page", "ok": true, "detail": "已签署库（0）"}], "error": "TimeoutException: Message: \n"}
+2026-12-15T09:13:37   
+2026-12-15T09:13:37   
+2026-12-15T09:14:12 gate attempt=2 rc=1
+2026-12-15T09:14:12   {"ok": false, "steps": [{"step": "load_app", "ok": true, "detail": "Meta-DGTF · 个人工作台"}, {"step": "drawer_open", "ok": true, "detail": "drawer.open=True"}, {"step": "signoff_page", "ok": true, "detail": "已签署库（0）"}], "error": "TimeoutException: Message: \n"}
+2026-12-15T09:14:12   
+2026-12-15T09:14:12   

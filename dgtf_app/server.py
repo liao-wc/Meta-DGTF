@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.637"
+APP_VERSION = "2.16.638"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4776,9 +4776,24 @@ def _dsh_current_cookie(base: str):
     import yaml as _yaml
     home = Path(os.getenv("DSH_HOME") or (Path.home() / ".dsh"))
     creds = home / ".credentials.yaml"
-    data = _yaml.safe_load(creds.read_text(encoding="utf-8", errors="replace")) or {}
-    rec = (data.get("records") or {}).get("client-connection/browser-session") or {}
-    secret_b64 = str((rec.get("payload") or {}).get("secret") or "")
+    # 2026-12-16 实测：credentials 约 1.3MB，yaml.safe_load 单次约 3.4s；
+    # 每次 DSH RPC 都整读整解析，轮询叠加把主服务打满单核（startup/static 预算连带红）。
+    # 按 (路径, mtime_ns, size) 缓存 secret：文件没变零解析开销，变了下一跳自动重读。
+    try:
+        _st = creds.stat()
+        _ck = (str(creds), int(_st.st_mtime_ns), int(_st.st_size))
+    except Exception:
+        _ck = None
+    _cc = globals().get("_DSH_CREDS_CACHE") or {}
+    secret_b64 = ""
+    if _ck is not None and _cc.get("key") == _ck:
+        secret_b64 = str(_cc.get("secret_b64") or "")
+    else:
+        data = _yaml.safe_load(creds.read_text(encoding="utf-8", errors="replace")) or {}
+        rec = (data.get("records") or {}).get("client-connection/browser-session") or {}
+        secret_b64 = str((rec.get("payload") or {}).get("secret") or "")
+        if _ck is not None and secret_b64:
+            globals()["_DSH_CREDS_CACHE"] = {"key": _ck, "secret_b64": secret_b64}
     if not secret_b64:
         raise RuntimeError("DSH browser-session 凭据缺失")
     secret = _b64.urlsafe_b64decode(secret_b64 + "=" * ((4 - len(secret_b64) % 4) % 4))
@@ -4797,6 +4812,7 @@ def _dsh_current_cookie(base: str):
 
 _DSH_RPC_CLIENT_LOCK = None
 _DSH_RPC_BUSY_UNTIL = 0.0
+_DSH_CREDS_CACHE = {}
 _DSH_RPC_STATS = {"timeouts": 0, "busy_skips": 0, "last_timeout_at": 0.0,
                   "last_error": ""}
 

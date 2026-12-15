@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
- "ok": true,
- "wall_s": 0.339,
+ "ok": false,
+ "wall_s": 2.497,
  "pack": "20261212_033722_V2报告验证2.packed.json",
  "stages": [
   {
@@ -11,12 +11,8 @@
   },
   {
    "stage": "local_service",
-   "ok": true,
-   "detail": {
-    "status": "ready",
-    "model": "Qwen2.5-0.5B-Instruct",
-    "queue_depth": 0
-   }
+   "ok": false,
+   "detail": "URLError(ConnectionRefusedError(10061, '由于目标计算机积极拒绝，无法连接。', None, 10061, None))"
   },
   {
    "stage": "cloud_credential",
@@ -30,7 +26,7 @@
    "stage": "engine_selection",
    "ok": true,
    "detail": {
-    "engine": "Meta-DGTF-V2.4.6.py"
+    "engine": "Meta-DGTF-V2.4.7.py"
    }
   },
   {

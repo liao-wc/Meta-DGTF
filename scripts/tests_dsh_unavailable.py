@@ -69,6 +69,55 @@ def main() -> int:
             ck("B 消息含 dsh_rpc_busy（降级条件能接管）",
                "dsh_rpc_busy" in str(exc), str(exc)[:160])
 
+    # E credentials YAML 解析缓存：文件未变不重复解析；文件变更必须重读。
+    try:
+        import os as _os_e
+        import tempfile as _tf_e
+        import yaml as _yaml_e
+        import server as _S_e
+        _calls = {"n": 0}
+        _orig_load = _yaml_e.safe_load
+
+        def _counting_load(*a, **kw):
+            _calls["n"] += 1
+            return _orig_load(*a, **kw)
+
+        with _tf_e.TemporaryDirectory() as _td:
+            _cf = Path(_td) / ".credentials.yaml"
+            _cf.write_text("records:\n"
+                           "  client-connection/browser-session:\n"
+                           "    payload: {secret: QUJDRA}\n", encoding="utf-8")
+            _old_home = _os_e.environ.get("DSH_HOME")
+            _os_e.environ["DSH_HOME"] = _td
+            _S_e._DSH_CREDS_CACHE = {}
+            _yaml_e.safe_load = _counting_load
+            try:
+                n1, v1 = _S_e._dsh_current_cookie("http://127.0.0.1:1")
+                n2, v2 = _S_e._dsh_current_cookie("http://127.0.0.1:1")
+                ck("E1 credentials 首次调用解析一次", _calls["n"] == 1,
+                   "calls=%d" % _calls["n"])
+                ck("E2 文件未变时命中缓存（不重复解析）",
+                   _calls["n"] == 1 and n1 == n2 and bool(v1),
+                   "calls=%d" % _calls["n"])
+                _cf.write_text("records:\n"
+                               "  client-connection/browser-session:\n"
+                               "    payload: {secret: RkZGRw}\n", encoding="utf-8")
+                _stE = _os_e.stat(_cf)
+                _os_e.utime(_cf, ns=(_stE.st_atime_ns, _stE.st_mtime_ns + 1000000))
+                _S_e._dsh_current_cookie("http://127.0.0.1:1")
+                ck("E3 凭据文件变更后重读（不吃旧凭据）", _calls["n"] == 2,
+                   "calls=%d" % _calls["n"])
+            finally:
+                _yaml_e.safe_load = _orig_load
+                if _old_home is None:
+                    _os_e.environ.pop("DSH_HOME", None)
+                else:
+                    _os_e.environ["DSH_HOME"] = _old_home
+                _S_e._DSH_CREDS_CACHE = {}
+    except Exception as _exc_e:  # noqa: BLE001
+        ck("E credentials 解析缓存契约", False,
+           "%s: %s" % (type(_exc_e).__name__, _exc_e))
+
     fail = [x for x in checks if not x[0]]
     for ok, name, detail in checks:
         print(("PASS " if ok else "FAIL ") + name

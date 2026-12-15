@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1797198335.107898,
- "iso": "2026-12-14T05:45:35",
+ "ts": 1797201199.7154262,
+ "iso": "2026-12-14T06:33:19",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.7.py",
  "engine_version": "2.4.7",
- "app_version": "2.16.636",
+ "app_version": "2.16.637",
  "pre_tag": true,
  "post_tag": false,
- "passed": 23,
- "failed": 7,
- "na": 3,
+ "passed": 24,
+ "failed": 5,
+ "na": 4,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -43,8 +43,8 @@
   },
   {
    "name": "PROJECT_LAYOUT 生产入口",
-   "status": "FAIL",
-   "detail": "版本不一致：2.4.6 != 2.4.7（PROJECT_LAYOUT.md）"
+   "status": "PASS",
+   "detail": "2.4.7"
   },
   {
    "name": "Pages 引擎版本",
@@ -83,13 +83,13 @@
   },
   {
    "name": "App 版本一致性",
-   "status": "FAIL",
-   "detail": "app_version_latest.json 缺失或 ok!=true"
+   "status": "PASS",
+   "detail": "App 2.16.637"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-12-14T05:45:31"
+   "detail": "2026-12-14T06:21:32"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -99,12 +99,12 @@
   {
    "name": "app_selftest 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（46.7h > 24h）：docs/app_selftest_latest.json"
+   "detail": "过旧（47.5h > 24h）：docs/app_selftest_latest.json"
   },
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（243.5h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（244.3h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -119,7 +119,7 @@
   {
    "name": "四层初衷保真门禁证据",
    "status": "FAIL",
-   "detail": "过旧（46.2h > 24h）：docs/fidelity_gate_latest.json"
+   "detail": "过旧（47.0h > 24h）：docs/fidelity_gate_latest.json"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -162,9 +162,9 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.16.636",
-   "status": "PASS",
-   "detail": "App 未变版时标签指向其发布提交，不移动"
+   "name": "app-V2.16.637",
+   "status": "N/A",
+   "detail": "pre-tag 模式：App 标签待复核"
   },
   {
    "name": "file_integrity（evidence）",

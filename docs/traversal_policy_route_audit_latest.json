@@ -3,10 +3,60 @@
  "n": 20,
  "counts": {
   "descend": 2,
-  "ascend": 16,
-  "dialectic": 2
+  "ascend": 18,
+  "dialectic": 0
  },
  "rows": [
+  {
+   "pack": "patrol_20261214_universe.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": []
+  },
+  {
+   "pack": "verify_20261214_metering.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": []
+  },
+  {
+   "pack": "run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "run_20261214_050236_28516_f0d88394_2026年12月11日我国成功.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
   {
    "pack": "20261212_033722_V2报告验证2.packed.json",
    "policy": "ascend",
@@ -231,64 +281,10 @@
     "both",
     "all"
    ]
-  },
-  {
-   "pack": "patrol_20261201_verify_changjiang.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": []
-  },
-  {
-   "pack": "run_20261201_122827_25800_3e8706f6_长江的长度是多少千米请给出官方或权威来.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "patrol_20261201_economy_fixver.packed.json",
-   "policy": "dialectic",
-   "why": "整合/决策目标",
-   "suggested_layers": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "cost_ref": 216906,
-   "actual_route": []
-  },
-  {
-   "pack": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json",
-   "policy": "dialectic",
-   "why": "整合/决策目标",
-   "suggested_layers": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "cost_ref": 216906,
-   "actual_route": [
-    "1",
-    "0"
-   ]
   }
  ],
  "cost_if_all_dialectic": 4338120,
- "cost_if_suggested": 1985096,
- "estimated_saving_ratio": 0.542,
+ "cost_if_suggested": 1724944,
+ "estimated_saving_ratio": 0.602,
  "note": "成本参考来自同题真跑；不是质量保证；建议未执行"
 }

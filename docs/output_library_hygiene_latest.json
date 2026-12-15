@@ -1,16 +1,18 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-12-12T07:33:07",
+  "generated_at": "2026-12-16T01:50:47",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 256,
-    "md": 336,
-    "pack_only_n": 3,
-    "md_only_n": 83,
+    "packed": 260,
+    "md": 340,
+    "pack_only_n": 5,
+    "md_only_n": 85,
     "pack_only_sample": [
       "patrol_20261202_philosophy",
       "patrol_20261202_society",
-      "patrol_20261203_ai"
+      "patrol_20261203_ai",
+      "patrol_20261214_universe",
+      "verify_20261214_metering"
     ],
     "md_only_sample": [
       "20261202_055307_为什么城市热岛效应在夜间比白天更明显.legacy",
@@ -19,8 +21,8 @@
       "20261202_062105_为什么城市热岛效应在夜间比白天更明显？.修行",
       "20261202_062105_为什么城市热岛效应在夜间比白天更明显？.研究"
     ],
-    "duplicate_groups_n": 26,
-    "duplicate_extra_files_n": 88,
+    "duplicate_groups_n": 28,
+    "duplicate_extra_files_n": 90,
     "duplicate_groups_sample": [
       {
         "question": "如何理解创造与秩序的关系？",
@@ -78,7 +80,7 @@
         ]
       }
     ],
-    "answer_ready_false_n": 218,
+    "answer_ready_false_n": 222,
     "answer_ready_false_reasons": [
       {
         "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
@@ -93,11 +95,11 @@
         "n": 29
       },
       {
-        "reason": "回答契约已补齐；内容仍需外部验证",
-        "n": 21
+        "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "n": 23
       },
       {
-        "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "reason": "回答契约已补齐；内容仍需外部验证",
         "n": 21
       },
       {
@@ -145,6 +147,10 @@
         "n": 3
       },
       {
+        "reason": "答案未针对本题（数字锚 '2026 ' 未命中答案（数值归一比较））",
+        "n": 2
+      },
+      {
         "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=fact",
         "n": 1
       },
@@ -154,10 +160,6 @@
       },
       {
         "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=0.200 < 0.667（低于 Krippendorff 下限））",
-        "n": 1
-      },
-      {
-        "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.500 < 0.667（低于 Krippendorff 下限））",
         "n": 1
       }
     ],
@@ -174,7 +176,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 30990286
+    "bytes": 30995086
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

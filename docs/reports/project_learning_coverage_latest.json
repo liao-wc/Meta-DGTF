@@ -1,13 +1,15 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-14T06:14:44",
+ "at": "2026-12-16T01:52:38",
  "domains": [
   {
    "domain": "app_health",
-   "ok": true,
+   "ok": false,
    "evidence": {
-    "version": "2.16.637",
-    "warnings": []
+    "version": "2.16.638",
+    "warnings": [
+     "agent_daemon"
+    ]
    },
    "gap": "health warnings"
   },
@@ -16,11 +18,11 @@
    "ok": false,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 11,
-    "backend_effective_available": 11,
-    "backend_active": 11,
-    "backend_unavailable": 1,
-    "backend_native_unavailable": 1,
+    "backend_native_available": 8,
+    "backend_effective_available": 9,
+    "backend_active": 9,
+    "backend_unavailable": 3,
+    "backend_native_unavailable": 4,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -77,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 674,
-    "last_run": "2026-12-14T06:14:10"
+    "runs": 734,
+    "last_run": "2026-12-16T01:44:06"
    },
    "gap": "learning not active"
   },
@@ -86,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1748
+    "runs": 1927
    },
    "gap": "no feedback runs"
   },
@@ -140,7 +142,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-ffdcac455a",
+    "latest_id": "sa-ec95836c24",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -148,12 +150,14 @@
   },
   {
    "domain": "health_recovery",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "warnings": [],
+    "warnings": [
+     "agent_daemon"
+    ],
     "storage_ok": true,
-    "storage_age_s": 1244.8
+    "storage_age_s": 2373.1
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +166,7 @@
    "ok": false,
    "evidence": {
     "balance": {
-     "amount_cny": 0.55,
+     "amount_cny": -0.0,
      "threshold_cny": 1.0,
      "low": true
     }
@@ -174,18 +178,18 @@
    "ok": true,
    "evidence": {
     "counts": {
-     "packed": 256,
-     "md": 336,
+     "packed": 260,
+     "md": 340,
      "run_json": 645,
      "verified": 47,
      "needs_evidence": 5,
-     "unverified": 204,
-     "answer_ready_false": 218,
+     "unverified": 208,
+     "answer_ready_false": 222,
      "missing_quality": 0,
-     "stale_30d": 174
+     "stale_30d": 199
     },
-    "missing_md_n": 3,
-    "missing_pack_n": 83
+    "missing_md_n": 5,
+    "missing_pack_n": 85
    },
    "gap": "outputs audit unavailable"
   },
@@ -209,7 +213,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3778
+    "docs_md": 3783
    },
    "gap": "no docs"
   },
@@ -218,7 +222,7 @@
    "ok": true,
    "evidence": {
     "packed": 260,
-    "md": 356
+    "md": 340
    },
    "gap": "no packed artifacts"
   },
@@ -244,11 +248,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 16,
+ "passed": 14,
  "total": 21,
- "coverage_ratio": 0.762,
+ "coverage_ratio": 0.667,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.762,
+ "actionable_ratio": 0.667,
  "ok": false
 }
