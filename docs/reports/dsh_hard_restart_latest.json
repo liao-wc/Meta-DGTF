@@ -1,0 +1,47 @@
+{
+    "action_taken":  false,
+    "port_open":  true,
+    "root_http":  {
+                      "ok":  true,
+                      "ok_count":  3,
+                      "last_error":  "http_401",
+                      "tries":  3
+                  },
+    "procs":  {
+                  "pids":  [
+                               9928,
+                               21340,
+                               27904,
+                               28632,
+                               32188,
+                               37116
+                           ],
+                  "bad":  0,
+                  "count":  6,
+                  "windows":  0
+              },
+    "reasons":  [
+
+                ],
+    "ok":  true,
+    "schema":  "dgtf.dsh_hard_restart.v1",
+    "app_health":  {
+                       "circuit_open":  false,
+                       "http_ok":  true,
+                       "age_s":  26.8,
+                       "last_error":  "",
+                       "rpc_ok":  true,
+                       "consecutive_fail":  0,
+                       "rpc_ms":  0,
+                       "port_ok":  true,
+                       "attempted":  true,
+                       "error":  "",
+                       "state":  "ok",
+                       "ok":  true
+                   },
+    "verdict":  "healthy",
+    "port":  63675,
+    "ts":  "2026-12-16T05:02:51.5631050+08:00",
+    "cooldown_s":  1800,
+    "app_fresh":  true
+}

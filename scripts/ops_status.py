@@ -86,10 +86,10 @@ def _dsh_gui_port() -> int:
     return int(m.group(1)) if m else 63262
 TASKS = ("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans",
          "DGTF-EmGC", "DGTF-CleanEditBaks",
-         # ★ 2026-12-13 补：机器上实际有 6 个 DGTF* 任务，原清单漏了这一个。
-         #   它是 2026-11-30 的一次性救急脚本（硬重启 DeepSeek Harness）被误
-         #   注册成计划任务，用带控制台的解释器跑（违反项目无头约定），
-         #   上次结果 0xC000013A（进程被终止）。补进清单让问题可见。
+         # ★ 2026-12-13 补：原清单漏了这一个（2026-11-30 一次性硬重启脚本被误注册、
+         #   带控制台、0xC000013A）。2026-12-16 已重写为带证据门槛的守卫脚本并重新
+         #   安装：每 60 分钟只探测，确认 DSH 宿主卡死才硬重启（30 分钟冷却）。
+         #   保留在清单中是为了继续可见其 Last Result。
          "DGTF_DSH_HardRestart")
 PROCS = {
     "app_server": r"dgtf_app[\\/]server\.py",

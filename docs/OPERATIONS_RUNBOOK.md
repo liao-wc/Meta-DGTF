@@ -228,6 +228,12 @@ python scripts\app_version_check.py           # 版本一致性
   `guard.json.ops_watch.ok == true` 表示六个维护动作都按计划落盘
   （2026-12-16 新增第 6 项：`DGTF-Backup` 每日 03:30 加密备份+校验，日志
   `logs/backup_scheduled.log`，30h 阈值）。
+- 第 7 个任务 `DGTF_DSH_HardRestart`（每 60 分钟）：不是常规维护动作，而是 DSH
+  宿主卡死的最后兜底。`scripts/dsh_hard_restart.ps1` 先查进程 Responding、端口、
+  `GET /` 三次探活（401/404 也算宿主存活）、`/api/dsh/health?deep=1` 与恢复状态；
+  只有“确认卡死”（根页面三次不通或窗口连续两次无响应，且深度健康未确认 ok）
+  才强杀并重启 DeepSeek Harness，带 30 分钟冷却。慢 RPC（3–10s）不触发重启。
+  证据：`logs/dsh_hard_restart.log`、`docs/reports/dsh_hard_restart_latest.json`。
 - 原待用户决策的**备份口令**已于 2026-12-16 落地：`.env` 提供 `backup_password`，
   `scripts/backup_scheduled.py` 执行 create/verify 并保留最新 14 份，动作
   `ops:backup_password` 已关闭。仍待用户决策：**重启风暴收敛**（动作 `guardian:restart_rate_limit`）。

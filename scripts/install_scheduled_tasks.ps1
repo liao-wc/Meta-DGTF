@@ -135,6 +135,9 @@ $baksVbs = Write-HiddenVbs "run_clean_edit_baks.vbs" `
   ($py + ' "' + (Join-Path $Root "scripts\cleanup_edit_backups.py") + '" --apply --keep 20 --days 7') $true
 $backupVbs = Write-HiddenVbs "run_backup_scheduled.vbs" `
   ($py + ' "' + (Join-Path $Root "scripts\backup_scheduled.py") + '" --keep 14') $true
+$dshHardVbs = Write-HiddenVbs "run_dsh_hard_restart.vbs" `
+  ('powershell -NoProfile -ExecutionPolicy Bypass -File "' +
+   (Join-Path $Root "scripts\dsh_hard_restart.ps1") + '"') $true
 
 # 1) 每日 09:00：确保 App 在线 + 浏览器 E2E 证据
 New-HeadlessTask "DGTF-BrowserE2E" "每日 09:00：App 探活 + 浏览器 E2E（无头）" `
@@ -160,6 +163,10 @@ New-HeadlessTask "DGTF-CleanEditBaks" "每周日 04:30：清理旧发布前快�
 New-HeadlessTask "DGTF-Backup" "每日 03:30：加密备份 + 校验（无头）" `
   (Daily-Trigger "03:30") $backupVbs
 
+# 3.8) 每 60 分钟：DSH 宿主卡死确认后才硬重启（无头，带 30 分钟冷却）
+New-HeadlessTask "DGTF_DSH_HardRestart" "每 60 分钟：DSH 宿主卡死确认后硬重启（无头）" `
+  (Interval-Trigger 60) $dshHardVbs
+
 # 4) 登录时：拉起 App 总守护（幂等，已在跑则直接退出）。
 #    ONLOGON 计划任务需要管理员（实测 Access is denied），走启动文件夹；
 #    启动项用 VBS + 隐藏窗口，登录时**不闪黑窗**（旧的 .cmd 会闪）。
@@ -180,7 +187,7 @@ if ($InstallStartup) {
 }
 
 if ($RunNow) {
-  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC", "DGTF-CleanEditBaks", "DGTF-Backup")) {
+  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC", "DGTF-CleanEditBaks", "DGTF-Backup", "DGTF_DSH_HardRestart")) {
     & schtasks.exe /run /tn $n | Out-Null
     Write-Host ("[run] " + $n)
   }
