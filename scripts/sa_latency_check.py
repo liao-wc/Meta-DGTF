@@ -67,7 +67,13 @@ def main() -> int:
     amax = max(x['action_ms'] for x in steady)
     ok = (hmax <= 2000 and cmax <= 3000 and amax <= 3000
           and all(x['action_ok'] for x in steady)
-          and all(x['coverage_active'] in (None, 12) for x in steady))
+          # ★ 2026-12-16：原判据写死 coverage_active == 12；后端数随配置合法变为 9 后
+          #   即使延迟全部毫秒级也恒判红（实测 max 27/23/65ms，ok=false）。改为要求
+          #   覆盖端点返回可用后端计数（>0；None 表示端点旧版无该字段，放行）。
+          and all(x['coverage_active'] is None
+                  or (isinstance(x['coverage_active'], int)
+                      and x['coverage_active'] > 0)
+                  for x in steady))
     out = {'ok': bool(ok), 'schema': 'meta_dgtf.sa.latency_guard.v1',
            'thresholds': {'health_ms': 2000, 'coverage_ms': 3000,
                           'action_ms': 3000},

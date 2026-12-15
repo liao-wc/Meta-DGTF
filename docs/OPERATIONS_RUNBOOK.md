@@ -219,12 +219,15 @@ python scripts\app_version_check.py           # 版本一致性
 ## 8. 运维交接给 SA 总守护（2026-11-30）
 
 - 总守护已接管**维护任务新鲜度守望**：`dgtf_super_agent/src/autonomy/ops_watch.py`，
-  `guard.supervise()` 每 tick 检查五个维护动作的落盘时间，结果写
+  `guard.supervise()` 每 tick 检查六个维护动作的落盘时间，结果写
   `dgtf_memory/autonomy/guard.json` 的 `ops_watch`；过期即写 `alerts.jsonl`
   （`kind=ops_watch`，severity=med，**6 小时去重**）。
 - 交接单：[docs/OPS_HANDOVER_TO_SA_20261130.md](OPS_HANDOVER_TO_SA_20261130.md)
   （含监视项/阈值、工具清单、边界、待决策项）。
 - 验证：`python scripts\ops_status.py` 应 0 FAIL；
-  `guard.json.ops_watch.ok == true` 表示五个维护动作都按计划落盘。
-- 仍待用户决策：**备份口令**（动作 `ops:backup_password`）、
-  **重启风暴收敛**（动作 `guardian:restart_rate_limit`）。
+  `guard.json.ops_watch.ok == true` 表示六个维护动作都按计划落盘
+  （2026-12-16 新增第 6 项：`DGTF-Backup` 每日 03:30 加密备份+校验，日志
+  `logs/backup_scheduled.log`，30h 阈值）。
+- 原待用户决策的**备份口令**已于 2026-12-16 落地：`.env` 提供 `backup_password`，
+  `scripts/backup_scheduled.py` 执行 create/verify 并保留最新 14 份，动作
+  `ops:backup_password` 已关闭。仍待用户决策：**重启风暴收敛**（动作 `guardian:restart_rate_limit`）。
