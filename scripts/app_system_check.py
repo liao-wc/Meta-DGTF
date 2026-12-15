@@ -458,20 +458,39 @@ def main() -> int:
            hard=False)
 
     # local LLM + watchdog
-    codeL, bodyL, errL = _req(LOCAL + "/health", timeout=4)
-    ck("本地 LLM 8772 /health", codeL == 200, "code=%s %s" % (codeL, errL), hard=False)
+    # ★ 2026-12-16：hybrid 模式下 legacy 0.5B 8772/8773 已退役（App 2.16.125 起），
+    #   旧判据固定探 8772 ⇒ 每轮 4 条虚假软告警。hybrid 时改读 /api/health 里
+    #   hybrid_chain 四通道真实读数（llama/forge HTTP 通 + retrieval gpu_ok）。
+    try:
+        _hb = json.loads(body) if code == 200 else {}
+    except Exception:
+        _hb = {}
+    _hc = _hb.get("hybrid_chain") if isinstance(_hb, dict) else {}
+    _hybrid = isinstance(_hc, dict) and str(_hc.get("mode") or "") == "hybrid"
     local_ready = False
-    try:
-        local_ready = json.loads(bodyL).get("status") == "ready"
-    except Exception:
-        pass
-    ck("本地 LLM ready", local_ready, "status=%s" % (codeL if not bodyL else "unknown"), hard=False)
-    try:
-        sb = json.loads(body2) if code2 == 200 else {}
-        wd = bool((sb.get("llm") or {}).get("watchdog_ok"))
-    except Exception:
-        wd = False
-    ck("本地 LLM watchdog 状态", wd, "watchdog_ok=%s" % wd, hard=False)
+    if _hybrid:
+        _llama_ok = bool((_hc.get("llama") or {}).get("ok"))
+        _forge_ok = bool((_hc.get("forge") or {}).get("ok"))
+        _ret_ok = bool((_hc.get("retrieval") or {}).get("gpu_ok"))
+        local_ready = bool(_llama_ok and _forge_ok and _ret_ok)
+        ck("本地 LLM hybrid 通道", local_ready,
+           "llama=%s forge=%s retrieval_gpu=%s"
+           % (_llama_ok, _forge_ok, _ret_ok), hard=False)
+        ck("本地 LLM ready", local_ready, "mode=hybrid", hard=False)
+    else:
+        codeL, bodyL, errL = _req(LOCAL + "/health", timeout=4)
+        ck("本地 LLM 8772 /health", codeL == 200, "code=%s %s" % (codeL, errL), hard=False)
+        try:
+            local_ready = json.loads(bodyL).get("status") == "ready"
+        except Exception:
+            pass
+        ck("本地 LLM ready", local_ready, "status=%s" % (codeL if not bodyL else "unknown"), hard=False)
+        try:
+            sb = json.loads(body) if code == 200 else {}
+            wd = bool((sb.get("llm") or {}).get("watchdog_ok"))
+        except Exception:
+            wd = False
+        ck("本地 LLM watchdog 状态", wd, "watchdog_ok=%s" % wd, hard=False)
 
     # BGE
     codeB, bodyB, errB = _req(BGE + "/health", timeout=4)
@@ -479,7 +498,10 @@ def main() -> int:
 
     # ports
     ck("App 8765 监听", _port_open(8765), "port closed")
-    ck("本地 LLM 8772 监听", _port_open(8772), "port closed", hard=False)
+    if _hybrid:
+        ck("本地 LLM 8080 监听", _port_open(8080), "port closed", hard=False)
+    else:
+        ck("本地 LLM 8772 监听", _port_open(8772), "port closed", hard=False)
 
     # disk / size
     try:
@@ -562,7 +584,7 @@ def main() -> int:
         chief = _chief_state()
         ck("App 总守护自动修复", chief.get("online"),
            "online=%s pid=%s" % (chief.get("online"), chief.get("pid")))
-    if args.repair and not local_ready:
+    if args.repair and not local_ready and not _hybrid:
         _port_up = _port_open(8772)
         _lock = _acquire_repair_lock()
         _proc = None

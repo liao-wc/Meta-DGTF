@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1797361313.6511168,
+ "ts": 1797365054.8716848,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,7 +21,7 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=4.6 stopped=False daemon_pid=16656 app_pid=3712 uptime_s=2630.7 pid_changes=235 external_pid_changes=208 pid_changes_1h=1 external_1h=1 outages=176 outages_1h=0 flapping=False last_outage_s=51.4 repairs=llm0/bge0/tsa3 automation=headless0/selenium0/bge2 version_enters=21 latest=2.16.638 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=11.5 stopped=False daemon_pid=16112 app_pid=37524 uptime_s=2638.7 pid_changes=238 external_pid_changes=211 pid_changes_1h=3 external_1h=3 outages=176 outages_1h=0 flapping=False last_outage_s=51.4 repairs=llm0/bge0/tsa3 automation=headless0/selenium0/bge2 version_enters=21 latest=2.16.638 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
@@ -29,19 +29,14 @@
    "detail": "project_ok=True anomalies=['actions_stale', 'approvals_pending']"
   },
   {
-   "name": "本地 LLM 8772 /health",
-   "ok": false,
-   "detail": "code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+   "name": "本地 LLM hybrid 通道",
+   "ok": true,
+   "detail": "llama=True forge=True retrieval_gpu=True"
   },
   {
    "name": "本地 LLM ready",
-   "ok": false,
-   "detail": "status=None"
-  },
-  {
-   "name": "本地 LLM watchdog 状态",
-   "ok": false,
-   "detail": "watchdog_ok=False"
+   "ok": true,
+   "detail": "mode=hybrid"
   },
   {
    "name": "BGE 8771 /health",
@@ -54,14 +49,14 @@
    "detail": "port closed"
   },
   {
-   "name": "本地 LLM 8772 监听",
-   "ok": false,
+   "name": "本地 LLM 8080 监听",
+   "ok": true,
    "detail": "port closed"
   },
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=160.0GB"
+   "detail": "free=159.8GB"
   },
   {
    "name": "tracked secret scan",
@@ -91,7 +86,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=3"
+   "detail": "pending=2"
   },
   {
    "name": "提案列表可读",
@@ -101,7 +96,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=4476B"
+   "detail": "size=2194B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -116,35 +111,30 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=4475s"
+   "detail": "age=2168s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6575s"
+   "detail": "age=3045s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6434s"
+   "detail": "age=2845s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.638-dsh-creds-cache"
+   "detail": "2.16.640-agent-reuse-fix"
   }
  ],
  "fails": [],
- "warnings": [
-  "本地 LLM 8772 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
-  "本地 LLM ready: status=None",
-  "本地 LLM watchdog 状态: watchdog_ok=False",
-  "本地 LLM 8772 监听: port closed"
- ],
+ "warnings": [],
  "repairs": [],
- "free_gb": 160.0,
+ "free_gb": 159.8,
  "outputs_size_mb": 1787.7,
- "memory_size_mb": 15728.5,
+ "memory_size_mb": 15740.5,
  "memory_size_excludes": [
   "dgtf_memory/evals/work_backup"
  ]

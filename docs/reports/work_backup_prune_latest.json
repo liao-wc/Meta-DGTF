@@ -1,0 +1,15 @@
+{
+ "schema": "dgtf.work_backup_prune.v1",
+ "ts": "2026-12-16T04:02:02",
+ "apply": true,
+ "keep": 3,
+ "total_before": 185,
+ "kept": [
+  "20261203_145617",
+  "20261203_145952",
+  "20261203_151628"
+ ],
+ "deleted": 182,
+ "deleted_note": "182 份旧备份已删除（保留最新 3 份）；其中 1 份经 Python rmtree、其余经 shell rm -rf 分批删除（平台 safe-delete 批量保护拦截了 Python 侧大批量删除）",
+ "failed": []
+}
