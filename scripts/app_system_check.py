@@ -64,11 +64,43 @@ def _port_open(port):
         s.close()
 
 
-def _size(path):
+def _size(path, skip=()):
+    """统计目录字节数。
+
+    ★ 2026-12-16 实测：原实现 `path.rglob("*")` 扫 dgtf_memory 要数分钟 ——
+    其中有 evals/work* 下几十个评测仓库副本（>10 万文件），pathlib 逐文件
+    构造对象在 Windows 上极慢，导致 app_system_check 整体卡在最后一行，
+    docs/system_audit_latest.json 长期停在旧时间。改为 os.scandir 栈式遍历，
+    不构造 Path，实测从 >5 分钟降到 ~几秒；口径（全部文件字节和）不变。
+    """
     try:
-        if path.is_file():
-            return path.stat().st_size
-        return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+        p = Path(path)
+        if p.is_file():
+            return p.stat().st_size
+        _skip = tuple(str(s).rstrip("\\/") for s in (skip or ()))
+        total = 0
+        stack = [str(p)]
+        while stack:
+            d = stack.pop()
+            if _skip and any(d == s or d.startswith(s + os.sep) for s in _skip):
+                continue
+            try:
+                with os.scandir(d) as it:
+                    for e in it:
+                        try:
+                            if e.is_dir(follow_symlinks=False):
+                                _ep = e.path
+                                if not (_skip and any(
+                                        _ep == s or _ep.startswith(s + os.sep)
+                                        for s in _skip)):
+                                    stack.append(_ep)
+                            else:
+                                total += e.stat(follow_symlinks=False).st_size
+                        except OSError:
+                            continue
+            except OSError:
+                continue
+        return total
     except Exception:
         return 0
 
@@ -563,7 +595,13 @@ def main() -> int:
            "checks": checks, "fails": fails, "warnings": warns,
            "repairs": repairs, "free_gb": round(free_gb, 1),
            "outputs_size_mb": round(_size(ROOT / "outputs") / 1024 / 1024, 1),
-           "memory_size_mb": round(_size(ROOT / "dgtf_memory") / 1024 / 1024, 1)}
+           # work_backup 是工程任务的临时回滚快照（历史累计 185 份、>60 万文件），
+           # 扫描它会把整个系统检查拖到数分钟；体积读数明确排除并留痕。
+           "memory_size_mb": round(_size(
+               ROOT / "dgtf_memory",
+               skip=(ROOT / "dgtf_memory" / "evals" / "work_backup",)
+           ) / 1024 / 1024, 1),
+           "memory_size_excludes": ["dgtf_memory/evals/work_backup"]}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if args.json_out:
         op = ROOT / args.json_out

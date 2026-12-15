@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1797354810.4296074,
+ "ts": 1797362074.9348342,
  "pending": 3,
  "pending_observations": 1,
  "total": 280,
@@ -46,7 +46,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1797354810.376238,
+   "reviewed_at": 1797362074.6328948,
    "source": "general"
   },
   {
@@ -62,7 +62,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://api-docs.deepseek.com/zh-cn/updates/",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1797354810.3906717,
+   "reviewed_at": 1797362074.6916745,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -75,7 +75,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1797354810.4262805,
+   "reviewed_at": 1797362074.9006555,
    "source": "general"
   }
  ],

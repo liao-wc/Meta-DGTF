@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.638"
+APP_VERSION = "2.16.640"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1129,6 +1129,27 @@ def agent_daemon_status():
     }
 
 
+def _agent_daemon_proc_present():
+    """真实进程表里是否还有 agent_daemon.py（True/False；探测失败 None）。"""
+    if os.name != "nt":
+        return None
+    try:
+        import subprocess as _sp_ad
+        _ps = ("Get-CimInstance Win32_Process -Filter \"Name='python.exe' OR Name='pythonw.exe'\" |"
+               " Where-Object { $_.CommandLine -and $_.CommandLine -match 'agent_daemon\\.py'"
+               " -and $_.CommandLine -match 'Meta-DGTF' } |"
+               " Select-Object -First 1 -ExpandProperty ProcessId")
+        _r = _sp_ad.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", _ps],
+                        capture_output=True, text=True, encoding="utf-8",
+                        errors="replace", timeout=8,
+                        creationflags=getattr(_sp_ad, "CREATE_NO_WINDOW", 0))
+        if _r.returncode != 0:
+            return None
+        return bool(str(_r.stdout or "").strip())
+    except Exception:
+        return None
+
+
 def start_agent_daemon(interval: float = 60.0,
                        knowledge_every: int = 0) -> dict:
     """确保常驻 Agent 在跑；已在跑就复用，不重复拉起。"""
@@ -1138,7 +1159,17 @@ def start_agent_daemon(interval: float = 60.0,
                 "error": "找不到 %s" % paths["script"]}
     force = str(os.environ.get("DGTF_APP_AGENT_DAEMON_FORCE") or "") == "1"
     cur = agent_daemon_status()
-    if cur.get("running") and not force:
+    # ★ 2026-12-16（App 2.16.640）：agent_daemon_status 对「没有 pid 文件、日志新鲜」
+    #   的兼容推断（recent）会把「App 重启刚被停掉的旧守护」误判成仍在运行 ⇒
+    #   复用空实例、Agent 守护永久缺失（两次重启实测均复现）。这里只把
+    #   managed / pid 可验证存活 当确定在跑；仅日志新鲜推出来的，再用真实进程表
+    #   核一次（探测失败返回 None 时保守沿用旧行为，宁可不重复起）。
+    _certain = bool(cur.get("managed") or cur.get("pid"))
+    _inferred_ok = True
+    if cur.get("running") and not _certain and not force:
+        _pr = _agent_daemon_proc_present()
+        _inferred_ok = (_pr is not False)
+    if cur.get("running") and not force and (_certain or _inferred_ok):
         cur.update({"ok": True, "started": False,
                     "why": "已有实例在运行，复用"})
         return cur
@@ -4214,6 +4245,27 @@ def _ensure_dsh_web_base(auto_start=True):
         _pc = globals().get("_DSH_PROBE_CACHE") or {}
         if _pc.get("t") and _time.time() - float(_pc["t"]) < 10.0:
             return str(_pc.get("base") or "")
+        # ★ 2026-12-16（App 2.16.639）：先信 App 持久化的 dsh_web_url.txt（端口存活即用）。
+        #   DSH 会话多时 session/list RPC 实测 ~10s，而这里的 RPC 确认超时只有 1.2s，
+        #   必然超时 ⇒ 每次 10s 缓存过期都退化成「扫 80 个本地端口 ~6s」；
+        #   super-agent-guard 每 30s 轮询，主服务单核被打满 ~50%（并连带启动预算红）。
+        #   与 _dsh_current_web_base 的既有口径一致：本地覆盖文件由 App 自己 persist，
+        #   端口存活即信任（_dsh_probe_port 走 HTTP 探活，不依赖慢 RPC）。
+        _wc = globals().get("_DSH_WEB_BASE_CACHE") or {}
+        if _wc.get("base") and _time.time() - float(_wc.get("t") or 0) < 60.0:
+            return str(_wc["base"])
+        try:
+            _pp = APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt"
+            if _pp.is_file():
+                _pbase = _pp.read_text(encoding="utf-8", errors="replace").strip().rstrip("/")
+                import re as _re_dp
+                _pm = _re_dp.search(r":(\d{2,5})$", _pbase)
+                if _pbase and _pm and _dsh_probe_port(int(_pm.group(1))):
+                    globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": _pbase}
+                    globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": _pbase}
+                    return _pbase
+        except Exception:
+            pass
         _ports = _dsh_listener_ports()
         if not _ports:
             globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": ""}

@@ -9555,6 +9555,17 @@ def _engineering_task(text, session_id="", test_path="", max_steps=16):
             rolled = True
         except Exception:
             pass
+    # ★ 2026-12-16：每次工程任务都 shutil.copytree 整个 evals/work 到
+    #   work_backup/<时间戳>，却从不清理：实测已累积 185 份、>60 万文件，
+    #   拖垮一切递归扫描（app_system_check 卡死数分钟）。任务结束且结果已定
+    #   （成功，或失败但已成功回滚）后，本次备份不再需要，立即删除；
+    #   失败且回滚未成功时保留备份供人工恢复。
+    if _backup and _backup.is_dir() and (ok or rolled):
+        try:
+            _sh.rmtree(_backup, ignore_errors=True)
+            _backup = None
+        except Exception:
+            pass
     return {"ok": ok, "backend": "local_agent",
             "detail": "engineering_task",
             "before_ok": before_ok, "after_ok": after_ok,

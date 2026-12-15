@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-16T02:22:37",
+ "at": "2026-12-16T03:23:13",
  "iterations_considered": 11,
  "derived": [
   {
@@ -662,7 +662,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 1012,
+    "success_count": 1018,
     "fail_count": 52,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -1730,15 +1730,21 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-16T02:13:36",
+    "updated": "2026-12-16T03:14:05",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-16T02:13:36"
+     "at": "2026-12-16T03:14:05"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,

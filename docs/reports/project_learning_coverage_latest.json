@@ -1,15 +1,13 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-16T02:23:26",
+ "at": "2026-12-16T03:23:17",
  "domains": [
   {
    "domain": "app_health",
-   "ok": false,
+   "ok": true,
    "evidence": {
-    "version": "2.16.638",
-    "warnings": [
-     "storage_consistency"
-    ]
+    "version": "2.16.640",
+    "warnings": []
    },
    "gap": "health warnings"
   },
@@ -18,11 +16,11 @@
    "ok": false,
    "evidence": {
     "backend_total": 12,
-    "backend_native_available": 8,
+    "backend_native_available": 9,
     "backend_effective_available": 9,
     "backend_active": 9,
     "backend_unavailable": 3,
-    "backend_native_unavailable": 4,
+    "backend_native_unavailable": 3,
     "all_owned_by_sa": true,
     "conversation_unified": true,
     "conversation_dsh": true,
@@ -79,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 735,
-    "last_run": "2026-12-16T02:14:15"
+    "runs": 737,
+    "last_run": "2026-12-16T03:14:26"
    },
    "gap": "learning not active"
   },
@@ -88,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1930
+    "runs": 1936
    },
    "gap": "no feedback runs"
   },
@@ -142,7 +140,7 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-ec95836c24",
+    "latest_id": "sa-b123dd8b38",
     "owner": "sa_fast_lane",
     "status": "done"
    },
@@ -150,14 +148,12 @@
   },
   {
    "domain": "health_recovery",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "warnings": [
-     "storage_consistency"
-    ],
-    "storage_ok": false,
-    "storage_age_s": 4212.8
+    "warnings": [],
+    "storage_ok": true,
+    "storage_age_s": 3576.2
    },
    "gap": "health/storage recovery not current"
   },
@@ -213,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3783
+    "docs_md": 3785
    },
    "gap": "no docs"
   },
@@ -248,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 14,
+ "passed": 16,
  "total": 21,
- "coverage_ratio": 0.667,
+ "coverage_ratio": 0.762,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.667,
+ "actionable_ratio": 0.762,
  "ok": false
 }
