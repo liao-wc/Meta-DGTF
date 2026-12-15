@@ -1,0 +1,346 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "health.ok",
+      "ok": true,
+      "detail": {
+        "dsh_ok": null
+      }
+    },
+    {
+      "name": "health.worker_slots",
+      "ok": true,
+      "detail": {
+        "max": 3,
+        "in_use": 0,
+        "queued": 0,
+        "leases": [
+          {
+            "snapshot": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "health.lifecycle",
+      "ok": true,
+      "detail": {
+        "max_wall_s": 1800.0,
+        "stall_s": 120.0,
+        "max_concurrent": 3
+      }
+    },
+    {
+      "name": "health.dsh_stream_lifecycle",
+      "ok": true,
+      "detail": {
+        "max_wall_s": 1800.0
+      }
+    },
+    {
+      "name": "approvals.snapshot",
+      "ok": true,
+      "detail": {
+        "count": 5
+      }
+    },
+    {
+      "name": "command_policy.snapshot",
+      "ok": true,
+      "detail": {
+        "patterns": 10,
+        "killed_count": 0
+      }
+    },
+    {
+      "name": "dsh_jobs.snapshot",
+      "ok": true,
+      "detail": {
+        "running_count": 0,
+        "scanned": 5363,
+        "max_wall_s": 1800.0,
+        "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
+        "session_source": "main"
+      }
+    },
+    {
+      "name": "dsh_jobs.default_main",
+      "ok": true,
+      "detail": {
+        "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
+        "session_source": "main",
+        "requested_session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925"
+      }
+    },
+    {
+      "name": "quick_answer.done",
+      "ok": true,
+      "detail": {
+        "kind": null,
+        "status": "done"
+      }
+    },
+    {
+      "name": "quick_answer.ticket",
+      "ok": true,
+      "detail": {
+        "attempt": null,
+        "max_attempts": null,
+        "ticket_stage": "done",
+        "owner": "backend_dispatch",
+        "backend": "local_hybrid"
+      }
+    },
+    {
+      "name": "worker.workspace",
+      "ok": true,
+      "detail": {
+        "worker_required": false,
+        "backend": "local_hybrid",
+        "worker_dir": "",
+        "worker_cwd": "",
+        "cwd_exists": false,
+        "result_exists": false
+      }
+    },
+    {
+      "name": "worker.workspaces_api",
+      "ok": true,
+      "detail": {
+        "root": "dgtf_memory/super_agent_workers",
+        "count": 73
+      }
+    },
+    {
+      "name": "worker.isolation_api",
+      "ok": true,
+      "detail": {
+        "config": {
+          "enabled": false,
+          "mode": "worktree",
+          "merge_mode": "patch",
+          "cleanup": true
+        },
+        "active": 0
+      }
+    },
+    {
+      "name": "router.config",
+      "ok": true,
+      "detail": {
+        "config": {
+          "llm_enabled": true,
+          "model": "deepseek-chat",
+          "base_url": "http://127.0.0.1:8080/v1",
+          "timeout_s": 6.0
+        },
+        "api_key_available": true,
+        "api_key_env": "Super_Agent_API_KEY"
+      }
+    },
+    {
+      "name": "outbox.preflight",
+      "ok": true,
+      "detail": {
+        "count": 2,
+        "channels": [
+          {
+            "name": "file",
+            "type": "file",
+            "enabled": true,
+            "ok": true,
+            "detail": "writable_parent",
+            "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl"
+          },
+          {
+            "name": "github",
+            "type": "github",
+            "enabled": true,
+            "ok": true,
+            "detail": "github_repo_ok",
+            "status": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator.snapshot",
+      "ok": true,
+      "detail": {
+        "current_max": 3,
+        "recommended_max": 3,
+        "local": {
+          "active": 0,
+          "queued": 0
+        },
+        "dsh": {
+          "ok": true,
+          "running": 0
+        },
+        "metrics": {
+          "total": 652,
+          "completed": 652,
+          "success_rate": 1.0,
+          "p50_s": 0.009,
+          "p95_s": 0.669,
+          "avg_s": 0.9
+        }
+      }
+    },
+    {
+      "name": "llm.credentials",
+      "ok": true,
+      "detail": {
+        "policy": "super_agent_key_only",
+        "key_source": "Super_Agent_API_KEY",
+        "key_available": true,
+        "base_url": "http://127.0.0.1:8080/v1",
+        "model": "qwen3.6-35b-a3b"
+      }
+    },
+    {
+      "name": "mandate.attached",
+      "ok": true,
+      "detail": {
+        "mandate_id": "mandate-08650d089e",
+        "ticket_id": "sa-130e7a6d12",
+        "actor": "app-operator",
+        "source": "app",
+        "scope": "workspace",
+        "status": "active"
+      }
+    },
+    {
+      "name": "mandates.persisted",
+      "ok": true,
+      "detail": {
+        "mandate_id": "mandate-08650d089e",
+        "ticket_id": "sa-130e7a6d12",
+        "source": "app",
+        "scope": "workspace"
+      }
+    },
+    {
+      "name": "mandate.source_denied",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "error": "unauthorized_source",
+        "denied": {
+          "source": "untrusted",
+          "actor": "app-operator",
+          "reason": "source_not_allowed"
+        }
+      }
+    },
+    {
+      "name": "mandate.dangerous_denied",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "error": "dangerous_action_requires_confirmation",
+        "denied": {
+          "source": "app",
+          "actor": "app-operator",
+          "reason": "dangerous_action"
+        }
+      }
+    },
+    {
+      "name": "tickets.persisted",
+      "ok": true,
+      "detail": {
+        "ticket_id": "sa-130e7a6d12",
+        "status": "done",
+        "stage": "done",
+        "attempt": 1,
+        "started_at": 1797372096.7976732,
+        "finished_at": 1797372100.370041,
+        "duration_s": 3.5723676681518555
+      }
+    },
+    {
+      "name": "metrics.latency",
+      "ok": true,
+      "detail": {
+        "total": 653,
+        "completed": 653,
+        "success_rate": 1.0,
+        "p50_s": 0.009,
+        "p95_s": 0.705,
+        "avg_attempts": 1.0
+      }
+    },
+    {
+      "name": "metrics.worker_leases",
+      "ok": true,
+      "detail": {
+        "max_per_ticket": 1,
+        "ttl_s": 180.0,
+        "max_age_s": 1800.0,
+        "active": 0,
+        "leases": []
+      }
+    },
+    {
+      "name": "outbox.result",
+      "ok": true,
+      "detail": {
+        "ticket_id": "sa-130e7a6d12",
+        "kind": "result",
+        "status": "sent",
+        "attempts": 1,
+        "delivered_at": 1797372102.3283248,
+        "last_error": null,
+        "channel": "app",
+        "delivery_result": "{\"ok\": true, \"channels\": [{\"channel\": \"file\", \"ok\": true, \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"}], \"partial\": true, \"errors\": [\"github:github_repo_or_issue_missing\"]}"
+      }
+    },
+    {
+      "name": "outbox.channel_file",
+      "ok": true,
+      "detail": {
+        "channels": [
+          {
+            "name": "file",
+            "type": "file",
+            "enabled": true,
+            "path": "dgtf_memory/agent_console/outbox_delivery.jsonl"
+          },
+          {
+            "name": "github",
+            "type": "github",
+            "enabled": true,
+            "repo": "liao-wc/Meta-DGTF",
+            "api_base": "https://api.github.com",
+            "token_env": "GITHUB_TOKEN"
+          }
+        ],
+        "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
+        "bytes": 2431744
+      }
+    },
+    {
+      "name": "outbox.file_delivery",
+      "ok": true,
+      "detail": {
+        "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
+        "lines": 4804
+      }
+    },
+    {
+      "name": "total_store.counts",
+      "ok": true,
+      "detail": {
+        "sa_sessions": 12796,
+        "dsh_conversations": 1081,
+        "app_records": 4721,
+        "tickets": 4908,
+        "mandates": 1950,
+        "approvals": 5,
+        "outbox_pending": 0
+      }
+    }
+  ]
+}
