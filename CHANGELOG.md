@@ -8,6 +8,7 @@
 - 判据：`tests_tension_scheduler.py`（19）、`tests_runtime_contract.py`（4）
 - 文档：符号对照、README 单一事实源、85/85 证据入库
 
+【App 2.16.642｜2026-12-16｜SA 来源/Mandate 门禁接线并漂移判据对齐】
 【App 2.16.641｜2026-12-16｜HTTP serve 先行，冷启动预算 4s】
 【App 2.16.640｜2026-12-16｜修复重启后 Agent 守护误判复用而缺失】
 【App 2.16.639｜2026-12-16｜DSH 地址缓存优先（修复 RPC 探测超时触发端口扫描）】

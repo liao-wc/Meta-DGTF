@@ -28,20 +28,20 @@
     "app_health":  {
                        "circuit_open":  false,
                        "http_ok":  true,
-                       "age_s":  26.8,
+                       "age_s":  43.6,
                        "last_error":  "",
-                       "rpc_ok":  true,
+                       "rpc_ok":  false,
                        "consecutive_fail":  0,
                        "rpc_ms":  0,
-                       "port_ok":  true,
+                       "port_ok":  false,
                        "attempted":  true,
                        "error":  "",
-                       "state":  "ok",
-                       "ok":  true
+                       "state":  "down",
+                       "ok":  false
                    },
-    "verdict":  "healthy",
+    "verdict":  "busy_no_hard_failure",
     "port":  63675,
-    "ts":  "2026-12-16T05:02:51.5631050+08:00",
+    "ts":  "2026-12-16T06:00:09.9661684+08:00",
     "cooldown_s":  1800,
     "app_fresh":  true
 }

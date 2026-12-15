@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.641"
+APP_VERSION = "2.16.642"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8773,6 +8773,34 @@ def _super_agent_authorize(payload: dict, text: str) -> dict:
     return {"ok": True, "mandate": mandate}
 
 
+# ★ 2026-12-16（App 2.16.642）：_super_agent_authorize 之前只定义没接线，
+#   source 白名单/危险动作/Mandate 全是死代码；super_agent_runtime_check
+#   实测 untrusted 源照常执行、mandates 表只剩 11-17 的旧记录。
+#   用请求线程局部存本次 mandate，run 规整/落盘时统一附加并持久化。
+_SA_MANDATE_TLS = _threading.local()
+
+
+def _sa_bind_mandate(run: dict) -> dict:
+    """Attach current SA mandate to a run and persist it (idempotent)."""
+    try:
+        if not isinstance(run, dict):
+            return run
+        m = run.get("mandate") or getattr(_SA_MANDATE_TLS, "mandate", None)
+        if not isinstance(m, dict) or not m.get("mandate_id"):
+            return run
+        m = dict(m)
+        m["ticket_id"] = str(run.get("id") or m.get("ticket_id") or "")
+        run["mandate"] = m
+        try:
+            from dgtf_app import total_store as _ts_mand
+            _ts_mand.mandate_create(m)
+        except Exception:
+            pass
+    except Exception:
+        pass
+    return run
+
+
 _SA_WORKER_ROOT = (Path(__file__).resolve().parent.parent
                    / "dgtf_memory" / "super_agent_workers")
 
@@ -9429,6 +9457,7 @@ def _normalize_sa_run(run: dict) -> dict:
       在此补安全默认，保证前端无论走哪条链都看到同一结构，不漂移。
     """
     r = dict(run or {})
+    _sa_bind_mandate(r)
     r.setdefault("final", "")
     r["final"] = str(r.get("final") or "")
     r.setdefault("backend", str(r.get("kind") or r.get("owner") or ""))
@@ -13013,6 +13042,7 @@ def _sa_async_save(run: dict) -> bool:
         rid = str((run or {}).get("id") or "")
         if not rid or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in rid):
             return False
+        _sa_bind_mandate(run)
         # ★ DGTF 完整架构统一收口：旧链/新链只要走到终态，都补 11 层信封。
         #   新链在 _sa_arch_run 里已有 arch，这里只补旧链（dispatch=false/team/v2/local）。
         try:
@@ -27484,7 +27514,9 @@ class Handler(BaseHTTPRequestHandler):
                     "dsh_jobs:" + _sid_q,
                     lambda _s=_sid_q: _dsh_jobs_snapshot(50, session_id=_s),
                     ttl=3.0)
-                if _dj_q is None:
+                if _dj_q is None or (_dj_q.get("ok") is False
+                                     and any(_k in str(_dj_q.get("error") or "")
+                                             for _k in ("busy", "timeout", "timed out"))):
                     _main_dj = ""
                     try:
                         _main_dj = str((_app_state_ensure() or {}).get(
@@ -27497,7 +27529,8 @@ class Handler(BaseHTTPRequestHandler):
                         "session_id": _sid_q or _main_dj,
                         "session_source": ("explicit" if _sid_q else "main"),
                         "requested_session_id": _sid_q,
-                        "jobs": [], "overdue": []})
+                        "jobs": [], "overdue": [],
+                        "degraded": "dsh_rpc_busy" if _dj_q else "warming"})
                 return self._json(_dj_q)
             except Exception as _exc_dj:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -30524,6 +30557,16 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            _auth_ur = _super_agent_authorize(
+                _payload_ur, str(_payload_ur.get("task") or ""))
+            if not _auth_ur.get("ok"):
+                return self._json({
+                    "ok": False, "error": _auth_ur.get("error"),
+                    "denied": _auth_ur.get("denied")}, 403)
+            try:
+                _SA_MANDATE_TLS.mandate = _auth_ur.get("mandate") or {}
+            except Exception:
+                pass
             # 确定性算术：路由最前端直答，任何后端/任务/计划之前。
             try:
                 _ftask = str(_payload_ur.get("task") or "").strip()

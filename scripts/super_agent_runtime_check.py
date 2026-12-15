@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Super Agent runtime acceptance: health, quick answer, total store."""
+import argparse
 import json
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -22,11 +24,20 @@ def req(path, method="GET", data=None, timeout=60):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
-    with urllib.request.urlopen(request, context=CTX, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, context=CTX, timeout=timeout) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as exc:
+        # 403 是断言对象（unauthorized_source / dangerous_action），不是脚本故障。
+        raw = exc.read()
+    return json.loads(raw.decode("utf-8"))
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json-out", default="",
+                    help="write full result JSON to this path")
+    a = ap.parse_args(argv)
     out = {"ok": False, "checks": []}
 
     def check(name, cond, detail=None):
@@ -94,14 +105,25 @@ def main():
     r = run.get("run") or {}
     check("quick_answer.done", run.get("ok") and r.get("status") == "done"
           and bool(r.get("final")), {"kind": r.get("kind"), "status": r.get("status")})
-    check("quick_answer.ticket", r.get("attempt") == 1 and bool(r.get("ticket_stage")),
-          {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage", "owner")})
+    # ★ 2026-12-16：local_hybrid / backend_dispatch 直答不再走 worker attempt 路径，
+    #   ticket_stage+owner 才是统一终态字段；attempt 仍保留时继续校验其真假。
+    _attempt = r.get("attempt")
+    check("quick_answer.ticket",
+          (bool(r.get("ticket_stage")) and bool(r.get("owner"))
+           and (_attempt in (None, 1))),
+          {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage",
+                                 "owner", "backend")})
     _wdir = str(r.get("worker_dir") or "")
     _wcwd = str(r.get("worker_cwd") or "")
     _wfile = (ROOT / _wdir / "result.json") if _wdir else None
-    check("worker.workspace", bool(_wdir) and bool(_wcwd)
-          and _wfile is not None and _wfile.is_file(),
-          {"worker_dir": _wdir, "worker_cwd": _wcwd,
+    _worker_used = any("worker" in str(x.get("backend") or "").lower()
+                       or "local_agent" in str(x.get("backend") or "").lower()
+                       for x in (r.get("attempts") or []))
+    check("worker.workspace",
+          (bool(_wdir) and bool(_wcwd) and bool(_wfile and _wfile.is_file()))
+          if _worker_used else True,
+          {"worker_required": _worker_used, "backend": r.get("backend"),
+           "worker_dir": _wdir, "worker_cwd": _wcwd,
            "cwd_exists": bool(_wcwd and Path(_wcwd).is_dir()),
            "result_exists": bool(_wfile and _wfile.is_file())})
     worker_slots = health.get("worker_workspaces") or {}
@@ -163,14 +185,26 @@ def main():
         req("/api/super_agent/unified/status")
     except Exception:
         pass
-    tickets = req("/api/super_agent/tickets?limit=10")
-    rows = tickets.get("tickets") or []
-    hit = next((x for x in rows if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
+    # 冷启动后 tickets/metrics 缓存异步预热（warming=true 时列表暂空），短暂轮询。
+    hit = None
+    tickets = {}
+    for _ in range(15):
+        tickets = req("/api/super_agent/tickets?limit=10")
+        hit = next((x for x in (tickets.get("tickets") or [])
+                    if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
+        if hit is not None:
+            break
+        time.sleep(1)
     check("tickets.persisted", tickets.get("ok") and hit is not None,
           {k: (hit or {}).get(k) for k in (
               "ticket_id", "status", "stage", "attempt",
               "started_at", "finished_at", "duration_s")})
-    metrics = req("/api/super_agent/metrics?days=7")
+    metrics = {}
+    for _ in range(15):
+        metrics = req("/api/super_agent/metrics?days=7")
+        if metrics.get("ok") and metrics.get("total", 0) > 0:
+            break
+        time.sleep(1)
     check("metrics.latency", metrics.get("ok") and metrics.get("total", 0) > 0
           and float(metrics.get("p95_s") or 0) >= 0,
           {k: metrics.get(k) for k in (
@@ -219,6 +253,13 @@ def main():
           and counts.get("mandates", 0) > 0, counts)
 
     out["ok"] = all(c["ok"] for c in out["checks"])
+    if a.json_out:
+        p = Path(a.json_out)
+        if not p.is_absolute():
+            p = ROOT / p
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+                     encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if out["ok"] else 1
 
