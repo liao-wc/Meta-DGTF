@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1797369325.356727,
+ "ts": 1797376595.5144224,
  "pending": 0,
  "pending_observations": 0,
  "total": 280,
@@ -29,6 +29,6 @@
  "controlled_eval_registered": 0,
  "items": [],
  "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261216_0515.md",
- "report_written": true,
+ "report_written": false,
  "report_fingerprint": "8dc132deadd9f4896ca3a78ed24c36d96f8a6a91"
 }

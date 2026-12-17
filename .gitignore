@@ -185,3 +185,5 @@ deployments/
 *.bak_2026*
 # 图片处理工具的临时产物
 processed_image_*.png
+# SA 运行时生成的会话链接侧车（每次检查/真跑都会产生，不入库）
+*.sa_link.json

@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generated_at": 1797369251.7724252,
+ "generated_at": 1797376459.7416227,
  "counts": {
   "packed": 260,
-  "md": 340,
-  "run_json": 645,
+  "md": 342,
+  "run_json": 647,
   "verified": 47,
   "needs_evidence": 5,
   "unverified": 208,
@@ -112,22 +112,22 @@
  "run_status": {
   "error": 32,
   "done": 434,
-  "cancelled": 76,
+  "cancelled": 78,
   "interrupted": 99,
   "?": 1,
   "paused": 3
  },
  "duplicate_questions": 28,
  "missing_md_n": 5,
- "missing_pack_n": 85,
+ "missing_pack_n": 87,
  "filters": {
   "since": "",
   "limit": 20,
   "first_pack_ts": "2026-10-27T08:27:57",
   "window": {
    "packed": 260,
-   "md": 340,
-   "run": 645
+   "md": 342,
+   "run": 647
   }
  },
  "strata": {
@@ -136,10 +136,10 @@
     "2026": 260
    },
    "md": {
-    "2026": 340
+    "2026": 342
    },
    "run": {
-    "2026": 645
+    "2026": 647
    }
   },
   "by_origin": {
@@ -147,10 +147,10 @@
     "root": 260
    },
    "md": {
-    "root": 340
+    "root": 342
    },
    "run": {
-    "root": 645
+    "root": 647
    }
   },
   "by_source": {
@@ -176,7 +176,7 @@
     "run_task": 60
    },
    "md": {
-    "direct": 189,
+    "direct": 190,
     "other": 1,
     "patrol": 14,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -195,6 +195,7 @@
     "run:Meta-DGTF-V2.4.5.py": 2,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 16,
     "run:Meta-DGTF-V2.4.6.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.7.py": 1,
     "run:_dev_Meta-DGTF-V2.4.0.py": 1,
     "run_task": 65
    },
@@ -321,6 +322,7 @@
     "run:Meta-DGTF-V2.4.5.py/daosheng": 90,
     "run:Meta-DGTF-V2.4.5.py/daosheng_fast": 6,
     "run:Meta-DGTF-V2.4.6.py/daosheng": 9,
+    "run:Meta-DGTF-V2.4.7.py": 2,
     "run:_dev_Meta-DGTF-V2.4.0.py": 2,
     "run:元DGTF-V1.23.22.py": 9,
     "run:元DGTF-V1.23.23.py": 1,
@@ -349,20 +351,20 @@
   },
   "by_pairing": {
    "both": 255,
-   "md_only": 85,
+   "md_only": 87,
    "packed_only": 5
   },
   "gap_reasons": {
-   "packed_missing_current": 64,
-   "run_without_packed": 21,
+   "packed_missing_current": 65,
+   "run_without_packed": 22,
    "answer_not_ready": 5
   },
   "gap_by_year": {
    "packed_missing_current": {
-    "2026": 64
+    "2026": 65
    },
    "run_without_packed": {
-    "2026": 21
+    "2026": 22
    },
    "answer_not_ready": {
     "2026": 5
@@ -370,13 +372,14 @@
   },
   "gap_by_source": {
    "packed_missing_current": {
-    "direct": 59,
+    "direct": 60,
     "run_task": 5
    },
    "run_without_packed": {
     "run:Meta-DGTF-V2.4.5.py": 2,
     "run:Meta-DGTF-V2.4.5.py/daosheng": 15,
-    "run:Meta-DGTF-V2.4.6.py/daosheng": 4
+    "run:Meta-DGTF-V2.4.6.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.7.py": 1
    },
    "answer_not_ready": {
     "other": 1,
@@ -1172,7 +1175,7 @@
  "issues": [],
  "warnings": [
   "packed 无 md：5 条",
-  "md 无 packed：85 条",
+  "md 无 packed：87 条",
   "异常 run 状态：error=32, interrupted=99",
   "重复题目：28 组",
   "needs_evidence：5",

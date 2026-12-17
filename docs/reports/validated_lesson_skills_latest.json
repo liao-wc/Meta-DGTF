@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-16T06:05:29",
+ "at": "2026-12-16T07:08:51",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -727,7 +727,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 1033,
+    "success_count": 1039,
     "fail_count": 53,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -1817,15 +1817,21 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-16T05:57:46",
+    "updated": "2026-12-16T06:58:49",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-16T05:57:46"
+     "at": "2026-12-16T06:58:49"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
