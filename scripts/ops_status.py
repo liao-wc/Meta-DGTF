@@ -105,6 +105,9 @@ KNOWN_WARN = {
     "local_chain_degraded", "local_llm_down", "llm_shim_down",
     "app_restart_hot", "headless_automation", "selenium_automation",
     "worker_down", "external_automation_unresolved", "evidence_stale",
+    # ★ 2026-12-17：外部自动化动作（含本会话的发版/验收操作）在 ecosystem.py
+    #   已是 exempt；app_flapping 也有独立「重启频率」判据，别在这里重复报未归类。
+    "external_automation_action", "app_flapping",
 }
 
 rows = []
