@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.sa.knowledge_governance.v1",
+ "ts": "2026-12-17T20:13:24",
+ "source": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_knowledge.jsonl",
+ "total": 189,
+ "governed": 189,
+ "duplicates_removed": 0,
+ "max_age_days": 90,
+ "status_counts": {
+  "fresh": 175,
+  "unknown_age": 14
+ },
+ "top_domains": {
+  "github.com": 25,
+  "api-docs.deepseek.com": 9,
+  "export.arxiv.org": 9,
+  "browse-export.arxiv.org": 7,
+  "www.semanticscholar.org": 7,
+  "arxiv.org": 4,
+  "developer.aliyun.com": 4,
+  "ieeexplore.ieee.org": 4,
+  "aclanthology.org": 3,
+  "gitcode.com": 3
+ }
+}

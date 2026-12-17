@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "run_20261214_051645_25988_37362112",
-    "question": "什么是温室效应？请给出科学定义与主要温室气体，并说明其与全球变暖的因果关系边界。",
-    "answer_excerpt": "温室效应是指行星大气中某些气体对地表长波辐射的选择性吸收与再辐射，使地表和对流层低层温度高于无大气时的平衡温度的过程。科学定义可表述为：太阳短波辐射穿过大气到达地表并被吸收，地表以长波红外辐射向外发射；温室气体在红外波段有吸收带，吸收部分向上长波辐射并向下再辐射，从而增大地表净辐射收支，使地表平均温度升高。无温室效应时地球平均温度约为-18℃，实际约为15℃。主要温室气体包括水汽（H2O，贡献最大且随温度反馈）、二氧化碳（CO2）、甲烷（CH4）、氧化亚氮（N2O）、臭氧（O3）以及氟化气体（CFCs、HFCs、PFCs、SF6等）。因果关系边界：温室效应本身是自然物理过程，不是全球变暖的同义词；全球变暖指工业革命以来全球平均地表温度上升，其主因是人类活动导致温室气体浓度增加，增强了温室效应（辐射强迫为正），叠加气溶胶、土地利用、太阳与火山等自然因子的净效应。归因需区分：温室气体增加→辐射强迫→能量收支失衡→升温，这一链条有观测与模式证据支持；但单次天气事件、区域温度波动不能直接归因于温室效应，需通过概率归因与多因子检测归因方法判定。水汽是强反馈而非主要人为强迫；臭氧既有温室作用也受污",
+    "run_id": "20261217_200511",
+    "question": "你好",
+    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 51s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 51s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
     "status": "error",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cd3e70b7-f550-4b78-941a-7934e1beb408)', 'type': 'insufficient_balance_error', 'param'",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-16T02:19:23",
+    "completed_at": "2026-12-17T20:19:03",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,11 +18,33 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: cd3e70b7-f550-4b78-941a-7934e1beb408)', 'type）"
+      "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261217_200511",
+      "question": "你好",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 51s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 51s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-17T20:19:03",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261214_051645_25988_37362112",
@@ -4525,29 +4547,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案未按要求只回答数字“2”，而是输出冗长的过程账本，未完成任务。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261128_145006",
-      "question": "一加一等于几？只回答数字。",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 1 · 线头 3\n\n【锚点】当下要处理：一加一等于几\n\n【候选】\n  [0×1] concept 一加一等于二（基础算术，小学数学课程标准，2022年版）  ⚡& 属性◈阴展开\n  [0×0] event 1+1=2 在教育体系中作为认知起点被反复验证，用于建立数感  属性◈阴展开\n  [0×0] question 一加一是否等于二，是否在所有场景下成立（例如在模运算下）  属性◈阴展开\n\n【ing 对撞】\n一、0说：一加一等于二，是孩子最先学会的算术，是教科书里第一行写出来的。\n依据：阴展开｜锚点直接问‘一加一等于几’，候选‘一加一等于二’是其直接答案。\n\n一、1说：一加一不等于二，它只在整数加法中成立，比如在模2下，1+1=0。\n依据：模运算中，1+1=0（mod 2），这是数学中明确成立的案例。\n\n二、0推到极端：如果一加一不等于二，那所有数的加法都崩溃了，数感就没了，人没法算东西。\n依据：教育体系从0岁开始建立数感，1",
-      "status": "fail",
-      "reason": "规则验证失败、AI双评均判 unsolved、外部基准未匹配，三项一致指向答案不合格",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-91062b96-5d9f-46f3-b09a-ac9f2a2adbfc",
-      "completed_at": "2026-11-30T00:44:57",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案输出冗长过程账本，未按要求只回答数字",
         "explicit": true
       },
       "human_signoff_required": true

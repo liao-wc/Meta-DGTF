@@ -91,9 +91,15 @@ def workspace_context(task: str, root=".", max_chars: int = 9000) -> str:
 def _local_knowledge(query: str, limit: int = 3) -> list:
     try:
         from dgtf_engine.sa.v2_port.agent_bridge import read_knowledge
-        rows = read_knowledge(limit=300)
+        from dgtf_engine.sa.knowledge_governance import govern as _govern_knowledge
+        rows = _govern_knowledge(read_knowledge(limit=300), limit=300)
     except Exception:
-        return []
+        # 治理层不可用时退回原检索口径，绝不因辅助层打断主链路。
+        try:
+            from dgtf_engine.sa.v2_port.agent_bridge import read_knowledge as _rk
+            rows = _rk(limit=300)
+        except Exception:
+            return []
     terms = [x for x in re.split(r"\s+", str(query or "").lower()) if len(x) >= 2]
     out = []
     for it in rows or []:

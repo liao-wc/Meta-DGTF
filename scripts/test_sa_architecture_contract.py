@@ -32,6 +32,7 @@ ALLOWED_ENGINE_DEPS = (
     "dgtf_engine.sa.executor_port",
     "dgtf_engine.sa.external_api",
     "dgtf_engine.sa.cache",
+    "dgtf_engine.sa.knowledge_governance",  # 2026-12-17：检索层时效/权威/去重治理
     "dgtf_engine.sa.feedback_memory",
     "dgtf_engine.sa.sa_core",
 )
