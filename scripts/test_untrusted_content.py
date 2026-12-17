@@ -46,6 +46,8 @@ def main() -> int:
     src = (ROOT / "dgtf_engine" / "sa" / "autonomous.py").read_text(
         encoding="utf-8", errors="replace")
     ck("wired_wrap_call", src.count("_wrap_untrusted(") >= 2, src.count("_wrap_untrusted("))
+    ck("wired_detector", src.count("_detect_injection(") >= 2,
+       src.count("_detect_injection("))
     ck("wired_system_rule", src.count("_untrusted_rule()") >= 2,
        src.count("_untrusted_rule()"))
 

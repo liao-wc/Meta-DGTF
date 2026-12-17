@@ -3263,6 +3263,13 @@ class AutonomousPhaseExecutor:
                 for cid, name, a in parsed:
                     out = self._call_subagent_tool(sub, name, a)
                     _sub_raw = json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]
+                    _sub_inj = _detect_injection(_sub_raw)
+                    if _sub_inj.get("suspected"):
+                        self.emit({
+                            "type": "injection_signal", "phase": "subagent",
+                            "tool": name, "call_id": cid,
+                            "signals": _sub_inj["signals"],
+                            "score": _sub_inj["score"]})
                     messages.append({"role": "tool", "tool_call_id": cid,
                                      "content": _wrap_untrusted(
                                          _sub_raw, name, self._untrusted_nonce)})
@@ -3855,6 +3862,13 @@ class AutonomousPhaseExecutor:
                     if len(self.evidence) > 20:
                         self.evidence = self.evidence[-20:]
                 _tool_raw = json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]
+                _tool_inj = _detect_injection(_tool_raw)
+                if _tool_inj.get("suspected"):
+                    self.emit({
+                        "type": "injection_signal", "phase": phase,
+                        "tool": name, "call_id": call_id,
+                        "signals": _tool_inj["signals"],
+                        "score": _tool_inj["score"]})
                 messages.append({"role": "tool", "tool_call_id": call_id,
                                  "content": _wrap_untrusted(
                                      _tool_raw, name, self._untrusted_nonce)})

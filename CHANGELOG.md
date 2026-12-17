@@ -8,6 +8,7 @@
 - 判据：`tests_tension_scheduler.py`（19）、`tests_runtime_contract.py`（4）
 - 文档：符号对照、README 单一事实源、85/85 证据入库
 
+【App 2.16.646｜2026-12-17｜注入信号检测器接线（消灭死代码）】
 【App 2.16.645｜2026-12-17｜SA 副作用幂等账本（operation_id）】
 【App 2.16.644｜2026-12-17｜SA 工具结果 spotlighting（不可信内容包裹+注入信号）】
 【App 2.16.643｜2026-12-17｜SA 任务级 trace 可观测性（OTel GenAI 语义对齐）】
