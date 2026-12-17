@@ -48,6 +48,10 @@ from dgtf_engine.sa import workflow_job_store as _wf_store
 from dgtf_engine.sa import time_context as _time_ctx
 from dgtf_engine.sa import spill as _spill
 from dgtf_engine.sa import agent_instructions as _agent_instr
+from dgtf_engine.sa.untrusted_content import (
+    wrap_tool_result as _wrap_untrusted,
+    detect_injection as _detect_injection,
+    system_rule as _untrusted_rule)
 from dgtf_engine.sa import subagent_store as _sub_store
 from dgtf_engine.sa import team_tasks as _team_tasks
 from dgtf_engine.sa import job_registry as _job_registry
@@ -2927,6 +2931,8 @@ class AutonomousPhaseExecutor:
                                 ("创建", "写入", "写文件", "修改", "替换", "编辑",
                                  "删除", "移动", "复制", "新建", "保存到", "生成文件"))
         self.write_state = write_state if write_state is not None else {}
+        # ★ 2026-12-17（App 2.16.644）：每次运行随机 nonce 的不可信内容定界符
+        self._untrusted_nonce = uuid.uuid4().hex[:16]
 
     _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image", "transcribe_audio",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
@@ -3189,7 +3195,8 @@ class AutonomousPhaseExecutor:
             messages = [
                 {"role": "system", "content":
                  "你是 Super Agent 的子 Agent。只完成交给你的子任务，可调用工具；"
-                 "不要扩展任务范围。最终用简体中文给出结论。"},
+                 "不要扩展任务范围。最终用简体中文给出结论。"
+                 + _untrusted_rule()},
                 {"role": "user", "content": task[:_SUB_TASK_CHARS]},
             ]
         last = ""
@@ -3246,8 +3253,10 @@ class AutonomousPhaseExecutor:
                                  "tool_calls": assistant_calls})
                 for cid, name, a in parsed:
                     out = self._call_subagent_tool(sub, name, a)
+                    _sub_raw = json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]
                     messages.append({"role": "tool", "tool_call_id": cid,
-                                     "content": json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]})
+                                     "content": _wrap_untrusted(
+                                         _sub_raw, name, self._untrusted_nonce)})
             return {"ok": True, "output": last or "子任务未形成结论",
                     "delegated": True, "subagent_id": sid}
         except Exception as exc:
@@ -3659,6 +3668,7 @@ class AutonomousPhaseExecutor:
             "若当前 carry 已包含足够的工具证据，优先直接使用证据作答，"
             "不要重复读取同一文件或重复调用相同工具。"
         )
+        _agent_system = _agent_system + _untrusted_rule()
         if self.plan_only:
             _agent_system += (
                 "当前是 Plan Mode：只输出可执行计划（步骤、涉及文件、验证方式、风险），"
@@ -3824,8 +3834,10 @@ class AutonomousPhaseExecutor:
                                           "output": _clip(out.get("output", ""), 1500)})
                     if len(self.evidence) > 20:
                         self.evidence = self.evidence[-20:]
+                _tool_raw = json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]
                 messages.append({"role": "tool", "tool_call_id": call_id,
-                                 "content": json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]})
+                                 "content": _wrap_untrusted(
+                                     _tool_raw, name, self._untrusted_nonce)})
         after_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         tokens = max(0, after_tokens - before_tokens)
         cache_hit = max(0, int(getattr(self.llm, "cache_hit_tokens", 0) or 0) - before_cache_hit)

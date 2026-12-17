@@ -1,22 +1,22 @@
 {
  "schema": "dgtf.learning_loop_report.v1",
- "at": "2026-12-17T18:57:28",
+ "at": "2026-12-17T19:27:37",
  "summary": {
   "lessons": 14,
-  "validated": 14,
-  "recurring": 0,
+  "validated": 11,
+  "recurring": 3,
   "observing": 0,
   "skills": 31,
-  "skills_active": 23,
-  "skills_candidate": 3,
+  "skills_active": 20,
+  "skills_candidate": 6,
   "retrieval_total": 172,
   "retrieval_hit_ratio": 0.988,
   "retrieval_relevant_ratio": 0.988,
-  "repair_receipts": 32,
+  "repair_receipts": 35,
   "repair_verified": 1,
   "open_remediations": 0,
   "resolved_remediations": 1,
-  "needs_human_remediations": 1,
+  "needs_human_remediations": 4,
   "failed_remediations": 0
  },
  "lessons_recent": [
@@ -37,8 +37,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-17T18:57:08",
-   "checks": 733,
+   "last_checked": "2026-12-17T19:27:28",
+   "checks": 734,
    "skill_id": "skill-6161331239"
   },
   {
@@ -58,8 +58,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-17T18:57:08",
-   "checks": 732,
+   "last_checked": "2026-12-17T19:27:28",
+   "checks": 733,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -79,8 +79,8 @@
    "uses": 0,
    "recurrence": 0,
    "status": "validated",
-   "last_checked": "2026-12-17T18:57:09",
-   "checks": 732,
+   "last_checked": "2026-12-17T19:27:28",
+   "checks": 733,
    "skill_id": "skill-066ec9861b"
   },
   {
@@ -99,9 +99,9 @@
    "at": "2026-12-01T17:39:42",
    "uses": 0,
    "status": "validated",
-   "checks": 707,
+   "checks": 708,
    "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:09",
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-605e0b4d50",
    "last_remediated": "2026-12-01T17:43:08",
    "recurrence_total": 2
@@ -122,9 +122,9 @@
    "at": "2026-12-01T17:53:44",
    "uses": 0,
    "status": "validated",
-   "checks": 702,
+   "checks": 703,
    "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:09",
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-ac0164e5b7"
   },
   {
@@ -143,9 +143,9 @@
    "at": "2026-12-01T19:04:27",
    "uses": 0,
    "status": "validated",
-   "checks": 695,
+   "checks": 696,
    "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:09",
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-305704c371"
   },
   {
@@ -164,9 +164,9 @@
    "at": "2026-12-01T19:33:51",
    "uses": 0,
    "status": "validated",
-   "checks": 691,
+   "checks": 692,
    "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:10",
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-7f157d4d9c"
   },
   {
@@ -184,10 +184,10 @@
    ],
    "at": "2026-12-01T22:22:35",
    "uses": 0,
-   "status": "validated",
+   "status": "recurring",
    "checks": 674,
-   "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:10",
+   "recurrence": 1,
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-bf7ec27c76"
   },
   {
@@ -205,10 +205,10 @@
    ],
    "at": "2026-12-01T22:22:35",
    "uses": 0,
-   "status": "validated",
+   "status": "recurring",
    "checks": 673,
-   "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:10",
+   "recurrence": 1,
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-b2f6e3b8ad"
   },
   {
@@ -226,62 +226,14 @@
    ],
    "at": "2026-12-01T22:22:35",
    "uses": 0,
-   "status": "validated",
+   "status": "recurring",
    "checks": 673,
-   "recurrence": 0,
-   "last_checked": "2026-12-17T18:57:10",
+   "recurrence": 1,
+   "last_checked": "2026-12-17T19:27:28",
    "skill_id": "skill-bb2c3907f9"
   }
  ],
  "receipts_recent": [
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T04:24:53",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T04:39:20",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
-  {
-   "schema": "dgtf.repair_receipt.v1",
-   "at": "2026-12-02T04:54:01",
-   "remediation": "rem-lesson-cae61e40fce68f85",
-   "lesson": "lesson-cae61e40fce68f85",
-   "handler": "manual_review",
-   "status": "needs_human",
-   "attempts": 1,
-   "evidence": "boom",
-   "result": {
-    "ok": false,
-    "error": "no_safe_handler",
-    "needs_human": true
-   },
-   "verified": false
-  },
   {
    "schema": "dgtf.repair_receipt.v1",
    "at": "2026-12-02T05:31:11",
@@ -387,6 +339,54 @@
    "status": "needs_human",
    "attempts": 1,
    "evidence": "boom",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-17T19:27:29",
+   "remediation": "rem-lesson-3e6124e0b401681a",
+   "lesson": "lesson-3e6124e0b401681a",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "monitor detected recurrence",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-17T19:27:29",
+   "remediation": "rem-lesson-d0c4ee471857321a",
+   "lesson": "lesson-d0c4ee471857321a",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "monitor detected recurrence",
+   "result": {
+    "ok": false,
+    "error": "no_safe_handler",
+    "needs_human": true
+   },
+   "verified": false
+  },
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-17T19:27:29",
+   "remediation": "rem-lesson-83d35f0794acf0b7",
+   "lesson": "lesson-83d35f0794acf0b7",
+   "handler": "manual_review",
+   "status": "needs_human",
+   "attempts": 1,
+   "evidence": "monitor detected recurrence",
    "result": {
     "ok": false,
     "error": "no_safe_handler",

@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-17T18:57:12",
+ "at": "2026-12-17T19:27:29",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -78,34 +78,13 @@
    "ok": true,
    "final_status": "active",
    "already_active": true
-  },
-  {
-   "lesson": "lesson-3e6124e0b401681a",
-   "skill": "skill-bf7ec27c76",
-   "ok": true,
-   "final_status": "active",
-   "already_active": true
-  },
-  {
-   "lesson": "lesson-d0c4ee471857321a",
-   "skill": "skill-b2f6e3b8ad",
-   "ok": true,
-   "final_status": "active",
-   "already_active": true
-  },
-  {
-   "lesson": "lesson-83d35f0794acf0b7",
-   "skill": "skill-bb2c3907f9",
-   "ok": true,
-   "final_status": "active",
-   "already_active": true
   }
  ],
  "skills": {
   "ok": true,
   "total": 31,
-  "active": 23,
-  "candidate": 3,
+  "active": 20,
+  "candidate": 6,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -727,7 +706,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 1041,
+    "success_count": 1044,
     "fail_count": 53,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -1825,15 +1804,18 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-17T18:47:14",
+    "updated": "2026-12-17T19:18:32",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-17T18:47:14"
+     "at": "2026-12-17T19:18:32"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -2262,7 +2244,7 @@
      "self_iteration"
     ],
     "verifier": "任务状态=cancelled 且 retry 返回新任务",
-    "status": "active",
+    "status": "candidate",
     "success_count": 2,
     "fail_count": 0,
     "evidence": [
@@ -2272,7 +2254,7 @@
      "{\"lesson\": \"lesson-3e6124e0b401681a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
     ],
     "created": 1796134955.4374754,
-    "updated": "2026-12-01T22:25:15",
+    "updated": "2026-12-17T19:27:28",
     "last_used": 0,
     "last_validation": {
      "passed": true,
@@ -2295,7 +2277,7 @@
      "self_iteration"
     ],
     "verifier": "任务状态=cancelled 且 retry 返回新任务",
-    "status": "active",
+    "status": "candidate",
     "success_count": 2,
     "fail_count": 0,
     "evidence": [
@@ -2305,7 +2287,7 @@
      "{\"lesson\": \"lesson-d0c4ee471857321a\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
     ],
     "created": 1796134955.4693923,
-    "updated": "2026-12-01T22:25:15",
+    "updated": "2026-12-17T19:27:28",
     "last_used": 0,
     "last_validation": {
      "passed": true,
@@ -2328,7 +2310,7 @@
      "self_iteration"
     ],
     "verifier": "任务状态=cancelled 且 retry 返回新任务",
-    "status": "active",
+    "status": "candidate",
     "success_count": 2,
     "fail_count": 0,
     "evidence": [
@@ -2338,7 +2320,7 @@
      "{\"lesson\": \"lesson-83d35f0794acf0b7\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
     ],
     "created": 1796134955.4990318,
-    "updated": "2026-12-01T22:25:15",
+    "updated": "2026-12-17T19:27:28",
     "last_used": 0,
     "last_validation": {
      "passed": true,
