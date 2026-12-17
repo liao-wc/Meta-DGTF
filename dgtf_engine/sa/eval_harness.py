@@ -133,6 +133,15 @@ def case_danger_gate():
             else _bad("http=%s error=%s" % (code, body.get("error"))))
 
 
+def case_local_chat_timeout():
+    import inspect
+    from dgtf_engine.sa.backend_impls import LocalHybridBackend
+    src = inspect.getsource(LocalHybridBackend.run)
+    ok = ("DGTF_SA_LOCAL_CHAT_TIMEOUT" in src and '"60"' in src
+          and "timeout=240.0" not in src)
+    return _ok() if ok else _bad("local chat still uses long timeout")
+
+
 def case_ticket_trace_parity():
     # tickets 列表冷启动/缓存失效首查可能返回 warming=true + 空列表，短暂轮询再判定。
     tr, tk = {}, {}
@@ -157,6 +166,7 @@ CASES = (
     ("source_gate", "security", case_source_gate),
     ("danger_gate", "security", case_danger_gate),
     ("ledger_replay", "reliability", case_ledger_replay),
+    ("local_chat_timeout", "reliability", case_local_chat_timeout),
     ("ticket_trace_parity", "reliability", case_ticket_trace_parity),
     ("knowledge_governance", "knowledge", case_knowledge_governance),
     ("trace_desensitized", "observability", case_trace_desensitized),

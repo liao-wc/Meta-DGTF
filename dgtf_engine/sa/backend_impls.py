@@ -403,9 +403,17 @@ class LocalHybridBackend(BackendPort):
             ov = hc.preset_overrides(task=t) or {}
             base = str(ov.get("api.base_url") or hc.primary_base_url(task=t))
             model = str(ov.get("api.default_model") or "qwen3.6-35b-a3b")
+            # ★ 2026-12-17（App 2.16.649）：纯 chat 不再沿用 240s 长任务超时。
+            #   本地模型卡住时应尽快失败让 dispatch 换后端，而不是把整条链拖死。
+            try:
+                _chat_to = float(os.getenv(
+                    "DGTF_SA_LOCAL_CHAT_TIMEOUT", "60") or 60)
+            except (TypeError, ValueError):
+                _chat_to = 60.0
+            _chat_to = max(10.0, min(240.0, _chat_to))
             llm = OpenAICompatibleClient(
                 base_url=base, model=model,
-                api_key_env="DGTF_LOCAL_KEY", timeout=240.0)
+                api_key_env="DGTF_LOCAL_KEY", timeout=_chat_to)
             # ★ 多轮记忆：本地 4B/35B 也必须带上会话历史，不能只发当前这一句。
             msgs = []
             hist = c.get("history")
@@ -424,7 +432,10 @@ class LocalHybridBackend(BackendPort):
             return BackendResult(bool(ans), answer=ans, progress=bool(ans),
                                  note="本地混合（%s）" % upstream)
         except Exception as exc:  # noqa: BLE001
-            return BackendResult(False, note="本地混合失败：%s" % str(exc)[:160])
+            return BackendResult(
+                False, note="本地混合失败(%ss)：%s"
+                % (_chat_to if "_chat_to" in locals() else "?",
+                   str(exc)[:160]))
 
 
 class EngineBackend(BackendPort):

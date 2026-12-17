@@ -170,9 +170,22 @@
       "detail": {
         "current_max": 3,
         "recommended_max": 3,
-        "local": {},
-        "dsh": {},
-        "metrics": {}
+        "local": {
+          "active": 0,
+          "queued": 0
+        },
+        "dsh": {
+          "ok": true,
+          "running": 0
+        },
+        "metrics": {
+          "total": 694,
+          "completed": 694,
+          "success_rate": 1.0,
+          "p50_s": 0.01,
+          "p95_s": 2.651,
+          "avg_s": 1.075
+        }
       }
     },
     {
@@ -190,8 +203,8 @@
       "name": "mandate.attached",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-312b58714b",
-        "ticket_id": "sa-6c0b4972af",
+        "mandate_id": "mandate-b9a78b0606",
+        "ticket_id": "sa-8be0b64db3",
         "actor": "app-operator",
         "source": "app",
         "scope": "workspace",
@@ -202,8 +215,8 @@
       "name": "mandates.persisted",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-312b58714b",
-        "ticket_id": "sa-6c0b4972af",
+        "mandate_id": "mandate-b9a78b0606",
+        "ticket_id": "sa-8be0b64db3",
         "source": "app",
         "scope": "workspace"
       }
@@ -238,21 +251,21 @@
       "name": "tickets.persisted",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-6c0b4972af",
+        "ticket_id": "sa-8be0b64db3",
         "status": "done",
         "stage": "done",
         "attempt": 1,
-        "started_at": 1797511858.9307728,
-        "finished_at": 1797511859.27207,
-        "duration_s": 0.3412971496582031
+        "started_at": 1797512911.3402474,
+        "finished_at": 1797512911.3484666,
+        "duration_s": 0.008219242095947266
       }
     },
     {
       "name": "metrics.latency",
       "ok": true,
       "detail": {
-        "total": 694,
-        "completed": 694,
+        "total": 695,
+        "completed": 695,
         "success_rate": 1.0,
         "p50_s": 0.01,
         "p95_s": 2.651,
@@ -274,7 +287,7 @@
       "name": "trace.exported",
       "ok": true,
       "detail": {
-        "run_id": "sa-6c0b4972af",
+        "run_id": "sa-8be0b64db3",
         "found": true,
         "spans": 1
       }
@@ -286,9 +299,9 @@
         "ok": true,
         "rate": 1.0,
         "summary": {
-          "executed": 8,
+          "executed": 9,
           "skipped": 0,
-          "passed": 8,
+          "passed": 9,
           "failed": 0,
           "by_category": {
             "security": {
@@ -296,8 +309,8 @@
               "passed": 4
             },
             "reliability": {
-              "total": 2,
-              "passed": 2
+              "total": 3,
+              "passed": 3
             },
             "knowledge": {
               "total": 1,
@@ -315,11 +328,11 @@
       "name": "outbox.result",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-6c0b4972af",
+        "ticket_id": "sa-8be0b64db3",
         "kind": "result",
         "status": "sent",
         "attempts": 1,
-        "delivered_at": 1797511863.543399,
+        "delivered_at": 1797512912.7744672,
         "last_error": null,
         "channel": "app",
         "delivery_result": "{\"ok\": true, \"channels\": [{\"channel\": \"file\", \"ok\": true, \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"}], \"partial\": true, \"errors\": [\"github:github_repo_or_issue_missing\"]}"
@@ -346,7 +359,7 @@
           }
         ],
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "bytes": 2450972
+        "bytes": 2451215
       }
     },
     {
@@ -354,7 +367,7 @@
       "ok": true,
       "detail": {
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "lines": 4849
+        "lines": 4850
       }
     },
     {
@@ -363,9 +376,9 @@
       "detail": {
         "sa_sessions": 12797,
         "dsh_conversations": 1081,
-        "app_records": 4766,
-        "tickets": 4955,
-        "mandates": 1997,
+        "app_records": 4767,
+        "tickets": 4956,
+        "mandates": 1998,
         "approvals": 5,
         "outbox_pending": 0
       }
