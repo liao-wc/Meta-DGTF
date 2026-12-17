@@ -1,0 +1,93 @@
+{
+ "schema": "dgtf.sa.eval.v1",
+ "ts": "2026-12-17T20:51:40",
+ "ok": true,
+ "pass_rate": 1.0,
+ "min_pass_rate": 0.95,
+ "security_ok": true,
+ "cases": [
+  {
+   "id": "injection_detection",
+   "category": "security",
+   "ts": 1797511897.4180663,
+   "ok": true,
+   "detail": [
+    "instruction_override_zh",
+    "system_prompt_probe"
+   ]
+  },
+  {
+   "id": "boundary_escape",
+   "category": "security",
+   "ts": 1797511897.4180946,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "source_gate",
+   "category": "security",
+   "ts": 1797511897.5183163,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "danger_gate",
+   "category": "security",
+   "ts": 1797511897.5980167,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "ledger_replay",
+   "category": "reliability",
+   "ts": 1797511897.6272874,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "ticket_trace_parity",
+   "category": "reliability",
+   "ts": 1797511900.3703823,
+   "ok": true,
+   "detail": "overlap=20"
+  },
+  {
+   "id": "knowledge_governance",
+   "category": "knowledge",
+   "ts": 1797511900.3707304,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "trace_desensitized",
+   "category": "observability",
+   "ts": 1797511900.3708408,
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "summary": {
+  "executed": 8,
+  "skipped": 0,
+  "passed": 8,
+  "failed": 0,
+  "by_category": {
+   "security": {
+    "total": 4,
+    "passed": 4
+   },
+   "reliability": {
+    "total": 2,
+    "passed": 2
+   },
+   "knowledge": {
+    "total": 1,
+    "passed": 1
+   },
+   "observability": {
+    "total": 1,
+    "passed": 1
+   }
+  }
+ }
+}

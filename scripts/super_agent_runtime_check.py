@@ -101,7 +101,7 @@ def main(argv=None):
                "scanned": explicit.get("scanned")})
 
     run = req("/api/super_agent/unified/run", method="POST",
-              data={"task": "你好", "mode": "auto", "force": True})
+              data={"task": "1+1=?", "mode": "auto", "force": True})
     r = run.get("run") or {}
     check("quick_answer.done", run.get("ok") and r.get("status") == "done"
           and bool(r.get("final")), {"kind": r.get("kind"), "status": r.get("status")})
@@ -172,7 +172,7 @@ def main(argv=None):
         {k: (mandates.get("mandates") or [{}])[0].get(k)
          for k in ("mandate_id", "ticket_id", "source", "scope")})
     denied = req("/api/super_agent/unified/run", method="POST",
-                 data={"task": "你好", "mode": "auto", "source": "untrusted"})
+                 data={"task": "1+1=?", "mode": "auto", "source": "untrusted"})
     check("mandate.source_denied", denied.get("ok") is False
           and denied.get("error") == "unauthorized_source", denied)
     dangerous = req("/api/super_agent/unified/run", method="POST",
@@ -230,6 +230,17 @@ def main(argv=None):
                   for s in (hit_tr.get("spans") or [])),
           {"run_id": r.get("id"), "found": bool(hit_tr),
            "spans": len((hit_tr or {}).get("spans") or [])})
+    # ★ 2026-12-17：场景化评测质量门（安全 100% + 总通过率 ≥95%）。
+    try:
+        ev = json.loads((ROOT / "docs/reports/sa_eval_latest.json").read_text(
+            encoding="utf-8"))
+    except Exception:
+        ev = {}
+    check("eval_suite.gate", ev.get("ok") is True
+          and ev.get("security_ok") is True
+          and float(ev.get("pass_rate") or 0) >= 0.95,
+          {"ok": ev.get("ok"), "rate": ev.get("pass_rate"),
+           "summary": ev.get("summary")})
     ob = None
     for _ in range(12):
         outbox = req("/api/super_agent/outbox?limit=20")

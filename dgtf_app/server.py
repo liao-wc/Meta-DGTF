@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.647"
+APP_VERSION = "2.16.648"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -30620,6 +30620,13 @@ class Handler(BaseHTTPRequestHandler):
                                               or _payload_ur.get("local_session_id")
                                               or "current"),
                         }
+                        # ★ 2026-12-17（App 2.16.648）：快车道也要走 mandate 附加与
+                        #   ticket/outbox 镜像，避免稳定直答成为验收盲区。
+                        try:
+                            _sa_bind_mandate(_run_rt)
+                            _total_store_sync_run(_run_rt)
+                        except Exception:  # noqa: BLE001
+                            pass
                         try:
                             import threading as _th_rt
                             _th_rt.Thread(target=_sa_async_save,
