@@ -52,6 +52,8 @@ from dgtf_engine.sa.untrusted_content import (
     wrap_tool_result as _wrap_untrusted,
     detect_injection as _detect_injection,
     system_rule as _untrusted_rule)
+from dgtf_engine.sa.operation_ledger import (
+    Ledger as _OperationLedger, scope_hash as _op_scope_hash)
 from dgtf_engine.sa import subagent_store as _sub_store
 from dgtf_engine.sa import team_tasks as _team_tasks
 from dgtf_engine.sa import job_registry as _job_registry
@@ -2933,6 +2935,13 @@ class AutonomousPhaseExecutor:
         self.write_state = write_state if write_state is not None else {}
         # ★ 2026-12-17（App 2.16.644）：每次运行随机 nonce 的不可信内容定界符
         self._untrusted_nonce = uuid.uuid4().hex[:16]
+        # ★ 2026-12-17（App 2.16.645）：写类工具 operation_id 幂等账本。
+        try:
+            self._op_ledger = _OperationLedger(root=str(self.tools.root))
+            self._op_scope = _op_scope_hash(str(task or ""), str(role or ""))
+        except Exception:  # noqa: BLE001
+            self._op_ledger = None
+            self._op_scope = ""
 
     _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image", "transcribe_audio",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
@@ -3816,7 +3825,18 @@ class AutonomousPhaseExecutor:
                 elif name == "parallel_research":
                     out = self._parallel_research(args)
                 else:
-                    out = results.get(call_id) or self._call_tool(name, args)
+                    def _op_exec(_n=name, _a=args):
+                        return results.get(call_id) or self._call_tool(_n, _a)
+                    if self._op_ledger is not None:
+                        out, _op_meta = self._op_ledger.guard(
+                            self._op_scope, name, args, call_id, _op_exec)
+                        if _op_meta.get("replayed"):
+                            self.emit({
+                                "type": "operation_replay", "phase": phase,
+                                "tool": name, "call_id": call_id,
+                                "operation_id": _op_meta.get("operation_id")})
+                    else:
+                        out = _op_exec()
                 out = self._spill_tool_output(out)
                 if name == "update_plan" and out.get("ok"):
                     self.emit({"type": "plan", "phase": phase,
