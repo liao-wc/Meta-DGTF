@@ -58,7 +58,7 @@
       "ok": true,
       "detail": {
         "running_count": 0,
-        "scanned": 5363,
+        "scanned": 5364,
         "max_wall_s": 1800.0,
         "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
         "session_source": "main"
@@ -175,16 +175,16 @@
           "queued": 0
         },
         "dsh": {
-          "ok": true,
+          "ok": false,
           "running": 0
         },
         "metrics": {
-          "total": 652,
-          "completed": 652,
+          "total": 664,
+          "completed": 664,
           "success_rate": 1.0,
           "p50_s": 0.009,
-          "p95_s": 0.669,
-          "avg_s": 0.9
+          "p95_s": 1.088,
+          "avg_s": 1.029
         }
       }
     },
@@ -203,8 +203,8 @@
       "name": "mandate.attached",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-08650d089e",
-        "ticket_id": "sa-130e7a6d12",
+        "mandate_id": "mandate-5e83d231cf",
+        "ticket_id": "sa-5520351f6d",
         "actor": "app-operator",
         "source": "app",
         "scope": "workspace",
@@ -215,8 +215,8 @@
       "name": "mandates.persisted",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-08650d089e",
-        "ticket_id": "sa-130e7a6d12",
+        "mandate_id": "mandate-5e83d231cf",
+        "ticket_id": "sa-5520351f6d",
         "source": "app",
         "scope": "workspace"
       }
@@ -251,24 +251,24 @@
       "name": "tickets.persisted",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-130e7a6d12",
+        "ticket_id": "sa-5520351f6d",
         "status": "done",
         "stage": "done",
         "attempt": 1,
-        "started_at": 1797372096.7976732,
-        "finished_at": 1797372100.370041,
-        "duration_s": 3.5723676681518555
+        "started_at": 1797504985.6959832,
+        "finished_at": 1797504988.3467906,
+        "duration_s": 2.6508073806762695
       }
     },
     {
       "name": "metrics.latency",
       "ok": true,
       "detail": {
-        "total": 653,
-        "completed": 653,
+        "total": 665,
+        "completed": 665,
         "success_rate": 1.0,
         "p50_s": 0.009,
-        "p95_s": 0.705,
+        "p95_s": 1.557,
         "avg_attempts": 1.0
       }
     },
@@ -284,14 +284,23 @@
       }
     },
     {
+      "name": "trace.exported",
+      "ok": true,
+      "detail": {
+        "run_id": "sa-5520351f6d",
+        "found": true,
+        "spans": 6
+      }
+    },
+    {
       "name": "outbox.result",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-130e7a6d12",
+        "ticket_id": "sa-5520351f6d",
         "kind": "result",
         "status": "sent",
         "attempts": 1,
-        "delivered_at": 1797372102.3283248,
+        "delivered_at": 1797504990.7393901,
         "last_error": null,
         "channel": "app",
         "delivery_result": "{\"ok\": true, \"channels\": [{\"channel\": \"file\", \"ok\": true, \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"}], \"partial\": true, \"errors\": [\"github:github_repo_or_issue_missing\"]}"
@@ -318,7 +327,7 @@
           }
         ],
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "bytes": 2431744
+        "bytes": 2439758
       }
     },
     {
@@ -326,18 +335,18 @@
       "ok": true,
       "detail": {
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "lines": 4804
+        "lines": 4822
       }
     },
     {
       "name": "total_store.counts",
       "ok": true,
       "detail": {
-        "sa_sessions": 12796,
+        "sa_sessions": 12797,
         "dsh_conversations": 1081,
-        "app_records": 4721,
-        "tickets": 4908,
-        "mandates": 1950,
+        "app_records": 4739,
+        "tickets": 4926,
+        "mandates": 1968,
         "approvals": 5,
         "outbox_pending": 0
       }

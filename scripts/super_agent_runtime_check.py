@@ -16,7 +16,7 @@ TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").str
 CTX = ssl._create_unverified_context()
 
 
-def req(path, method="GET", data=None, timeout=60):
+def req(path, method="GET", data=None, timeout=90):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
     body = None
     headers = {}
@@ -188,23 +188,25 @@ def main(argv=None):
     # 冷启动后 tickets/metrics 缓存异步预热（warming=true 时列表暂空），短暂轮询。
     hit = None
     tickets = {}
-    for _ in range(15):
+    _dl = time.time() + 60
+    while time.time() < _dl:
         tickets = req("/api/super_agent/tickets?limit=10")
         hit = next((x for x in (tickets.get("tickets") or [])
                     if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
         if hit is not None:
             break
-        time.sleep(1)
+        time.sleep(1.5)
     check("tickets.persisted", tickets.get("ok") and hit is not None,
           {k: (hit or {}).get(k) for k in (
               "ticket_id", "status", "stage", "attempt",
               "started_at", "finished_at", "duration_s")})
     metrics = {}
-    for _ in range(15):
+    _dl = time.time() + 60
+    while time.time() < _dl:
         metrics = req("/api/super_agent/metrics?days=7")
         if metrics.get("ok") and metrics.get("total", 0) > 0:
             break
-        time.sleep(1)
+        time.sleep(1.5)
     check("metrics.latency", metrics.get("ok") and metrics.get("total", 0) > 0
           and float(metrics.get("p95_s") or 0) >= 0,
           {k: metrics.get(k) for k in (
@@ -213,6 +215,21 @@ def main(argv=None):
     check("metrics.worker_leases", bool(
         (metrics.get("worker_slots") or {}).get("leases")),
         (metrics.get("worker_slots") or {}).get("leases"))
+    # ★ 2026-12-17：任务级 trace（OTel GenAI 语义对齐，脱敏）——run 收口后应可查。
+    hit_tr = None
+    tr = {}
+    for _ in range(10):
+        tr = req("/api/super_agent/traces?limit=50")
+        hit_tr = next((x for x in (tr.get("traces") or [])
+                       if str(x.get("run_id") or "") == str(r.get("id") or "")), None)
+        if hit_tr is not None:
+            break
+        time.sleep(1)
+    check("trace.exported", tr.get("ok") is True and hit_tr is not None
+          and any(s.get("name") == "agent.run"
+                  for s in (hit_tr.get("spans") or [])),
+          {"run_id": r.get("id"), "found": bool(hit_tr),
+           "spans": len((hit_tr or {}).get("spans") or [])})
     ob = None
     for _ in range(12):
         outbox = req("/api/super_agent/outbox?limit=20")

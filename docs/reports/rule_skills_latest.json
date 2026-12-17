@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skills.v1",
- "at": "2026-12-16T06:38:39",
+ "at": "2026-12-17T18:57:04",
  "active_rules": 1,
  "derived": [
   {
@@ -637,7 +637,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 1036,
+    "success_count": 1041,
     "fail_count": 53,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -1730,15 +1730,20 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-16T06:28:30",
+    "updated": "2026-12-17T18:47:14",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-16T06:28:30"
+     "at": "2026-12-17T18:47:14"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,

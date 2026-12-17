@@ -15,13 +15,13 @@
   {
    "name": "app_service_supervisor",
    "ok": true,
-   "detail": "pid=35500",
+   "detail": "pid=20732",
    "hard": true
   },
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=16112 age_s=1.0 stopped=False",
+   "detail": "pid=21396 age_s=0.3 stopped=False",
    "hard": true
   },
   {
@@ -68,5 +68,5 @@
   }
  ],
  "recommendation": "当前链可在手动启动后自愈；开机自启需人工确认后补齐（App→supervisor→总守护），本脚本只读不修改系统。",
- "ts": "2026-12-16T03:25:30"
+ "ts": "2026-12-17T18:46:50"
 }

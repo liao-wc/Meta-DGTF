@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.642"
+APP_VERSION = "2.16.643"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -13069,6 +13069,20 @@ def _sa_async_save(run: dict) -> bool:
         #   所以把收口挂在这里，以后新增执行链不必再各自补一遍。
         try:
             _sa_finalize_run(run)
+        except Exception:  # noqa: BLE001
+            pass
+        # ★ 2026-12-17（App 2.16.643）：任务级 trace 导出（OTel GenAI 语义对齐，脱敏）。
+        try:
+            from dgtf_engine.sa import run_trace as _rt_trace
+            _rt_trace.export_trace(run, root=Path(__file__).resolve().parent.parent)
+        except Exception:  # noqa: BLE001
+            pass
+        # ★ 2026-12-17（App 2.16.643）：所有收口的 run 统一镜像 durable ticket；
+        #   原来只在 _unified_control_save 路径 ticket_upsert，local_hybrid 快答
+        #   等只走 _sa_async_save 的 run 不进 tickets 表，运行时判据偶发红。
+        try:
+            from dgtf_app import total_store as _ts_ticket
+            _ts_ticket.ticket_upsert(run)
         except Exception:  # noqa: BLE001
             pass
         return True
@@ -27507,6 +27521,18 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cp:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cp)}, 500)
+        if p == "/api/super_agent/traces":
+            try:
+                _tl = 20
+                try:
+                    _tl = max(1, min(100, int((q.get("limit") or ["20"])[0])))
+                except Exception:
+                    _tl = 20
+                from dgtf_engine.sa import run_trace as _rt_read
+                return self._json(_rt_read.read_traces(
+                    Path(__file__).resolve().parent.parent, limit=_tl))
+            except Exception as _exc_tr:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_tr)[:200]}, 500)
         if p == "/api/super_agent/dsh_jobs":
             try:
                 _sid_q = str((q.get("session_id") or [""])[0] or "").strip()

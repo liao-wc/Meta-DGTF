@@ -28,7 +28,6 @@
  "app": {
   "ok": true,
   "warnings": [
-   "dsh_web",
    "storage_consistency"
   ]
  },
