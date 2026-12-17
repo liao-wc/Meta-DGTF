@@ -64,6 +64,24 @@ def index_projects(root):
     for p in dirs:
         tasks = _json(p / "docs" / "TASKS.json", {})
         tl = tasks.get("tasks") or []
+        # ★ 2026-12-17（App 2.16.650）：同一个「任务状态」不要让两处解析。
+        #   TASKS.json 是立项清单（常保留已失败的旧手工任务），TASK_STATE.json
+        #   是自主交付后的真实终态；后者存在时必须作为状态真相源，否则
+        #   项目永久卡在 failed_tasks / degraded 65，修无可修。
+        state = _json(p / "docs" / "TASK_STATE.json", {})
+        st_tasks = state.get("tasks") if isinstance(state, dict) else None
+        if st_tasks:
+            if isinstance(st_tasks, dict):
+                tl = []
+                for _tid, _v in st_tasks.items():
+                    _row = dict(_v) if isinstance(_v, dict) else {"status": _v}
+                    _row["id"] = _row.get("id") or _tid
+                    tl.append(_row)
+            elif isinstance(st_tasks, list):
+                tl = [dict(x) for x in st_tasks if isinstance(x, dict)]
+            for _t in tl:
+                if str(_t.get("status") or "") == "done":
+                    _t["status"] = "completed"
         counts = {}
         for t in tl:
             k = str(t.get("status") or "unknown")
