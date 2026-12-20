@@ -8,6 +8,7 @@
 - 判据：`tests_tension_scheduler.py`（19）、`tests_runtime_contract.py`（4）
 - 文档：符号对照、README 单一事实源、85/85 证据入库
 
+【App 2.16.651｜2026-12-20｜生态图 hybrid 退役节点+DSH 持久化地址】
 【App 2.16.650｜2026-12-17｜项目状态双解析修复（TASK_STATE 为真相源）】
 【App 2.16.649｜2026-12-17｜本地 chat 后端 fail-fast（60s）】
 【App 2.16.648｜2026-12-17｜SA 场景化评测回归套件+质量门】

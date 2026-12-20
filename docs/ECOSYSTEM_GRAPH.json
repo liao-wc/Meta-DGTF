@@ -1,20 +1,20 @@
 {
  "schema": "dgtf.ecosystem_graph.v1",
- "generated_at": "2026-12-02T23:56:35",
+ "generated_at": "2026-12-20T22:49:07",
  "balance": {
   "score": 65,
   "status": "degraded",
-  "nodes_ok": 14,
-  "nodes_total": 16,
+  "nodes_ok": 12,
+  "nodes_total": 14,
+  "nodes_retired": 2,
   "critical_ok": true,
   "pending": 0,
   "guard_ok": false,
   "anomalies": [
-   "app_restart_hot",
-   "evidence_failed",
+   "app_health_degraded",
    "evidence_stale",
    "evidence_stale",
-   "evidence_failed"
+   "evidence_stale"
   ],
   "maintenance_active": false
  },
@@ -40,13 +40,12 @@
    "label": "Guard",
    "status": "degraded",
    "detail": {
-    "project_ok": false,
+    "project_ok": true,
     "anomalies": [
-     "app_restart_hot",
-     "evidence_failed",
+     "app_health_degraded",
      "evidence_stale",
      "evidence_stale",
-     "evidence_failed"
+     "evidence_stale"
     ],
     "maintenance_active": false
    },
@@ -55,15 +54,15 @@
   {
    "id": "local_llm_05",
    "label": "Qwen2.5-0.5B + LoRA",
-   "status": "ok",
-   "detail": "",
-   "critical": true
+   "status": "retired",
+   "detail": "legacy 0.5B/shim retired (hybrid mode)",
+   "critical": false
   },
   {
    "id": "shim",
    "label": "OpenAI shim 8773",
-   "status": "ok",
-   "detail": "",
+   "status": "retired",
+   "detail": "legacy 0.5B/shim retired (hybrid mode)",
    "critical": false
   },
   {
@@ -98,7 +97,7 @@
    "id": "dsh",
    "label": "DSH / MCP runtime",
    "status": "off",
-   "detail": "HTTPError: HTTP Error 401: Unauthorized",
+   "detail": "URLError: <urlopen error timed out>",
    "critical": false
   },
   {
@@ -142,7 +141,7 @@
    "label": "Agent traces",
    "status": "ok",
    "detail": {
-    "events": 73
+    "events": 2901
    },
    "critical": false
   },

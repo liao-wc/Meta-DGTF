@@ -1,23 +1,18 @@
 {
     "action_taken":  false,
-    "port_open":  true,
+    "port_open":  false,
     "root_http":  {
-                      "ok":  true,
-                      "ok_count":  3,
-                      "last_error":  "http_401",
+                      "ok":  false,
+                      "ok_count":  0,
+                      "last_error":  "Exception calling \"GetResponse\" with \"0\" argument(s): \"Unable to connect to the remote server\"",
                       "tries":  3
                   },
     "procs":  {
                   "pids":  [
-                               15676,
-                               19072,
-                               22144,
-                               35192,
-                               36604,
-                               37532
+
                            ],
                   "bad":  0,
-                  "count":  6,
+                  "count":  0,
                   "windows":  0
               },
     "reasons":  [
@@ -26,22 +21,22 @@
     "ok":  true,
     "schema":  "dgtf.dsh_hard_restart.v1",
     "app_health":  {
-                       "circuit_open":  false,
-                       "http_ok":  true,
-                       "age_s":  1.7,
+                       "circuit_open":  null,
+                       "http_ok":  false,
+                       "age_s":  null,
                        "last_error":  "",
-                       "rpc_ok":  true,
-                       "consecutive_fail":  0,
-                       "rpc_ms":  0,
-                       "port_ok":  true,
+                       "rpc_ok":  null,
+                       "consecutive_fail":  null,
+                       "rpc_ms":  null,
+                       "port_ok":  null,
                        "attempted":  true,
-                       "error":  "",
-                       "state":  "ok",
-                       "ok":  true
+                       "error":  "Exception calling \"GetResponse\" with \"0\" argument(s): \"Unable to connect to the remote server\"",
+                       "state":  "",
+                       "ok":  null
                    },
-    "verdict":  "healthy",
+    "verdict":  "not_running",
     "port":  55400,
-    "ts":  "2026-12-17T21:00:11.2820172+08:00",
+    "ts":  "2026-12-20T22:00:15.5826968+08:00",
     "cooldown_s":  1800,
-    "app_fresh":  true
+    "app_fresh":  false
 }

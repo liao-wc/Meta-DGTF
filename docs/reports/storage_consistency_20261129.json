@@ -1,10 +1,10 @@
 {
  "goals": {
   "ok": true,
-  "count": 1366,
-  "unique_ids": 1366,
+  "count": 1368,
+  "unique_ids": 1368,
   "statuses": {
-   "pending": 0,
+   "pending": 2,
    "active": 0,
    "done": 1136,
    "failed": 229,
@@ -13,12 +13,12 @@
  },
  "memory": {
   "ok": true,
-  "lines": 2701,
-  "valid": 2701
+  "lines": 2702,
+  "valid": 2702
  },
  "lesson_index": {
   "ok": true,
-  "count": 1634
+  "count": 1635
  },
  "audit": {
   "ok": true,
@@ -28,6 +28,7 @@
  "app": {
   "ok": true,
   "warnings": [
+   "dsh_web",
    "storage_consistency"
   ]
  },

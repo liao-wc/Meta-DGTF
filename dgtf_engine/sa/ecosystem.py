@@ -30,6 +30,37 @@ def _token(root: Path):
         return ""
 
 
+def _dsh_url(root: Path) -> str:
+    """优先读 App 持久化的 DSH 地址，不再写死旧端口 65388。"""
+    try:
+        p = root / "dgtf_memory" / "dsh_web_url.txt"
+        if p.is_file():
+            u = p.read_text(encoding="utf-8", errors="replace").strip().rstrip("/")
+            if u.startswith("http"):
+                return u + "/"
+    except Exception:
+        pass
+    return "http://127.0.0.1:65388/"
+
+
+def _hybrid_mode(root: Path) -> bool:
+    """当前是否 hybrid 部署（legacy 0.5B 8772/8773 已退役）。"""
+    try:
+        from dgtf_app import hybrid_chain as _hc
+        if str(_hc.mode()) == "hybrid":
+            return True
+    except Exception:
+        pass
+    try:
+        import yaml as _yaml
+        cfg = _yaml.safe_load((root / "dgtf_config.yaml").read_text(
+            encoding="utf-8", errors="replace")) or {}
+        base = str(((cfg.get("api") or {}).get("base_url")) or "")
+        return ":8080" in base or ":8081" in base
+    except Exception:
+        return False
+
+
 def build_graph(root: Path | None = None, http_get=None):
     root = Path(root or ROOT)
     get = http_get or _json_get
@@ -78,6 +109,10 @@ def build_graph(root: Path | None = None, http_get=None):
          "anomalies": _anoms,
          "maintenance_active": _maint_active})
 
+    # ★ 2026-12-20（App 2.16.651）：hybrid 模式下 legacy 0.5B(8772)/shim(8773)
+    #   已退役，不应再作为 off 节点拖低生态分或让 critical_ok 恒假；
+    #   DSH 端口改读持久化 dsh_web_url.txt（原写死 65388 早已失效）。
+    _hm = _hybrid_mode(root)
     for key, label, url, critical in (
         ("local_llm_05", "Qwen2.5-0.5B + LoRA", "http://127.0.0.1:8772/health", True),
         ("shim", "OpenAI shim 8773", "http://127.0.0.1:8773/v1/models", False),
@@ -85,8 +120,12 @@ def build_graph(root: Path | None = None, http_get=None):
         ("model4b", "Qwen3-4B proxy", "http://127.0.0.1:8081/v1/models", False),
         ("bge", "BGE embedding", "http://127.0.0.1:8771/health", False),
         ("lodedb", "LoDeDB", "http://127.0.0.1:8774/health", False),
-        ("dsh", "DSH / MCP runtime", "http://127.0.0.1:65388/", False),
+        ("dsh", "DSH / MCP runtime", _dsh_url(root), False),
     ):
+        if _hm and key in ("local_llm_05", "shim"):
+            add(key, label, "retired",
+                "legacy 0.5B/shim retired (hybrid mode)", False)
+            continue
         r = get(url)
         add(key, label, "ok" if r.get("ok") else "off", r.get("error", ""), critical)
 
@@ -142,10 +181,11 @@ def build_graph(root: Path | None = None, http_get=None):
         {"from": "guard", "to": "delivery", "kind": "quality_gate"},
         {"from": "app", "to": "dsh", "kind": "mcp_dsh_runtime"},
     ]
-    ok = sum(1 for n in nodes if n["status"] == "ok")
-    critical = [n for n in nodes if n["critical"]]
+    scored = [n for n in nodes if n["status"] != "retired"]
+    ok = sum(1 for n in scored if n["status"] == "ok")
+    critical = [n for n in scored if n["critical"]]
     crit_ok = all(n["status"] == "ok" for n in critical)
-    score = round(100.0 * ok / max(1, len(nodes)))
+    score = round(100.0 * ok / max(1, len(scored)))
     if not crit_ok:
         score = min(score, 60)
     if pending not in (0, None):
@@ -155,7 +195,8 @@ def build_graph(root: Path | None = None, http_get=None):
     balance = {
         "score": score,
         "status": "balanced" if score >= 70 and crit_ok else "degraded",
-        "nodes_ok": ok, "nodes_total": len(nodes),
+        "nodes_ok": ok, "nodes_total": len(scored),
+        "nodes_retired": len(nodes) - len(scored),
         "critical_ok": crit_ok, "pending": pending,
         "guard_ok": gok,
         "anomalies": _anoms,
@@ -170,7 +211,8 @@ def build_graph(root: Path | None = None, http_get=None):
         json.dumps(graph, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     md = ["# 生态链路图", "", "生成：" + graph["generated_at"], "",
           "- 平衡分：%d/100（%s）" % (score, balance["status"]),
-          "- 节点：%d/%d ok" % (ok, len(nodes)),
+          "- 节点：%d/%d ok（retired %d）" % (ok, len(scored),
+                                          len(nodes) - len(scored)),
           "- pending：%s" % pending, "",
           "| 节点 | 状态 | 详情 |", "|---|---|---|"]
     for n in nodes:

@@ -151,3 +151,9 @@
 2026-12-16T09:00:03 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
 2026-12-17T09:00:05 health=False
 2026-12-17T09:00:05 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
+2026-12-18T09:00:04 health=False
+2026-12-18T09:00:04 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
+2026-12-19T11:27:34 health=False
+2026-12-19T11:27:34 App 未启动（按需手动起），本次跳过 browser E2E；exit 0
+2026-12-20T15:10:14 health=False
+2026-12-20T15:10:14 App 未启动（按需手动起），本次跳过 browser E2E；exit 0

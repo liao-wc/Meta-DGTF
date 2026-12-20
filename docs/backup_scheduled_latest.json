@@ -1,11 +1,11 @@
 {
  "schema": "dgtf.backup_scheduled.v1",
- "ts": "2026-12-17T03:30:02",
+ "ts": "2026-12-20T15:10:11",
  "ok": true,
  "password_source": "file:.env",
- "name": "dgtf_backup_20261217_033003.dgtfbak",
- "bytes": 1372941,
- "sha256": "180d833315c7108dae2fdef9eb9a150073c277d3becce9966073ba3dd69865c4",
+ "name": "dgtf_backup_20261220_151013.dgtfbak",
+ "bytes": 1372942,
+ "sha256": "dbcb4fd850064d42950136db51244ef62c836f9e1d062d5cf1f048abcf445a99",
  "files": 148,
  "encrypted": true,
  "verify": {
@@ -15,7 +15,7 @@
   "bad": []
  },
  "prune": {
-  "kept": 10,
+  "kept": 13,
   "deleted": [],
   "failed": []
  }
