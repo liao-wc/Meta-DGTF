@@ -1,15 +1,13 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-21T03:09:19",
+ "at": "2026-12-21T04:30:45",
  "domains": [
   {
    "domain": "app_health",
-   "ok": false,
+   "ok": true,
    "evidence": {
-    "version": "2.16.658",
-    "warnings": [
-     "dsh_web"
-    ]
+    "version": "2.16.660",
+    "warnings": []
    },
    "gap": "health warnings"
   },
@@ -79,8 +77,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 774,
-    "last_run": "2026-12-21T02:45:22"
+    "runs": 777,
+    "last_run": "2026-12-21T04:16:01"
    },
    "gap": "learning not active"
   },
@@ -88,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 2014
+    "runs": 2022
    },
    "gap": "no feedback runs"
   },
@@ -142,22 +140,20 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-524e30b05e",
-    "owner": "sa_fast_lane",
+    "latest_id": "sa-95cb1a6f28",
+    "owner": "sa_core_direct",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
   },
   {
    "domain": "health_recovery",
-   "ok": false,
+   "ok": true,
    "evidence": {
     "health_ok": true,
-    "warnings": [
-     "dsh_web"
-    ],
+    "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 1246.5
+    "storage_age_s": 2398.6
    },
    "gap": "health/storage recovery not current"
   },
@@ -213,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3809
+    "docs_md": 3810
    },
    "gap": "no docs"
   },
@@ -248,11 +244,11 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 16,
+ "passed": 18,
  "total": 21,
- "coverage_ratio": 0.762,
+ "coverage_ratio": 0.857,
  "external_blocked": [],
  "actionable_total": 21,
- "actionable_ratio": 0.762,
+ "actionable_ratio": 0.857,
  "ok": false
 }

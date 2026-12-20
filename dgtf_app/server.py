@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.659"
+APP_VERSION = "2.16.660"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -13176,7 +13176,20 @@ def _sa_async_save(run: dict) -> bool:
         try:
             _st_arch = str((run or {}).get("status") or "")
             if _st_arch in ("done", "error") and not (run or {}).get("arch"):
-                if _sa_arch_enabled():
+                # ★ 2026-12-21（App 2.16.660）：确定性快答不补 11 层信封产物。
+                #   wrap_terminal_run 走 publication.stage/publish 落盘并清理旧产物；
+                #   高频 webhook 下该清理被运行环境的安全删除保护拦截，handler
+                #   永久阻塞且不写 HTTP 响应（客户端 RemoteDisconnected）。
+                #   快答无工具链/审计需求，给轻量 arch 标记即可；真实派发链不受影响。
+                _bk_fast = str((run or {}).get("backend") or "")
+                _owner_fast = str((run or {}).get("owner") or "")
+                if (_bk_fast in ("fast_local", "deterministic")
+                        or _owner_fast == "sa_quick_answer"):
+                    run["arch"] = {
+                        "schema": "meta_dgtf.super_agent.architecture.v1",
+                        "legacy": True, "layers": [], "status": "skipped",
+                        "reason": "deterministic_fast_lane"}
+                elif _sa_arch_enabled():
                     from dgtf_engine.sa import arch as _arch_wrap
                     run["arch"] = _arch_wrap.wrap_terminal_run(
                         run, root=Path(__file__).resolve().parent.parent)
