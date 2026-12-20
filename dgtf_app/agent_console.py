@@ -1517,6 +1517,7 @@ def v2main_llm_status() -> dict:
             "ok": True, "base_url": st.get("base_url"),
             "model": st.get("model"),
             "has_key": bool(st.get("key_available")),
+            "configured": bool(st.get("key_available")),
             # ★ 2026-12-20（App 2.16.653）：llm_key 契约要求暴露凭据策略字段，
             #   旧实现只返回 base_url/model/has_key，导致 super_agent_llm_key_check
             #   v2.credentials 恒红。

@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261221_002458",
-    "question": "你好",
-    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+    "run_id": "20261221_010704",
+    "question": "请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。",
+    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（",
     "status": "error",
     "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-21T00:36:56",
+    "completed_at": "2026-12-21T01:22:04",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -23,6 +23,28 @@
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261221_010704",
+      "question": "请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-21T01:22:04",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261221_002458",
@@ -4517,29 +4539,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案给出约6300公里权威口径并系统说明源头、河口与测量方法差异，但未逐一对应各数值的河源与河口断面。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_094135_27804_51b898f8",
-      "question": "2026年11月中国制造业PMI 49.4%、非制造业商务活动指数49.7%、综合PMI产出指数50.x。在“景气水平略有回升”与“新动能持续领跑”并存的读数下，如何判断经济是处在弱复苏的拐点，还是长期低速均衡？价格、就业、出口与地产四个分项各自指向什么，政策该在需求侧还是供给侧加力？",
-      "answer_excerpt": "【整体命题】仅凭三个总体读数无法裁决2026年11月经济是弱复苏拐点还是长期低速均衡；更保守的判断是单月读数只显示制造业与非制造业环比收缩、综合产出环比微扩张，价格、就业、出口、地产分项均因缺连续证据而不能定向，因而政策不宜据此在需求侧或供给侧明确加力，而应等待至少一至两个季度的分项连续同号证据再定。\n\n0. 仅凭49.4、49.7和50.x这三个总体读数，不能判定经济是弱复苏拐点还是长期低速均衡；能判定的是这些读数是环比扩散读数、三者口径不可互读且单月读数不足以裁决，价格、就业、出口、地产的具体指向因缺分项数据也不能判定。\n\n1. 整合后的回答（对原问题的直接回答与收束）：把题中读数放在原答案口径下归纳，49.4与49.7低于50只说明制造业与非制造业环比扩散处在收缩区间，50.x在线上只说明合成后的产出总量环比扩张，不说明制造业扩张；若综合PMI产出指数确由制造业生产指数与非制造业商务活动指数加权合成，则50.x隐含制造业生产分项≥50，而订单、就业、库存、配送仍可能向下拖。据此，短期“景气略有回升”与“新动能持续领跑”可以并存，但不能从单月总体读数推出弱复苏拐点，也不能推出长期低",
-      "status": "fail",
-      "reason": "规则验证因证据数为0判为fail、AI双评均为review_failed且无有效结论、外部基准GSM8K-public-mini-v1与宏观题面不匹配，三项验证不完整且没有一致通过的依据。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-7c5725a8-7957-4dd8-b5dd-679a6f81a5a7",
-      "completed_at": "2026-12-01T09:48:38",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案以缺少分项数据为由回避实质判断，四类分项对应指向与政策方向均未给出，并且综合PMI与制造业生产分项之间关系的推理自相矛盾。",
         "explicit": true
       },
       "human_signoff_required": true

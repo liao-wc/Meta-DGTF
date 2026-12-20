@@ -21,22 +21,22 @@
     "ok":  true,
     "schema":  "dgtf.dsh_hard_restart.v1",
     "app_health":  {
-                       "circuit_open":  null,
-                       "http_ok":  false,
-                       "age_s":  null,
+                       "circuit_open":  false,
+                       "http_ok":  true,
+                       "age_s":  13.3,
                        "last_error":  "",
-                       "rpc_ok":  null,
-                       "consecutive_fail":  null,
-                       "rpc_ms":  null,
-                       "port_ok":  null,
+                       "rpc_ok":  false,
+                       "consecutive_fail":  0,
+                       "rpc_ms":  0,
+                       "port_ok":  false,
                        "attempted":  true,
-                       "error":  "Exception calling \"GetResponse\" with \"0\" argument(s): \"Unable to connect to the remote server\"",
-                       "state":  "",
-                       "ok":  null
+                       "error":  "",
+                       "state":  "busy",
+                       "ok":  false
                    },
     "verdict":  "not_running",
     "port":  55400,
-    "ts":  "2026-12-21T00:01:03.5207968+08:00",
+    "ts":  "2026-12-21T01:00:16.9406142+08:00",
     "cooldown_s":  1800,
-    "app_fresh":  false
+    "app_fresh":  true
 }

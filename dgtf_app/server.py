@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.656"
+APP_VERSION = "2.16.657"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8190,6 +8190,49 @@ def _super_agent_app_action(task):
     return None
 
 
+def _sa_v2_mode_run(text: str, payload: dict = None):
+    """显式 mode=v2：同步跑 V2 主链并落 kind=v2 的 run（unified/run 契约）。"""
+    import time as _t
+    import uuid as _u
+    _now = _t.time()
+    _rid = "sa-" + _u.uuid4().hex[:10]
+    try:
+        from agent_console import v2main_run as _v2r
+        out = _v2r(str(text or ""), "auto") or {}
+    except Exception as exc:  # noqa: BLE001
+        out = {"ok": False, "error": str(exc)[:300]}
+    _ok = bool(out.get("ok"))
+    _run = {
+        "id": _rid, "task": str(text or ""), "mode": "v2", "kind": "v2",
+        "created": _now, "finished_at": _t.time(),
+        "status": "done" if _ok else "error", "ticket_stage": "done",
+        "owner": "v2main",
+        "final": str(out.get("answer") or out.get("error") or ""),
+        "backend": "v2main",
+        "stop_reason": "ok" if _ok else "v2_error", "attempts": [],
+        "plan": {"chosen": "v2main", "chain": ["v2main"],
+                 "reasons": ["explicit_mode:v2"]},
+        "timeline": [], "dispatch_events": [], "arch": {}, "v2": out,
+        "route_decision": {"executor": "v2", "source": "explicit",
+                           "reason": "requested_mode:v2"},
+        "source": str((payload or {}).get("source") or "app"),
+        "actor": str((payload or {}).get("actor") or "app-operator"),
+        "source_context": dict((payload or {}).get("source_context") or {}),
+        "session_id": str((payload or {}).get("session_id")
+                          or (payload or {}).get("local_session_id")
+                          or "current"),
+    }
+    try:
+        _sa_bind_mandate(_run)
+        _total_store_sync_run(_run)
+        _norm = _normalize_sa_run(_run)
+        _sa_async_save(_norm)
+        _unified_control_save({"latest": _norm})
+    except Exception:  # noqa: BLE001
+        pass
+    return {"ok": _ok, "run": _run}
+
+
 def _super_agent_v2_worker(run_id: str, text: str, v2_mode: str = "auto"):
     import time as _t
     t0 = _t.time()
@@ -9563,6 +9606,11 @@ def _sa_self_query_run(payload: dict):
     task = str((payload or {}).get("task") or "").strip()
     if not task:
         return None
+    # ★ 2026-12-21（App 2.16.657）：显式 mode=v2/team/local 必须走对应主链，
+    #   不能被自指问答拦截（v2 专项检查因此拿到 kind=self 无 v2 快照）。
+    if str((payload or {}).get("mode") or "").strip().lower() in (
+            "v2", "team", "local", "dsh"):
+        return None
     try:
         from dgtf_engine.sa.self_kernel import answer_query as _self_q
         _q = _self_q(task)
@@ -9986,6 +10034,8 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             except Exception:  # noqa: BLE001
                 pass
         return {"ok": True, "run": _run_fast, "fast_lane": "local_arithmetic"}
+    if str(payload.get("mode") or "").strip().lower() == "v2":
+        return _sa_v2_mode_run(text, payload)
     # 4) run 11 layers
     _events = []
     try:
@@ -30719,6 +30769,9 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 return self._json({"ok": True, "run": _runq,
                                    "quick_answer": True})
+            if str(_payload_ur.get("mode") or "").strip().lower() == "v2":
+                return self._json(_sa_v2_mode_run(
+                    str(_payload_ur.get("task") or ""), _payload_ur))
             # 确定性算术：路由最前端直答，任何后端/任务/计划之前。
             try:
                 _ftask = str(_payload_ur.get("task") or "").strip()

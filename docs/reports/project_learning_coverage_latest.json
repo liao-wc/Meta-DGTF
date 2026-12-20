@@ -1,15 +1,14 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-21T00:47:00",
+ "at": "2026-12-21T01:07:04",
  "domains": [
   {
    "domain": "app_health",
    "ok": false,
    "evidence": {
-    "version": "2.16.656",
+    "version": "2.16.657",
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ]
    },
    "gap": "health warnings"
@@ -89,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 2001
+    "runs": 2003
    },
    "gap": "no feedback runs"
   },
@@ -143,8 +142,8 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-3ed38995ed",
-    "owner": "sa_quick_answer",
+    "latest_id": "sa-da4a622bfe",
+    "owner": "sa_fast_lane",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
@@ -155,11 +154,10 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ],
-    "storage_ok": false,
-    "storage_age_s": 3738.2
+    "storage_ok": true,
+    "storage_age_s": 1186.4
    },
    "gap": "health/storage recovery not current"
   },
@@ -215,7 +213,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3806
+    "docs_md": 3807
    },
    "gap": "no docs"
   },
@@ -224,7 +222,7 @@
    "ok": true,
    "evidence": {
     "packed": 266,
-    "md": 375
+    "md": 381
    },
    "gap": "no packed artifacts"
   },
