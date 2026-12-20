@@ -800,13 +800,15 @@ def _ensure_dotenv_keys() -> None:
 
 def _is_transient_cloud_error(exc) -> bool:
     s = str(exc or "")
-    return any(k in s for k in ("402", "429", "Payment Required",
-                                "Too Many Requests", "rate limit",
+    # ★ 2026-12-21：402 / Payment Required 是**永久**错误（余额不足），重试
+    #   3 次 × 30s 也不会成功，只会把 HTTP handler 卡住几分钟并让客户端
+    #   RemoteDisconnected。只有限流/临时故障才退避重试。
+    return any(k in s for k in ("429", "Too Many Requests", "rate limit",
                                 "temporarily unavailable"))
 
 
 def _cloud_complete_retry(cc, system: str, user: str):
-    """云端 402/429 退避重试；其他错误立即抛出。"""
+    """云端 429/限流/临时故障退避重试；402 余额不足等永久错误立即抛出。"""
     import time as _t
     _last = None
     for _i in range(3):

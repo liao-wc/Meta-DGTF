@@ -384,6 +384,9 @@ def build_checks(engine=None) -> list:
         # DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线 / 时间线
         ("sa_architecture_contract", [child_py(),
          str(ROOT / "scripts" / "test_sa_architecture_contract.py")]),
+        # ★ 2026-12-21：402 余额不足是永久错误，重试只会把 HTTP handler 卡住数分钟。
+        ("sa_llm_retry", [child_py(),
+         str(ROOT / "scripts" / "tests_sa_llm_retry.py")]),
         # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
         ("sa_kernel_port", [child_py(),
          str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),

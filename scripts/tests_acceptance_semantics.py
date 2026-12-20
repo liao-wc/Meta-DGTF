@@ -176,6 +176,8 @@ def test_discovery():
                     "llm_credentials",
                     # DGTF 完整架构契约（11 层 / App 接线 / 时间线）
                     "sa_architecture_contract",
+                    # 2026-12-21：402 余额不足不重试，429 限流仍退避
+                    "sa_llm_retry",
                     # DGTF V2 内核完整移植（133 模块 + 保真比对）
                     "sa_kernel_port",
                     # M0 纯对话 golden parity
@@ -201,7 +203,7 @@ def test_discovery():
                     # 2026-12-12 kernel 快照必须跟随主引擎最新版（发版自动同步）
                     "kernel_snapshot"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（61 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（62 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "answer_language/answer_hygiene/contracts/dsh_unavailable/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
