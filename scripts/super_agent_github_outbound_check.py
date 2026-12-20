@@ -88,10 +88,10 @@ def main():
         run = req("/api/super_agent/sources/webhook?source=gh-test",
                   method="POST",
                   headers={"X-SuperAgent-Secret": "test-secret"},
-                  data={"task": "你好", "actor": "tester",
+                  data={"task": "1+1=?", "actor": "tester",
                         "repository": {"full_name": "test/repo"},
                         "issue": {"number": 42},
-                        "comment": {"id": "c1", "body": "你好"}})
+                        "comment": {"id": "c1", "body": "1+1=?"}})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         ctx = r.get("source_context") or {}

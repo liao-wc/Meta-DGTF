@@ -87,7 +87,7 @@ def main():
                       "sender": {"sender_id": {"open_id": "ou_tester"}},
                       "message": {"chat_id": "chat-1", "message_id": "om-1",
                                   "content": json.dumps(
-                                      {"text": "你好"}, ensure_ascii=False)}}})
+                                      {"text": "1+1=?"}, ensure_ascii=False)}}})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         ctx = r.get("source_context") or {}

@@ -2,7 +2,7 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261220_233456",
+    "run_id": "20261220_235347",
     "question": "你好",
     "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
     "status": "error",
@@ -10,7 +10,7 @@
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-20T23:41:40",
+    "completed_at": "2026-12-21T00:02:30",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -23,6 +23,28 @@
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261220_235347",
+      "question": "你好",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-21T00:02:30",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261220_233456",
@@ -4520,29 +4542,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "账本只有过程读数与电路熔断失败记录，没有对“并行读取状态文件”给出实质结论，属于模型综合失败后的空白回退。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261130_215523_2784_3532416a",
-      "question": "长江文明溯源等中国考古新证据，如何在多元一体叙事与全球文明起源理论之间建立可检验的论证？从距今约30万年的四川遂宁桃花河遗址到良渚古国，文明的判定标准（城市、文字、金属、礼制、国家）是否是普适的，还是应当允许区域化判据？",
-      "answer_excerpt": "可检验的论证应把“多元一体”从叙事命题拆成三层可操作假设，并用区域化判据做交叉验证。第一层是时间序列假设：从遂宁桃花河（约30万年）到良渚（约5300—4300年前），长江流域应呈现“技术—聚落—礼制—国家”要素的非同步、多中心累积，而非单线递进；检验方式是建立统一年代框架（光释光、碳十四、树轮校正）下的要素出现频率曲线，检验要素是否在空间上先分散后汇聚。第二层是网络整合假设：多元性通过物质流通与礼制传播被整合，可用陶器形制、玉料来源、稻作农业扩散、祭祀遗迹的同位素与成分数据构建传播网络，检验区域间连接度是否在良渚之前显著上升。第三层是判据等效性假设：城市、文字、金属、礼制、国家并非必须同时出现，应允许区域化判据组合；例如良渚以大型水利、玉礼器系统和高度分层聚落作为国家性判据，而不以成熟文字为必要条件。检验方法是设定“判据组合阈值”：任一区域在聚落等级、公共工程、手工业专业化、远程资源控制、礼制标准化中达到若干项即可判定为早期国家，并用盲测遗址检验阈值是否可复现。全球比较上，应把中国案例作为“判据权重可变”的样本纳入世界文明起源数据库，检验不同区域是否共享“国家形成的最小充分条件集”，",
-      "status": "partial",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；AI双评一致判solved且答案自洽，但规则验证因证据数为0而fail，外部基准未匹配，三部分不完整且规则状态与AI结论冲突。",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-30T22:01:36",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案将“多元一体”拆为三层可操作假设，给出区域化判据阈值、盲测与证伪条件，系统回应了可检验性与判据普适性问题。",
         "explicit": true
       },
       "human_signoff_required": true

@@ -71,7 +71,7 @@ def main():
             saved.get("channels"))
 
         run = req("/api/super_agent/unified/run", method="POST",
-                  data={"task": "你好", "mode": "auto", "force": True})
+                  data={"task": "1+1=?", "mode": "auto", "force": True})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         check("run.done", run.get("ok") and r.get("status") == "done", rid)

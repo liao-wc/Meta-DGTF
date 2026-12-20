@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.653"
+APP_VERSION = "2.16.654"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8133,6 +8133,12 @@ def _total_store_sync_run(run):
                  "final": str(run.get("final") or ""),
                  "kind": str(run.get("kind") or ""),
                  "source_context": (run.get("source_context") or {})})
+            # ★ 2026-12-20（App 2.16.654）：入队即确保 outbox 投递线程已启动，
+            #   不再依赖 watchdog/health 首次触发（重启后专项检查曾见 pending 30s）。
+            try:
+                _outbox_ensure()
+            except Exception:  # noqa: BLE001
+                pass
     except Exception:
         pass
 
@@ -9922,9 +9928,18 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
                      "plan": {"chosen": "fast_local", "chain": ["fast_local"],
                               "reasons": ["deterministic_arithmetic"]},
                      "timeline": [{"type": "fast_answer", "text": text[:120], "ok": True}],
-                     "dispatch_events": [], "arch": {}, "session_id": _sid}
+                     "dispatch_events": [], "arch": {},
+                     # ★ 2026-12-20（App 2.16.654）：快车道 run 也保留来源上下文，
+                     #   github/feishu outbox 交付依赖 source_context 里的 repo/chat_id。
+                     "source": str(payload.get("source") or "app"),
+                     "actor": str(payload.get("actor") or "app-operator"),
+                     "source_context": dict(payload.get("source_context") or {}),
+                     "session_id": _sid}
         if not bool(payload.get("_skip_save")):
             try:
+                # 与 HTTP 快车道一致：附加 mandate + ticket/outbox 镜像。
+                _sa_bind_mandate(_run_fast)
+                _total_store_sync_run(_run_fast)
                 _sa_async_save(_normalize_sa_run(_run_fast))
             except Exception:  # noqa: BLE001
                 pass
@@ -30628,6 +30643,10 @@ class Handler(BaseHTTPRequestHandler):
                             "plan": {"chain": ["fast_local"], "chosen": "fast_local",
                                      "reasons": ["deterministic_arithmetic"]},
                             "timeline": [], "dispatch_events": [], "arch": {},
+                            "source": str(_payload_ur.get("source") or "app"),
+                            "actor": str(_payload_ur.get("actor") or "app-operator"),
+                            "source_context": dict(
+                                _payload_ur.get("source_context") or {}),
                             "session_id": str(_payload_ur.get("session_id")
                                               or _payload_ur.get("local_session_id")
                                               or "current"),

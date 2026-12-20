@@ -1,15 +1,14 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-20T23:44:17",
+ "at": "2026-12-21T00:14:44",
  "domains": [
   {
    "domain": "app_health",
    "ok": false,
    "evidence": {
-    "version": "2.16.653",
+    "version": "2.16.654",
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ]
    },
    "gap": "health warnings"
@@ -80,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 768,
-    "last_run": "2026-12-20T23:42:46"
+    "runs": 769,
+    "last_run": "2026-12-21T00:12:58"
    },
    "gap": "learning not active"
   },
@@ -89,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 1995
+    "runs": 1998
    },
    "gap": "no feedback runs"
   },
@@ -143,8 +142,8 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-9eb1baf359",
-    "owner": "dgtf_arch",
+    "latest_id": "sa-8f781b4cf9",
+    "owner": "backend_dispatch",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
@@ -155,11 +154,10 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ],
-    "storage_ok": false,
-    "storage_age_s": 3609.6
+    "storage_ok": true,
+    "storage_age_s": 1804.8
    },
    "gap": "health/storage recovery not current"
   },
@@ -215,7 +213,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3802
+    "docs_md": 3804
    },
    "gap": "no docs"
   },
@@ -223,8 +221,8 @@
    "domain": "artifacts",
    "ok": true,
    "evidence": {
-    "packed": 263,
-    "md": 359
+    "packed": 264,
+    "md": 358
    },
    "gap": "no packed artifacts"
   },

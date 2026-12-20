@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "result": {
+  "unified_answer": "Super Agent 统一输出：\nOK\n\n（汇总来源：子1 / 子2）",
+  "sources": [
+   {
+    "session": "子1",
+    "session_id": "",
+    "answer": "OK"
+   },
+   {
+    "session": "子2",
+    "session_id": "",
+    "answer": "OK"
+   }
+  ],
+  "source_count": 2,
+  "governance": {
+   "mode": "local-super-agent-unified-output",
+   "backend": "dgtf_super_agent",
+   "source_count": 2,
+   "preserved_exact": true,
+   "llm_used": false
+  }
+ },
+ "schema": "meta_dgtf.super_agent.team_unify_check.v1"
+}
