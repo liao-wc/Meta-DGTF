@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.654"
+APP_VERSION = "2.16.655"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9840,6 +9840,48 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             except Exception:
                 pass
         return {"ok": True, "run": _run_a}
+    # ★ 2026-12-21（App 2.16.655）：route/preview 判定为 deterministic quick_answer
+    #   的小任务，在 unified/run 也必须同源走直答，不能落到后端调度里等模型/DSH。
+    #   修复「预览说直答、执行却挂起」的双路由不一致（router_check 超时）。
+    try:
+        _quick_qa = _sa_quick_answer(text)
+    except Exception:  # noqa: BLE001
+        _quick_qa = ""
+    if (_quick_qa and not payload.get("actions")
+            and not payload.get("attachments")):
+        _sid_qa = str(payload.get("session_id")
+                      or payload.get("local_session_id")
+                      or payload.get("sessionId") or "current")
+        _run_qa = {
+            "id": _rid, "task": text, "mode": "answer", "kind": "answer",
+            "created": _now, "finished_at": _time.time(),
+            "status": "done", "ticket_stage": "done",
+            "owner": "sa_quick_answer", "final": str(_quick_qa),
+            "backend": "deterministic", "stop_reason": "quick_answer",
+            "attempts": [],
+            "plan": {"chosen": "answer", "chain": ["answer"],
+                     "reasons": ["quick_answer"]},
+            "timeline": [{"type": "quick_answer", "text": text[:120],
+                          "ok": True}],
+            "dispatch_events": [], "arch": {},
+            "route_decision": {"executor": "answer",
+                               "source": "deterministic",
+                               "reason": "quick_answer"},
+            "source": str(payload.get("source") or "app"),
+            "actor": str(payload.get("actor") or "app-operator"),
+            "source_context": dict(payload.get("source_context") or {}),
+            "session_id": _sid_qa,
+        }
+        if not bool(payload.get("_skip_save")):
+            try:
+                _sa_bind_mandate(_run_qa)
+                _total_store_sync_run(_run_qa)
+                _norm_qa = _normalize_sa_run(_run_qa)
+                _sa_async_save(_norm_qa)
+                _unified_control_save({"latest": _norm_qa})
+            except Exception:  # noqa: BLE001
+                pass
+        return {"ok": True, "run": _run_qa, "quick_answer": True}
     # 2) attachments -> task text (same caps as the old dispatch path)
     _atts = payload.get("attachments") or []
     if isinstance(_atts, list) and _atts:
@@ -30620,6 +30662,54 @@ class Handler(BaseHTTPRequestHandler):
                 _SA_MANDATE_TLS.mandate = _auth_ur.get("mandate") or {}
             except Exception:
                 pass
+            # ★ 2026-12-21（App 2.16.655）：HTTP 入口同样同源走确定性快答路由
+            #   （route/preview 已判定 quick_answer 的小任务，不能落进 async dispatch）。
+            try:
+                _qtask2 = str(_payload_ur.get("task") or "").strip()
+                _qval2 = ""
+                if (_qtask2 and not _payload_ur.get("actions")
+                        and not _payload_ur.get("attachments")):
+                    _qval2 = _sa_quick_answer(_qtask2)
+            except Exception:  # noqa: BLE001
+                _qval2 = ""
+            if _qval2:
+                import time as _tq
+                import uuid as _uq
+                _nowq = _tq.time()
+                _runq = {
+                    "id": "sa-" + _uq.uuid4().hex[:10],
+                    "task": _qtask2, "mode": "answer", "kind": "answer",
+                    "created": _nowq, "finished_at": _nowq,
+                    "status": "done", "ticket_stage": "done",
+                    "owner": "sa_quick_answer", "final": str(_qval2),
+                    "backend": "deterministic",
+                    "stop_reason": "quick_answer", "attempts": [],
+                    "plan": {"chosen": "answer", "chain": ["answer"],
+                             "reasons": ["quick_answer"]},
+                    "timeline": [{"type": "quick_answer",
+                                  "text": _qtask2[:120], "ok": True}],
+                    "dispatch_events": [], "arch": {},
+                    "route_decision": {"executor": "answer",
+                                       "source": "deterministic",
+                                       "reason": "quick_answer"},
+                    "source": str(_payload_ur.get("source") or "app"),
+                    "actor": str(_payload_ur.get("actor") or "app-operator"),
+                    "source_context": dict(
+                        _payload_ur.get("source_context") or {}),
+                    "session_id": str(_payload_ur.get("session_id")
+                                      or _payload_ur.get("local_session_id")
+                                      or "current"),
+                }
+                try:
+                    _sa_bind_mandate(_runq)
+                    _total_store_sync_run(_runq)
+                    _normq = _normalize_sa_run(_runq)
+                    _sa_async_save(_normq)
+                    _unified_control_save({"latest": _normq})
+                except Exception:  # noqa: BLE001
+                    pass
+                return self._json({"ok": True, "run": _runq,
+                                   "quick_answer": True})
             # 确定性算术：路由最前端直答，任何后端/任务/计划之前。
             try:
                 _ftask = str(_payload_ur.get("task") or "").strip()

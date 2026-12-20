@@ -1,6 +1,6 @@
 {
- "at": "2026-12-21T00:14:44",
- "ts": 1797783284.8827193,
+ "at": "2026-12-21T00:36:50",
+ "ts": 1797784610.01457,
  "coverage_ratio": 0.762,
  "coverage_passed": 16,
  "coverage_total": 21,
@@ -21,8 +21,8 @@
  "skill_retrieval_relevant_ratio": 1.0,
  "learning_runs": 769,
  "learning_last": "2026-12-21T00:12:58",
- "feedback_runs": 1998,
- "journal_seq": 8184,
+ "feedback_runs": 2000,
+ "journal_seq": 8192,
  "journal_rows": 5000,
  "pending": 0,
  "policy_holds": 4,
@@ -41,7 +41,7 @@
   "failed": 4
  },
  "delta": {
-  "learning_runs": 1.0,
+  "learning_runs": 0.0,
   "feedback_runs": 1.0,
   "journal_seq": 4.0,
   "coverage_ratio": 0.0,

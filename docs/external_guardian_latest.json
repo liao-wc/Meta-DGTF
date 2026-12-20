@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261220_235347",
+    "run_id": "20261221_002458",
     "question": "你好",
-    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 44s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
     "status": "error",
     "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-21T00:02:30",
+    "completed_at": "2026-12-21T00:36:56",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -23,6 +23,50 @@
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261221_002458",
+      "question": "你好",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-21T00:36:56",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261221_002147",
+      "question": "你好",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】你好\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 43s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 43s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n- ━━━ ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-21T00:24:25",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 502 - {'error': {'message': 'Backend returned 404', 'type': 'proxy_error'}}）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261220_235347",
@@ -4496,52 +4540,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案以缺少分项数据为由回避实质判断，四类分项对应指向与政策方向均未给出，并且综合PMI与制造业生产分项之间关系的推理自相矛盾。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_092554_21472_2d152c7c",
-      "question": "2026年11月中国制造业PMI 49.4%、非制造业商务活动指数49.7%、综合PMI产出指数50.x。在“景气水平略有回升”与“新动能持续领跑”并存的读数下，如何判断经济是处在弱复苏的拐点，还是长期低速均衡？价格、就业、出口与地产四个分项各自指向什么，政策该在需求侧还是供给侧加力？",
-      "answer_excerpt": "在给定读数下，更稳妥的判断是：经济处在“弱复苏的边际改善”与“长期低速均衡的黏性”之间，尚不能确认拐点。制造业PMI 49.4%仍低于荣枯线，非制造业49.7%同样偏弱，综合产出指数50.x仅说明总量勉强扩张，结构上靠新动能（高技术制造、装备制造、数字服务）支撑，传统部门拖累。四个分项：价格端PPI与出厂价分项偏弱、购进价与出厂价剪刀差收窄但需求不足型价格低迷仍在，指向通缩压力未解、企业盈利修复受限；就业分项制造业与非制造业从业人员指数多在收缩区间，指向就业滞后于产出、居民收入预期偏弱，制约消费内生动能；出口新订单分项若仍处收缩或弱扩张，叠加外部需求与贸易政策不确定性，指向外需对增长的边际贡献下降、出口从“量稳”转向“价与结构承压”；地产相关建筑活动、房屋建筑新订单与建材价格偏弱，指向地产投资仍在寻底、对地方财政与信用扩张形成拖累。政策上，单靠供给侧加力（新动能、产业升级）能维持结构性亮点但难以扭转总量价格与就业，单靠需求侧大水漫灌又受地产与地方债务约束；更合理的组合是需求侧加力为主、供给侧改革配套：财政端加快落地超长期特别国债与设备更新、以旧换新，向居民端倾斜（社保、育儿、低收入补贴",
-      "status": "partial",
-      "reason": "规则验证因证据数为0判fail、Qwen评审失败由DeepSeek顶替致AI双评不独立、GSM8K数学基准与宏观题面不匹配，三项验证不完整且与AI判solved冲突，故仅partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-609853a6-2f71-430f-8270-2f794053907d",
-      "completed_at": "2026-12-01T09:31:44",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案明确判断经济处于弱复苏边际改善与长期低速均衡之间、尚不能确认拐点，逐一分析价格、就业、出口、地产四类分项，并给出需求侧为主、供给侧配套的政策组合及拐点观察与证伪条件，结构完整。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261130_223606",
-      "question": "并行读取状态文件",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】并行读取状态文件\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 34s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 34s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n",
-      "status": "fail",
-      "reason": "规则验证 fail、AI 双评均 review_failed、外部基准 not_matched，三项全不通过且彼此一致指向失败，故判定 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-a86d230e-e415-43d3-a888-481a9009efd9",
-      "completed_at": "2026-12-01T00:32:55",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "账本只有过程读数与电路熔断失败记录，没有对“并行读取状态文件”给出实质结论，属于模型综合失败后的空白回退。",
         "explicit": true
       },
       "human_signoff_required": true

@@ -11,12 +11,12 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.7（引擎 V2.4.7 / App 2.16.654；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **当前版本**：V2.4.7（引擎 V2.4.7 / App 2.16.655；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py
 - **发布说明**：docs/releases/V2.4.7.md
 - **状态快照**：docs/项目状态快照_20261214.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.16.654，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.16.655，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
 - **融合实现**：单引擎内联（Meta-DGTF-V2.4.7.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
@@ -25,7 +25,7 @@
 - **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
-> **2026-12-14 状态同步（引擎 V2.4.7 / App 2.16.654）**
+> **2026-12-14 状态同步（引擎 V2.4.7 / App 2.16.655）**
 > 
 > 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **84 / 84 PASS（1311 项检查，SKIP 1）**；fast_gate **61 / 61 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0；answer_language 答案语言守卫）；
 > App selftest **627/0**（自动门）；一键验收 **PASS 53 / SKIP 7 / FAIL 0**（docs/acceptance_latest.json，2026-12-16T02:28:42 默认无服务；60 steps，7 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
@@ -310,7 +310,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 | 路径 | 是什么 |
 |---|---|
-| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py | 当前生产引擎（App 2.16.654） |
+| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py | 当前生产引擎（App 2.16.655） |
 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.19.py | 上一基线（输入驱动自动模式 + 动态调整） |
 | dgtf_local_llm/ + scripts/local_model/openai_shim.py | 本地链路：8772 推理服务 / 8773 OpenAI 适配层 |
 | configs/本地模型-全链路.yaml | App 本地档预设（零 API 成本链路） |
@@ -338,7 +338,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 3. 跑门并**留证据**：`fast_gate.py` → `docs/fast_gate_latest.json`；`scripts/run_v2_tests.py` → `docs/v2_tests_latest.json`；`scripts/app_selftest_gate.py`（自动起临时 App server）→ `docs/app_selftest_latest.json`；`scripts/final_acceptance.py --with-service` → `docs/acceptance_latest.json`；两套 python 的依赖检查；
 4. 写 CHANGELOG、`docs/releases/V<版本>.md`、根 `V<版本>-发布报告.md` / `V<版本>-收束报告.md`（历史版本的发布/收束报告已归档在 `docs/releases/history/`，索引见 `history/INDEX.md`）；
 5. 更新 README / PROJECT_MAP / PROJECT_LAYOUT / NAMING / Pages(`docs/index.html`) / `docs/README.md` 索引 / `docs/项目状态快照_<日期>.md`；
-6. 引擎版本提交后打 V<版本>、engine-V<版本>；App 功能自引擎 V2.4.1 起冻结（当前 `APP_VERSION=2.16.654`），不再打 app-* 标签、不再构建或公开 App Release；最后跑 release_process_check.py 作为引擎发版回执。
+6. 引擎版本提交后打 V<版本>、engine-V<版本>；App 功能自引擎 V2.4.1 起冻结（当前 `APP_VERSION=2.16.655`），不再打 app-* 标签、不再构建或公开 App Release；最后跑 release_process_check.py 作为引擎发版回执。
 
 机器核对（防漏/防漂）：版本 8 处一致、发布产物、证据新鲜度、**README 数字 ↔ 证据逐项相等**、三标签策略、N/A 必须带原因。
 
@@ -363,7 +363,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 - 仓库状态：**public**（2026-11-28 起公开）。
 - 许可证：**Apache-2.0**（见 `LICENSE`、`NOTICE`）；允许复制、修改、分发，需保留版权与许可声明。
-- App：功能自引擎 V2.4.1 起冻结（当前 `APP_VERSION=2.16.654`）；不再提升功能版本、不再构建公开安装包、不再发布 App Release。
+- App：功能自引擎 V2.4.1 起冻结（当前 `APP_VERSION=2.16.655`）；不再提升功能版本、不再构建公开安装包、不再发布 App Release。
 - 更新源：公开 manifest/raw URL 已移除，App 更新检查默认关闭（docs/update_config.json）。
 - 项目门户：已关闭，无公开 GitHub Pages。
 - 运行数据：dgtf_memory/、outputs/、runs/、cache/ 不入库。
@@ -372,11 +372,11 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：引擎 V2.4.7（App 2.16.654）
+- 版本：引擎 V2.4.7（App 2.16.655）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 当前状态：App 2.16.654；引擎 V2.4.7；初衷保真门 396/396（`docs/fidelity_gate_latest.json`）
+- 当前状态：App 2.16.655；引擎 V2.4.7；初衷保真门 396/396（`docs/fidelity_gate_latest.json`）
 - 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
