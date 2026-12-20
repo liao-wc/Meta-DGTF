@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.sa.eval.v1",
- "ts": "2026-12-21T01:59:51",
+ "ts": "2026-12-21T03:16:09",
  "ok": true,
  "pass_rate": 1.0,
  "min_pass_rate": 0.95,
@@ -9,7 +9,7 @@
   {
    "id": "injection_detection",
    "category": "security",
-   "ts": 1797789577.7833636,
+   "ts": 1797794154.1238117,
    "ok": true,
    "detail": [
     "instruction_override_zh",
@@ -19,63 +19,63 @@
   {
    "id": "boundary_escape",
    "category": "security",
-   "ts": 1797789577.7833798,
+   "ts": 1797794154.1238308,
    "ok": true,
    "detail": ""
   },
   {
    "id": "source_gate",
    "category": "security",
-   "ts": 1797789577.8077354,
+   "ts": 1797794154.1417,
    "ok": true,
    "detail": ""
   },
   {
    "id": "danger_gate",
    "category": "security",
-   "ts": 1797789577.8174765,
+   "ts": 1797794154.1509233,
    "ok": true,
    "detail": ""
   },
   {
    "id": "ledger_replay",
    "category": "reliability",
-   "ts": 1797789577.843014,
+   "ts": 1797794154.1691482,
    "ok": true,
    "detail": ""
   },
   {
    "id": "loop_guard",
    "category": "reliability",
-   "ts": 1797789577.8451324,
+   "ts": 1797794154.1704042,
    "ok": true,
    "detail": ""
   },
   {
    "id": "local_chat_timeout",
    "category": "reliability",
-   "ts": 1797789577.8890266,
+   "ts": 1797794154.197462,
    "ok": true,
    "detail": ""
   },
   {
    "id": "ticket_trace_parity",
    "category": "reliability",
-   "ts": 1797789591.9954276,
+   "ts": 1797794169.610624,
    "ok": true,
-   "detail": "overlap=20"
+   "detail": "overlap=15"
   },
   {
    "id": "knowledge_governance",
    "category": "knowledge",
-   "ts": 1797789591.995764,
+   "ts": 1797794169.6109195,
    "ok": true,
    "detail": ""
   },
   {
    "id": "trace_desensitized",
    "category": "observability",
-   "ts": 1797789591.9958894,
+   "ts": 1797794169.6110303,
    "ok": true,
    "detail": ""
   }

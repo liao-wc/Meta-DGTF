@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-21T01:57:39",
+ "at": "2026-12-21T03:08:44",
  "candidates": 0,
  "results": [],
  "skills": {
@@ -249,13 +249,13 @@
     ],
     "created": 1795450542.858238,
     "updated": "2026-11-24T00:15:42",
-    "last_used": 1797780573.6542404,
+    "last_used": 1797792825.0860746,
     "last_validation": {
      "passed": true,
      "note": "real repair",
      "at": "2026-11-24T00:15:42"
     },
-    "use_count": 1
+    "use_count": 2
    },
    {
     "id": "skill-62cddf11b2",
@@ -282,14 +282,14 @@
     ],
     "created": 1795450784.8009088,
     "updated": "2026-11-24T00:19:49",
-    "last_used": 1797780573.6412687,
+    "last_used": 1797792825.0754664,
     "last_validation": {
      "passed": true,
      "note": "real repair",
      "at": "2026-11-24T00:19:49"
     },
     "promoted_at": "2026-11-24T00:19:49",
-    "use_count": 2
+    "use_count": 3
    },
    {
     "id": "skill-e3650c7c5d",
@@ -630,11 +630,18 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 1084,
-    "fail_count": 57,
+    "success_count": 1090,
+    "fail_count": 58,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
@@ -1778,12 +1785,12 @@
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-21T01:47:26",
+    "updated": "2026-12-21T02:59:20",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-21T01:47:26"
+     "at": "2026-12-21T02:59:20"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -2009,14 +2016,14 @@
     ],
     "created": 1796110958.6676035,
     "updated": "2026-12-01T19:10:11",
-    "last_used": 1797780573.6254888,
+    "last_used": 1797792825.0664022,
     "last_validation": {
      "passed": true,
      "note": "local tools",
      "at": "2026-12-01T19:10:11"
     },
     "promoted_at": "2026-12-01T16:22:57",
-    "use_count": 1
+    "use_count": 2
    },
    {
     "id": "skill-605e0b4d50",

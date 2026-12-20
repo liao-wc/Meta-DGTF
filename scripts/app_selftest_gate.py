@@ -108,6 +108,13 @@ def _run_once(argv=None) -> int:
            "--port", str(port), "--http", "--no-agent-daemon",
            "--local-chain-watchdog", "off", "--token", token]
     t0 = time.time()
+    # ★ 2026-12-21（2.16.659）：临时 server 用 --token selftest_* 启动，不得覆盖主实例的
+    #   .access_token（否则正在跑的 8765 App 口令被换掉，旧书签/脚本 401）。
+    _tok_path = ROOT / "dgtf_memory" / ".access_token"
+    try:
+        _tok_before = _tok_path.read_bytes() if _tok_path.is_file() else None
+    except Exception:  # noqa: BLE001
+        _tok_before = None
     ev = {"schema": "dgtf.app_selftest.v1", "ts": t0,
           "iso": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t0)),
           "base": base, "port": port, "ok": False, "pass": 0, "fail": 0,
@@ -170,15 +177,24 @@ def _run_once(argv=None) -> int:
             pass
         startup_ok = not (startup_msg and "无样本" in startup_msg
                           and "冻结" not in startup_msg)
-        _ok = bool(r.returncode == 0 and fail_n == 0 and startup_ok)
+        try:
+            _tok_after = _tok_path.read_bytes() if _tok_path.is_file() else None
+        except Exception:  # noqa: BLE001
+            _tok_after = None
+        token_file_ok = (_tok_after == _tok_before)
+        _ok = bool(r.returncode == 0 and fail_n == 0 and startup_ok
+                   and token_file_ok)
         ev.update({"pass": pass_n, "fail": fail_n,
                    "rc": int(r.returncode),
                    "startup_msg": startup_msg,
                    "startup_msg_ok": bool(startup_ok),
+                   "token_file_preserved": bool(token_file_ok),
                    "ok": _ok,
                    "status": "pass" if _ok else "fail",
                    "tail": ("\n".join(out.strip().splitlines()[-3:])[:600]
-                            + ("" if startup_ok else " | 启动文案异常：" + startup_msg))})
+                            + ("" if startup_ok else " | 启动文案异常：" + startup_msg)
+                            + ("" if token_file_ok else
+                               " | 临时 server 篡改了 dgtf_memory/.access_token"))})
         _write_ev(ev)
         if a.json:
             print(json.dumps(ev, ensure_ascii=False, indent=1))

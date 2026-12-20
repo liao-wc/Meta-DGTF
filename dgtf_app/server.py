@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.658"
+APP_VERSION = "2.16.659"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -35553,11 +35553,16 @@ def main() -> int:
         return 2
     # 统一写入口令文件（显式 --token / 环境变量 / 随机生成都写），
     # 保证 GUI、show_access_url.ps1 与自动化脚本重启后使用同一个口令。
+    # ★ 2026-12-21（2.16.659）：只有主实例（默认端口 8765）才写盘。
+    #   自检门/启动预算等临时 server 用空闲端口 + --token selftest_*，
+    #   以前也会覆盖 .access_token ⇒ 正在运行的主 App 的 _effective_token()
+    #   立刻变成 selftest_*，旧书签/旧脚本 401，且临时 server 退出后不还原。
     try:
         _tok_p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
                   / ".access_token")
-        _tok_p.parent.mkdir(parents=True, exist_ok=True)
-        _tok_p.write_text(token + "\n", encoding="utf-8")
+        if int(args.port) == 8765:
+            _tok_p.parent.mkdir(parents=True, exist_ok=True)
+            _tok_p.write_text(token + "\n", encoding="utf-8")
     except Exception:
         pass
 
