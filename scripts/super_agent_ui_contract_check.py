@@ -14,8 +14,11 @@ BASE = "https://127.0.0.1:8765"
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 CTX = ssl._create_unverified_context()
 
+# ★ 2026-12-20：UI 改为 viz-group 视图体系后，旧 pill-dsh / showUnifiedSaHomeView /
+#   .sa-config-view-hidden 已被移除或改名；契约按当前实现重锚（仍要求 SA 关键区块
+#   带 sa-sec + data-viz-group 分组、关键入口函数存在、API 可用）。
 REQUIRED_IDS = [
-    "pill-dgtf-agent", "pill-dsh", "question", "runlog", "runlog-body",
+    "pill-dgtf-agent", "question", "runlog", "runlog-body",
     "welcome", "welcome-text",
     "sa-unified-control-sec", "sa-console-sec", "sa-local-jobs-sec",
 ]
@@ -24,7 +27,6 @@ FORBIDDEN_UNIFIED_IDS = [
     "sa-unified-retry", "sa-unified-default-view",
 ]
 REQUIRED_JS = [
-    "function showUnifiedSaHomeView",
     "function startUnifiedSaHome",
     "_saRenderDshStyleTimeline",
     "async function autoEnterRunningConversation",
@@ -32,7 +34,7 @@ REQUIRED_JS = [
     "function _saRenderDshStyleTimeline",
 ]
 REQUIRED_CSS = [
-    ".sa-proc-group", ".sa-home-greeting", ".sa-config-view-hidden",
+    ".sa-proc-group", ".sa-home-greeting", ".sa-sec.is-observe",
     ".sa-dsh-group",
 ]
 API_PATHS = [
@@ -62,6 +64,7 @@ class IdParser(HTMLParser):
         super().__init__()
         self.ids = []
         self.classes = {}
+        self.groups = {}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -69,6 +72,7 @@ class IdParser(HTMLParser):
         if eid:
             self.ids.append(eid)
             self.classes[eid] = set((attrs.get("class") or "").split())
+            self.groups[eid] = str(attrs.get("data-viz-group") or "")
 
 
 def fetch(path, timeout=60):
@@ -108,13 +112,16 @@ def main():
     check("config.unified_execution_removed",
           not any(x in ids for x in FORBIDDEN_UNIFIED_IDS),
           sorted(set(FORBIDDEN_UNIFIED_IDS) & set(ids)))
+    # 当前实现：视图默认由 viz-group 体系管理（sa-sec + data-viz-group 分组），
+    # 不再用 sa-config-view-hidden 静态隐藏。
     hidden_ok = True
     hidden_detail = {}
     for eid in ("sa-unified-control-sec", "sa-console-sec", "sa-local-jobs-sec"):
         cls = parser.classes.get(eid, set())
-        hidden_detail[eid] = "sa-config-view-hidden" in cls
+        grp = parser.groups.get(eid, "")
+        hidden_detail[eid] = bool("sa-sec" in cls and grp)
         hidden_ok = hidden_ok and hidden_detail[eid]
-    check("config.views_hidden", hidden_ok, hidden_detail)
+    check("config.views_grouped", hidden_ok, hidden_detail)
 
     appjs = (ROOT / "dgtf_app" / "static" / "app.js").read_text(
         encoding="utf-8", errors="replace")
