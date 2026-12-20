@@ -1070,6 +1070,10 @@ function renderTasks() {
   const box = $('#runlog');
   if (!box) return;
   if (dgtfAgentViewActive) return;  // Super Agent 结果占用展开页时，普通任务轮询不覆盖
+  /* ★ 2026-12-21（2.16.658）：统一首页（__saUnifiedActive）占着 #runlog 时，普通任务轮询
+     不得把它切回首屏 —— 否则快速问答/统一会话刚渲染出来，就被 1.5s 的 renderTasks
+     反复 remove stage-run/add stage-empty 盖成欢迎页（实测回复 DOM 还在但被 display:none 隐藏）。 */
+  if (window.__saUnifiedActive) return;
   if (dshMode && dshViewActive) { renderDshView(); return; }  // 仅已打开 DSH 视图时隔离普通模式
   const ids = Object.keys(taskData);
   /* 看归档会话时，taskData 可能是空的 —— 这时仍有内容要渲染（那次会话的日志） */
@@ -9053,6 +9057,9 @@ function setDgtfAgentMode(on) {
   } else {
     stopSaDshEmbed();
     stopUnifiedSaHomeView();
+    /* ★ 2026-12-21（2.16.658）：退出 SA 回普通模式时清掉统一首页标记，
+       否则 renderTasks 被上面的守卫永久跳过，普通任务日志再也渲染不出来。 */
+    try { window.__saUnifiedActive = false; } catch (_) {}
     const _dshBar = document.querySelector('#dsh-conv-bar');
     if (_dshBar) _dshBar.className = 'dsh-conv-bar hidden';
     /* 模式隔离：退出 SA 时恢复普通模式最后一段对话，绝不把 SA 内容留在普通视图。 */

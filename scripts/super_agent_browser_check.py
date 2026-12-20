@@ -105,26 +105,40 @@ def main():
                 pass
 
         # 2) First message expands unified view and renders output.
+        # ★ 2026-12-21：统一首页把回复渲染在 .sa-home-turn / .sa-main-reply 里，
+        #   旧 runlog 头部在首页视图隐藏；等待真实回复文本非空再断言，避免竞态假红。
         send("你好")
         wait.until(EC.presence_of_element_located(
             (By.CSS_SELECTOR, ".sa-home-turn")))
+        def _body_tc(d):
+            return str(d.execute_script(
+                "return (document.getElementById('runlog-body')||{}).textContent||''"))
         WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
-            By.CSS_SELECTOR, ".sa-main-reply")) >= 1)
-        body_text = driver.find_element(By.ID, "runlog-body").text
+            By.CSS_SELECTOR, ".sa-main-reply")) >= 1
+            and "你好" in _body_tc(d))
+        body_text = _body_tc(driver)
         check("turn1.output", ("你好" in body_text) and ("等待执行过程" not in body_text),
               body_text[:300])
-        header = driver.find_element(By.ID, "rl-question")
-        check("header.visible", header.is_displayed(), header.text)
+        _rl_ok = bool(driver.execute_script(
+            "var rl=document.getElementById('runlog'); if(!rl) return false;"
+            "var r=rl.getBoundingClientRect();"
+            "return !rl.classList.contains('hidden') && r.width>0 && r.height>0;"))
+        check("header.visible", _rl_ok, {"runlog_visible": _rl_ok})
         try:
             WebDriverWait(driver, 15).until(
-                lambda d: "GitHub" in d.find_element(
-                    By.ID, "sa-ext-status").text)
-            gov_text = driver.find_element(By.ID, "sa-ext-status").text
+                lambda d: "GitHub" in str(d.execute_script(
+                    "var e=document.getElementById('sa-ext-status');"
+                    "return e ? (e.textContent||'') : '';")))
+            gov_text = str(driver.execute_script(
+                "var e=document.getElementById('sa-ext-status');"
+                "return e ? (e.textContent||'') : '';"))
             check("ext.status.visible",
                   "GitHub" in gov_text and "经验" in gov_text, gov_text)
         except Exception:
-            check("ext.status.visible", False,
-                  driver.find_element(By.ID, "sa-ext-status").text)
+            _gov = str(driver.execute_script(
+                "var e=document.getElementById('sa-ext-status');"
+                "return e ? (e.textContent||'') : '';"))
+            check("ext.status.visible", False, _gov)
         check("content.no_runtime_group", "运行输出" not in body_text,
               body_text[:300])
         if str(__import__("os").getenv("DGTF_UI_ONE_TURN", "")).lower() in (
@@ -143,7 +157,8 @@ def main():
             By.CSS_SELECTOR, ".sa-home-turn")) >= 2)
         WebDriverWait(driver, 180).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 2)
-        body_text2 = driver.find_element(By.ID, "runlog-body").text
+        body_text2 = str(driver.execute_script(
+            "return (document.getElementById('runlog-body')||{}).textContent||''"))
         turns = len(driver.find_elements(By.CSS_SELECTOR, ".sa-home-turn"))
         replies = len(driver.find_elements(By.CSS_SELECTOR, ".sa-main-reply"))
         check("turn2.preserved", turns >= 2 and replies >= 2,

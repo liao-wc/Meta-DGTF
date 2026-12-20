@@ -8,6 +8,7 @@
 - 判据：`tests_tension_scheduler.py`（19）、`tests_runtime_contract.py`（4）
 - 文档：符号对照、README 单一事实源、85/85 证据入库
 
+【App 2.16.658｜2026-12-21｜统一 SA 首页不被普通任务轮询切回首屏】
 【App 2.16.657｜2026-12-21｜v2 显式模式不被自指问答拦截 + configured 字段】
 【App 2.16.656｜2026-12-21｜outbox preflight 区分核心就绪与可选通道失败】
 【App 2.16.655｜2026-12-21｜unified run 同源走确定性快答路由】
