@@ -1,15 +1,14 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-21T05:01:22",
+ "at": "2026-12-21T05:21:45",
  "domains": [
   {
    "domain": "app_health",
    "ok": false,
    "evidence": {
-    "version": "2.16.660",
+    "version": "2.16.661",
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ]
    },
    "gap": "health warnings"
@@ -80,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 778,
-    "last_run": "2026-12-21T04:46:15"
+    "runs": 779,
+    "last_run": "2026-12-21T05:16:27"
    },
    "gap": "learning not active"
   },
@@ -89,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 2025
+    "runs": 2027
    },
    "gap": "no feedback runs"
   },
@@ -155,11 +154,10 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "dsh_web",
-     "storage_consistency"
+     "dsh_web"
     ],
-    "storage_ok": false,
-    "storage_age_s": 4253.2
+    "storage_ok": true,
+    "storage_age_s": 1196.2
    },
    "gap": "health/storage recovery not current"
   },
@@ -207,7 +205,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1148
+    "scripts_py": 1149
    },
    "gap": "no scripts"
   },
@@ -215,7 +213,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3810
+    "docs_md": 3811
    },
    "gap": "no docs"
   },
@@ -224,7 +222,7 @@
    "ok": true,
    "evidence": {
     "packed": 267,
-    "md": 370
+    "md": 372
    },
    "gap": "no packed artifacts"
   },
