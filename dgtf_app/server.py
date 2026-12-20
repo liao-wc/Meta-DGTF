@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.652"
+APP_VERSION = "2.16.653"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8663,6 +8663,18 @@ def _sa_handle_source_webhook(handler, q) -> dict:
         "message_id": str(_event_msg.get("message_id") or ""),
         "actor": _actor,
     }
+    # ★ 2026-12-20（App 2.16.653）：webhook 直调 _super_agent_unified_run 会绕过
+    #   HTTP 入口的授权门禁（无 mandate）；这里补同一套 authorize 并写入 TLS。
+    _auth_wh = _super_agent_authorize(
+        {"source": "webhook", "actor": _actor,
+         "reason": "source:" + _sname}, _task)
+    if not _auth_wh.get("ok"):
+        return handler._json({"ok": False, "error": _auth_wh.get("error"),
+                              "denied": _auth_wh.get("denied")}, 403)
+    try:
+        _SA_MANDATE_TLS.mandate = _auth_wh.get("mandate") or {}
+    except Exception:  # noqa: BLE001
+        pass
     _out = _super_agent_unified_run({
         "task": _task, "mode": "auto",
         "source": "webhook", "actor": _actor,

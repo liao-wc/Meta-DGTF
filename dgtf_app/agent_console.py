@@ -1512,9 +1512,19 @@ def v2main_history(limit: int = 30) -> dict:
 def v2main_llm_status() -> dict:
     try:
         from dgtf_app import llm_credentials as _lc
-        _lc.apply_env()
-        return {"ok": True, "base_url": _lc.base_url(), "model": _lc.model(),
-                "has_key": bool(_lc.api_key())}
+        st = _lc.public_status()
+        return {
+            "ok": True, "base_url": st.get("base_url"),
+            "model": st.get("model"),
+            "has_key": bool(st.get("key_available")),
+            # ★ 2026-12-20（App 2.16.653）：llm_key 契约要求暴露凭据策略字段，
+            #   旧实现只返回 base_url/model/has_key，导致 super_agent_llm_key_check
+            #   v2.credentials 恒红。
+            "credential_policy": st.get("policy") or "super_agent_key_only",
+            "api_key_env": (st.get("key_source") or st.get("key_env")
+                            or "Super_Agent_API_KEY"),
+            "remote_api_enabled": bool(st.get("remote_api_enabled")),
+        }
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:200]}
 

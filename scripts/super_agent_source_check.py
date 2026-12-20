@@ -50,7 +50,7 @@ def main():
         run = req("/api/super_agent/sources/webhook?source=test-hook",
                   method="POST",
                   headers={"X-SuperAgent-Secret": "test-secret"},
-                  data={"task": "你好", "actor": "tester"})
+                  data={"task": "1+1=?", "actor": "tester"})
         r = run.get("run") or {}
         mandate = r.get("mandate") or {}
         check("source.ticket", run.get("ok") and r.get("status") == "done",
@@ -63,7 +63,7 @@ def main():
         try:
             req("/api/super_agent/sources/webhook?source=test-hook",
                 method="POST", headers={"X-SuperAgent-Secret": "bad"},
-                data={"task": "你好", "actor": "tester"})
+                data={"task": "1+1=?", "actor": "tester"})
             bad_code = 200
         except urllib.error.HTTPError as exc:
             bad_code = int(exc.code or 0)
@@ -72,7 +72,7 @@ def main():
         try:
             req("/api/super_agent/sources/webhook?source=test-hook",
                 method="POST", headers={"X-SuperAgent-Secret": "test-secret"},
-                data={"task": "你好", "actor": "intruder"})
+                data={"task": "1+1=?", "actor": "intruder"})
             actor_code = 200
         except urllib.error.HTTPError as exc:
             actor_code = int(exc.code or 0)
