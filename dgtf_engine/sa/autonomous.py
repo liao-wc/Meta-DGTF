@@ -54,6 +54,7 @@ from dgtf_engine.sa.untrusted_content import (
     system_rule as _untrusted_rule)
 from dgtf_engine.sa.operation_ledger import (
     Ledger as _OperationLedger, scope_hash as _op_scope_hash)
+from dgtf_engine.sa.loop_guard import LoopGuard as _LoopGuard
 from dgtf_engine.sa import subagent_store as _sub_store
 from dgtf_engine.sa import team_tasks as _team_tasks
 from dgtf_engine.sa import job_registry as _job_registry
@@ -2942,6 +2943,8 @@ class AutonomousPhaseExecutor:
         except Exception:  # noqa: BLE001
             self._op_ledger = None
             self._op_scope = ""
+        # ★ 2026-12-20（App 2.16.652）：同一工具+参数连续重复调用熔断。
+        self._loop_guard = _LoopGuard(max_streak=3)
 
     _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image", "transcribe_audio",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
@@ -3817,7 +3820,18 @@ class AutonomousPhaseExecutor:
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
-                if name == "parallel_delegate":
+                _lg = self._loop_guard.check(name, args)
+                if _lg.get("blocked"):
+                    out = {
+                        "ok": False, "error": "repeat_action_blocked",
+                        "output": ("同一工具与参数已连续调用 %d 次，已短路；"
+                                   "请换策略或基于现有证据回答。"
+                                   % _lg.get("streak"))}
+                    self.emit({
+                        "type": "loop_guard_blocked", "phase": phase,
+                        "tool": name, "call_id": call_id,
+                        "streak": _lg.get("streak")})
+                elif name == "parallel_delegate":
                     out = self._parallel_delegate(args, phase)
                 elif name == "workflow_delegate":
                     out = self._workflow_delegate(args, phase)

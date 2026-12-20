@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.sa.eval.v1",
- "ts": "2026-12-20T22:44:41",
+ "ts": "2026-12-20T23:22:02",
  "ok": true,
  "pass_rate": 1.0,
  "min_pass_rate": 0.95,
@@ -9,7 +9,7 @@
   {
    "id": "injection_detection",
    "category": "security",
-   "ts": 1797777860.8311286,
+   "ts": 1797780104.5017598,
    "ok": true,
    "detail": [
     "instruction_override_zh",
@@ -19,64 +19,71 @@
   {
    "id": "boundary_escape",
    "category": "security",
-   "ts": 1797777860.8311794,
+   "ts": 1797780104.501782,
    "ok": true,
    "detail": ""
   },
   {
    "id": "source_gate",
    "category": "security",
-   "ts": 1797777860.867174,
+   "ts": 1797780104.8852687,
    "ok": true,
    "detail": ""
   },
   {
    "id": "danger_gate",
    "category": "security",
-   "ts": 1797777860.8812692,
+   "ts": 1797780105.2480206,
    "ok": true,
    "detail": ""
   },
   {
    "id": "ledger_replay",
    "category": "reliability",
-   "ts": 1797777860.9139438,
+   "ts": 1797780105.2862346,
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "loop_guard",
+   "category": "reliability",
+   "ts": 1797780105.2889898,
    "ok": true,
    "detail": ""
   },
   {
    "id": "local_chat_timeout",
    "category": "reliability",
-   "ts": 1797777860.987419,
+   "ts": 1797780105.3397484,
    "ok": true,
    "detail": ""
   },
   {
    "id": "ticket_trace_parity",
    "category": "reliability",
-   "ts": 1797777881.465724,
+   "ts": 1797780122.9127045,
    "ok": true,
    "detail": "overlap=20"
   },
   {
    "id": "knowledge_governance",
    "category": "knowledge",
-   "ts": 1797777881.4664302,
+   "ts": 1797780122.9134405,
    "ok": true,
    "detail": ""
   },
   {
    "id": "trace_desensitized",
    "category": "observability",
-   "ts": 1797777881.4666054,
+   "ts": 1797780122.9136238,
    "ok": true,
    "detail": ""
   }
  ],
  "summary": {
-  "executed": 9,
+  "executed": 10,
   "skipped": 0,
-  "passed": 9,
+  "passed": 10,
   "failed": 0,
   "by_category": {
    "security": {
@@ -84,8 +91,8 @@
     "passed": 4
    },
    "reliability": {
-    "total": 3,
-    "passed": 3
+    "total": 4,
+    "passed": 4
    },
    "knowledge": {
     "total": 1,

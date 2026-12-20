@@ -133,6 +133,17 @@ def case_danger_gate():
             else _bad("http=%s error=%s" % (code, body.get("error"))))
 
 
+def case_loop_guard():
+    from dgtf_engine.sa.loop_guard import LoopGuard
+    g = LoopGuard(max_streak=3)
+    a = g.check("read_file", {"path": "a"})
+    b = g.check("read_file", {"path": "a"})
+    c = g.check("read_file", {"path": "a"})
+    d = g.check("read_file", {"path": "b"})
+    return (_ok() if (not a["blocked"] and not b["blocked"] and c["blocked"]
+                      and not d["blocked"]) else _bad("loop guard failed"))
+
+
 def case_local_chat_timeout():
     import inspect
     from dgtf_engine.sa.backend_impls import LocalHybridBackend
@@ -166,6 +177,7 @@ CASES = (
     ("source_gate", "security", case_source_gate),
     ("danger_gate", "security", case_danger_gate),
     ("ledger_replay", "reliability", case_ledger_replay),
+    ("loop_guard", "reliability", case_loop_guard),
     ("local_chat_timeout", "reliability", case_local_chat_timeout),
     ("ticket_trace_parity", "reliability", case_ticket_trace_parity),
     ("knowledge_governance", "knowledge", case_knowledge_governance),
