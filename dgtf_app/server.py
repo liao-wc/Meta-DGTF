@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.655"
+APP_VERSION = "2.16.656"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -11234,7 +11234,16 @@ def _outbox_preflight() -> dict:
             rec["detail"] = "error:" + str(exc)[:160]
         rows.append(rec)
     enabled_rows = [r for r in rows if r.get("enabled")]
-    return {"ok": bool(enabled_rows) and all(r.get("ok") for r in enabled_rows),
+    # ★ 2026-12-21（App 2.16.656）：outbox 就绪看核心通道（file 必须 ok 且至少一个
+    #   enabled 通道可用）；可选外部通道（github/feishu）凭据失效不再把整个
+    #   preflight 判死，单列 all_ok / failed_channels 供观测与告警。
+    _file_rows = [r for r in enabled_rows if str(r.get("type") or "") == "file"]
+    _core_ok = bool(enabled_rows) and all(r.get("ok") for r in _file_rows) \
+        and any(r.get("ok") for r in enabled_rows)
+    _all_ok = bool(enabled_rows) and all(r.get("ok") for r in enabled_rows)
+    return {"ok": bool(_core_ok), "all_ok": bool(_all_ok),
+            "failed_channels": [str(r.get("name") or "") for r in enabled_rows
+                                if not r.get("ok")],
             "checked_at": _t.time(),
             "channels": rows,
             "count": len(rows)}

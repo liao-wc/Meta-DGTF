@@ -1,14 +1,15 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-21T00:36:49",
+ "at": "2026-12-21T00:47:00",
  "domains": [
   {
    "domain": "app_health",
    "ok": false,
    "evidence": {
-    "version": "2.16.655",
+    "version": "2.16.656",
     "warnings": [
-     "dsh_web"
+     "dsh_web",
+     "storage_consistency"
     ]
    },
    "gap": "health warnings"
@@ -79,8 +80,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 769,
-    "last_run": "2026-12-21T00:12:58"
+    "runs": 770,
+    "last_run": "2026-12-21T00:43:37"
    },
    "gap": "learning not active"
   },
@@ -88,7 +89,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 2000
+    "runs": 2001
    },
    "gap": "no feedback runs"
   },
@@ -154,10 +155,11 @@
    "evidence": {
     "health_ok": true,
     "warnings": [
-     "dsh_web"
+     "dsh_web",
+     "storage_consistency"
     ],
-    "storage_ok": true,
-    "storage_age_s": 3128.4
+    "storage_ok": false,
+    "storage_age_s": 3738.2
    },
    "gap": "health/storage recovery not current"
   },
@@ -178,18 +180,18 @@
    "ok": true,
    "evidence": {
     "counts": {
-     "packed": 262,
-     "md": 350,
-     "run_json": 652,
+     "packed": 266,
+     "md": 366,
+     "run_json": 667,
      "verified": 47,
      "needs_evidence": 5,
-     "unverified": 210,
-     "answer_ready_false": 224,
+     "unverified": 214,
+     "answer_ready_false": 228,
      "missing_quality": 0,
      "stale_30d": 211
     },
     "missing_md_n": 5,
-    "missing_pack_n": 93
+    "missing_pack_n": 105
    },
    "gap": "outputs audit unavailable"
   },
@@ -213,7 +215,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3805
+    "docs_md": 3806
    },
    "gap": "no docs"
   },
@@ -221,8 +223,8 @@
    "domain": "artifacts",
    "ok": true,
    "evidence": {
-    "packed": 265,
-    "md": 364
+    "packed": 266,
+    "md": 375
    },
    "gap": "no packed artifacts"
   },

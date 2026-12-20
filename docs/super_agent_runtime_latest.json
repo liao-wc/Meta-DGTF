@@ -1,5 +1,5 @@
 {
-  "ok": false,
+  "ok": true,
   "checks": [
     {
       "name": "health.ok",
@@ -132,7 +132,7 @@
         "config": {
           "llm_enabled": true,
           "model": "deepseek-chat",
-          "base_url": "http://127.0.0.1:8080/v1",
+          "base_url": "http://127.0.0.1:8081/v1",
           "timeout_s": 6.0
         },
         "api_key_available": true,
@@ -141,7 +141,7 @@
     },
     {
       "name": "outbox.preflight",
-      "ok": false,
+      "ok": true,
       "detail": {
         "count": 2,
         "channels": [
@@ -179,12 +179,12 @@
           "running": 0
         },
         "metrics": {
-          "total": 538,
-          "completed": 538,
-          "success_rate": 1.0,
-          "p50_s": 0.011,
-          "p95_s": 3.572,
-          "avg_s": 1.318
+          "total": 563,
+          "completed": 558,
+          "success_rate": 0.9911,
+          "p50_s": 0.012,
+          "p95_s": 5.043,
+          "avg_s": 2.493
         }
       }
     },
@@ -195,16 +195,16 @@
         "policy": "super_agent_key_only",
         "key_source": "Super_Agent_API_KEY",
         "key_available": true,
-        "base_url": "http://127.0.0.1:8080/v1",
-        "model": "qwen3.6-35b-a3b"
+        "base_url": "http://127.0.0.1:8081/v1",
+        "model": "local"
       }
     },
     {
       "name": "mandate.attached",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-43878ee513",
-        "ticket_id": "sa-68138d160d",
+        "mandate_id": "mandate-be284e1654",
+        "ticket_id": "sa-5ebfe5721f",
         "actor": "app-operator",
         "source": "app",
         "scope": "workspace",
@@ -215,8 +215,8 @@
       "name": "mandates.persisted",
       "ok": true,
       "detail": {
-        "mandate_id": "mandate-43878ee513",
-        "ticket_id": "sa-68138d160d",
+        "mandate_id": "mandate-be284e1654",
+        "ticket_id": "sa-5ebfe5721f",
         "source": "app",
         "scope": "workspace"
       }
@@ -251,24 +251,24 @@
       "name": "tickets.persisted",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-68138d160d",
+        "ticket_id": "sa-5ebfe5721f",
         "status": "done",
         "stage": "done",
         "attempt": 1,
-        "started_at": 1797780124.5509927,
-        "finished_at": 1797780124.5568292,
-        "duration_s": 0.00583648681640625
+        "started_at": 1797785180.4139004,
+        "finished_at": 1797785180.4256632,
+        "duration_s": 0.011762857437133789
       }
     },
     {
       "name": "metrics.latency",
       "ok": true,
       "detail": {
-        "total": 539,
-        "completed": 539,
-        "success_rate": 1.0,
-        "p50_s": 0.011,
-        "p95_s": 3.572,
+        "total": 564,
+        "completed": 559,
+        "success_rate": 0.9911,
+        "p50_s": 0.012,
+        "p95_s": 5.043,
         "avg_attempts": 1.0
       }
     },
@@ -287,7 +287,7 @@
       "name": "trace.exported",
       "ok": true,
       "detail": {
-        "run_id": "sa-68138d160d",
+        "run_id": "sa-5ebfe5721f",
         "found": true,
         "spans": 1
       }
@@ -328,11 +328,11 @@
       "name": "outbox.result",
       "ok": true,
       "detail": {
-        "ticket_id": "sa-68138d160d",
+        "ticket_id": "sa-5ebfe5721f",
         "kind": "result",
         "status": "sent",
         "attempts": 1,
-        "delivered_at": 1797780125.4012449,
+        "delivered_at": 1797785180.778969,
         "last_error": null,
         "channel": "app",
         "delivery_result": "{\"ok\": true, \"channels\": [{\"channel\": \"file\", \"ok\": true, \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"}], \"partial\": true, \"errors\": [\"github:github_repo_or_issue_missing\"]}"
@@ -359,7 +359,7 @@
           }
         ],
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "bytes": 2461834
+        "bytes": 2467188
       }
     },
     {
@@ -367,7 +367,7 @@
       "ok": true,
       "detail": {
         "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\agent_console\\outbox_delivery.jsonl",
-        "lines": 4889
+        "lines": 4904
       }
     },
     {
@@ -376,9 +376,9 @@
       "detail": {
         "sa_sessions": 12797,
         "dsh_conversations": 1086,
-        "app_records": 4806,
-        "tickets": 4995,
-        "mandates": 2037,
+        "app_records": 4821,
+        "tickets": 5020,
+        "mandates": 2059,
         "approvals": 5,
         "outbox_pending": 0
       }
