@@ -3,20 +3,20 @@
  "ok": true,
  "skipped": false,
  "verdict": "pass",
- "startup_s": 2.69,
+ "startup_s": 5.01,
  "attempts": [
-  2.69
+  5.01
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 2.69
+   "startup_s": 5.01
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 53.1,
- "cpu_busy_after_pct": 16.7,
+ "cpu_busy_before_pct": 99.0,
+ "cpu_busy_after_pct": 91.3,
  "busy_threshold_pct": 55.0,
  "daemon_audit": {
   "markers": [
@@ -45,5 +45,8 @@
   "leaked_pids": [],
   "leak_free": true
  },
- "at": "2026-12-20T23:24:21"
+ "at": "2026-12-20T23:28:14",
+ "busy_log": [
+  "机器忙 → 实测仍按忙处理（cpu=99.0% ≥ 55.0%）"
+ ]
 }
