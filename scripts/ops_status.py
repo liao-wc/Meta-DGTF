@@ -114,6 +114,7 @@ rows = []
 
 #: App 是否未启动（check_health 落定）。为 True 时，配套端口/进程缺失属预期。
 APP_NOT_RUNNING = False
+HEALTH_WARNINGS = []
 
 
 def add(name, status, detail=""):
@@ -162,6 +163,8 @@ def check_health() -> dict:
     ok = d.get("ok") is True
     ver = (d.get("app") or {}).get("version")
     warn = d.get("warnings") or []
+    global HEALTH_WARNINGS
+    HEALTH_WARNINGS = list(warn)
     add("App /api/health", "PASS" if ok else "FAIL",
         "ok=%s ver=%s warnings=%s" % (ok, ver, warn))
     return d
@@ -354,6 +357,12 @@ def check_guard():
         return
     anomalies = [a for a in (d.get("project_anomalies") or [])]
     unknown = sorted({a for a in anomalies if a not in KNOWN_WARN})
+    # ★ 2026-12-21：app_health_degraded 若仅由 dsh_web 告警派生（DSH 按需未运行），
+    #   与「DSH GUI 可选端口」同口径，不再报未归类；其它健康告警仍照常暴露。
+    if unknown == ["app_health_degraded"] and set(HEALTH_WARNINGS or []) <= {"dsh_web"}:
+        add("guard 异常", "WARN",
+            "仅已知噪声: app_health_degraded(dsh_web 按需未运行)")
+        return
     if unknown:
         add("guard 异常", "WARN", "未归类: " + ", ".join(unknown))
     elif anomalies:
