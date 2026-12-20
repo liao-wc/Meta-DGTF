@@ -8,6 +8,38 @@
  },
  "rows": [
   {
+   "pack": "20261217_205135_你好.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261217_201818_你好.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
    "pack": "patrol_20261214_universe.packed.json",
    "policy": "ascend",
    "why": "默认保守",
@@ -236,38 +268,6 @@
   },
   {
    "pack": "20261201_154141_队列恢复测试只回答数字123.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261201_153857_队列恢复验证二只回答数字789.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261201_153850_队列恢复验证只回答数字456.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [

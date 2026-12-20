@@ -1,10 +1,12 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-12-16 02:02:18",
+ "ts": "2026-12-20 23:07:32",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261217_205135_你好.packed.json",
+  "20261217_201818_你好.packed.json",
   "patrol_20261214_universe.packed.json",
   "verify_20261214_metering.packed.json",
   "run_20261214_051645_25988_37362112_什么是温室效应请给出科学定义与主要温室.packed.json",
@@ -12,9 +14,7 @@
   "20261212_033722_V2报告验证2.packed.json",
   "20261203_195832_x.packed.json",
   "20261203_161047_读一下hello3txt文件告诉.packed.json",
-  "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json",
-  "patrol_20261203_ai.packed.json",
-  "run_20261203_130806_4592_236f7b44_中科院空天院完成Tbps级星地激光通.packed.json"
+  "20261203_160753_只读研究并收集证据不要写入或执行任务.packed.json"
  ],
  "questions": [
   {

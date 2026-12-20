@@ -5,6 +5,50 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261217_205135_你好.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
+  {
+   "pack": "20261217_201818_你好.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
+  {
    "pack": "patrol_20261214_universe.packed.json",
    "qtype": "open",
    "actual": [],
@@ -300,50 +344,6 @@
   },
   {
    "pack": "20261201_154141_队列恢复测试只回答数字123.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "20261201_153857_队列恢复验证二只回答数字789.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "20261201_153850_队列恢复验证只回答数字456.packed.json",
    "qtype": "fact",
    "actual": [
     "0",

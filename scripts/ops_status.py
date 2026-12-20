@@ -177,20 +177,35 @@ def check_ports():
     else:
         # 读不到配置或云端后端时，仍探一下 8080（默认档），但不作为硬要求
         ports[8080] = "llama-server(默认档)"
-    ports[_dsh_gui_port()] = "DSH GUI"
+    # ★ 2026-12-20：DSH GUI 是「App 内实际用到时按需拉起」的可选依赖
+    #   （见 App 启动日志「DSH 端口守护：关闭」）。它未运行不应把整体巡检判 FAIL，
+    #   单列为可选端口 WARN；其余端口仍硬要求。
+    _dsh_port = _dsh_gui_port()
+    opt_bad = []
     for port, label in ports.items():
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=2):
                 pass
         except OSError:
             bad.append("%s:%s" % (port, label))
+    try:
+        with socket.create_connection(("127.0.0.1", _dsh_port), timeout=2):
+            pass
+    except OSError:
+        opt_bad.append("%s:DSH GUI(按需)" % _dsh_port)
     # ★ App 未启动时，配套服务不在是预期，不判红（见 check_health 的说明）。
     if bad and APP_NOT_RUNNING:
         add("端口监听", "WARN",
             "App 未启动，未监听（预期）: " + ", ".join(bad))
         return
-    add("端口监听", "PASS" if not bad else "FAIL",
-        ("全部在线" if not bad else "未监听: " + ", ".join(bad)))
+    if bad:
+        add("端口监听", "FAIL",
+            "未监听: " + ", ".join(bad)
+            + (("；可选未运行: " + ", ".join(opt_bad)) if opt_bad else ""))
+    elif opt_bad:
+        add("端口监听", "WARN", "核心端口在线；可选未运行: " + ", ".join(opt_bad))
+    else:
+        add("端口监听", "PASS", "全部在线")
 
 
 def check_procs():

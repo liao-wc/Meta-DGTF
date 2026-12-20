@@ -6,6 +6,78 @@
  "risk_rows": 0,
  "rows": [
   {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+    }
+   ],
+   "pack": "20261217_205135_你好.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+    }
+   ],
+   "pack": "20261217_201818_你好.packed.json"
+  },
+  {
    "route": [],
    "planned_skips": [],
    "risks": [],
@@ -358,78 +430,6 @@
     }
    ],
    "pack": "20261201_154141_队列恢复测试只回答数字123.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
-    },
-    {
-     "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
-    }
-   ],
-   "pack": "20261201_153857_队列恢复验证二只回答数字789.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
-    },
-    {
-     "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
-    }
-   ],
-   "pack": "20261201_153850_队列恢复验证只回答数字456.packed.json"
   }
  ],
  "guard": {},

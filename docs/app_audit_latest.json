@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1797777926.1796627,
+ "ts": 1797779024.74938,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -18,91 +18,91 @@
    "name": "GET /api/health",
    "ok": true,
    "hard": true,
-   "detail": "code=200 33ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
    "hard": true,
-   "detail": "code=200 209ms"
+   "detail": "code=200 357ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
    "hard": true,
-   "detail": "code=200 59ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
    "hard": true,
-   "detail": "code=200 90ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
    "hard": true,
-   "detail": "code=200 220ms"
+   "detail": "code=200 68ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
    "hard": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 199ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
    "hard": true,
-   "detail": "code=200 1816ms"
+   "detail": "code=200 700ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
    "hard": true,
-   "detail": "code=200 926ms"
+   "detail": "code=200 372ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
    "hard": true,
-   "detail": "code=200 1400ms"
+   "detail": "code=200 63ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
    "hard": true,
-   "detail": "code=200 402ms"
+   "detail": "code=200 207ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
    "hard": true,
-   "detail": "code=200 67ms"
+   "detail": "code=200 35ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
    "hard": true,
-   "detail": "code=200 16ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
    "hard": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 18ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
    "hard": true,
-   "detail": "code=200 502ms"
+   "detail": "code=200 91ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
    "hard": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -324,7 +324,7 @@
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
    "hard": true,
-   "detail": "startup=6.28s"
+   "detail": "startup=3.18s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -336,7 +336,7 @@
    "name": "App 静态资源预算",
    "ok": true,
    "hard": true,
-   "detail": "app.js=1128717B/35.9ms"
+   "detail": "app.js=1128717B/32.8ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -372,13 +372,13 @@
    "name": "UI 自动化回归",
    "ok": true,
    "hard": true,
-   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "SA 延迟守卫",
    "ok": true,
    "hard": false,
-   "detail": " \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 15, \"coverage_ms\": 13, \"action_ms\": 141}, \"rows\": [{\"i\": 0, \"health_ms\": 13, \"coverage_ms\": 12, \"action_ms\": 133, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": 7, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 13, \"coverage_ms\": 11, \"act"
+   "detail": "00, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 31, \"coverage_ms\": 28, \"action_ms\": 512}, \"rows\": [{\"i\": 0, \"health_ms\": 9, \"coverage_ms\": 20, \"action_ms\": 118, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": 7, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 9, \"coverage_ms\": 9, \"act"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

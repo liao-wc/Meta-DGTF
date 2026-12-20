@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-12-16T02:03:16",
+  "generated_at": "2026-12-20T23:08:31",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 260,
-    "md": 340,
+    "packed": 262,
+    "md": 350,
     "pack_only_n": 5,
-    "md_only_n": 85,
+    "md_only_n": 93,
     "pack_only_sample": [
       "patrol_20261202_philosophy",
       "patrol_20261202_society",
@@ -22,7 +22,7 @@
       "20261202_062105_为什么城市热岛效应在夜间比白天更明显？.研究"
     ],
     "duplicate_groups_n": 28,
-    "duplicate_extra_files_n": 90,
+    "duplicate_extra_files_n": 92,
     "duplicate_groups_sample": [
       {
         "question": "如何理解创造与秩序的关系？",
@@ -80,11 +80,11 @@
         ]
       }
     ],
-    "answer_ready_false_n": 222,
+    "answer_ready_false_n": 224,
     "answer_ready_false_reasons": [
       {
         "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
-        "n": 37
+        "n": 39
       },
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
