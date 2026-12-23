@@ -1,3 +1,12 @@
+【V2.4.8（2026-12-23）引擎本地 LLM 升级 qwen3.6-35b-a3b（OpenAI 兼容本地档）】
+
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.8.py`（从 V2.4.7 复制，CRLF）
+- 本地档 `local_llm` 支持 OpenAI 兼容端点（`/v1` → `/chat/completions`，
+  `response_format=json_object` + 关思考），旧 `/generate` 协议保留兼容
+- 默认端点 `http://127.0.0.1:8080/v1` + `model=qwen3.6-35b-a3b`（原 8772/generate）
+- 判据：`tests_local_llm_openai.py`（12 项，含 stub 服务实打验证）
+- 配套：hybrid 预设 output.local_llm → 35B；配置 api.local_llm 同步 url/model
+
 【V2.4.7（2026-12-14）张力动作接线（opt-in）+ runtime 契约影子复判 + 符号对照落地】
 
 - 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.7.py`（从 V2.4.6 复制，CRLF）

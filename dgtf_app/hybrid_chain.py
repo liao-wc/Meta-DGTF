@@ -528,10 +528,12 @@ def preset_overrides(task: str | None = None) -> dict:
         "api.reasoner_model": model,
         "api.timeout": 240,
         "web_search.enabled": False,
-        # ★ 本地双判/自省端点必须跟着 hybrid 快通道走；否则会回退 8773
-        #  （legacy shim 已退役）再升级大模型，白白多等数分钟。
-        "output.local_llm.url": forge_url().rstrip("/"),
-        "output.local_llm.model": "qwen3:4b-instruct-cpu",
+        # ★ 本地双判/自省端点跟随上游选路（2026-12-23）：llama 上游时指向
+        #   8080 + qwen3.6-35b-a3b（OpenAI 兼容 /v1），不再是写死的 Forge 4B。
+        "output.local_llm.url": (llama_url() if is_llama
+                                 else forge_url()).rstrip("/"),
+        "output.local_llm.model": ("qwen3.6-35b-a3b" if is_llama
+                                   else "qwen3:4b-instruct-cpu"),
     }
 
 
