@@ -3,20 +3,20 @@
  "ok": true,
  "skipped": false,
  "verdict": "pass",
- "startup_s": 3.19,
+ "startup_s": 3.17,
  "attempts": [
-  3.19
+  3.17
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 3.19
+   "startup_s": 3.17
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 24.0,
- "cpu_busy_after_pct": 14.7,
+ "cpu_busy_before_pct": 48.7,
+ "cpu_busy_after_pct": 26.6,
  "busy_threshold_pct": 55.0,
  "daemon_audit": {
   "markers": [
@@ -45,5 +45,5 @@
   "leaked_pids": [],
   "leak_free": true
  },
- "at": "2026-12-23T20:56:16"
+ "at": "2026-12-23T20:59:40"
 }
