@@ -13,18 +13,18 @@
       "deterministic_status": "fail",
       "ai": {
         "dsh": {
-          "label": "partial",
-          "reason": "核心事实准确，但系统日志明确记录‘模型综合失败’且未完成外部验证，存在流程缺陷。"
+          "label": "solved",
+          "reason": "锚点已明确给出标准大气压下水的沸点为100摄氏度，事实准确且完整。"
         },
         "qwen": {
-          "label": "partial",
-          "reason": "核心事实准确，但系统日志明确记录‘模型综合失败’且未完成外部验证，存在流程缺陷。",
+          "label": "solved",
+          "reason": "锚点已明确给出标准大气压下水的沸点为100摄氏度，事实准确且完整。",
           "fallback": "local-single-model",
           "fallback_reason": "本地端点单模型：双评复用同一本地评审结果"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-23T21:32:51"
+      "ingested_at": "2026-12-23T21:54:06"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -8495,5 +8495,5 @@
     "n": 360,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-23T21:32:51"
+  "updated_at": "2026-12-23T21:54:06"
 }

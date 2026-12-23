@@ -1,3 +1,11 @@
+【V2.4.10（2026-12-23）本地端点主链显式关思考（qwen3.6 默认开思考修复）】
+
+- 引擎 `LLM.__init__` 置 `_local_endpoint`；`LLM.call` 对本地端点传
+  `extra_body.chat_template_kwargs.enable_thinking = is_thinking`
+  （实测同请求不关思考 11.8s / 关 1.7s）；云端端点不传（不兼容参数）
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.10.py`（从 V2.4.9 复制，CRLF）
+- 判据：`dgtf_engine/dgtf_v2/tests_local_thinking.py`（4 项，stub OpenAI）
+
 【V2.4.9（2026-12-23）外部验证 AI 双评 + guardian 兜底接入本地 35B】
 
 - `dgtf_engine/dgtf_v2/external_pipeline.py`：新增 `_local_llm_target()`；
