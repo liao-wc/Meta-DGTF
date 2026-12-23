@@ -1,3 +1,14 @@
+【V2.4.11（2026-12-23）本地 35B 适配收尾：JSON 硬约束（json_schema）+ 剩余 LLM 调用本地化】
+
+- 引擎 `LLM.call`：本地端点 json_mode → `response_format=json_schema`（llama-server/
+  Forge 忽略 json_object，实测仍答自然语言）；云端仍 json_object
+- 引擎 `_local_llm_openai_body`：本地档 json_mode → json_schema
+- `answer_at_stop` / `choice_solver` / `standalone_synthesis`：本地端点优先
+  （`_local_llm_target()`；配置 api.base_url 优先于 `.env` DGTF_BASE_URL），
+  本地模型 qwen3.6-35b-a3b + json_schema + 关思考；云端行为不变
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.11.py`（从 V2.4.10 复制，CRLF）
+- 判据：`dgtf_engine/dgtf_v2/tests_local_json_schema.py`（8 项）
+
 【V2.4.10（2026-12-23）本地端点主链显式关思考（qwen3.6 默认开思考修复）】
 
 - 引擎 `LLM.__init__` 置 `_local_endpoint`；`LLM.call` 对本地端点传

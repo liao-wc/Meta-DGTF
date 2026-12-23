@@ -90,7 +90,7 @@ def main():
         ck("A1 本地 + thinking off ⇒ enable_thinking=False",
            isinstance(eb.get("chat_template_kwargs"), dict)
            and eb["chat_template_kwargs"].get("enable_thinking") is False
-           and REC[-1].get("response_format") == {"type": "json_object"},
+           and (REC[-1].get("response_format") or {}).get("type") == "json_schema",
            eb)
 
         REC.clear()

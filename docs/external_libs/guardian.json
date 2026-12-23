@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261223_224618",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】```json\n\n【候选】\n  [0×0] 标准大气压下的数值（100°C）\n  [0×0] 压强对沸点的影响\n  [0×0] 测量误差与水质\n\n【ing 对撞】\n- [concept] 100°C 的限定条件\n  100°C 仅在标准大气压（101.325 kPa）下成立。若压强改变，该数值不再适用。\n\n- [concept] 临界点\n  水在 22.064 MPa 和 373.946°C 时达到临界点，液态和气态界限消失，不再存在传统意义上的“沸腾”。\n\n- [question] 纯水定义\n  沸点数值依赖于水的纯度。溶解固体（如盐）会提高沸点，挥发性杂质可能改变沸腾行为。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 在海拔3000米（气压约70kPa）时，水的沸点精确值是多少？（回来：通过具体压强下的沸点数据，量化压强影响，修正100°C的绝对性。｜增益0.",
+      "status": "fail",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；产物为无效的系统内部状态日志，缺乏实质性回答内容，且三项验证均显示失败或未匹配，整体验证流程完整但结论明确为失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-23T23:49:49",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅输出模型内部调试日志与元数据，未直接提供水的沸点数值，未能解决用户问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261223_210327",
       "question": "水的沸点是多少摄氏度？",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】在标准大气压（101.325 kPa）下，水的沸点是 **100摄氏度**（100°C）。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n{\n  \"probes\": [\n    {\n      \"id\": \"p1\",\n      \"title\": \"确认标准大气压下水的沸点\",\n      \"description\": \"检索标准大气压（101.325 kPa）下水的沸点是多少摄氏度。\",\n      \"target\": \"可判定子问题 [1]\",\n      \"method\": \"事实检索\",\n      \"expected_output\": \"100\"\n    }\n  ],\n  \"no_probe_reason\": null\n}\n===WEB-NEED===\n{\"quer",
@@ -7750,7 +7773,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 342,
+    "n": 343,
     "authority": "dsh_agent_guardian"
   },
   "records": []

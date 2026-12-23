@@ -81,16 +81,25 @@ def synthesize(question: str, material: list, config: dict | None = None) -> dic
            or str(api.get("key") or "")).strip()
     if not key:
         return {"ok": False, "error": "no api key"}
-    base = (os.getenv("DGTF_BASE_URL") or api.get("base_url")
+    # ★ [V2.4.11] 配置 api.base_url 优先于 .env 的 DGTF_BASE_URL（后者常是云端，
+    #   本机余额不足会 402 空转）。本地端点时关思考。
+    base = (str(api.get("base_url") or "").strip()
+            or os.getenv("DGTF_BASE_URL")
             or "https://api.deepseek.com/v1").strip()
-    model = (os.getenv("DGTF_MODEL") or api.get("default_model")
+    model = (str(api.get("default_model") or "").strip()
+             or os.getenv("DGTF_MODEL")
              or "deepseek-chat").strip()
     client = openai.OpenAI(api_key=key, base_url=base, timeout=120)
+    _kw = {}
+    _h = base.split("//", 1)[-1].split("/", 1)[0].split("@")[-1]
+    _host = _h[1:].split("]", 1)[0] if _h.startswith("[") else _h.split(":", 1)[0]
+    if _host.strip().lower() in ("127.0.0.1", "localhost", "::1"):
+        _kw["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
     r = client.chat.completions.create(
         model=model,
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": build_prompt(question, material)}],
-        temperature=0.35, max_tokens=6000)
+        temperature=0.35, max_tokens=6000, **_kw)
     ans = (r.choices[0].message.content or "").strip()
     usage = {"prompt_tokens": getattr(r.usage, "prompt_tokens", None),
              "completion_tokens": getattr(r.usage, "completion_tokens", None),

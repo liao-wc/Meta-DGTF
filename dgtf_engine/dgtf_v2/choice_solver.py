@@ -34,21 +34,38 @@ def solve(question: str) -> dict:
     if len(opts) < 4:
         return {"ok": False, "reason": "options_not_found"}
     _load_env()
-    key = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
-    base = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    _lt = None
+    try:
+        from dgtf_v2.external_pipeline import _local_llm_target as _lts
+        _lt = _lts()
+    except Exception:  # noqa: BLE001
+        _lt = None
+    if _lt:
+        key, base, _model = _lt["key"], _lt["base"], _lt["model"]
+        _kw = {"response_format": {"type": "json_schema",
+                                    "json_schema": {"name": "dgtf_choice",
+                                                    "schema": {"type": "object"}}},
+               "extra_body": {"chat_template_kwargs": {
+                   "enable_thinking": False}}}
+    else:
+        key = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+        base = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+        _model = "deepseek-chat"
+        _kw = {}
     if not key:
         return {"ok": False, "reason": "no_api_key"}
     try:
         from openai import OpenAI
-        cli = OpenAI(api_key=key, base_url=base, timeout=60)
+        cli = OpenAI(api_key=key, base_url=base, timeout=120 if _lt else 60)
         q = str(question or "").split("\n请只输出最终选项字母")[0]
         user = ("逐项检查每个选项，排除错误项，再给出一个最终选项。只输出 JSON："
                 '{"answer":"A|B|C|D","reason":"一句话","eliminated":{"A":"...","B":"...","C":"...","D":"..."}}。'
                 "\n\n【题目】\n" + q)
         r = cli.chat.completions.create(
-            model="deepseek-chat", messages=[
+            model=_model, messages=[
                 {"role": "system", "content": "你是严谨的选择题求解器。必须逐项排除。"},
-                {"role": "user", "content": user}], max_tokens=900, temperature=0.0)
+                {"role": "user", "content": user}], max_tokens=900, temperature=0.0,
+            **_kw)
         text = r.choices[0].message.content or ""
         m = re.search(r"\{.*\}", text, re.S)
         d = json.loads(m.group(0)) if m else {}

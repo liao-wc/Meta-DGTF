@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261223_224618",
+      "run_id": "20261223_224618",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】```json\n\n【候选】\n  [0×0] 标准大气压下的数值（100°C）\n  [0×0] 压强对沸点的影响\n  [0×0] 测量误差与水质\n\n【ing 对撞】\n- [concept] 100°C 的限定条件\n  100°C 仅在标准大气压（101.325 kPa）下成立。若压强改变，该数值不再适用。\n\n- [concept] 临界点\n  水在 22.064 MPa 和 373.946°C 时达到临界点，液态和气态界限消失，不再存在传统意义上的“沸腾”。\n\n- [question] 纯水定义\n  沸点数值依赖于水的纯度。溶解固体（如盐）会提高沸点，挥发性杂质可能改变沸腾行为。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 在海拔3000米（气压约70kPa）时，水的沸点精确值是多少？（回来：通过具体压强下的沸点数据，量化压强影响，修正100°C的绝对性。｜增益0.",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未直接提供水的沸点数值，而是输出了模型内部处理失败的日志和元数据，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未直接提供水的沸点数值，而是输出了模型内部处理失败的日志和元数据，未解决用户问题。",
+          "fallback": "local-single-model",
+          "fallback_reason": "本地端点单模型：双评复用同一本地评审结果"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-23T23:49:50"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261223_210327",
       "run_id": "20261223_210327",
       "question": "水的沸点是多少摄氏度？",
@@ -8492,8 +8517,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 360,
+    "n": 361,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-23T21:54:06"
+  "updated_at": "2026-12-23T23:49:50"
 }

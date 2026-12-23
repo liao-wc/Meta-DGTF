@@ -90,7 +90,8 @@ def group_abc():
        b.get("model") == "qwen3.6-35b-a3b"
        and b.get("max_tokens") == 64
        and b.get("temperature") == 0.0
-       and b.get("response_format") == {"type": "json_object"}
+       and (b.get("response_format") or {}).get("type") == "json_schema"
+       and "schema" in ((b.get("response_format") or {}).get("json_schema") or {})
        and (b.get("chat_template_kwargs") or {}).get("enable_thinking") is False
        and b.get("messages") == [{"role": "user", "content": "hi"}], b)
     r = ENG._local_llm_openai_result({

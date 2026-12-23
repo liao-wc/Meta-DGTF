@@ -169,13 +169,47 @@ def _apply(result, text, source, contract):
     return True
 
 
+def _is_local_base(base: str) -> bool:
+    try:
+        _h = str(base or "").split("//", 1)[-1].split("/", 1)[0].split("@")[-1]
+        _host = (_h[1:].split("]", 1)[0] if _h.startswith("[")
+                 else _h.split(":", 1)[0])
+        return _host.strip().lower() in ("127.0.0.1", "localhost", "::1")
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _local_llm_target():
+    """V2.4.11：本地端点优先（复用 external_pipeline 的 dgtf_config 解析）。"""
+    try:
+        from dgtf_v2.external_pipeline import _local_llm_target as _lt
+        return _lt()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _call(base, key, user_text):
     import openai
-    c = openai.OpenAI(api_key=key, base_url=base, timeout=60)
-    r = c.chat.completions.create(model="deepseek-chat",
+    _local = _is_local_base(base)
+    _kw = {}
+    _model = "deepseek-chat"
+    if _local:
+        _lt = _local_llm_target() or {}
+        _model = str(_lt.get("model") or "qwen3.6-35b-a3b")
+        # ★ [V2.4.11] 本地端点：json_schema 硬约束 + 关思考；原始 60s 超时
+        #   对 35B 偏紧（单次综合 ~20s，队列时更久），本地放宽到 120s。
+        _kw = {"response_format": {"type": "json_schema",
+                                    "json_schema": {
+                                        "name": "dgtf_answer",
+                                        "schema": {"type": "object"}}},
+               "extra_body": {"chat_template_kwargs": {
+                   "enable_thinking": False}}}
+    c = openai.OpenAI(api_key=key, base_url=base,
+                      timeout=120 if _local else 60)
+    r = c.chat.completions.create(model=_model,
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": user_text}],
-        max_tokens=1200, temperature=0.2)
+        max_tokens=1200, temperature=0.2, **_kw)
     return (r.choices[0].message.content or "").strip(), getattr(r, "usage", None)
 
 
@@ -222,8 +256,12 @@ def synthesize(result: dict) -> dict:
     if str(asum.get("answer") or "").strip():
         return {"ok": True, "skipped": "non_empty_answer"}
     _load_env()
-    key = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
-    base = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    _lt = _local_llm_target()
+    if _lt:
+        key, base = _lt["key"], _lt["base"]
+    else:
+        key = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+        base = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
     if not key:
         return {"ok": False, "reason": "no_api_key"}
     try:
