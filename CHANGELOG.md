@@ -1,3 +1,12 @@
+【V2.4.13（2026-12-24）packed 增 llm_served 留痕；本地 35B 迁移端到端验证收束】
+
+- 引擎 `_llm_served_block(llm, config)` 纯函数：models（SERVED_SEEN 排序）/
+  endpoint（config api.base_url）/local；`_pack_result` 接线
+- 端到端真跑（route 0 / 1 圈 / 本地 35B）：云端残留 0、坏 JSON 0、
+  answer_at_stop=native_at_stop、AI 双评 solved、guardian self_eval=solved
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.13.py`（从 V2.4.12 复制，CRLF）
+- 判据：`dgtf_engine/dgtf_v2/tests_packed_served.py`（7 项，含接线变异体）
+
 【V2.4.12（2026-12-23）外部验证本地调用统一 json_schema 硬约束】
 
 - `dgtf_v2/external_pipeline.py`：两处本地调用（AI 双评 `_one`、
