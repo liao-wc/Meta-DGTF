@@ -145,6 +145,8 @@ STEPS = [
     ("sa_architecture_contract", ["scripts/test_sa_architecture_contract.py"], POLICY_STRICT),
     # [2.16.661] 402 余额不足不得重试；429 限流仍退避（自带变异体）
     ("sa_llm_retry", ["scripts/tests_sa_llm_retry.py"], POLICY_STRICT),
+    # [2.16.662] 自反馈清理容错 + tick 兜底必写 last_run（防 600s 节流失效）
+    ("sa_self_feedback", ["scripts/tests_self_feedback.py"], POLICY_STRICT),
     # [2.13.0] DGTF V2 内核完整移植：模块完整性 + 编译/导入 + 原版保真
     ("sa_kernel_port", ["scripts/test_dgtf_kernel_port.py"], POLICY_STRICT),
     # [M0] 纯对话 golden：32 条逐字答案/11 层/审计/发布不漂移

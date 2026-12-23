@@ -3,20 +3,20 @@
  "ok": true,
  "skipped": false,
  "verdict": "pass",
- "startup_s": 2.62,
+ "startup_s": 6.11,
  "attempts": [
-  2.62
+  6.11
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 2.62
+   "startup_s": 6.11
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 28.6,
- "cpu_busy_after_pct": 12.5,
+ "cpu_busy_before_pct": 26.0,
+ "cpu_busy_after_pct": 17.7,
  "busy_threshold_pct": 55.0,
  "daemon_audit": {
   "markers": [
@@ -27,23 +27,23 @@
   ],
   "app_online_before": true,
   "before_pids": [
-   6400,
-   12568,
-   16932,
-   18264,
-   22256
+   5616,
+   23228,
+   24944,
+   25388,
+   26008
   ],
   "after_pids": [
-   6400,
-   12568,
-   16932,
-   18264,
-   22256
+   5616,
+   23228,
+   24944,
+   25388,
+   26008
   ],
   "new_leaked_pids": [],
   "stale_orphan_pids": [],
   "leaked_pids": [],
   "leak_free": true
  },
- "at": "2026-12-21T05:23:25"
+ "at": "2026-12-23T20:03:14"
 }

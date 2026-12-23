@@ -387,6 +387,9 @@ def build_checks(engine=None) -> list:
         # ★ 2026-12-21：402 余额不足是永久错误，重试只会把 HTTP handler 卡住数分钟。
         ("sa_llm_retry", [child_py(),
          str(ROOT / "scripts" / "tests_sa_llm_retry.py")]),
+        # ★ 2026-12-23：自反馈清理容错 + tick 兜底必写 last_run（防无限重试刷屏）
+        ("sa_self_feedback", [child_py(),
+         str(ROOT / "scripts" / "tests_self_feedback.py")]),
         # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
         ("sa_kernel_port", [child_py(),
          str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),

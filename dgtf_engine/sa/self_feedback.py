@@ -122,7 +122,13 @@ def practice() -> dict:
     out["file"] = str(p)
     out["checks"].append({"name": "file_roundtrip", "ok": readback == payload,
                           "sha256": digest[:16]})
-    p.unlink(missing_ok=True)
+    # ★ 2026-12-23：清理失败（如运行环境 safe-delete 拦截 unlink）不得中断
+    #   整个自反馈周期 —— 否则 practice 抛异常 → tick 在写 last_run 前中断 →
+    #   600s 节流失效 → autonomy 每轮重试并刷屏（曾连刷 3532 行、自测停滞 21h）。
+    try:
+        p.unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         import pyautogui
         shot = DIR / "screen.png"
@@ -253,12 +259,29 @@ def tick(force: bool = False) -> dict:
     now = time.time()
     if not force and d.get("last_run") and now - float(d["last_run"]) < INTERVAL:
         return {"ok": True, "skipped": "not_due"}
-    pr = practice()
-    qz = quiz()
-    remediation = remediate_failures(qz)
-    if remediation:
+    # ★ 2026-12-23：逐阶段兜底 —— 任一阶段异常仍要走到末尾写 last_run，否则
+    #   600s 节流失效，autonomy 每轮（~20s）重试同一失败并在错误日志刷屏。
+    try:
+        pr = practice()
+    except Exception as exc:  # noqa: BLE001
+        pr = {"ok": False, "checks": [],
+              "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
         qz = quiz()
-    mem = consolidate()
+    except Exception as exc:  # noqa: BLE001
+        qz = {"score": 0, "total": 0, "ok": False, "rows": [],
+              "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
+        remediation = remediate_failures(qz)
+        if remediation:
+            qz = quiz()
+    except Exception as exc:  # noqa: BLE001
+        remediation = [{"error": "%s: %s" % (type(exc).__name__,
+                                             str(exc)[:200])}]
+    try:
+        mem = consolidate()
+    except Exception as exc:  # noqa: BLE001
+        mem = {"error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
     d["runs"] = int(d.get("runs") or 0) + 1
     d["last_run"] = now
     d["last_practice"] = pr
