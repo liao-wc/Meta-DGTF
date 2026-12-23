@@ -108,7 +108,12 @@ def _one(model, base, key, q, ans, local=False, timeout=45):
                       "格式：{\"label\":\"solved|partial|unsolved\","
                       "\"reason\":\"一句话\"}，不要输出其它内容。"
                       % (q[:1500], ans[:5000]))
-            _kw = {"response_format": {"type": "json_object"},
+            # ★ [V2.4.12] 本地 llama-server/Forge 忽略 json_object，用 json_schema
+            #   做硬约束（与 V2.4.11 引擎主链一致）。
+            _kw = {"response_format": {
+                       "type": "json_schema",
+                       "json_schema": {"name": "dgtf_ext_review",
+                                       "schema": {"type": "object"}}},
                    "extra_body": {"chat_template_kwargs": {
                        "enable_thinking": False}}}
         for _ in range(2):
@@ -296,7 +301,11 @@ def _guardian_model(q, ans, val):
         prompt = (prompt + "\n\n只输出一个 JSON 对象，格式：{\"status\":\"pass|partial|fail\","
                   "\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},"
                   "\"reason\":\"一句话\"}，不要输出其它内容。")
-        _kw = {"response_format": {"type": "json_object"},
+        # ★ [V2.4.12] 本地 guardian 同步用 json_schema 硬约束。
+        _kw = {"response_format": {
+                   "type": "json_schema",
+                   "json_schema": {"name": "dgtf_ext_guardian",
+                                   "schema": {"type": "object"}}},
                "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}
     try:
         import openai

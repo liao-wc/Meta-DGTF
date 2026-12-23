@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-23T23:03:45",
+ "at": "2026-12-24T00:04:50",
  "domains": [
   {
    "domain": "app_health",
@@ -36,7 +36,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 12,
+    "cycles": 18,
     "last_error": "low_balance_stop"
    },
    "gap": "autopilot not running"
@@ -80,8 +80,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 910,
-    "last_run": "2026-12-23T22:56:23"
+    "runs": 912,
+    "last_run": "2026-12-23T23:56:51"
    },
    "gap": "learning not active"
   },
@@ -159,7 +159,7 @@
      "storage_consistency"
     ],
     "storage_ok": false,
-    "storage_age_s": 3641.6
+    "storage_age_s": 3638.5
    },
    "gap": "health/storage recovery not current"
   },
@@ -180,18 +180,18 @@
    "ok": true,
    "evidence": {
     "counts": {
-     "packed": 267,
-     "md": 372,
+     "packed": 269,
+     "md": 376,
      "run_json": 668,
      "verified": 47,
      "needs_evidence": 5,
-     "unverified": 215,
-     "answer_ready_false": 229,
+     "unverified": 217,
+     "answer_ready_false": 231,
      "missing_quality": 0,
      "stale_30d": 217
     },
     "missing_md_n": 5,
-    "missing_pack_n": 110
+    "missing_pack_n": 112
    },
    "gap": "outputs audit unavailable"
   },
@@ -199,7 +199,7 @@
    "domain": "engine",
    "ok": true,
    "evidence": {
-    "engine_py": 220
+    "engine_py": 221
    },
    "gap": "no engine files"
   },
@@ -207,7 +207,7 @@
    "domain": "scripts",
    "ok": true,
    "evidence": {
-    "scripts_py": 1153
+    "scripts_py": 1155
    },
    "gap": "no scripts"
   },
@@ -215,7 +215,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 3817
+    "docs_md": 3819
    },
    "gap": "no docs"
   },

@@ -1,3 +1,11 @@
+【V2.4.12（2026-12-23）外部验证本地调用统一 json_schema 硬约束】
+
+- `dgtf_v2/external_pipeline.py`：两处本地调用（AI 双评 `_one`、
+  guardian `_guardian_model`）的 `response_format` 从 `json_object`
+  改为 `json_schema`（llama-server/Forge 忽略 json_object），与 V2.4.11 主链对齐
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.12.py`（从 V2.4.11 复制，CRLF）
+- 判据：`tests_external_local_llm.py` D1/D2 断言同步 json_schema
+
 【V2.4.11（2026-12-23）本地 35B 适配收尾：JSON 硬约束（json_schema）+ 剩余 LLM 调用本地化】
 
 - 引擎 `LLM.call`：本地端点 json_mode → `response_format=json_schema`（llama-server/

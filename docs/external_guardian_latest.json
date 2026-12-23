@@ -6,11 +6,11 @@
     "question": "水的沸点是多少摄氏度？",
     "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】```json\n\n【候选】\n  [0×0] 标准大气压下的数值（100°C）\n  [0×0] 压强对沸点的影响\n  [0×0] 测量误差与水质\n\n【ing 对撞】\n- [concept] 100°C 的限定条件\n  100°C 仅在标准大气压（101.325 kPa）下成立。若压强改变，该数值不再适用。\n\n- [concept] 临界点\n  水在 22.064 MPa 和 373.946°C 时达到临界点，液态和气态界限消失，不再存在传统意义上的“沸腾”。\n\n- [question] 纯水定义\n  沸点数值依赖于水的纯度。溶解固体（如盐）会提高沸点，挥发性杂质可能改变沸腾行为。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 在海拔3000米（气压约70kPa）时，水的沸点精确值是多少？（回来：通过具体压强下的沸点数据，量化压强影响，修正100°C的绝对性。｜增益0.",
     "status": "fail",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；产物为无效的系统内部状态日志，缺乏实质性回答内容，且三项验证均显示失败或未匹配，整体验证流程完整但结论明确为失败。",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；产物为无效的内部状态日志，未包含有效答案，且三项验证均显示失败或未匹配，整体验证流程完整但结论为失败。",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-23T23:49:49",
+    "completed_at": "2026-12-24T00:05:17",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案仅输出模型内部调试日志与元数据，未直接提供水的沸点数值，未能解决用户问题。",
+      "reason": "答案仅输出模型内部调试日志和元数据，未直接提供水的沸点数值，未能解决用户问题。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261223_224618",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】```json\n\n【候选】\n  [0×0] 标准大气压下的数值（100°C）\n  [0×0] 压强对沸点的影响\n  [0×0] 测量误差与水质\n\n【ing 对撞】\n- [concept] 100°C 的限定条件\n  100°C 仅在标准大气压（101.325 kPa）下成立。若压强改变，该数值不再适用。\n\n- [concept] 临界点\n  水在 22.064 MPa 和 373.946°C 时达到临界点，液态和气态界限消失，不再存在传统意义上的“沸腾”。\n\n- [question] 纯水定义\n  沸点数值依赖于水的纯度。溶解固体（如盐）会提高沸点，挥发性杂质可能改变沸腾行为。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 在海拔3000米（气压约70kPa）时，水的沸点精确值是多少？（回来：通过具体压强下的沸点数据，量化压强影响，修正100°C的绝对性。｜增益0.",
+      "status": "fail",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；产物为无效的内部状态日志，未包含有效答案，且三项验证均显示失败或未匹配，整体验证流程完整但结论为失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-24T00:05:17",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅输出模型内部调试日志和元数据，未直接提供水的沸点数值，未能解决用户问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261223_224618",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】```json\n\n【候选】\n  [0×0] 标准大气压下的数值（100°C）\n  [0×0] 压强对沸点的影响\n  [0×0] 测量误差与水质\n\n【ing 对撞】\n- [concept] 100°C 的限定条件\n  100°C 仅在标准大气压（101.325 kPa）下成立。若压强改变，该数值不再适用。\n\n- [concept] 临界点\n  水在 22.064 MPa 和 373.946°C 时达到临界点，液态和气态界限消失，不再存在传统意义上的“沸腾”。\n\n- [question] 纯水定义\n  沸点数值依赖于水的纯度。溶解固体（如盐）会提高沸点，挥发性杂质可能改变沸腾行为。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 在海拔3000米（气压约70kPa）时，水的沸点精确值是多少？（回来：通过具体压强下的沸点数据，量化压强影响，修正100°C的绝对性。｜增益0.",
+      "status": "fail",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；产物为调试日志而非有效回答，且三项验证中规则验证标记为fail，AI双评标记为unsolved，外部基准未匹配，整体验证逻辑一致且完整，确认失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-24T00:04:42",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅输出模型内部处理失败的日志和元数据，未直接提供水的沸点数值，未能解决用户问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261223_224618",
@@ -4492,52 +4538,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案完整拆解了气象—排放互为因果的三类机制，给出精准发现、差异管控、闭环整改与可量化的区域责任分配方案，并声明了张力、残余风险与证伪条件。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_213816_19064_6d2e4dbd",
-      "question": "2026年9—10月形成了有监测记录以来最强的厄尔尼诺事件，叠加秋冬季逆温与北方供暖，为什么“极端气候”与“污染治理”在因果上难以分离？在“精准发现—差异管控—闭环整改”的执法框架下，如何设计既公平又可执行的重污染应急响应？区域传输与本地排放的责任应如何分配才不流于口号？",
-      "answer_excerpt": "在2026年9—10月这一强厄尔尼诺背景下，极端气候与污染治理在因果上难以分离，核心在于三类机制叠加：其一，气象条件同时改变排放与传输——异常环流使静稳、逆温、高湿频次上升，既抑制本地扩散，又改变区域传输通道与输送效率，使“本地排放—区域输送—二次生成”的贡献比例随天气过程动态漂移；其二，气候异常通过能源与农业等社会经济响应反向调节排放，如供暖提前或延长、秸秆处置窗口变化、电力调峰增加火电出力，使气象与排放互为因果；其三，监测与归因存在时间尺度错配，气象异常是月—季尺度，污染过程是日—小时尺度，应急响应按过程触发，而气候信号按季节累积，导致“归因窗口”与“管控窗口”不一致。因此不能把气象条件当作免责项，也不能把污染全部归为本地排放，而应把气象作为“贡献调节变量”纳入响应设计。\n\n在“精准发现—差异管控—闭环整改”框架下，公平且可执行的重污染应急响应可设计为：\n1. 精准发现：以高密度监测、卫星遥感、走航与用电/工况数据融合，按网格—行业—企业建立“排放强度×气象敏感性×传输暴露度”三维画像，区分一次排放、二次生成前体物与区域输入，形成过程级源解析而非年均清单。\n2. 差异管控：按绩效分",
-      "status": "partial",
-      "reason": "AI双评一致为solved，但规则验证因证据数n=0判定fail，外部基准未匹配，不适用于该政策分析题；三项验证未完整一致，故只能判partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-d62aedd0-750b-439a-ab35-26a1e334e1f3",
-      "completed_at": "2026-12-01T22:10:22",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案已系统回答三个问题：从三方面说明气候与污染在因果上难以分离的机制；给出精准发现—差异管控—闭环整改的可执行设计；提出以区间量化、补偿和联合执法避免责任分配口号化，并声明残余风险与证伪条件。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_213816_19064_6d2e4dbd",
-      "question": "2026年9—10月形成了有监测记录以来最强的厄尔尼诺事件，叠加秋冬季逆温与北方供暖，为什么“极端气候”与“污染治理”在因果上难以分离？在“精准发现—差异管控—闭环整改”的执法框架下，如何设计既公平又可执行的重污染应急响应？区域传输与本地排放的责任应如何分配才不流于口号？",
-      "answer_excerpt": "在2026年9—10月这一强厄尔尼诺背景下，极端气候与污染治理在因果上难以分离，核心在于三类机制叠加：其一，气象条件同时改变排放与传输——异常环流使静稳、逆温、高湿频次上升，既抑制本地扩散，又改变区域传输通道与输送效率，使“本地排放—区域输送—二次生成”的贡献比例随天气过程动态漂移；其二，气候异常通过能源与农业等社会经济响应反向调节排放，如供暖提前或延长、秸秆处置窗口变化、电力调峰增加火电出力，使气象与排放互为因果；其三，监测与归因存在时间尺度错配，气象异常是月—季尺度，污染过程是日—小时尺度，应急响应按过程触发，而气候信号按季节累积，导致“归因窗口”与“管控窗口”不一致。因此不能把气象条件当作免责项，也不能把污染全部归为本地排放，而应把气象作为“贡献调节变量”纳入响应设计。\n\n在“精准发现—差异管控—闭环整改”框架下，公平且可执行的重污染应急响应可设计为：\n1. 精准发现：以高密度监测、卫星遥感、走航与用电/工况数据融合，按网格—行业—企业建立“排放强度×气象敏感性×传输暴露度”三维画像，区分一次排放、二次生成前体物与区域输入，形成过程级源解析而非年均清单。\n2. 差异管控：按绩效分",
-      "status": "partial",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；AI双评一致判定为solved，但规则验证因缺少证据条目而失败，且外部基准未匹配，三部分不完整且存在冲突。",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-12-01T21:50:53",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统解释了气候与污染因果难分的机制，并给出可执行的差异化应急响应与可量化的责任分配设计，覆盖问题要求。",
         "explicit": true
       },
       "human_signoff_required": true

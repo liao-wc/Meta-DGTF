@@ -23,7 +23,7 @@
     "app_health":  {
                        "circuit_open":  false,
                        "http_ok":  true,
-                       "age_s":  10.7,
+                       "age_s":  31.9,
                        "last_error":  "",
                        "rpc_ok":  false,
                        "consecutive_fail":  0,
@@ -36,7 +36,7 @@
                    },
     "verdict":  "not_running",
     "port":  55400,
-    "ts":  "2026-12-23T23:00:25.8924470+08:00",
+    "ts":  "2026-12-24T00:00:17.1810804+08:00",
     "cooldown_s":  1800,
     "app_fresh":  true
 }

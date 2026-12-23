@@ -5,7 +5,7 @@
   A. _local_llm_target：默认读 dgtf_config 的本地 8080/35B；开关/覆盖行为；
   B. stub HTTP（OpenAI /v1/chat/completions）下 _ai_review 走本地并正确解析；
   C. stub HTTP 下 _guardian_model 走本地：status/self_eval 正确解析；
-  D. 请求形状：response_format=json_object、enable_thinking=false、提示含字段格式。
+  D. 请求形状：response_format=json_schema、enable_thinking=false、提示含字段格式。
 """
 from __future__ import annotations
 
@@ -122,8 +122,9 @@ def group_bcd():
         rev = [g for g in got if "总守护" not in str(
             (g["body"].get("messages") or [{}])[0].get("content") or "")]
         rb = (rev[-1]["body"] if rev else {})
-        ck("D1 评审请求：response_format=json_object + 关思考 + 字段格式",
-           bool(rev) and rb.get("response_format") == {"type": "json_object"}
+        ck("D1 评审请求：response_format=json_schema + 关思考 + 字段格式",
+           bool(rev) and (rb.get("response_format") or {}).get("type")
+           == "json_schema"
            and (rb.get("chat_template_kwargs") or {}).get("enable_thinking") is False
            and '"label"' in str((rb.get("messages") or [{}, {}])[-1].get("content") or ""),
            rb.get("response_format"))
@@ -139,8 +140,9 @@ def group_bcd():
         gd = [x for x in got if "总守护" in str(
             (x["body"].get("messages") or [{}])[0].get("content") or "")]
         gb = (gd[-1]["body"] if gd else {})
-        ck("D2 guardian 请求：json_object + 关思考 + 字段格式",
-           bool(gd) and gb.get("response_format") == {"type": "json_object"}
+        ck("D2 guardian 请求：json_schema + 关思考 + 字段格式",
+           bool(gd) and (gb.get("response_format") or {}).get("type")
+           == "json_schema"
            and (gb.get("chat_template_kwargs") or {}).get("enable_thinking") is False
            and '"self_eval"' in str((gb.get("messages") or [{}, {}])[-1].get("content") or ""),
            gb.get("response_format"))
