@@ -7,11 +7,11 @@
       "question": "水的沸点是多少摄氏度？",
       "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
       "status": "partial",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail（evidence_n为0且uncertainty_declared为true导致schema校验失败），且外部基准未匹配，导致整体验证流程存在不一致性，故判定为partial。",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail且证据数量为0，且未匹配外部基准，导致整体验证流程不完整，故判定为partial。",
       "authority": "dsh_agent_guardian",
       "runner": "model-fallback",
       "agent_session_id": "",
-      "completed_at": "2026-12-24T00:35:54",
+      "completed_at": "2026-12-24T01:00:02",
       "validation_status": "pass",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "solved",
-        "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，符合科学常识且表述严谨。",
+        "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。",
         "explicit": true
       },
       "human_signoff_required": true

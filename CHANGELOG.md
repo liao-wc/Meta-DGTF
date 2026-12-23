@@ -1,3 +1,10 @@
+【V2.4.14（2026-12-24）停止点答案模型归因修正（本地 35B 不再记成 deepseek-chat）】
+
+- `answer_at_stop._call` 把实际模型带进 usage（SimpleNamespace 包装 frozen pydantic）；
+  `_account_native_usage` 从 usage.model 取，不再硬编码 `deepseek-chat`
+- 判据：`dgtf_engine/dgtf_v2/tests_native_at_stop_accounting.py`（5 项）
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.14.py`（从 V2.4.13 复制，CRLF）
+
 【V2.4.13（2026-12-24）packed 增 llm_served 留痕；本地 35B 迁移端到端验证收束】
 
 - 引擎 `_llm_served_block(llm, config)` 纯函数：models（SERVED_SEEN 排序）/

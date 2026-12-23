@@ -6,11 +6,11 @@
     "question": "水的沸点是多少摄氏度？",
     "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
     "status": "partial",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail（evidence_n为0且uncertainty_declared为true导致schema校验失败），且外部基准未匹配，导致整体验证流程存在不一致性，故判定为partial。",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail且证据数量为0，且未匹配外部基准，导致整体验证流程不完整，故判定为partial。",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-24T00:35:54",
+    "completed_at": "2026-12-24T01:00:02",
     "validation_status": "pass",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "solved",
-      "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，符合科学常识且表述严谨。",
+      "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail且证据数量为0，且未匹配外部基准，导致整体验证流程不完整，故判定为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-24T01:00:02",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；尽管答案内容正确且AI双评通过，但规则验证中schema状态为fail（evidence_n为0且uncertainty_declared为true导致fail），且外部基准未匹配，导致整体验证流程存在不一致性，故判定为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-24T00:59:23",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，符合科学常识且表述严谨。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261224_001854",
@@ -4492,52 +4538,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案准确解释了404的语义、类别与边界，AI双评一致认可，但规则验证因证据数为0判fail，缺少可溯源证据支撑。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_213816_19064_6d2e4dbd",
-      "question": "2026年9—10月形成了有监测记录以来最强的厄尔尼诺事件，叠加秋冬季逆温与北方供暖，为什么“极端气候”与“污染治理”在因果上难以分离？在“精准发现—差异管控—闭环整改”的执法框架下，如何设计既公平又可执行的重污染应急响应？区域传输与本地排放的责任应如何分配才不流于口号？",
-      "answer_excerpt": "在2026年9—10月这一强厄尔尼诺背景下，极端气候与污染治理在因果上难以分离，核心在于三类机制叠加：其一，气象条件同时改变排放与传输——异常环流使静稳、逆温、高湿频次上升，既抑制本地扩散，又改变区域传输通道与输送效率，使“本地排放—区域输送—二次生成”的贡献比例随天气过程动态漂移；其二，气候异常通过能源与农业等社会经济响应反向调节排放，如供暖提前或延长、秸秆处置窗口变化、电力调峰增加火电出力，使气象与排放互为因果；其三，监测与归因存在时间尺度错配，气象异常是月—季尺度，污染过程是日—小时尺度，应急响应按过程触发，而气候信号按季节累积，导致“归因窗口”与“管控窗口”不一致。因此不能把气象条件当作免责项，也不能把污染全部归为本地排放，而应把气象作为“贡献调节变量”纳入响应设计。\n\n在“精准发现—差异管控—闭环整改”框架下，公平且可执行的重污染应急响应可设计为：\n1. 精准发现：以高密度监测、卫星遥感、走航与用电/工况数据融合，按网格—行业—企业建立“排放强度×气象敏感性×传输暴露度”三维画像，区分一次排放、二次生成前体物与区域输入，形成过程级源解析而非年均清单。\n2. 差异管控：按绩效分",
-      "status": "partial",
-      "reason": "三项验证不一致：规则验证 fail（evidence_n=0，没有证据支撑）、AI 双评中 qwen 为 dsh-deepseek 回退而非独立评审、外部基准 not_matched 且题面与 GSM8K 不适配，故不能判 pass，综合为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-abd9acd5-f64c-4a60-9b75-0c7dad637ded",
-      "completed_at": "2026-12-02T05:37:59",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案对因果机制、差异化应急与可量化责任分配回应完整，但证据链为空且外部基准不适用，属实质充分而验证不足的部分解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261201_213816_19064_6d2e4dbd",
-      "question": "2026年9—10月形成了有监测记录以来最强的厄尔尼诺事件，叠加秋冬季逆温与北方供暖，为什么“极端气候”与“污染治理”在因果上难以分离？在“精准发现—差异管控—闭环整改”的执法框架下，如何设计既公平又可执行的重污染应急响应？区域传输与本地排放的责任应如何分配才不流于口号？",
-      "answer_excerpt": "在2026年9—10月这一强厄尔尼诺背景下，极端气候与污染治理在因果上难以分离，核心在于三类机制叠加：其一，气象条件同时改变排放与传输——异常环流使静稳、逆温、高湿频次上升，既抑制本地扩散，又改变区域传输通道与输送效率，使“本地排放—区域输送—二次生成”的贡献比例随天气过程动态漂移；其二，气候异常通过能源与农业等社会经济响应反向调节排放，如供暖提前或延长、秸秆处置窗口变化、电力调峰增加火电出力，使气象与排放互为因果；其三，监测与归因存在时间尺度错配，气象异常是月—季尺度，污染过程是日—小时尺度，应急响应按过程触发，而气候信号按季节累积，导致“归因窗口”与“管控窗口”不一致。因此不能把气象条件当作免责项，也不能把污染全部归为本地排放，而应把气象作为“贡献调节变量”纳入响应设计。\n\n在“精准发现—差异管控—闭环整改”框架下，公平且可执行的重污染应急响应可设计为：\n1. 精准发现：以高密度监测、卫星遥感、走航与用电/工况数据融合，按网格—行业—企业建立“排放强度×气象敏感性×传输暴露度”三维画像，区分一次排放、二次生成前体物与区域输入，形成过程级源解析而非年均清单。\n2. 差异管控：按绩效分",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 且 require_evidence=true 被判为 fail，与 AI 双评 solved 的结论相互冲突；qwen 实际由同源 dsh-deepseek 回退（review_failed），并非独立第二评；外部基准 GSM8K 的题面状态为 not_matched，未形成覆盖。三项验证虽齐全，但不完整、不一致，所以整体只能判为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-3ad1194c-d4e9-4bab-afe5-4f3709b7d0b2",
-      "completed_at": "2026-12-02T05:37:03",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案分别回应了因果难分离的机制、公平可执行的应急响应设计、区域与本地责任的可量化分配，并保留了张力、残余风险与证伪条件，内容实质完整。",
         "explicit": true
       },
       "human_signoff_required": true

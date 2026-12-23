@@ -210,7 +210,17 @@ def _call(base, key, user_text):
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": user_text}],
         max_tokens=1200, temperature=0.2, **_kw)
-    return (r.choices[0].message.content or "").strip(), getattr(r, "usage", None)
+    _u = getattr(r, "usage", None)
+    if _u is not None:
+        # ★ [V2.4.14] 把实际服务的模型带进 usage，供 _account_native_usage 记账；
+        #   SDK 的 usage 对象通常是 frozen pydantic，包装成 SimpleNamespace。
+        from types import SimpleNamespace
+        _u = SimpleNamespace(
+            prompt_tokens=getattr(_u, "prompt_tokens", 0),
+            completion_tokens=getattr(_u, "completion_tokens", 0),
+            total_tokens=getattr(_u, "total_tokens", 0),
+            model=_model)
+    return (r.choices[0].message.content or "").strip(), _u
 
 
 def _account_native_usage(result, usage):
@@ -227,7 +237,10 @@ def _account_native_usage(result, usage):
         pt = int(getattr(usage, "prompt_tokens", 0) or 0)
         ct = int(getattr(usage, "completion_tokens", 0) or 0)
         tt = int(getattr(usage, "total_tokens", 0) or 0) or (pt + ct)
-        rec = {"model": "deepseek-chat", "prompt_tokens": pt,
+        # ★ [V2.4.14] 模型归因跟随实际调用（本地 35B 不再是 deepseek-chat）；
+        #   usage 无 model 时（测试桩/旧调用）回落 deepseek-chat 保持兼容。
+        _model = str(getattr(usage, "model", None) or "deepseek-chat")
+        rec = {"model": _model, "prompt_tokens": pt,
                "completion_tokens": ct, "total_tokens": tt,
                "source": "native_at_stop"}
         result["llm_calls"] = int(result.get("llm_calls") or 0) + 1
