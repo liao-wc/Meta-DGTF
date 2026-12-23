@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261223_210327",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】在标准大气压（101.325 kPa）下，水的沸点是 **100摄氏度**（100°C）。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n{\n  \"probes\": [\n    {\n      \"id\": \"p1\",\n      \"title\": \"确认标准大气压下水的沸点\",\n      \"description\": \"检索标准大气压（101.325 kPa）下水的沸点是多少摄氏度。\",\n      \"target\": \"可判定子问题 [1]\",\n      \"method\": \"事实检索\",\n      \"expected_output\": \"100\"\n    }\n  ],\n  \"no_probe_reason\": null\n}\n===WEB-NEED===\n{\"quer",
+      "status": "partial",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；答案包含正确事实（100°C），但内部验证流程标记为失败（模型综合失败、无外部基准匹配、双评复用同一本地结果），导致完整性不足。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-23T21:32:51",
+      "validation_status": "partial",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "partial",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "partial",
+        "reason": "核心事实准确，但系统日志明确记录‘模型综合失败’且未完成外部验证，存在流程缺陷。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261221_010704",
       "question": "请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】请分析这个项目的核心目标，并用一句话总结，同时给出主要依据。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 50s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（",
@@ -7727,7 +7750,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 341,
+    "n": 342,
     "authority": "dsh_agent_guardian"
   },
   "records": []

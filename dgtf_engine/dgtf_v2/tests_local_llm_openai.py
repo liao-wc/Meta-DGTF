@@ -59,8 +59,13 @@ def group_abc():
        ac.get("url") == "http://127.0.0.1:8080/v1"
        and ac.get("model") == "qwen3.6-35b-a3b",
        (ac.get("url"), ac.get("model")))
-    ck("A4 版本号 2.4.8", getattr(ENG, "__version__", "") == "2.4.8",
-       getattr(ENG, "__version__", ""))
+    _v = getattr(ENG, "__version__", "")
+    _vok = False
+    try:
+        _vok = tuple(int(x) for x in str(_v).split(".")) >= (2, 4, 8)
+    except Exception:
+        _vok = False
+    ck("A4 版本号 ≥ 2.4.8（本地 LLM 升级已并入最新引擎）", _vok, _v)
 
     # B. 协议判别
     ck("B1 /v1 ⇒ OpenAI 兼容",

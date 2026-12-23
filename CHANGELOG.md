@@ -1,3 +1,12 @@
+【V2.4.9（2026-12-23）外部验证 AI 双评 + guardian 兜底接入本地 35B】
+
+- `dgtf_engine/dgtf_v2/external_pipeline.py`：新增 `_local_llm_target()`；
+  `api.base_url` 为本机时 AI 双评/guardian 走本地 8080 + qwen3.6-35b-a3b，
+  本地 prompt 补字段格式（qwen3.6 需显式 label/self_eval 字段），
+  双评单模型时 qwen 槽显式打 fallback 标记；`DGTF_EXTERNAL_AI_LOCAL=0` 关回云端
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.9.py`（从 V2.4.8 复制，CRLF）
+- 判据：`dgtf_engine/dgtf_v2/tests_external_local_llm.py`（9 项，含 stub 服务）
+
 【V2.4.8（2026-12-23）引擎本地 LLM 升级 qwen3.6-35b-a3b（OpenAI 兼容本地档）】
 
 - 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.8.py`（从 V2.4.7 复制，CRLF）

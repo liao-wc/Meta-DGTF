@@ -46,18 +46,77 @@ def _ans(p):
     return ""
 
 
-def _one(model, base, key, q, ans):
+def _local_llm_target():
+    """本地 LLM 端点优先（V2.4.9）：引擎 api.base_url 指向本机时返回
+    {base, model, key, timeout}，否则 None。
+
+    ★ 为什么：外部验证（AI 双评 + guardian 兜底）原来只读 .env 的
+      DeepSeek/Qwen 云端配置；本机无余额/无效 key 时 402/400 空转
+      （实测一次跑次 6 次失败调用 + 十余秒等待）。本地 35B 就位后优先用它。
+    开关：DGTF_EXTERNAL_AI_LOCAL=0 关回云端；DGTF_EXTERNAL_AI_BASE /
+          DGTF_EXTERNAL_AI_MODEL / DGTF_EXTERNAL_AI_TIMEOUT 可显式覆盖。
+    """
+    _load_env()
+    flag = str(os.getenv("DGTF_EXTERNAL_AI_LOCAL") or "").strip().lower()
+    if flag in ("0", "false", "off", "no"):
+        return None
+    base = str(os.getenv("DGTF_EXTERNAL_AI_BASE") or "").strip()
+    model = str(os.getenv("DGTF_EXTERNAL_AI_MODEL") or "").strip()
+    if not base:
+        try:
+            import yaml
+            cfg = yaml.safe_load((ROOT / "dgtf_config.yaml").read_text(
+                encoding="utf-8")) or {}
+            api = cfg.get("api") or {}
+            base = str(api.get("base_url") or "").strip()
+            model = model or str(api.get("default_model") or "").strip()
+        except Exception:
+            base = ""
+    if not base:
+        return None
+    _h = base.split("//", 1)[-1].split("/", 1)[0].split("?", 1)[0]
+    _h = _h.split("@")[-1]
+    if _h.startswith("["):
+        _host = _h[1:].split("]", 1)[0].strip().lower()
+    else:
+        _host = _h.split(":", 1)[0].strip().lower()
+    if flag not in ("1", "true", "on", "yes") and _host not in (
+            "127.0.0.1", "localhost", "::1"):
+        return None
+    try:
+        _to = float(os.getenv("DGTF_EXTERNAL_AI_TIMEOUT") or 90)
+    except (TypeError, ValueError):
+        _to = 90.0
+    return {"base": base.rstrip("/"),
+            "model": model or "qwen3.6-35b-a3b",
+            "key": os.getenv("DGTF_LOCAL_KEY") or "local-shim",
+            "timeout": _to}
+
+
+def _one(model, base, key, q, ans, local=False, timeout=45):
     if not key:
         return {"label": "", "reason": "no_api_key"}
     try:
         import openai
-        c = openai.OpenAI(api_key=key, base_url=base, timeout=45)
+        c = openai.OpenAI(api_key=key, base_url=base, timeout=float(timeout))
         prompt = "【问题】%s\n\n【答案】%s\n\n只输出JSON" % (q[:1500], ans[:5000])
+        _kw = {}
+        if local:
+            # ★ V2.4.9：qwen3.6-35b 对「只输出JSON」会回显题面 JSON 而非 label；
+            #   把字段格式写进 user + json_object + 关思考才稳定出 label/reason。
+            prompt = ("【问题】%s\n\n【答案】%s\n\n只输出一个 JSON 对象，"
+                      "格式：{\"label\":\"solved|partial|unsolved\","
+                      "\"reason\":\"一句话\"}，不要输出其它内容。"
+                      % (q[:1500], ans[:5000]))
+            _kw = {"response_format": {"type": "json_object"},
+                   "extra_body": {"chat_template_kwargs": {
+                       "enable_thinking": False}}}
         for _ in range(2):
             try:
                 r = c.chat.completions.create(model=model, messages=[
                     {"role": "system", "content": SYSTEM},
-                    {"role": "user", "content": prompt}], max_tokens=200, temperature=0)
+                    {"role": "user", "content": prompt}], max_tokens=200,
+                    temperature=0, **_kw)
                 t = (r.choices[0].message.content or "").strip()
                 m = re.search(r"\{.*\}", t, re.S)
                 d = json.loads(m.group(0)) if m else {}
@@ -73,6 +132,15 @@ def _one(model, base, key, q, ans):
 
 def _ai_review(q, ans):
     _load_env()
+    lt = _local_llm_target()
+    if lt:
+        _loc = _one(lt["model"], lt["base"], lt["key"], q, ans, local=True,
+                    timeout=lt.get("timeout") or 90)
+        if _loc.get("label"):
+            _q = dict(_loc)
+            _q["fallback"] = "local-single-model"
+            _q["fallback_reason"] = "本地端点单模型：双评复用同一本地评审结果"
+            return dict(_loc), _q
     dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
     db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
     qk = os.getenv("QWEN_API_KEY") or os.getenv("Qwen_API_key") or ""
@@ -203,8 +271,14 @@ def _guardian_model(q, ans, val):
         return {"status": "disabled", "reason": "guardian_disabled_by_config",
                 "authority": "dsh_agent_guardian",
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
-    db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    lt = _local_llm_target()
+    if lt:
+        dk, db = lt["key"], lt["base"]
+        dm = lt["model"]
+    else:
+        dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+        db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+        dm = str(cfg.get("model") or "deepseek-chat")
     if not dk:
         return {"status": "error", "reason": "no_dsh_key", "authority": "dsh_agent_guardian",
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
@@ -214,13 +288,24 @@ def _guardian_model(q, ans, val):
               "外部基准三部分是否完整、是否互相冲突。只输出JSON："
               '{\"status\":\"pass|partial|fail\",\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},\"reason\":\"一句话\"}')
     prompt = "【问题】\n" + q[:1200] + "\n\n【答案摘要】\n" + ans[:2500] + "\n\n【三项验证】\n" + summary[:4000]
+    _kw = {}
+    if lt:
+        # ★ V2.4.9：本地 qwen3.6-35b 需显式字段格式（否则回显 {"label":...} 而非 status/self_eval）。
+        system = ("你是 DSH Agent 外部验证总守护。先对产物答案本身做自评，再检查规则验证、"
+                  "AI双评、外部基准三部分是否完整、是否互相冲突。只输出JSON。")
+        prompt = (prompt + "\n\n只输出一个 JSON 对象，格式：{\"status\":\"pass|partial|fail\","
+                  "\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},"
+                  "\"reason\":\"一句话\"}，不要输出其它内容。")
+        _kw = {"response_format": {"type": "json_object"},
+               "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}
     try:
         import openai
-        c = openai.OpenAI(api_key=dk, base_url=db, timeout=int(cfg.get("timeout_sec") or 45))
-        r = c.chat.completions.create(model=str(cfg.get("model") or "deepseek-chat"),
+        _to = int(lt["timeout"]) if lt else int(cfg.get("timeout_sec") or 45)
+        c = openai.OpenAI(api_key=dk, base_url=db, timeout=_to)
+        r = c.chat.completions.create(model=dm,
                                       messages=[{"role": "system", "content": system},
                                                 {"role": "user", "content": prompt}],
-                                      max_tokens=300, temperature=0)
+                                      max_tokens=300, temperature=0, **_kw)
         t = (r.choices[0].message.content or "").strip()
         m = re.search(r"\{.*\}", t, re.S)
         d = json.loads(m.group(0)) if m else {}
