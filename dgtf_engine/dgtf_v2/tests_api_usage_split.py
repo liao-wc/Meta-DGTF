@@ -124,8 +124,8 @@ def _wired(src):
     checks = [
         src.count("self._account_api_usage(") == 3,
         "self.usage_prompt_tokens += int(" not in src,
-        'completion_tokens=int(payload.get("gen_tokens") or 0))' in src,
-        "prompt_tokens=_dtp, completion_tokens=_dct)" in src,
+        'completion_tokens=int(payload.get("gen_tokens") or 0)' in src,
+        "prompt_tokens=_dtp, completion_tokens=_dct" in src,
     ]
     return all(checks)
 
@@ -133,10 +133,10 @@ def _wired(src):
 def group_c():
     ck("C1 engine wiring: single impl + both local call sites pass split",
        _wired(SRC))
-    mut1 = SRC.replace("prompt_tokens=_dtp, completion_tokens=_dct)", ")")
+    mut1 = SRC.replace("prompt_tokens=_dtp, completion_tokens=_dct", "")
     ck("C2 mutation: drop dual_judge split kwarg turns red",
        _wired(mut1) is False)
-    mut2 = SRC.replace('completion_tokens=int(payload.get("gen_tokens") or 0))', ")")
+    mut2 = SRC.replace('completion_tokens=int(payload.get("gen_tokens") or 0)', "")
     ck("C3 mutation: drop self_check split kwarg turns red",
        _wired(mut2) is False)
 

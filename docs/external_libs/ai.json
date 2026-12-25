@@ -19,7 +19,7 @@
       "authority": "deterministic_rubric",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-12-26T04:42:01"
+      "ingested_at": "2026-12-26T04:55:31"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

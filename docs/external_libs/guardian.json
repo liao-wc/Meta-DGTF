@@ -11,7 +11,7 @@
       "authority": "dsh_agent_guardian",
       "runner": "model-fallback",
       "agent_session_id": "",
-      "completed_at": "2026-12-26T04:42:01",
+      "completed_at": "2026-12-26T04:55:31",
       "validation_status": "fail",
       "validation_authority": "deterministic_rubric",
       "rules": "fail",

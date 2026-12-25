@@ -78,6 +78,17 @@ def account(result, usage, source):
         au["completion_tokens"] = _n(au.get("completion_tokens")) + ct
         result["api_usage"] = au
         result["%s_usage" % str(source)] = rec
+        # [V2.4.19] llm_served ("which models actually served this run") must
+        #   also include bypass call models; aggregate may join models by ",".
+        _served = result.get("llm_served")
+        if isinstance(_served, dict):
+            _ms = [str(x) for x in (_served.get("models") or [])
+                   if str(x or "").strip()]
+            for _m in [x.strip() for x in model.split(",") if x.strip()]:
+                if _m not in _ms:
+                    _ms.append(_m)
+            _served["models"] = sorted(_ms)
+            result["llm_served"] = _served
         # [V2.4.17] keep stage attribution and the ops/eval split consistent
         #   with llm_calls: bypass calls must not be an unattributed remainder.
         _stage = str(source)

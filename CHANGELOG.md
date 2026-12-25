@@ -1,3 +1,14 @@
+【V2.4.19（2026-12-26）llm_served 模型留痕覆盖旁路调用与本地直连】
+
+- 根因：llm_served.models 只来自 LLM.call 的 SERVED_SEEN；本地直连
+  record_local_call 与旁路调用（native_at_stop/choice_solver/
+  standalone_synthesis/external_validation）的实际模型不在其中
+- usage_ledger.account 把模型（聚合按逗号拆）去重合并进 llm_served.models 并排序
+- 引擎 V2.4.19：record_local_call 加可选 model 写 SERVED_SEEN；
+  self_check / dual_judge 调用点传 model
+- 判据：`dgtf_engine/dgtf_v2/tests_llm_served_attribution.py`（10 项）
+- 验证：V2 tests 95/95（1401 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.18（2026-12-26）api_usage token 分项与 llm_tokens 对账（json_repair + 本地直连补记）】
 
 - 根因：api_usage.prompt_tokens / completion_tokens 只由 LLM.call 写入，

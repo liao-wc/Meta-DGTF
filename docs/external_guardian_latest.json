@@ -10,7 +10,7 @@
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-26T04:42:01",
+    "completed_at": "2026-12-26T04:55:31",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -23,6 +23,50 @@
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T04:55:31",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T04:55:04",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261224_001854",
@@ -4483,52 +4527,6 @@
       "self_eval": {
         "label": "partial",
         "reason": "答案对因果机制、执法框架与区域责任分配覆盖完整且有张力与证伪条件，但全文无外部证据引用、关键气候前提未核实，属条件化推演而非实证结论。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_062119",
-      "question": "HTTP 404 状态码表示什么？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当前问题：如何实现粮农组织的有效高效治理\n\n【候选】\n  [0×0] HTTP/404 状态码表示请求的资源被删除或不可访问  属性◈阴展开\n\n【ing 对撞】\n**一、让两端各自把话说完**\n\n在处理粮农组织的有效高效治理问题时，我们需要从多个角度来审视和解决。首先，我们要明确当前存在的主要障碍是什么？其次，我们还需要了解国内外其他相关机构的成功经验和教训。最后，我们可以结合我们的实际情况进行创新尝试。\n\n【二、各推到极端】\n\n- 首先，让我们回顾一下过去的经验和技术的使用情况。\n  - 粮农组织在过去十年中，在全球农业发展过程中发挥了重要作用，并且在全球农产品市场上的影响力一直保持稳定。\n  \n- 接下来是我们要学习的是其他国家或地区的先进经验：\n  - 第一位是新西兰：通过建立国家粮食安全基金（NSAF）来保护农民免受自然灾害的影响。\n  - 第二位是中国：实施了“双层经营”政策，即对不同农户",
-      "status": "fail",
-      "reason": "规则验证失败（evidence_n=0），AI 双评均为 review_failed，外部基准为 not_matched，因此三项验证均失败，并与 unsolved 自评一致。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-e7137560-6a30-47a1-9c89-0dabb6ec6db3",
-      "completed_at": "2026-12-02T06:22:34",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案主体偏离主题，讨论的是粮农组织治理，只有一句话提及 404 且表述不准确，无法作为该问题的有效回答。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_060712",
-      "question": "HTTP 404 状态码表示什么？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当前问题：如何实现粮农组织的有效高效治理\n\n【候选】\n  [0×0] HTTP/404 状态码表示请求的资源被删除或不可访问  属性◈阴展开\n\n【ing 对撞】\n**一、让两端各自把话说完**\n\n在处理粮农组织的有效高效治理问题时，我们需要从多个角度来审视和解决。首先，我们要明确当前存在的主要障碍是什么？其次，我们还需要了解国内外其他相关机构的成功经验和教训。最后，我们可以结合我们的实际情况进行创新尝试。\n\n【二、各推到极端】\n\n- 首先，让我们回顾一下过去的经验和技术的使用情况。\n  - 粮农组织在过去十年中，在全球农业发展过程中发挥了重要作用，并且在全球农产品市场上的影响力一直保持稳定。\n  \n- 接下来是我们要学习的是其他国家或地区的先进经验：\n  - 第一位是新西兰：通过建立国家粮食安全基金（NSAF）来保护农民免受自然灾害的影响。\n  - 第二位是中国：实施了“双层经营”政策，即对不同农户",
-      "status": "fail",
-      "reason": "三项验证均不成立：规则验证 status=fail，AI 双评 dsh 和 qwen 均为 review_failed 且无有效标签，外部基准为 not_matched；因此三项结果不完整、不一致，产物不合格。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-abf575dd-b63d-4df4-8792-fe1ca8994a82",
-      "completed_at": "2026-12-02T06:15:19",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案偏离 HTTP 404 的定义，转而讨论粮农组织治理，并且内部矛盾：一处称 404 不是状态代码，未能给出清晰一致的正确解释。",
         "explicit": true
       },
       "human_signoff_required": true
