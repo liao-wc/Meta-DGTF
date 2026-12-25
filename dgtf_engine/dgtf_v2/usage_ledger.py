@@ -29,8 +29,9 @@ def _field(usage, name):
 def account(result, usage, source):
     """Accumulate one bypass LLM call into result; return the record or None.
 
-    - llm_calls +1, llm_tokens +total, api_usage.prompt/completion_tokens,
-      budget.used_tokens; record stored at result["<source>_usage"].
+    - llm_calls +calls (usage.calls, default 1), llm_tokens +total,
+      api_usage.prompt/completion_tokens, budget.used_tokens;
+      record stored at result["<source>_usage"].
     - model attribution follows usage.model, falling back to deepseek-chat.
     - missing / all-zero usage records nothing and returns None.
     """
@@ -43,10 +44,12 @@ def account(result, usage, source):
         if not (pt or ct or tt):
             return None
         model = str(_field(usage, "model") or "deepseek-chat")
+        # [V2.4.16] aggregated usage may cover several calls ("calls": n).
+        calls = _n(_field(usage, "calls")) or 1
         rec = {"model": model, "prompt_tokens": pt,
                "completion_tokens": ct, "total_tokens": tt,
-               "source": str(source)}
-        result["llm_calls"] = _n(result.get("llm_calls")) + 1
+               "calls": calls, "source": str(source)}
+        result["llm_calls"] = _n(result.get("llm_calls")) + calls
         result["llm_tokens"] = _n(result.get("llm_tokens")) + tt
         au = result.get("api_usage")
         au = dict(au) if isinstance(au, dict) else {}

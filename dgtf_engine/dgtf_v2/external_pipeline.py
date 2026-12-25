@@ -93,7 +93,52 @@ def _local_llm_target():
             "timeout": _to}
 
 
-def _one(model, base, key, q, ans, local=False, timeout=45):
+def _push_usage(usage_out, r, model):
+    """[V2.4.16] Append one actual API call's usage to usage_out (if given).
+
+    Called right after every chat.completions.create so retries / cloud
+    fallbacks are each counted, and no usage is lost on parse failure.
+    """
+    if usage_out is None:
+        return
+    try:
+        u = getattr(r, "usage", None)
+        if u is None and isinstance(r, dict):
+            u = r.get("usage")
+        if u is None:
+            return
+
+        def _g(k):
+            if isinstance(u, dict):
+                return u.get(k)
+            return getattr(u, k, 0)
+
+        usage_out.append({"prompt_tokens": int(_g("prompt_tokens") or 0),
+                          "completion_tokens": int(_g("completion_tokens") or 0),
+                          "total_tokens": int(_g("total_tokens") or 0),
+                          "model": str(model or "")})
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _sum_usage(items):
+    """[V2.4.16] Aggregate per-call usage records into one usage dict."""
+    rows = [x for x in (items or []) if isinstance(x, dict)]
+    if not rows:
+        return None
+    pt = sum(int(x.get("prompt_tokens") or 0) for x in rows)
+    ct = sum(int(x.get("completion_tokens") or 0) for x in rows)
+    tt = sum(int(x.get("total_tokens") or 0) for x in rows) or (pt + ct)
+    models = []
+    for x in rows:
+        m = str(x.get("model") or "")
+        if m and m not in models:
+            models.append(m)
+    return {"prompt_tokens": pt, "completion_tokens": ct, "total_tokens": tt,
+            "calls": len(rows), "model": ",".join(models)}
+
+
+def _one(model, base, key, q, ans, local=False, timeout=45, usage_out=None):
     if not key:
         return {"label": "", "reason": "no_api_key"}
     try:
@@ -122,6 +167,7 @@ def _one(model, base, key, q, ans, local=False, timeout=45):
                     {"role": "system", "content": SYSTEM},
                     {"role": "user", "content": prompt}], max_tokens=200,
                     temperature=0, **_kw)
+                _push_usage(usage_out, r, model)
                 t = (r.choices[0].message.content or "").strip()
                 m = re.search(r"\{.*\}", t, re.S)
                 d = json.loads(m.group(0)) if m else {}
@@ -135,12 +181,12 @@ def _one(model, base, key, q, ans, local=False, timeout=45):
         return {"label": "", "reason": "error:" + str(e)[:120]}
 
 
-def _ai_review(q, ans):
+def _ai_review(q, ans, usage_out=None):
     _load_env()
     lt = _local_llm_target()
     if lt:
         _loc = _one(lt["model"], lt["base"], lt["key"], q, ans, local=True,
-                    timeout=lt.get("timeout") or 90)
+                    timeout=lt.get("timeout") or 90, usage_out=usage_out)
         if _loc.get("label"):
             _q = dict(_loc)
             _q["fallback"] = "local-single-model"
@@ -152,11 +198,13 @@ def _ai_review(q, ans):
     qb = os.getenv("QWEN_BASE_URL") or "https://dashscope.aliyuncs.com/compatible-mode/v1"
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=2) as ex:
-        fd = ex.submit(_one, "deepseek-chat", db, dk, q, ans)
-        fq = ex.submit(_one, "qwen-plus", qb, qk, q, ans)
+        fd = ex.submit(_one, "deepseek-chat", db, dk, q, ans,
+                       usage_out=usage_out)
+        fq = ex.submit(_one, "qwen-plus", qb, qk, q, ans,
+                       usage_out=usage_out)
         dsh, qwen = fd.result(), fq.result()
     if not qwen.get("label") and dk:
-        fb = _one("deepseek-chat", db, dk, q, ans)
+        fb = _one("deepseek-chat", db, dk, q, ans, usage_out=usage_out)
         if fb.get("label"):
             fb["fallback"] = "dsh-deepseek"; fb["fallback_reason"] = qwen.get("reason") or "qwen_unavailable"
             qwen = fb
@@ -246,7 +294,7 @@ def _guardian_app(q, ans, val, cfg):
         return None
 
 
-def _guardian(q, ans, val):
+def _guardian(q, ans, val, usage_out=None):
     cfg = (_cfg().get("guardian") or {})
     if not cfg.get("enabled", True):
         return {"status": "disabled", "reason": "guardian_disabled_by_config",
@@ -256,7 +304,7 @@ def _guardian(q, ans, val):
         r = _guardian_app(q, ans, val, cfg)
         if r:
             return r
-        m = _guardian_model(q, ans, val)
+        m = _guardian_model(q, ans, val, usage_out=usage_out)
         if isinstance(m, dict):
             m["runner"] = "model-fallback"
             m["agent_session_id"] = ""
@@ -266,10 +314,10 @@ def _guardian(q, ans, val):
                 "label": "unsolved",
                 "reason": "guardian 降级运行（model-fallback），未做模型自评"})
         return m
-    return _guardian_model(q, ans, val)
+    return _guardian_model(q, ans, val, usage_out=usage_out)
 
 
-def _guardian_model(q, ans, val):
+def _guardian_model(q, ans, val, usage_out=None):
     _load_env()
     cfg = (_cfg().get("guardian") or {})
     if not cfg.get("enabled", True):
@@ -315,6 +363,7 @@ def _guardian_model(q, ans, val):
                                       messages=[{"role": "system", "content": system},
                                                 {"role": "user", "content": prompt}],
                                       max_tokens=300, temperature=0, **_kw)
+        _push_usage(usage_out, r, dm)
         t = (r.choices[0].message.content or "").strip()
         m = re.search(r"\{.*\}", t, re.S)
         d = json.loads(m.group(0)) if m else {}
@@ -421,8 +470,9 @@ def validate_at_generation(result: dict) -> dict:
     ai_cfg = cfg.get("ai") or {}
     dsh = {"label": "", "reason": "not_run"}
     qwen = {"label": "", "reason": "not_run"}
+    _ext_usage = []
     if ai_cfg.get("enabled", True):
-        dsh, qwen = _ai_review(q, ans)
+        dsh, qwen = _ai_review(q, ans, usage_out=_ext_usage)
     ai = {"dsh": dsh, "qwen": qwen}
     # 规则校验使用本层已经拿到的答案，不依赖上层 answer_summary 是否已回填。
     _rule_input = dict(result)
@@ -432,7 +482,7 @@ def validate_at_generation(result: dict) -> dict:
     bench = _benchmark(q, ans)
     val["ai"] = ai
     val["benchmark"] = bench
-    g = _guardian(q, ans, val)
+    g = _guardian(q, ans, val, usage_out=_ext_usage)
     val["guardian"] = g
     _record_guardian(q, rid, g, val, ans)
     val["external_validation_completed"] = g.get("status") in ("pass", "partial", "fail")
@@ -444,6 +494,15 @@ def validate_at_generation(result: dict) -> dict:
     result["external_guardian"] = g
     _append_rules(q, ans, str(result.get("id") or ""), val, ai)
     _append_ai(q, ans, dsh, qwen, str(result.get("id") or ""), val.get("status"), val.get("authority"))
+    # [V2.4.16] external validation LLM calls bypass self.llm; account them
+    #   here (save_result calls this after api_usage was built in run()).
+    try:
+        _agg = _sum_usage(_ext_usage)
+        if _agg:
+            from dgtf_v2.usage_ledger import account as _ul_acct
+            _ul_acct(result, _agg, "external_validation")
+    except Exception:  # noqa: BLE001
+        pass
     try:
         if bench.get("status") != "ready":
             return result

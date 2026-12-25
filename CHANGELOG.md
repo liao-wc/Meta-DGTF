@@ -1,3 +1,15 @@
+【V2.4.16（2026-12-26）外部验证旁路 LLM 调用记账（AI 双评 + guardian 模型兜底）】
+
+- 根因：`validate_at_generation`（`save_result` → `enrich_oracle_panel`）在真实产物上
+  调 `_ai_review` / `_guardian_model` 直连模型，绕过 `self.llm` ⇒ V2.4.15 未覆盖，
+  `llm_calls` / `llm_tokens` / `api_usage` / `budget` / `settle_run_cost` 仍漏记
+- `usage_ledger.account` 支持聚合 `calls`（缺省 1）并记 `calls` 字段
+- `external_pipeline`：`_push_usage` 每次真实调用即采集 usage（重试/云端回退/并发
+  两路都不丢）；`_one` / `_guardian_model` 透传 `usage_out`；`_sum_usage` 汇总；
+  `validate_at_generation` 写库后按 `source="external_validation"` 记账
+- 判据：`dgtf_engine/dgtf_v2/tests_external_validation_accounting.py`（10 项）
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.16.py`（从 V2.4.15 复制，CRLF）
+
 【V2.4.15（2026-12-26）旁路 LLM 调用统一记账 + 选择题空答案校验修复】
 
 - 新增 `dgtf_engine/dgtf_v2/usage_ledger.py`：唯一旁路记账实现
