@@ -1,54 +1,54 @@
 {
  "ok": false,
- "version": "2.16.662",
+ "version": "2.16.663",
  "cache_tags": [
-  "2.16.662-release"
+  "2.16.663-release"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.662"
+   "detail": "2.16.663"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.662-release']"
+   "detail": "['2.16.663-release']"
   },
   {
    "name": "根 README 当前版本",
-   "ok": true,
-   "detail": "2.16.662"
+   "ok": false,
+   "detail": "2.16.663"
   },
   {
    "name": "App README 当前版本",
-   "ok": true,
-   "detail": "2.16.662"
+   "ok": false,
+   "detail": "2.16.663"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
-   "ok": true,
-   "detail": "2.16.662"
+   "ok": false,
+   "detail": "2.16.663"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.662"
+   "detail": "2.16.663"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.16.662"
+   "detail": "2.16.663"
   },
   {
    "name": "NAMING 当前 App 版本",
-   "ok": true,
-   "detail": "2.16.662"
+   "ok": false,
+   "detail": "2.16.663"
   },
   {
    "name": "NAMING App 发布标签",
-   "ok": true,
-   "detail": "2.16.662"
+   "ok": false,
+   "detail": "2.16.663"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -62,13 +62,13 @@
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
-   "ok": true,
-   "detail": "released=2.16.662 current=2.16.662"
+   "ok": false,
+   "detail": "released=2.16.662 current=2.16.663"
   },
   {
    "name": "README 实测数字与证据一致",
    "ok": false,
-   "detail": "['V2 tests 95/95 checks=1401 skip=4 -> 96/96 checks=1421 skip=4', 'V2 tests 95/95 checks=1401 skip=4 -> 96/96 checks=1421 skip=4', 'engine cmd V2.4.19 -> V2.4.20', 'engine cmd V2.4.19 -> V2.4.20', 'engine cmd V2.4.19 -> V2.4.20', 'engine cmd V2.4.19 -> V2.4.20', 'engine row V2.4.19 -> V2.4.20']"
+   "detail": "['engine row App 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663', 'App version 2.16.662 -> 2.16.663']"
   }
  ]
 }

@@ -18481,6 +18481,41 @@ function renderSignoff() {
 //   经字符串动态调用，孤儿扫描看不见 ⇒ 判成没人用。
 //   实测后果：点「已签署库」tab 完全无反应，_signoffView 永远停在 'pending'，
 //   96 条已签署记录一条都显示不出来（tab 却显示（96），数据在、渲染不触发）。
+// ★ 2026-12-26（2.16.663）补回：2.16.606 删孤儿函数时误删了 selectSignoff，
+//   它由 [data-sig-action="select"] 动态调用，静态扫描看不见 ⇒ 点「待签署产物库」
+//   里的任一产物直接 ReferenceError，详情打不开。已补派发表判据防复发。
+function selectSignoff(id) {
+  const rid = String(id || '');
+  const row = (_signoffData.pending || []).find(function (x) { return String(x.run_id || '') === rid; });
+  const det = document.querySelector('#detail');
+  if (!det || !row) return;
+  _signoffSelected = rid;
+  const title = document.querySelector('#detail-title');
+  if (title) title.textContent = '待签署 · ' + rid + ' · ' + String(row.question || '');
+  const body = document.querySelector('#detail-body');
+  if (body) body.innerHTML = '<h3>待签署产物</h3>'
+    + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
+    + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+    + _sigAnswerHtml(row)
+    + _sigHierarchyHtml(row)
+    + _sigAutoHtml(row)
+    + _sigItemsHtml(row)
+    + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
+    + '<p><label>签署密码 <input id="signoff-password-page" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
+    + '<p><label>结论 <select id="signoff-label-page">'
+    + '<option value="solved">solved</option><option value="partial">partial</option>'
+    + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
+    + '</select></label></p>'
+    + '<p><label>备注 <textarea id="signoff-comment-page" rows="3" placeholder="可选"></textarea></label></p>'
+    + '<p><button data-sig-action="submit-page">确认签署（人类最高权威）</button>'
+    + ' <button data-sig-action="hw-register">注册硬件密钥</button>'
+    + ' <button data-sig-action="hw-verify">验证硬件密钥</button></p>'
+    + '<p id="signoff-hw-status" class="signoff-hint"></p>'
+    + '<p id="signoff-msg-page" class="signoff-hint"></p>';
+  det.classList.remove('hidden');
+  renderSignoff();
+}
+
 function openSignoffLib(kind) {
   _signoffView = (kind === 'signed') ? 'signed' : 'pending';
   _signoffSelected = '';

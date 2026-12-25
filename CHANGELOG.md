@@ -9,6 +9,16 @@
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
 
+【App 2.16.663｜2026-12-26｜补回 selectSignoff，修复待签署产物点不开 + 派发表判据】
+
+- 根因：2.16.606 删孤儿函数时误删 selectSignoff（仅由
+  [data-sig-action="select"] 动态调用），点待签署产物库中的条目直接
+  ReferenceError，详情打不开；browser_e2e 只覆盖已签署列表，没覆盖待签署。
+- 修复：补回 selectSignoff，APP_VERSION=2.16.663，缓存串 2.16.663-release；
+  scripts/test_signoff_app.py 新增派发表判据（所有 data-sig-action 目标函数
+  必须有定义 + 变异体自检）。
+- 验证：test_signoff_app.py、fast_gate 全绿。
+
 【V2.4.19（2026-12-26）llm_served 模型留痕覆盖旁路调用与本地直连】
 
 - 根因：llm_served.models 只来自 LLM.call 的 SERVED_SEEN；本地直连
