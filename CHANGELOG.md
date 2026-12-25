@@ -1,3 +1,14 @@
+【V2.4.18（2026-12-26）api_usage token 分项与 llm_tokens 对账（json_repair + 本地直连补记）】
+
+- 根因：api_usage.prompt_tokens / completion_tokens 只由 LLM.call 写入，
+  但 llm_tokens 还计入 record_local_call（self_check / dual_judge）与
+  json_repair ⇒ api_usage 分项之和 != llm_tokens，settle_run_cost 漏算
+- 引擎 V2.4.18：新增 LLM._account_api_usage 唯一实现；LLM.call 委托；
+  _repair_json 补记 prompt/completion/cache；record_local_call 增加可选
+  prompt_tokens/completion_tokens（旧调用不伪造）；两处本地调用点传分项
+- 判据：`dgtf_engine/dgtf_v2/tests_api_usage_split.py`（9 项，含变异体）
+- 验证：V2 tests 94/94（1391 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.17（2026-12-26）旁路 LLM 调用纳入 llm_by_stage 与 ops/eval 成本二分】
 
 - 根因：V2.4.15/16 已把旁路调用记入 llm_calls/llm_tokens/api_usage/budget，

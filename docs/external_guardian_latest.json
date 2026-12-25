@@ -10,7 +10,7 @@
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-26T04:26:33",
+    "completed_at": "2026-12-26T04:42:01",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -23,6 +23,50 @@
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T04:42:01",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T04:41:35",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261224_001854",
@@ -4485,52 +4529,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案偏离 HTTP 404 的定义，转而讨论粮农组织治理，并且内部矛盾：一处称 404 不是状态代码，未能给出清晰一致的正确解释。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_060428",
-      "question": "成年人正常心率是多少次每分钟",
-      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次。实际范围会因年龄、体能、情绪、体温、药物和测量时状态而波动；经常运动的人静息心率可低于60次/分且仍属正常。若静息心率持续低于60次/分并伴头晕、乏力，或持续高于100次/分并伴心悸、胸闷等不适，应就医评估。\n\n保留的张力/未判定：60～100次/分是常用临床参考区间，但“正常”与“需评估”的边界受个体体能和症状影响，单凭数值不能完全判定。\n残余风险：未提供具体个体的年龄、体能、用药和症状信息，无法判断其心率是否属于个体正常范围。\n证伪条件：若权威临床指南将成年人静息正常心率区间明确改为不同于60～100次/分的范围，或证明该区间不适用于特定人群，则本回答需修正。",
-      "status": "partial",
-      "reason": "答案内容正确，AI双评也一致判定为solved，但确定性规则验证因evidence_n=0而判为fail，外部基准未匹配，因此三项验证不完整且不一致，需补充证据引用后才能通过。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-84791358-50cd-4cbc-881f-cca86f977150",
-      "completed_at": "2026-12-02T06:06:56",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "该答案给出成年人安静状态下正常心率为60～100次/分，并补充了影响因素与就医提示，医学上正确且完整回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_060232",
-      "question": "HTTP 404 状态码表示什么？",
-      "answer_excerpt": "HTTP 404 是客户端错误状态码，含义是“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源，因此无法返回所请求的内容。它通常由资源不存在、URL 拼写错误、资源已被删除或移动且未设置重定向、或路由配置缺失引起。它与 410 Gone 不同：410 明确表示资源曾存在且已被永久移除；404 只表示当前找不到。服务器也可能出于安全考虑，对无权访问的资源返回 404 以隐藏其存在。常见处理方式包括：核对 URL、检查服务器路由与重写规则、确认文件或记录是否存在、必要时配置 301/302 重定向或自定义 404 页面。\n\n保留的张力/未判定：候选表述把 404 说成“website 不可访问”，这只覆盖了整站不可达的一种情形；404 严格指请求的目标资源未找到，站点其他部分可能完全正常，二者范围不一致，未作判定。\n残余风险：可能把 404 与 5xx 服务器故障、DNS/连接失败或 403 禁止访问混淆；也可能忽略软 404（返回 200 但内容为未找到）这一实现差异。\n证伪条件：若某服务器对存在的资源返回 404，或对不存在的资源返回 200/410",
-      "status": "partial",
-      "reason": "AI 双评一致判为 solved，答案本身正确；但规则验证因关键证据缺失（evidence_n=0）而失败，外部基准未匹配到条目，三项验证不完整且不一致，因此只能给出部分通过。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-9cb445a3-1e3d-4a3f-b742-64ccaf9d2611",
-      "completed_at": "2026-12-02T06:04:14",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案准确解释了 HTTP 404 的语义、成因、与 410 的区别及处理方式，完整回应了问题。",
         "explicit": true
       },
       "human_signoff_required": true
