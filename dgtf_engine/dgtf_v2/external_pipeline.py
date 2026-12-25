@@ -149,16 +149,26 @@ def _one(model, base, key, q, ans, local=False, timeout=45, usage_out=None):
         if local:
             # ★ V2.4.9：qwen3.6-35b 对「只输出JSON」会回显题面 JSON 而非 label；
             #   把字段格式写进 user + json_object + 关思考才稳定出 label/reason。
-            prompt = ("【问题】%s\n\n【答案】%s\n\n只输出一个 JSON 对象，"
-                      "格式：{\"label\":\"solved|partial|unsolved\","
-                      "\"reason\":\"一句话\"}，不要输出其它内容。"
-                      % (q[:1500], ans[:5000]))
+            from dgtf_v2.local_prompt_budget import fit as _fit_prompt
+            _fmt = ("\n\n只输出一个 JSON 对象，"
+                    "格式：{\"label\":\"solved|partial|unsolved\","
+                    "\"reason\":\"一句话\"}，不要输出其它内容。")
+            _f = _fit_prompt(q, ans, fmt=_fmt,
+                             caps={"q": 1500, "ans": 5000},
+                             overhead=len("【问题】\n\n【答案】"),
+                             order=("ans", "q"))
+            prompt = ("【问题】%s\n\n【答案】%s%s"
+                      % (_f["q"], _f["ans"], _f["fmt"]))
             # ★ [V2.4.12] 本地 llama-server/Forge 忽略 json_object，用 json_schema
-            #   做硬约束（与 V2.4.11 引擎主链一致）。
+            #   做硬约束（与 V2.4.11 引擎主链一致）；required 防省略关键字段。
             _kw = {"response_format": {
                        "type": "json_schema",
                        "json_schema": {"name": "dgtf_ext_review",
-                                       "schema": {"type": "object"}}},
+                                       "schema": {"type": "object",
+                                                  "properties": {
+                                                      "label": {"type": "string"},
+                                                      "reason": {"type": "string"}},
+                                                  "required": ["label", "reason"]}}},
                    "extra_body": {"chat_template_kwargs": {
                        "enable_thinking": False}}}
         for _ in range(2):
@@ -344,16 +354,33 @@ def _guardian_model(q, ans, val, usage_out=None):
     _kw = {}
     if lt:
         # ★ V2.4.9：本地 qwen3.6-35b 需显式字段格式（否则回显 {"label":...} 而非 status/self_eval）。
+        from dgtf_v2.local_prompt_budget import fit as _fit_prompt
         system = ("你是 DSH Agent 外部验证总守护。先对产物答案本身做自评，再检查规则验证、"
                   "AI双评、外部基准三部分是否完整、是否互相冲突。只输出JSON。")
-        prompt = (prompt + "\n\n只输出一个 JSON 对象，格式：{\"status\":\"pass|partial|fail\","
-                  "\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},"
-                  "\"reason\":\"一句话\"}，不要输出其它内容。")
-        # ★ [V2.4.12] 本地 guardian 同步用 json_schema 硬约束。
+        _fmt = ("\n\n只输出一个 JSON 对象，格式：{\"status\":\"pass|partial|fail\","
+                "\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},"
+                "\"reason\":\"一句话\"}，不要输出其它内容。")
+        _f = _fit_prompt(q, ans, summary, fmt=_fmt,
+                         caps={"q": 1200, "ans": 2500, "summary": 4000},
+                         overhead=(len("【问题】\n") + len("\n\n【答案摘要】\n")
+                                   + len("\n\n【三项验证】\n")),
+                         order=("summary", "ans", "q"))
+        prompt = ("【问题】\n" + _f["q"] + "\n\n【答案摘要】\n" + _f["ans"]
+                  + "\n\n【三项验证】\n" + _f["summary"] + _f["fmt"])
+        # ★ [V2.4.12] 本地 guardian 同步用 json_schema 硬约束；required 防省略字段。
         _kw = {"response_format": {
                    "type": "json_schema",
                    "json_schema": {"name": "dgtf_ext_guardian",
-                                   "schema": {"type": "object"}}},
+                                   "schema": {"type": "object",
+                                              "properties": {
+                                                  "status": {"type": "string"},
+                                                  "self_eval": {"type": "object",
+                                                                "properties": {
+                                                                    "label": {"type": "string"},
+                                                                    "reason": {"type": "string"}},
+                                                                "required": ["label", "reason"]},
+                                                  "reason": {"type": "string"}},
+                                              "required": ["status", "self_eval", "reason"]}}},
                "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}
     try:
         import openai

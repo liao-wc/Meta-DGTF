@@ -1,3 +1,14 @@
+【V2.4.20（2026-12-26）本地 35B 提示词上下文预算 + json_schema 必填字段】
+
+- 根因：真跑中 guardian 提示词 17037 tokens > 16384 上下文（400），
+  answer_at_stop 本地 json_schema {"type":"object"} 无 required ⇒ 空答案
+- 新增 local_prompt_budget.py 唯一实现：按 3 tokens/中文字、留 2048 余量
+  换算字符预算（16384 → 4778），fit 按 summary→ans→q 优先级裁剪
+- external_pipeline / answer_at_stop 接入预算 + required 字段硬约束；
+  云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
+- 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
+- 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.19（2026-12-26）llm_served 模型留痕覆盖旁路调用与本地直连】
 
 - 根因：llm_served.models 只来自 LLM.call 的 SERVED_SEEN；本地直连

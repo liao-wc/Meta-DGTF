@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+"""本地 35B 端点的提示词上下文预算（唯一实现）。
+
+实测（2026-12-26，qwen3.6-35b-a3b，n_ctx=16384）：中文提示词约
+3 tokens/字；外部验证 guardian 的 q/ans/summary 拼接曾达 17037 tokens
+⇒ HTTP 400 exceeds context size，AI 双评也逼近 15794 tokens。
+本模块把「上下文预算 + 裁剪优先级」收成一处，供 external_pipeline 与
+answer_at_stop 共用；云端端点不受影响。
+"""
+from __future__ import annotations
+
+import os
+
+DEFAULT_CTX_TOKENS = 16384
+TOKENS_PER_CHAR = 3             # 中文上界（实测 2.9~3.1 tokens/字）
+DEFAULT_RESERVE_TOKENS = 2048   # chat template + max_tokens + 安全余量
+MIN_CHARS = 400
+
+
+def ctx_tokens(env=None) -> int:
+    """本地端点上下文窗口；DGTF_EXTERNAL_AI_CTX 可显式覆盖（如 --ctx 8192/16384）。"""
+    raw = (env if env is not None else os.environ).get("DGTF_EXTERNAL_AI_CTX")
+    try:
+        n = int(str(raw or DEFAULT_CTX_TOKENS))
+    except (TypeError, ValueError):
+        n = DEFAULT_CTX_TOKENS
+    return max(1024, n)
+
+
+def char_budget(ctx=None, reserve=DEFAULT_RESERVE_TOKENS,
+                tokens_per_char=TOKENS_PER_CHAR, env=None) -> int:
+    """按最坏中文 token 密度换算提示词正文字符上限，给输出与模板留余量。"""
+    c = ctx if ctx is not None else ctx_tokens(env)
+    r = max(0, int(reserve or 0))
+    t = max(1, int(tokens_per_char or TOKENS_PER_CHAR))
+    return max(MIN_CHARS, (int(c) - r) // t)
+
+
+def fit(q, ans, summary="", fmt="", caps=None, order=None, ctx=None, env=None,
+        overhead=0):
+    """按预算裁剪 q/ans/summary；固定格式说明 fmt 与 overhead 不参与裁剪。
+
+    caps: 各段的第一刀上限（与旧行为对齐）；order: 裁剪优先级（先裁信息价值最低段）。
+    overhead: 模板里的固定标签字符数（如「【问题】」「【答案摘要】」）。
+    返回 dict，含裁剪后各段、budget、truncated 与实际总字符数 chars。
+    """
+    caps = caps or {}
+    order = order or ("summary", "ans", "q")
+    overhead = max(0, int(overhead or 0))
+    parts = {
+        "q": str(q or "")[:int(caps.get("q", 1500))],
+        "ans": str(ans or "")[:int(caps.get("ans", 5000))],
+        "summary": str(summary or "")[:int(caps.get("summary", 4000))],
+    }
+    fmt = str(fmt or "")
+    budget = char_budget(ctx=ctx, env=env)
+    total = lambda: sum(len(v) for v in parts.values()) + len(fmt) + overhead
+    before = total()
+    for key in order:
+        over = total() - budget
+        if over <= 0:
+            break
+        if key not in parts:
+            continue
+        floor = min(200, len(parts[key]))
+        parts[key] = parts[key][:max(floor, len(parts[key]) - over)]
+    # 各段都到地板后仍超预算：按 summary → ans → q 硬截到预算内
+    over = total() - budget
+    if over > 0:
+        for key in ("summary", "ans", "q"):
+            take = min(over, len(parts[key]))
+            parts[key] = parts[key][:len(parts[key]) - take]
+            over -= take
+            if over <= 0:
+                break
+    return {"q": parts["q"], "ans": parts["ans"], "summary": parts["summary"],
+            "fmt": fmt, "overhead": overhead, "budget": budget,
+            "truncated": before > budget, "chars": total()}

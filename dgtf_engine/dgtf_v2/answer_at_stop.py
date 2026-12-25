@@ -194,14 +194,24 @@ def _call(base, key, user_text):
     _kw = {}
     _model = "deepseek-chat"
     if _local:
+        from dgtf_v2.local_prompt_budget import char_budget as _char_budget
         _lt = _local_llm_target() or {}
         _model = str(_lt.get("model") or "qwen3.6-35b-a3b")
+        user_text = str(user_text or "")[:_char_budget()]
         # ★ [V2.4.11] 本地端点：json_schema 硬约束 + 关思考；原始 60s 超时
         #   对 35B 偏紧（单次综合 ~20s，队列时更久），本地放宽到 120s。
+        #   required 让语法约束强制产出 answer 等契约字段，避免空答案触发账本回退。
         _kw = {"response_format": {"type": "json_schema",
                                     "json_schema": {
                                         "name": "dgtf_answer",
-                                        "schema": {"type": "object"}}},
+                                        "schema": {"type": "object",
+                                                   "properties": {
+                                                       "answer": {"type": "string"},
+                                                       "tension": {"type": "string"},
+                                                       "residual_risk": {"type": "string"},
+                                                       "falsifier": {"type": "string"}},
+                                                   "required": ["answer", "tension",
+                                                                "residual_risk", "falsifier"]}}},
                "extra_body": {"chat_template_kwargs": {
                    "enable_thinking": False}}}
     c = openai.OpenAI(api_key=key, base_url=base,
