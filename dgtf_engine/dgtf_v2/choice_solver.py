@@ -66,13 +66,25 @@ def solve(question: str) -> dict:
                 {"role": "system", "content": "你是严谨的选择题求解器。必须逐项排除。"},
                 {"role": "user", "content": user}], max_tokens=900, temperature=0.0,
             **_kw)
+        # [V2.4.15] bring usage (with the actual model) back to the caller for
+        #   unified accounting; the call is already paid even if parsing fails.
+        _u = getattr(r, "usage", None)
+        _usage = None
+        if _u is not None:
+            _usage = {"prompt_tokens": getattr(_u, "prompt_tokens", 0) or 0,
+                      "completion_tokens": getattr(_u, "completion_tokens", 0) or 0,
+                      "total_tokens": getattr(_u, "total_tokens", 0) or 0,
+                      "model": _model}
         text = r.choices[0].message.content or ""
         m = re.search(r"\{.*\}", text, re.S)
-        d = json.loads(m.group(0)) if m else {}
+        try:
+            d = json.loads(m.group(0)) if m else {}
+        except Exception:  # noqa: BLE001
+            return {"ok": False, "reason": "bad_json", "usage": _usage}
         letter = str(d.get("answer") or "").strip().upper()[:1]
-        if letter not in "ABCD":
-            return {"ok": False, "reason": "bad_answer"}
+        if letter not in ("A", "B", "C", "D"):
+            return {"ok": False, "reason": "bad_answer", "usage": _usage}
         return {"ok": True, "answer": letter, "reason": str(d.get("reason") or "")[:300],
-                "eliminated": d.get("eliminated") or {}}
+                "eliminated": d.get("eliminated") or {}, "usage": _usage}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "reason": "error:" + str(e)[:200]}

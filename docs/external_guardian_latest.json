@@ -5,25 +5,68 @@
     "run_id": "20261224_001854",
     "question": "水的沸点是多少摄氏度？",
     "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
-    "status": "partial",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；虽然答案内容正确且AI双评通过，但规则验证中schema状态为fail且证据数量为0，且未匹配外部基准，导致整体验证流程不完整，故判定为partial。",
+    "status": "error",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-12-24T01:00:02",
-    "validation_status": "pass",
-    "validation_authority": "ai_dual_review",
+    "completed_at": "2026-12-26T03:51:08",
+    "validation_status": "fail",
+    "validation_authority": "deterministic_rubric",
     "rules": "fail",
-    "ai": "solved",
+    "ai": "",
     "benchmark": "not_matched",
     "self_eval": {
-      "label": "solved",
-      "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。",
-      "explicit": true
+      "label": "unsolved",
+      "reason": "guardian 未完成自评（error: Connection error.）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T03:51:08",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261224_001854",
+      "question": "水的沸点是多少摄氏度？",
+      "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Connection error.",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-12-26T03:50:42",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Connection error.）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261224_001854",
@@ -4492,52 +4535,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案没有解释城市热岛夜间更强的原因，只是失败回退拼接出来的过程读数，没有实质内容。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_055008",
-      "question": "HTTP 404 状态码表示什么？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 54s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 54s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、",
-      "status": "fail",
-      "reason": "规则验证为 fail、AI 双评均 review_failed、外部基准 not_matched，三项验证缺失且不一致。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-9597ff08-0fc8-43d5-8f2a-87c857a24a85",
-      "completed_at": "2026-12-02T05:51:49",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案只拼接了失败与空白流程读数，没有回答 HTTP 404 的含义。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261202_054551",
-      "question": "HTTP 404 状态码表示什么？",
-      "answer_excerpt": "HTTP 404 状态码表示“未找到”（Not Found）。它说明服务器已收到请求，但找不到与请求 URL 对应的资源，或者出于安全等原因不愿公开该资源是否存在。常见原因包括：URL 拼写错误、页面已被删除或移动、链接失效、资源尚未发布。404 属于客户端错误（4xx 类），通常不应期待客户端重试同一请求就能成功；服务器返回 404 时一般可附带说明页面，但不应把它与 410 Gone（资源曾存在且已永久移除）或 500 系列服务器错误混淆。\n\n保留的张力/未判定：404 的语义边界：服务器“找不到”既可能意味着资源确实不存在，也可能意味着服务器选择不披露资源存在性，二者在协议层面不可区分。\n残余风险：若将 404 一律解释为“资源从未存在”，可能误判被隐藏或临时不可用的资源；若将 404 当作可重试错误，可能导致无效重试。\n证伪条件：若某服务器对确实存在且可公开访问的资源稳定返回 404，或对已永久删除的资源返回 200，则上述对 404 的标准语义描述在该实现中不成立。",
-      "status": "partial",
-      "reason": "AI双评（dsh/qwen均solved）与答案质量一致，benchmark因题目属常识题而未匹配尚属合理，但规则验证status=fail（evidence_n=0）与其余两项不一致，故整体判partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-ccc3e378-dda1-4b4c-95bd-71881a9f8ff6",
-      "completed_at": "2026-12-02T05:47:12",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案准确解释了404的语义、类别与边界，AI双评一致认可，但规则验证因证据数为0判fail，缺少可溯源证据支撑。",
         "explicit": true
       },
       "human_signoff_required": true

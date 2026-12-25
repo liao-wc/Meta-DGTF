@@ -82,9 +82,11 @@ def main():
         _oa.OpenAI = orig
 
     src = (HERE / "answer_at_stop.py").read_text(encoding="utf-8")
-    ck("B1 记账源码不硬编码 model=deepseek-chat",
-       '"model": "deepseek-chat"' not in src
-       and 'getattr(usage, "model", None)' in src)
+    led = (HERE / "usage_ledger.py").read_text(encoding="utf-8")
+    ck("B1 记账实现不硬编码 model=deepseek-chat（模型取自 usage.model）",
+       '"model": "deepseek-chat"' not in led
+       and 'str(_field(usage, "model") or "deepseek-chat")' in led
+       and "usage_ledger" in src)
 
     print("PASS %d / FAIL %d" % (len(P), len(F)))
     return 0 if not F else 1

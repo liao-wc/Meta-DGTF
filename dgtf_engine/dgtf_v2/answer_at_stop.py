@@ -224,39 +224,20 @@ def _call(base, key, user_text):
 
 
 def _account_native_usage(result, usage):
-    """把停止点原生答案自身的 LLM 用量记进产物。
+    """Record the native-at-stop answer's own LLM usage into the product.
 
-    ★ 2026-12-14 巡检修复（真实事故）：本模块用「自己的 openai 客户端」调用模型，
-    完全绕过引擎 LLM 包装器，于是 llm_calls/llm_tokens 记 0，而 API 余额实际下降
-    （实测一次真跑：packed 记 0 调用 / ¥0，余额 ¥7.14→¥6.14）。成本因此被静默低报。
-    这里把 usage 累加回 result，供 runner 汇总与 settle_run_cost 计价。
+    The module calls the model with its own openai client, bypassing the engine
+    LLM wrapper, so llm_calls/llm_tokens would read 0 and cost is silently
+    under-reported. Accumulate usage back into result for runner summary and
+    settle_run_cost pricing.
     """
     if not isinstance(result, dict):
-        return
+        return None
     try:
-        pt = int(getattr(usage, "prompt_tokens", 0) or 0)
-        ct = int(getattr(usage, "completion_tokens", 0) or 0)
-        tt = int(getattr(usage, "total_tokens", 0) or 0) or (pt + ct)
-        # ★ [V2.4.14] 模型归因跟随实际调用（本地 35B 不再是 deepseek-chat）；
-        #   usage 无 model 时（测试桩/旧调用）回落 deepseek-chat 保持兼容。
-        _model = str(getattr(usage, "model", None) or "deepseek-chat")
-        rec = {"model": _model, "prompt_tokens": pt,
-               "completion_tokens": ct, "total_tokens": tt,
-               "source": "native_at_stop"}
-        result["llm_calls"] = int(result.get("llm_calls") or 0) + 1
-        result["llm_tokens"] = int(result.get("llm_tokens") or 0) + tt
-        au = result.get("api_usage")
-        au = dict(au) if isinstance(au, dict) else {}
-        au["prompt_tokens"] = int(au.get("prompt_tokens") or 0) + pt
-        au["completion_tokens"] = int(au.get("completion_tokens") or 0) + ct
-        result["api_usage"] = au
-        result["native_at_stop_usage"] = rec
-        # 记账后重新判定预算用量：原用量若为 0，会让 budget 读出「未用预算」的假象。
-        bud = result.get("budget")
-        if isinstance(bud, dict):
-            bud["used_tokens"] = int(bud.get("used_tokens") or 0) + tt
+        from dgtf_v2.usage_ledger import account as _ul_account
+        return _ul_account(result, usage, "native_at_stop")
     except Exception:  # noqa: BLE001
-        pass
+        return None
 
 
 def synthesize(result: dict) -> dict:

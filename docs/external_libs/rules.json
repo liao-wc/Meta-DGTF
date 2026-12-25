@@ -9,22 +9,20 @@
       "answer_excerpt": "在标准大气压（101.325 kPa）下，纯水的沸点是 100 摄氏度。\n\n保留的张力/未判定：无\n残余风险：低（若环境非标准大气压或水含杂质，沸点会变化，但通常语境下默认指标准状况下的纯水）\n证伪条件：若实验环境气压显著偏离 101.325 kPa，或水中溶解有其他物质，测得的沸点将不等于 100°C。",
       "mode": "current",
       "status": "fail",
-      "authority": "ai_dual_review",
+      "authority": "deterministic_rubric",
       "deterministic_status": "fail",
       "ai": {
         "dsh": {
-          "label": "solved",
-          "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。"
+          "label": "",
+          "reason": "review_failed"
         },
         "qwen": {
-          "label": "solved",
-          "reason": "答案准确指出了标准大气压下纯水的沸点为100摄氏度，并补充了前提条件，完整解决了问题。",
-          "fallback": "local-single-model",
-          "fallback_reason": "本地端点单模型：双评复用同一本地评审结果"
+          "label": "",
+          "reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-24T01:00:02"
+      "ingested_at": "2026-12-26T03:51:08"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -8545,5 +8543,5 @@
     "n": 362,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-24T01:00:02"
+  "updated_at": "2026-12-26T03:51:08"
 }

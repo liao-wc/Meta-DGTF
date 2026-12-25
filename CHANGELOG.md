@@ -1,3 +1,14 @@
+【V2.4.15（2026-12-26）旁路 LLM 调用统一记账 + 选择题空答案校验修复】
+
+- 新增 `dgtf_engine/dgtf_v2/usage_ledger.py`：唯一旁路记账实现
+  （llm_calls/llm_tokens/api_usage/budget + 模型归因取 usage.model，缺失回落 deepseek-chat）
+- `choice_solver.solve` 带回 usage+model（解析失败不丢）；字母校验改元组，
+  空答案不再被 `not in "ABCD"` 放行
+- `standalone_synthesis` 的 usage 带 model；`answer_at_stop` 委托同一实现（行为不变）
+- 引擎在 `api_usage` 重建之后记 choice_solver（早记会被覆盖）、save_result 记 standalone
+- 判据：`dgtf_engine/dgtf_v2/tests_bypass_usage_accounting.py`（12 项，含接线顺序变异体）
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.15.py`（从 V2.4.14 复制，CRLF）
+
 【V2.4.14（2026-12-24）停止点答案模型归因修正（本地 35B 不再记成 deepseek-chat）】
 
 - `answer_at_stop._call` 把实际模型带进 usage（SimpleNamespace 包装 frozen pydantic）；

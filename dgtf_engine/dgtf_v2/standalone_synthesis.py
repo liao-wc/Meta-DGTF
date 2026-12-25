@@ -103,7 +103,8 @@ def synthesize(question: str, material: list, config: dict | None = None) -> dic
     ans = (r.choices[0].message.content or "").strip()
     usage = {"prompt_tokens": getattr(r.usage, "prompt_tokens", None),
              "completion_tokens": getattr(r.usage, "completion_tokens", None),
-             "total_tokens": getattr(r.usage, "total_tokens", None)}
+             "total_tokens": getattr(r.usage, "total_tokens", None),
+             "model": model}
     return {"ok": bool(ans), "answer": ans, "usage": usage, "model": model,
             "provenance": "external_synthesis",
             "caveat": "外部综合，不是 DGTF 原生答案；锚点前提仍可能未证。"}
