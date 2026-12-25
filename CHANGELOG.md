@@ -1,3 +1,16 @@
+【V2.4.17（2026-12-26）旁路 LLM 调用纳入 llm_by_stage 与 ops/eval 成本二分】
+
+- 根因：V2.4.15/16 已把旁路调用记入 llm_calls/llm_tokens/api_usage/budget，
+  但 llm_by_stage 与 llm_ops_*/llm_eval_* 仍只来自 self.llm ⇒ 旁路调用时
+  sum(llm_by_stage.calls) != llm_calls、ops_calls + eval_calls != llm_calls
+- `usage_ledger`：新增 `BYPASS_BUCKETS` / `bucket()`（external_validation=eval
+  自测量，native_at_stop / choice_solver / standalone_synthesis=ops）；`account()`
+  追加/合并 llm_by_stage 行并按 (-tokens, stage) 排序，产物带 ops/eval 字段时按桶累加
+- 引擎 V2.4.17（从 V2.4.16 复制）：`_LLM_EVAL_STAGES` 加 external_validation，
+  cost_bucket 与 usage_ledger.bucket 同口径
+- 判据：`dgtf_engine/dgtf_v2/tests_bypass_stage_attribution.py`（12 项，含变异体）
+- 引擎：`dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.17.py`（CRLF）
+
 【V2.4.16（2026-12-26）外部验证旁路 LLM 调用记账（AI 双评 + guardian 模型兜底）】
 
 - 根因：`validate_at_generation`（`save_result` → `enrich_oracle_panel`）在真实产物上

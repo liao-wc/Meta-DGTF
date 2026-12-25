@@ -20,6 +20,23 @@ def _n(v):
         return 0
 
 
+#: Bypass call stage -> cost bucket (ops = producing the task answer itself,
+#: eval = self-measurement/judgement only). Same semantics as engine
+#: _LLM_EVAL_STAGES: external validation only judges, so it is eval; the
+#: answer-producing bypasses are ops. Unknown sources fall back to ops
+#: (never over-count eval).
+BYPASS_BUCKETS = {
+    "native_at_stop": "ops",
+    "choice_solver": "ops",
+    "standalone_synthesis": "ops",
+    "external_validation": "eval",
+}
+
+
+def bucket(stage):
+    return BYPASS_BUCKETS.get(str(stage or ""), "ops")
+
+
 def _field(usage, name):
     if isinstance(usage, dict):
         return usage.get(name)
@@ -32,6 +49,10 @@ def account(result, usage, source):
     - llm_calls +calls (usage.calls, default 1), llm_tokens +total,
       api_usage.prompt/completion_tokens, budget.used_tokens;
       record stored at result["<source>_usage"].
+    - stage attribution: llm_by_stage row for source (merged, sorted by
+      tokens) and, when result already carries ops/eval split,
+      llm_<bucket>_calls/tokens credited by bucket(source)
+      (external_validation=eval, answer-producing bypasses=ops).
     - model attribution follows usage.model, falling back to deepseek-chat.
     - missing / all-zero usage records nothing and returns None.
     """
@@ -57,6 +78,32 @@ def account(result, usage, source):
         au["completion_tokens"] = _n(au.get("completion_tokens")) + ct
         result["api_usage"] = au
         result["%s_usage" % str(source)] = rec
+        # [V2.4.17] keep stage attribution and the ops/eval split consistent
+        #   with llm_calls: bypass calls must not be an unattributed remainder.
+        _stage = str(source)
+        _rows = result.get("llm_by_stage")
+        _rows = ([dict(x) for x in _rows if isinstance(x, dict)]
+                 if isinstance(_rows, list) else [])
+        _hit = None
+        for _r in _rows:
+            if str(_r.get("stage") or "") == _stage:
+                _hit = _r
+                break
+        if _hit is None:
+            _hit = {"stage": _stage, "calls": 0, "tokens": 0, "ms": 0}
+            _rows.append(_hit)
+        _hit["calls"] = _n(_hit.get("calls")) + calls
+        _hit["tokens"] = _n(_hit.get("tokens")) + tt
+        _rows.sort(key=lambda r: (-_n(r.get("tokens")),
+                                  str(r.get("stage") or "")))
+        result["llm_by_stage"] = _rows
+        if "llm_ops_calls" in result or "llm_eval_calls" in result:
+            for _k in ("llm_ops_calls", "llm_ops_tokens",
+                       "llm_eval_calls", "llm_eval_tokens"):
+                result[_k] = _n(result.get(_k))
+            _bk = bucket(_stage)
+            result["llm_" + _bk + "_calls"] += calls
+            result["llm_" + _bk + "_tokens"] += tt
         bud = result.get("budget")
         if isinstance(bud, dict):
             bud["used_tokens"] = _n(bud.get("used_tokens")) + tt
