@@ -1,3 +1,14 @@
+【V2.4.23（2026-12-27）待签署判定收口 gate() 并落盘 signoff_decision】
+
+- 根因：是否进待签署库的判定是引擎内联 if/elif，且只在 packed 写盘后
+  算进内存 signoff_request；V2.4.21 的 no_answer_not_signable 留痕
+  查不到（实测 packed.json 无该字段）
+- human_signoff.gate(pack, require_pass=None) 纯函数：空答案 > guardian
+  未完成 > eligible；引擎在 packed 写盘前写 result["signoff_decision"]，
+  收尾三分支改读该判定（单一实现）
+- 判据：`dgtf_engine/dgtf_v2/tests_signoff_decision.py`（18 项，3 变异体）
+- 验证：V2 tests 99/99（1477 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.22（2026-12-27）停止点提示词优先级预算 + 本地 ctx 配置化】
 
 - 根因：V2.4.20 本地预算 4778 字下，answer_at_stop._text 旧顺序让

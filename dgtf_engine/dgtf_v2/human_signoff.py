@@ -164,6 +164,34 @@ def _combined_modules(pack: dict) -> dict:
     return {"rules": rules, "ai": ai, "benchmark": bench}
 
 
+def gate(pack: dict, require_pass: bool | None = None) -> dict:
+    """判定产物是否应进入待签署库（纯函数，不改盘）。
+
+    ★ [V2.4.23] 把「空答案 / guardian 未完成 / 可签」的判定从引擎内联
+      if/elif 收成一处纯函数，并在写 packed 之前调用一次落盘
+      （result["signoff_decision"]），让产物本身说清「为什么进/没进待签署库」。
+    """
+    p = pack if isinstance(pack, dict) else {}
+    if not _answer(p).strip():
+        return {"decision": "no_answer_not_signable"}
+    ev = p.get("external_validation") or {}
+    g = ev.get("guardian") or {}
+    status = str(g.get("status") or "")
+    if require_pass is None:
+        try:
+            from dgtf_v2.external_config import load as _ext_load
+            require_pass = bool((_ext_load().get("guardian") or {})
+                                .get("require_pass_for_signoff"))
+        except Exception:  # noqa: BLE001
+            require_pass = False
+    g_ok = (status in ("pass", "partial", "fail")
+            and (not require_pass or status == "pass"))
+    if ev.get("external_validation_completed") and g_ok:
+        return {"decision": "eligible", "guardian_status": status}
+    return {"decision": "external_guardian_not_completed",
+            "guardian_status": status}
+
+
 def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True,
                  signed_dir=SIGNED_DIR) -> dict:
     p = pack if isinstance(pack, dict) else {}
