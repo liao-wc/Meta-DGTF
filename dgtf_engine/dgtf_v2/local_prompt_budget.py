@@ -130,3 +130,37 @@ def observe(owner, prompt_text, max_tokens=0, ctx=None) -> dict:
     st["max_est_tokens"] = max(int(st.get("max_est_tokens") or 0), est)
     owner.prompt_budget_stats = st
     return {**st, "est_tokens": est, "over": over}
+
+
+def record_actual(owner, prompt_tokens, completion_tokens=0) -> dict:
+    """记录一次成功调用的实测 usage 峰值（与估算对照，可校准 3 tokens/字）。
+
+    ★ [V2.4.25] 估算只用于发送前预判；真实是否逼近窗口要看 API 返回的
+      prompt_tokens / completion_tokens。累计 actual_calls、
+      max_actual_prompt_tokens、max_actual_total_tokens；全 0 不记。
+    """
+    pt = _int(prompt_tokens)
+    ct = _int(completion_tokens)
+    if pt <= 0 and ct <= 0:
+        return {}
+    st = getattr(owner, "prompt_budget_stats", None)
+    if not isinstance(st, dict):
+        try:
+            c = ctx_tokens()
+        except Exception:  # noqa: BLE001
+            c = DEFAULT_CTX_TOKENS
+        st = {"ctx": c, "calls": 0, "over_calls": 0, "max_est_tokens": 0}
+    st["actual_calls"] = int(st.get("actual_calls") or 0) + 1
+    st["max_actual_prompt_tokens"] = max(
+        int(st.get("max_actual_prompt_tokens") or 0), pt)
+    st["max_actual_total_tokens"] = max(
+        int(st.get("max_actual_total_tokens") or 0), pt + ct)
+    owner.prompt_budget_stats = st
+    return st
+
+
+def _int(v) -> int:
+    try:
+        return int(v or 0)
+    except (TypeError, ValueError):
+        return 0

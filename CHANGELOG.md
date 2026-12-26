@@ -1,3 +1,14 @@
+【V2.4.25（2026-12-27）主链观测按每次真实请求计数 + 实测 usage 峰值】
+
+- 根因：V2.4.24 observe 在重试循环之前只记 1 次，400 重试 3 次仍显示
+  calls=1；且只有估算没有 API 实测 prompt_tokens 峰值
+- local_prompt_budget.record_actual：累计 actual_calls /
+  max_actual_prompt_tokens / max_actual_total_tokens（全 0 不记）
+- 引擎 V2.4.25：observe 下移到每次 attempt 的 create 之前（超限 warning
+  只在首次 over 打）；usage 块内调 record_actual
+- 判据：`dgtf_engine/dgtf_v2/tests_prompt_budget_actual.py`（19 项，3 变异体）
+- 验证：V2 tests 101/101（1518 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.24（2026-12-27）主链本地提示词窗口观测 llm_prompt_budget】
 
 - 根因：V2.4.19 真跑首轮 --ctx 8192 时主链 8.7k~9.4k tokens 请求全 400，
