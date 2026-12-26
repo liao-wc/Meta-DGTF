@@ -28,41 +28,61 @@ def _load_env():
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def _text(result):
-    parts = []
+def _text(result, max_chars: int = 9000):
+    """构造停止点答案模型的 user 文本。
+
+    ★ [V2.4.22] 按「问题 → 停止原因 → 账本候选 → 质量 → 过程读数（背景）」
+      的优先级分配字符预算：过程读数不是结论（V2.4.21），不能挤掉候选与质量。
+      本地 16384 窗口只给约 4778 字符时，旧顺序会被 4×1200 字过程读数吃满，
+      模型看不到质量标志，还容易被流程文本带偏去照抄过程读数。
+    """
+    try:
+        cap = max(400, int(max_chars))
+    except Exception:  # noqa: BLE001
+        cap = 9000
     q = str(result.get("question") or "")
-    parts.append("问题：" + q)
     stop = ""
     try:
         _as = result.get("answer_summary") or {}
         _sd = result.get("solve_decision") or {}
         stop = str(_as.get("stop_reason") or _sd.get("reason") or "")
-    except Exception:
+    except Exception:  # noqa: BLE001
         stop = ""
-    parts.append("停止原因：" + stop)
+    qq = result.get("quality") or {}
+    quality = "质量：coverage=%s answer_quality=%s ready=%s flags=%s" % (
+        qq.get("coverage"), qq.get("answer_quality"), qq.get("answer_ready"),
+        ",".join(map(str, qq.get("flags") or [])))
+    cands = []
     try:
         from dgtf_v2.answer_candidates import extract as _extract
-        cands = _extract(q, result.get("views") or {}, "")
-        if cands:
-            parts.append("账本候选答案：\n- " + "\n- ".join(str(x)[:600] for x in cands[:8]))
-    except Exception:
-        pass
+        cands = [str(x).strip() for x in (_extract(q, result.get("views") or {}, "") or [])
+                 if str(x).strip()]
+    except Exception:  # noqa: BLE001
+        cands = []
+    texts = []
     views = result.get("views") or {}
     if isinstance(views, dict):
-        texts = []
         for v in views.values():
             if isinstance(v, dict):
                 for k in ("rendered", "l0_v2", "meta_closure"):
                     val = v.get(k)
                     if isinstance(val, str) and val.strip():
-                        texts.append(val[:1200])
-        if texts:
-            parts.append("过程读数：\n" + "\n".join(texts[:4]))
-    qq = result.get("quality") or {}
-    parts.append("质量：coverage=%s answer_quality=%s ready=%s flags=%s" % (
-        qq.get("coverage"), qq.get("answer_quality"), qq.get("answer_ready"),
-        ",".join(map(str, qq.get("flags") or []))))
-    return "\n\n".join(parts)[:9000]
+                        texts.append(val.strip())
+    fixed = ["问题：" + q[:1500], "停止原因：" + stop[:300]]
+    if cands:
+        fixed.append("账本候选答案：\n- " + "\n- ".join(x[:400] for x in cands[:4]))
+    fixed.append(quality[:400])
+    head = "\n\n".join(fixed)
+    if len(head) >= cap:
+        return head[:cap]
+    room = cap - len(head) - 2
+    if texts and room >= 80:
+        label = "过程读数（仅作背景，不要照抄）：\n"
+        room_body = min(1200, room - len(label))
+        if room_body > 0:
+            body = "\n".join(t[:600] for t in texts[:4])
+            return head + "\n\n" + label + body[:room_body]
+    return head
 
 
 
@@ -264,7 +284,14 @@ def synthesize(result: dict) -> dict:
     if not key:
         return {"ok": False, "reason": "no_api_key"}
     try:
-        t, _usage = _call(base, key, _text(result))
+        _cap = 9000
+        if _lt:
+            try:
+                from dgtf_v2.local_prompt_budget import char_budget as _char_budget
+                _cap = _char_budget()
+            except Exception:  # noqa: BLE001
+                _cap = 9000
+        t, _usage = _call(base, key, _text(result, max_chars=_cap))
         _account_native_usage(result, _usage)
         m = re.search(r"\{.*\}", t, re.S)
         d = json.loads(m.group(0)) if m else {}

@@ -1,3 +1,14 @@
+【V2.4.22（2026-12-27）停止点提示词优先级预算 + 本地 ctx 配置化】
+
+- 根因：V2.4.20 本地预算 4778 字下，answer_at_stop._text 旧顺序让
+  4×1200 字过程读数吃满预算，挤掉质量标志/候选，且易诱导模型照抄过程读数
+- _text(result, max_chars) 按 问题→停止原因→候选→质量→过程读数(背景，≤1200)
+  分配；本地 synthesize 传 char_budget()，云端仍 9000
+- local_prompt_budget.ctx_tokens：env > dgtf_config.yaml api.local_ctx_tokens
+  > 16384（mtime 缓存）；配置新增 local_ctx_tokens: 16384
+- 判据：`dgtf_engine/dgtf_v2/tests_stop_prompt_priority.py`（19 项，3 变异体）
+- 验证：V2 tests 98/98（1459 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.21（2026-12-26）过程读数不冒充结论 + 空答案不进待签署】
 
 - 根因：answer_at_stop 无候选时把 views 过程读数拼成 ledger_fallback

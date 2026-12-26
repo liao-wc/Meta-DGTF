@@ -10,16 +10,38 @@ answer_at_stop 共用；云端端点不受影响。
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_CTX_TOKENS = 16384
 TOKENS_PER_CHAR = 3             # 中文上界（实测 2.9~3.1 tokens/字）
 DEFAULT_RESERVE_TOKENS = 2048   # chat template + max_tokens + 安全余量
 MIN_CHARS = 400
 
 
+_CFG_CTX_CACHE = {"mtime": None, "val": None}
+
+
+def _config_ctx():
+    """读 dgtf_config.yaml 的 api.local_ctx_tokens（与 start_wackmall.py --ctx 对齐）。"""
+    try:
+        import yaml
+        p = ROOT / "dgtf_config.yaml"
+        mt = p.stat().st_mtime
+        if _CFG_CTX_CACHE["mtime"] != mt:
+            cfg = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+            _CFG_CTX_CACHE["val"] = (cfg.get("api") or {}).get("local_ctx_tokens")
+            _CFG_CTX_CACHE["mtime"] = mt
+        return _CFG_CTX_CACHE["val"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def ctx_tokens(env=None) -> int:
-    """本地端点上下文窗口；DGTF_EXTERNAL_AI_CTX 可显式覆盖（如 --ctx 8192/16384）。"""
+    """本地端点上下文窗口：env DGTF_EXTERNAL_AI_CTX > config api.local_ctx_tokens > 16384。"""
     raw = (env if env is not None else os.environ).get("DGTF_EXTERNAL_AI_CTX")
+    if not raw:
+        raw = _config_ctx()
     try:
         n = int(str(raw or DEFAULT_CTX_TOKENS))
     except (TypeError, ValueError):
