@@ -1,3 +1,14 @@
+【V2.4.24（2026-12-27）主链本地提示词窗口观测 llm_prompt_budget】
+
+- 根因：V2.4.19 真跑首轮 --ctx 8192 时主链 8.7k~9.4k tokens 请求全 400，
+  产物无任何「超窗口」读数，只能盲猜；V2.4.20-22 的预算只管旁路调用
+- local_prompt_budget 新增 estimate_tokens / observe（只观测不改请求）：
+  按 3 tokens/字 + max_tokens 估，超 ctx 累计 over_calls 与峰值
+- 引擎 V2.4.24：LLM.call 本地分支调 observe（超限 logger.warning）；
+  _pack_result 写 llm_prompt_budget（ctx/calls/over_calls/max_est_tokens）
+- 判据：`dgtf_engine/dgtf_v2/tests_prompt_budget_observe.py`（22 项，3 变异体）
+- 验证：V2 tests 100/100（1499 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.23（2026-12-27）待签署判定收口 gate() 并落盘 signoff_decision】
 
 - 根因：是否进待签署库的判定是引擎内联 if/elif，且只在 packed 写盘后

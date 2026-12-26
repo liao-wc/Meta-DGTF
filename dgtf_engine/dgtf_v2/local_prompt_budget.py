@@ -98,3 +98,35 @@ def fit(q, ans, summary="", fmt="", caps=None, order=None, ctx=None, env=None,
     return {"q": parts["q"], "ans": parts["ans"], "summary": parts["summary"],
             "fmt": fmt, "overhead": overhead, "budget": budget,
             "truncated": before > budget, "chars": total()}
+
+
+def estimate_tokens(text) -> int:
+    """按最坏中文密度估算 tokens（不含 chat template）。"""
+    return len(str(text or "")) * TOKENS_PER_CHAR
+
+
+def observe(owner, prompt_text, max_tokens=0, ctx=None) -> dict:
+    """记录一次本地调用是否超上下文窗口（只观测，不改请求）。
+
+    ★ [V2.4.24] V2.4.19 真跑首轮（--ctx 8192）主链 8.7k~9.4k tokens 请求
+      全部 400，产物却查不到「超窗口」这件事。这里在 owner 上累计
+      prompt_budget_stats：ctx / calls / over_calls / max_est_tokens，
+      引擎 _pack_result 写入产物 llm_prompt_budget，便于直接定位
+      是 --ctx / api.local_ctx_tokens 配小，而不是盲猜 400。
+    """
+    try:
+        c = int(ctx) if ctx is not None else ctx_tokens()
+    except Exception:  # noqa: BLE001
+        c = DEFAULT_CTX_TOKENS
+    est = estimate_tokens(prompt_text) + max(0, int(max_tokens or 0))
+    st = getattr(owner, "prompt_budget_stats", None)
+    if not isinstance(st, dict):
+        st = {"ctx": c, "calls": 0, "over_calls": 0, "max_est_tokens": 0}
+    st["ctx"] = c
+    st["calls"] = int(st.get("calls") or 0) + 1
+    over = est > c
+    if over:
+        st["over_calls"] = int(st.get("over_calls") or 0) + 1
+    st["max_est_tokens"] = max(int(st.get("max_est_tokens") or 0), est)
+    owner.prompt_budget_stats = st
+    return {**st, "est_tokens": est, "over": over}
