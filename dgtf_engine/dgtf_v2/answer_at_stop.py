@@ -68,7 +68,15 @@ def _text(result):
 
 
 def _ledger_fallback_text(result):
-    """LLM 停止点答案失败时的确定性账本回退：只拼接已有候选，不生成新事实。"""
+    """LLM 停止点答案失败时的确定性账本回退：只拼接已有候选，不生成新事实。
+
+    ★ [V2.4.21] 过程读数（views.rendered / l0_v2 / meta_closure）不是结论：
+      此前无候选时把它们拼成 answer_summary.answer，会让「跑了多少圈 /
+      锚点 / 自省」这类流程文本冒充答案进入外部验证与人类签署库
+      （实测 20261226_051155 的 1669 字 ledger_fallback）。
+      缺项一律写 undecided（answer 留空 + no_answer），由 finalize_answer_flags
+      统一三出口；有真实候选时才允许账本回退。
+    """
     try:
         from dgtf_v2.answer_candidates import extract as _extract
         cands = _extract(str(result.get("question") or ""), result.get("views") or {}, "")
@@ -76,19 +84,6 @@ def _ledger_fallback_text(result):
         if cands:
             return ("当前账本可支持的回答（未完成模型综合）：\n- "
                     + "\n- ".join(x[:600] for x in cands[:5]))
-    except Exception:  # noqa: BLE001
-        pass
-    try:
-        texts = []
-        for v in (result.get("views") or {}).values():
-            if isinstance(v, dict):
-                for k in ("rendered", "l0_v2", "meta_closure"):
-                    x = v.get(k)
-                    if isinstance(x, str) and x.strip():
-                        texts.append(x.strip()[:800])
-        if texts:
-            return ("当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n"
-                    + "\n".join("- " + t for t in texts[:3]))
     except Exception:  # noqa: BLE001
         pass
     return ""
@@ -282,7 +277,8 @@ def synthesize(result: dict) -> dict:
                     "residual_risk": "账本回退未完成整合/外部验证，需重新生成或人工复核。",
                     "falsifier": "若账本候选与官方证据冲突，则本回退不成立。"})
                 return {"ok": True, "source": "ledger_fallback"}
-            return {"ok": False, "reason": "empty_answer"}
+            return {"ok": False, "reason": "empty_answer",
+                    "fallback_reason": "no_ledger_candidate"}
         contract = {"tension": str(d.get("tension") or "")[:1000],
                     "residual_risk": str(d.get("residual_risk") or "")[:1000],
                     "falsifier": str(d.get("falsifier") or "")[:1000]}
@@ -296,7 +292,8 @@ def synthesize(result: dict) -> dict:
                 "residual_risk": "账本回退未完成整合/外部验证，需重新生成或人工复核。",
                 "falsifier": "若账本候选与官方证据冲突，则本回退不成立。"})
             return {"ok": True, "source": "ledger_fallback", "error": str(e)[:120]}
-        return {"ok": False, "reason": "error:" + str(e)[:200]}
+        return {"ok": False, "reason": "error:" + str(e)[:200],
+                "fallback_reason": "no_ledger_candidate"}
 
 
 def external_fallback(result: dict) -> dict:

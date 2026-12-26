@@ -1,3 +1,16 @@
+【V2.4.21（2026-12-26）过程读数不冒充结论 + 空答案不进待签署】
+
+- 根因：answer_at_stop 无候选时把 views 过程读数拼成 ledger_fallback
+  answer，污染外部验证与人类签署库（实测 20261226_051155 的 1669 字），
+  违背「缺项写 undecided」红线
+- answer_at_stop._ledger_fallback_text 删过程读数分支；失败返回
+  empty_answer + no_ledger_candidate；有真实候选仍允许账本回退
+- human_signoff.make_request 空答案直接 skipped=no_answer_not_signable 不落盘；
+  引擎签署入口同步守卫；choice_solver 本地补 required + 预算
+- 判据：`dgtf_engine/dgtf_v2/tests_no_fake_conclusion.py`（19 项，含 3 变异体）；
+  `scripts/test_ledger_fallback.py` 随契约更新（登记理由）
+- 验证：V2 tests 97/97（1440 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.20（2026-12-26）本地 35B 提示词上下文预算 + json_schema 必填字段】
 
 - 根因：真跑中 guardian 提示词 17037 tokens > 16384 上下文（400），

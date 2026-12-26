@@ -168,6 +168,9 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True,
                  signed_dir=SIGNED_DIR) -> dict:
     p = pack if isinstance(pack, dict) else {}
     text = _answer(p)
+    # ★ [V2.4.21] 没有答案正文就没有可签署的结论：不落盘、不污染待签署库。
+    if not text.strip():
+        return {"skipped": "no_answer_not_signable", "run_id": p.get("id")}
     h = hashlib.sha256((str(p.get("id") or "") + "\n" + text).encode("utf-8")).hexdigest()[:16]
     _items = []
     for _it in (p.get("items") or []):

@@ -41,10 +41,18 @@ def solve(question: str) -> dict:
     except Exception:  # noqa: BLE001
         _lt = None
     if _lt:
+        from dgtf_v2.local_prompt_budget import char_budget as _char_budget
         key, base, _model = _lt["key"], _lt["base"], _lt["model"]
+        # ★ [V2.4.21] 与 answer_at_stop / external_pipeline 同口径：本地预算 +
+        #   required 硬约束，防超上下文与无 answer 字段的空选择。
         _kw = {"response_format": {"type": "json_schema",
                                     "json_schema": {"name": "dgtf_choice",
-                                                    "schema": {"type": "object"}}},
+                                                    "schema": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "answer": {"type": "string"},
+                                                            "reason": {"type": "string"}},
+                                                        "required": ["answer", "reason"]}}},
                "extra_body": {"chat_template_kwargs": {
                    "enable_thinking": False}}}
     else:
@@ -61,6 +69,8 @@ def solve(question: str) -> dict:
         user = ("逐项检查每个选项，排除错误项，再给出一个最终选项。只输出 JSON："
                 '{"answer":"A|B|C|D","reason":"一句话","eliminated":{"A":"...","B":"...","C":"...","D":"..."}}。'
                 "\n\n【题目】\n" + q)
+        if _lt:
+            user = user[:_char_budget()]
         r = cli.chat.completions.create(
             model=_model, messages=[
                 {"role": "system", "content": "你是严谨的选择题求解器。必须逐项排除。"},
