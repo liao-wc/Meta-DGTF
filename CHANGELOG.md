@@ -1,3 +1,15 @@
+【V2.4.27（2026-12-28）本地 json_mode + 思考开档强制关思考 + json_schema】
+
+- 根因：V2.4.26 真跑 20261227_233516 中 dual_judge 开思考，json_mode 因旧代码
+  「只在 not is_thinking 才设 response_format」拿不到 json_schema，模型输出
+  「- [question] ...」纯文本 ⇒ 解析失败 3 次、每次再花 30~60s 走 json_repair，
+  命中 0/3、降级重试仍 0/3
+- 引擎 V2.4.27：LLM.call 在本地端点且 json_mode 且思考开档时，强制关思考
+  （is_thinking=False / th=disabled）并落 json_schema，不再把 max_tokens 抬到
+  32000；同一 stage 只打一次 warning；云端行为不变
+- 判据：`dgtf_engine/dgtf_v2/tests_local_json_mode_thinking.py`（22 项，3 变异体）
+- 验证：V2 tests 103/103（1558 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.26（2026-12-27）本地 json_repair 适配（json_schema + 关思考 + 预算 + 窗口观测）】
 
 - 根因：LLM._repair_json 旧实现 raw[:12000] 字 + json_object + 默认开思考：
