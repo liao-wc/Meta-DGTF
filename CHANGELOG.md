@@ -1,3 +1,13 @@
+【V2.4.28（2026-12-28）本地思考档 max_tokens 按窗口夹紧（不再盲抬 32000）】
+
+- 根因：is_thinking 时旧代码一律 max_tokens = max(值, 32000)；本地默认
+  ctx=16384，请求 32000 不自洽；observe 按 prompt_est+max_tokens 估算 ⇒
+  每次思考调用都误报超上下文（V2.4.26 真跑 est=34877 ctx=16384 = 959 字+32000）
+- 引擎 V2.4.28：本地思考档 max_tokens = min(32000, max(调用方值,
+  ctx - 提示词估算 - 512))；云端保持 max(值, 32000)；非思考调用不动
+- 判据：`dgtf_engine/dgtf_v2/tests_local_thinking_max_tokens.py`（21 项，4 变异体）
+- 验证：V2 tests 104/104（1579 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.27（2026-12-28）本地 json_mode + 思考开档强制关思考 + json_schema】
 
 - 根因：V2.4.26 真跑 20261227_233516 中 dual_judge 开思考，json_mode 因旧代码
