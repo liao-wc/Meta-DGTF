@@ -309,6 +309,11 @@ _KEY_CN: dict[str, str] = {
     "spiral.soft_max": "软最大圈数（超过才查自然安住）",
     "api.local_llm.max_new_tokens": "本地 judge/self_check 生成长度上限（对齐 gates caps）",
     "api.local_llm.judge_max_new_tokens": "本地 dual_judge 生成长度上限（多候选判断）",
+    # ★ [V2.4.31 同步] 本地档端点/窗口键（V2.4.8 / V2.4.22 进主配置）补标签，
+    #   否则 /api/params 出现裸键，selftest「参数标签统一」判红。
+    "api.local_ctx_tokens": "本地端点上下文窗口 tokens · 须与 8080 --ctx 一致",
+    "api.local_llm.url": "本地 LLM 端点 URL · OpenAI 兼容地址",
+    "api.local_llm.model": "本地 LLM 模型 ID · 主链本地档",
     "output.local_llm.model": "本地输出 LLM 模型 ID · hybrid 本地直连",
     "output.local_llm.url": "本地输出 LLM 接口地址 · Forge 8081 兼容",
     "api.circuit_breaker.enabled": "失败熔断开关（连续失败后冷却，避免重试空耗）",
