@@ -1,3 +1,14 @@
+【V2.4.29（2026-12-28）本地 LLM 慢调用心跳（防 App 停滞看门狗误杀）】
+
+- 根因：V2.4.26 真跑 20261227_233516 在 23:47:46 后一次本地调用阻塞 >180s
+  无日志输出；App engine_runner 停滞看门狗（DGTF_TASK_STALL_S 默认 180s）
+  判 stalled 并 kill（error=任务日志超过 180 秒无增长…）
+- 引擎 V2.4.29：LLM.call 本地端点 create 期间后台线程每
+  DGTF_LLM_HEARTBEAT_S 秒（默认 45，0 关）打一行「本地模型生成中… 已等待 Ns
+  （stage=… max_tokens=…）」；finally 里停线程并 join；云端不心跳
+- 判据：`dgtf_engine/dgtf_v2/tests_llm_heartbeat.py`（20 项，4 变异体）
+- 验证：V2 tests 105/105（1599 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.28（2026-12-28）本地思考档 max_tokens 按窗口夹紧（不再盲抬 32000）】
 
 - 根因：is_thinking 时旧代码一律 max_tokens = max(值, 32000)；本地默认
