@@ -1,3 +1,13 @@
+【V2.4.30（2026-12-28）stdout/stderr 行缓冲（修日志输出乱序/被切）】
+
+- 根因：stdout 重定向文件时块缓冲（8KB），vp/print 进度行要等缓冲满；
+  logger 走 stderr 不缓冲 ⇒ 同一 run.log 里重述/展开输出被切到别的
+  HTTP 行之后（V2.4.26 真跑日志实见），无法据日志判断输出归属
+- 引擎 V2.4.30：`_force_utf8_streams` 的 reconfigure 增加
+  line_buffering=True, write_through=True（stdout/stderr 同步）
+- 判据：`dgtf_engine/dgtf_v2/tests_stream_line_buffering.py`（17 项，3 变异体）
+- 验证：V2 tests 106/106（1616 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.29（2026-12-28）本地 LLM 慢调用心跳（防 App 停滞看门狗误杀）】
 
 - 根因：V2.4.26 真跑 20261227_233516 在 23:47:46 后一次本地调用阻塞 >180s
