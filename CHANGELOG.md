@@ -1,3 +1,16 @@
+【V2.4.32（2026-12-28）本地端点上下文窗口自校准】
+
+- 根因：主配置 api.local_ctx_tokens=16384，本机 8080 llama-server 实起
+  -c 8192（/props default_generation_settings.n_ctx=8192）；预算按
+  16384 放行（4778 字符≈14334 tokens），长提示会直接 HTTP 400，
+  思考档 max_tokens 夹紧也高估真实余量。
+- 实现：local_prompt_budget 新增 probe_server_ctx / set_server_ctx /
+  server_ctx_info；ctx_tokens 取 min(config, 服务端 n_ctx)，显式 env
+  DGTF_EXTERNAL_AI_CTX 仍权威；observe 落 server_ctx / ctx_source。
+  引擎 LLM.__init__ 本地端点探针一次，_pack_result 落 llm_ctx_calibration。
+- 判据：`dgtf_engine/dgtf_v2/tests_local_ctx_autocal.py`（24 项，4 变异体）
+- 验证：V2 tests 109/109（1679 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.31（2026-12-28）三态多票无材料时按子问题文本投票】
 
 - 根因：三态多票在 decompose 后立即调用，子问题都还没有答案/证据；

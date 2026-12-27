@@ -193,7 +193,11 @@ def group_d():
        _synth_cap(m2, local=True).get("max_chars") != BUD.char_budget())
 
     bud_src = bud_path.read_text(encoding="utf-8")
-    mut3 = bud_src.replace("    if not raw:\n        raw = _config_ctx()\n", "", 1)
+    # ★ [V2.4.32] ctx_tokens 改为「min(config, 服务端 n_ctx)」后，
+    #   变异体改为直接把 config 回落替换成 DEFAULT_CTX_TOKENS。
+    mut3 = bud_src.replace(
+        "        n = int(str(_config_ctx() or DEFAULT_CTX_TOKENS))\n",
+        "        n = DEFAULT_CTX_TOKENS\n", 1)
     ck("D3a 变异体源码确实被改写", mut3 != bud_src)
     m3 = _load_mod("mut_ctx_v2422", bud_path, mut3)
     old_roots = (m3.ROOT, BUD.ROOT, dict(BUD._CFG_CTX_CACHE))

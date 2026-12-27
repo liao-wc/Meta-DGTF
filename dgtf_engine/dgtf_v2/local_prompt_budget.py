@@ -9,7 +9,10 @@ answer_at_stop 共用；云端端点不受影响。
 """
 from __future__ import annotations
 
+import json
 import os
+import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -20,6 +23,89 @@ MIN_CHARS = 400
 
 
 _CFG_CTX_CACHE = {"mtime": None, "val": None}
+
+# ★ [V2.4.32] 服务端实测窗口（由引擎 LLM.__init__ 通过 set_server_ctx 写入）。
+#   纯模块调用（未实例化引擎）时保持空，保证既有判据确定性。
+_SERVER_CTX = {"url": None, "n": None, "source": "config"}
+_PROBE_CACHE = {"props_url": None, "n": None, "ts": 0.0}
+_PROBE_TTL_S = 300.0
+
+
+def _config_local_url():
+    try:
+        import yaml
+        cfg = yaml.safe_load((ROOT / "dgtf_config.yaml").read_text(
+            encoding="utf-8")) or {}
+        return ((cfg.get("api") or {}).get("local_llm") or {}).get("url")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _props_url(base_url=None, env=None):
+    e = env if env is not None else os.environ
+    u = str(base_url or e.get("DGTF_LOCAL_LLM_URL")
+            or _config_local_url() or "http://127.0.0.1:8080/v1").strip().rstrip("/")
+    if u.endswith("/v1"):
+        u = u[:-3]
+    return u + "/props"
+
+
+def probe_server_ctx(base_url=None, timeout=1.5, env=None):
+    '''从 llama-server /props 读 default_generation_settings.n_ctx；失败返回 None。
+
+    带 300s 缓存，避免每次实例化 LLM 都打一次网络；绝不抛异常。
+    '''
+    props = _props_url(base_url, env)
+    now = time.monotonic()
+    if (_PROBE_CACHE["props_url"] == props and _PROBE_CACHE["n"]
+            and now - _PROBE_CACHE["ts"] < _PROBE_TTL_S):
+        return _PROBE_CACHE["n"]
+    try:
+        with urllib.request.urlopen(props, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        dgs = data.get("default_generation_settings") or {}
+        raw = dgs.get("n_ctx")
+        if raw is None:
+            raw = data.get("n_ctx")
+        n = int(raw)
+        if n < 1024:
+            return None
+        _PROBE_CACHE.update({"props_url": props, "n": n, "ts": now})
+        return n
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def set_server_ctx(n, url=None):
+    '''写入引擎实测到的服务端窗口（None 清空）；返回校准读数。'''
+    try:
+        v = int(n)
+    except (TypeError, ValueError):
+        v = 0
+    _SERVER_CTX.update({"url": url,
+                        "n": v if v >= 1024 else None,
+                        "source": "server" if v >= 1024 else "config"})
+    return server_ctx_info()
+
+
+def server_ctx_info():
+    '''产物可读的窗口校准来源（服务端 / 配置 / 显式 env）。'''
+    env = os.environ if os.environ.get("DGTF_EXTERNAL_AI_CTX") else {}
+    cfg_raw = _config_ctx()
+    try:
+        cfg_n = int(str(cfg_raw or DEFAULT_CTX_TOKENS))
+    except (TypeError, ValueError):
+        cfg_n = DEFAULT_CTX_TOKENS
+    srv = _SERVER_CTX.get("n")
+    if env.get("DGTF_EXTERNAL_AI_CTX"):
+        src = "env"
+    elif srv and srv < cfg_n:
+        src = "server"
+    else:
+        src = "config"
+    return {"server_ctx": srv, "config_ctx": cfg_n,
+            "effective_ctx": ctx_tokens(), "ctx_source": src,
+            "url": _SERVER_CTX.get("url")}
 
 
 def _config_ctx():
@@ -38,14 +124,21 @@ def _config_ctx():
 
 
 def ctx_tokens(env=None) -> int:
-    """本地端点上下文窗口：env DGTF_EXTERNAL_AI_CTX > config api.local_ctx_tokens > 16384。"""
-    raw = (env if env is not None else os.environ).get("DGTF_EXTERNAL_AI_CTX")
-    if not raw:
-        raw = _config_ctx()
+    """本地端点上下文窗口：env DGTF_EXTERNAL_AI_CTX > min(config, 服务端 n_ctx) > 16384。"""
+    e = env if env is not None else os.environ
+    raw = e.get("DGTF_EXTERNAL_AI_CTX")
+    if raw:
+        try:
+            return max(1024, int(str(raw)))
+        except (TypeError, ValueError):
+            return max(1024, DEFAULT_CTX_TOKENS)
     try:
-        n = int(str(raw or DEFAULT_CTX_TOKENS))
+        n = int(str(_config_ctx() or DEFAULT_CTX_TOKENS))
     except (TypeError, ValueError):
         n = DEFAULT_CTX_TOKENS
+    srv = _SERVER_CTX.get("n")
+    if srv and int(srv) > 0 and int(srv) < n:
+        n = int(srv)
     return max(1024, n)
 
 
@@ -123,6 +216,11 @@ def observe(owner, prompt_text, max_tokens=0, ctx=None) -> dict:
     if not isinstance(st, dict):
         st = {"ctx": c, "calls": 0, "over_calls": 0, "max_est_tokens": 0}
     st["ctx"] = c
+    srv = _SERVER_CTX.get("n")
+    if srv:
+        st["server_ctx"] = int(srv)
+        st["ctx_source"] = ("env" if os.environ.get("DGTF_EXTERNAL_AI_CTX")
+                            else ("server" if int(srv) <= c else "config"))
     st["calls"] = int(st.get("calls") or 0) + 1
     over = est > c
     if over:
