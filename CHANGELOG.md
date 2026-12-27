@@ -1,3 +1,14 @@
+【V2.4.26（2026-12-27）本地 json_repair 适配（json_schema + 关思考 + 预算 + 窗口观测）】
+
+- 根因：LLM._repair_json 旧实现 raw[:12000] 字 + json_object + 默认开思考：
+  本地 16384 下约 36k tokens 必 400，思考还吃 max_tokens；且不经
+  llm_prompt_budget 观测
+- 本地分支：json_schema dgtf_json_repair + chat_template_kwargs.enable_thinking=false
+  + max_tokens ≤ ctx//6 + raw 按 char_budget(reserve=mx+512) 截断 + observe
+  + usage 块 record_actual；云端保持 json_object / raw[:12000]
+- 判据：`dgtf_engine/dgtf_v2/tests_repair_local_budget.py`（18 项，4 变异体）
+- 验证：V2 tests 102/102（1536 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.25（2026-12-27）主链观测按每次真实请求计数 + 实测 usage 峰值】
 
 - 根因：V2.4.24 observe 在重试循环之前只记 1 次，400 重试 3 次仍显示

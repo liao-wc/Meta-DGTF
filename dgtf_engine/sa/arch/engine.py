@@ -227,7 +227,7 @@ def _run_agent_loop(registry, exec_plan: dict, ctx: dict, emit=None) -> dict:
 
 
 class KernelEngine:
-    """SA 内置移植内核：调用 dgtf_v2_port/engine/Meta-DGTF-V2.4.25.py。"""
+    """SA 内置移植内核：调用 dgtf_v2_port/engine/Meta-DGTF-V2.4.26.py。"""
     name = "kernel_engine"
 
     def __init__(self, registry):
