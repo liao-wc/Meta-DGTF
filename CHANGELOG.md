@@ -1,3 +1,17 @@
+【V2.4.38（2026-12-29）假预算截断读数在所有摘要出口一并清掉】
+
+- 根因：V2.4.37/V2.4.34 只清了 answer_summary.stop_reason 与
+  顶层 stop_reason。真跑 20261228_040355 的 quality.stop_reason、
+  quality.answer_ready_reason 与 decision_trace.answer_summary
+  副本仍留着「预算截断：本次运行未生成可用答案（used=…）」。
+- 实现：finalize_answer_flags 在 has_answer 且未触预算线时，
+  遍历 asum/q/packed/decision_trace/decision_trace.answer_summary
+  清掉 stop_reason 与 answer_ready_reason 的假预算截断前缀；
+  真触线与墙钟理由保留。
+- 判据：`dgtf_engine/dgtf_v2/tests_budget_reason_nested_clean.py`
+  （12 项，3 变异体）
+- 验证：V2 tests 115/115（1784 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.37（2026-12-29）最终答案冻结后补算直给归一】
 
 - 根因：打包期 answer_directness.extract(question, _ans0) 时
