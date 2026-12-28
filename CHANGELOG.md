@@ -1,3 +1,16 @@
+【V2.4.39（2026-12-29）decision_trace 答案副本三出口同源】
+
+- 根因：answer_at_stop 把 quality.answer_summary 写成
+  dict(asum) 副本，finalize 选中副本后 decision_trace 里的
+  旧对象没人同步。真跑 20261228_040355 正文 155 字，dt 副本
+  却记 has_answer=False / no_answer=True（20261228_034718 同）。
+- 实现：finalize_answer_flags 出口前若 decision_trace.
+  answer_summary 是与 asum 不同的 dict，则同步 answer /
+  has_answer / no_answer（两分支都同步）；同一对象不重写。
+- 判据：`dgtf_engine/dgtf_v2/tests_three_exits_flags_sync.py`
+  （13 项，3 变异体）
+- 验证：V2 tests 116/116（1798 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.38（2026-12-29）假预算截断读数在所有摘要出口一并清掉】
 
 - 根因：V2.4.37/V2.4.34 只清了 answer_summary.stop_reason 与
