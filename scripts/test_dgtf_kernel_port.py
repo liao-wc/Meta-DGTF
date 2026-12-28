@@ -73,7 +73,7 @@ def main() -> int:
                                     for m in modules))
 
     py_files = sorted(PORT.glob("*.py")) + sorted((PORT / "formal").glob("*.py"))
-    py_files += [PORT / "engine" / "Meta-DGTF-V2.4.40.py"]
+    py_files += [PORT / "engine" / "Meta-DGTF-V2.4.41.py"]
     bad = []
     import tempfile as _tempfile
     _pyc_dir = Path(_tempfile.mkdtemp(prefix="dgtf_pyc_"))
@@ -147,8 +147,8 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             ck("fidelity.oracle_route", False, "%s: %s" % (type(exc).__name__, exc))
 
-    eng = PORT / "engine" / "Meta-DGTF-V2.4.40.py"
-    ck("engine.snapshot", eng.is_file() and "V2.4.40" in eng.read_text(
+    eng = PORT / "engine" / "Meta-DGTF-V2.4.41.py"
+    ck("engine.snapshot", eng.is_file() and "V2.4.41" in eng.read_text(
         encoding="utf-8", errors="replace")[:4000], str(eng.name))
     try:
         spec = importlib.util.spec_from_file_location("dgtf_port_engine_check",

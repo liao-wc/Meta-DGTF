@@ -1,3 +1,15 @@
+【V2.4.41（2026-12-29）选择题直答分支原地共享 answer_summary】
+
+- 根因：save_result 的 choice_solver 分支用 dict(...) 复制
+  answer_summary，并再 dict(_as0) 复制给 quality；decision_trace
+  仍指旧对象。实测落盘后 dt 副本是 no_answer、丢 answer_source/
+  answer_status/answer_quality，与 V2.4.40 修的同根因。
+- 实现：_as0 原地更新已有 dict（非 dict 才新建），quality 共享
+  同一对象；与 answer_at_stop._apply 同口径。
+- 判据：`dgtf_engine/dgtf_v2/tests_choice_save_shared_summary.py`
+  （13 项，3 变异体，含真实 save_result 选择题落盘）
+- 验证：V2 tests 118/118（1823 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.40（2026-12-29）停止点答案三出口共享同一 summary 对象】
 
 - 根因：answer_at_stop._apply 写 q["answer_summary"] =

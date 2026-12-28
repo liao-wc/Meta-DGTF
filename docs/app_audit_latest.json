@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1798475651.4193912,
+ "ts": 1798482930.1172774,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -18,31 +18,31 @@
    "name": "GET /api/health",
    "ok": true,
    "hard": true,
-   "detail": "code=200 16ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
    "hard": true,
-   "detail": "code=200 856ms"
+   "detail": "code=200 6160ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
    "hard": true,
-   "detail": "code=200 1133ms"
+   "detail": "code=200 1368ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
    "hard": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
    "hard": true,
-   "detail": "code=200 36ms"
+   "detail": "code=200 68ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -54,49 +54,49 @@
    "name": "GET /api/status/activity",
    "ok": true,
    "hard": true,
-   "detail": "code=200 112ms"
+   "detail": "code=200 201ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
    "hard": true,
-   "detail": "code=200 75ms"
+   "detail": "code=200 128ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
    "hard": true,
-   "detail": "code=200 50ms"
+   "detail": "code=200 51ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
    "hard": true,
-   "detail": "code=200 392ms"
+   "detail": "code=200 350ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
    "hard": true,
-   "detail": "code=200 43ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
    "hard": true,
-   "detail": "code=200 36ms"
+   "detail": "code=200 34ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
    "hard": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
    "hard": true,
-   "detail": "code=200 68ms"
+   "detail": "code=200 201ms"
   },
   {
    "name": "GET /api/dsh/health",
@@ -324,7 +324,7 @@
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
    "hard": true,
-   "detail": "startup=6.08s"
+   "detail": "startup=2.65s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -336,7 +336,7 @@
    "name": "App 静态资源预算",
    "ok": true,
    "hard": true,
-   "detail": "app.js=1131533B/24.4ms"
+   "detail": "app.js=1131533B/17.0ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -372,13 +372,13 @@
    "name": "UI 自动化回归",
    "ok": true,
    "hard": true,
-   "detail": "Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event)\n"
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "SA 延迟守卫",
    "ok": true,
    "hard": false,
-   "detail": "overage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 101, \"coverage_ms\": 80, \"action_ms\": 172}, \"rows\": [{\"i\": 0, \"health_ms\": 264, \"coverage_ms\": 23, \"action_ms\": 186, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": 7, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 16, \"coverage_ms\": 13, \"acti"
+   "detail": "2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 23, \"coverage_ms\": 25, \"action_ms\": 134}, \"rows\": [{\"i\": 0, \"health_ms\": 23, \"coverage_ms\": 5, \"action_ms\": 98, \"health_warnings\": [\"dsh_web\"], \"coverage_active\": 7, \"action_ok\": true}, {\"i\": 1, \"health_ms\": 23, \"coverage_ms\": 8, \"a"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
