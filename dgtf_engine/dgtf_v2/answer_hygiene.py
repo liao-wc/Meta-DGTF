@@ -2,6 +2,7 @@
 """答案卫生扫描：模板泄漏与危险成功标记（检测，不自动改语义）。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -134,6 +135,41 @@ def guard(packed: dict, answer_text: str = "") -> dict:
             "答案卫生未过：模板泄漏/危险成功标记 "
             + ",".join((rep.get("markers") or [])
                        + (rep.get("danger_claims") or []))[:120])
+    return rep
+
+
+def refresh_final(packed: dict, at: str = "final_answer_frozen") -> dict:
+    """最终答案定型后重算卫生门读数（只刷新读数，不改答案语义）。
+
+    ★ 为什么需要：打包期的 `guard(packed, _ans0)` 常发生在答案尚未生成时，
+      `_ans0` 为空；之后 `answer_at_stop` / 答案段装配 / 外部回退补出正文，
+      `answer_hygiene.language.answer_script` 与 `markers` / `self_defeat`
+      就停留在旧文本上。真跑 20261228_034718 的 681 字中文答案却记 han=0。
+    ★ 与 `answer_gates.align_final_answer` 同口径：判定规则、阈值、block
+      语义都不变；`guard` 只会降级 ready，绝不复活打包期已撤销的 ready。
+    ★ `chars` 保留「最终正文 + views 文本」联合扫描长度的历史口径，
+      另写 `answer_chars` / `views_chars` / `answer_sha` / `refreshed_at`
+      让正文与视图字数可直接对账。
+    """
+    if not isinstance(packed, dict):
+        return {}
+    asum = packed.get("answer_summary")
+    if not isinstance(asum, dict):
+        q = packed.get("quality")
+        asum = (q.get("answer_summary") if isinstance(q, dict)
+                and isinstance(q.get("answer_summary"), dict) else {})
+    ans = str(asum.get("answer") or "")
+    rep = guard(packed, ans)
+    try:
+        views_txt = json.dumps(packed.get("views") or {}, ensure_ascii=False,
+                               default=str)
+    except Exception:  # noqa: BLE001
+        views_txt = str(packed.get("views") or "")
+    rep["answer_chars"] = len(ans)
+    rep["views_chars"] = len(views_txt)
+    rep["answer_sha"] = (hashlib.sha256(ans.encode("utf-8")).hexdigest()[:16]
+                         if ans.strip() else "")
+    rep["refreshed_at"] = str(at or "final_answer_frozen")
     return rep
 
 

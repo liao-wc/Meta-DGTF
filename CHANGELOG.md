@@ -1,3 +1,17 @@
+【V2.4.35（2026-12-28）最终答案冻结后重算卫生门读数】
+
+- 根因：打包期 _hyg_guard(packed, _ans0) 时答案尚未生成，
+  answer_hygiene 记空正文 + 视图；后续停止点答案/答案段装配/
+  外部回退补出正文后从未重算。真跑 20261228_034718（681 字中文）
+  与 20261228_040355（155 字中文）都记 answer_script.han=0。
+- 实现：answer_hygiene 新增 refresh_final(packed, at)；引擎在
+  answer_gates.align_final_answer 旁（答案冻结处）调用一次；
+  只刷新读数、只降级不复活 ready，补 answer_chars/views_chars/
+  answer_sha/refreshed_at 供对账。
+- 判据：`dgtf_engine/dgtf_v2/tests_answer_hygiene_final_align.py`
+  （15 项，3 变异体）
+- 验证：V2 tests 112/112（1739 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.34（2026-12-28）未触预算线不再误报预算截断】
 
 - 根因：`_budget_stop_reason` 默认分支无条件返回
