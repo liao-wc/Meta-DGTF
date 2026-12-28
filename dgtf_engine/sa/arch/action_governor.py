@@ -1737,7 +1737,14 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             _tn = str(args.get("tool") or "")
             _full = "mcp__%s__%s" % (_safe(_srv), _safe(_tn))
             if _full not in _ext:
-                return False, "MCP 工具不存在：%s" % _full, [], [], risk
+                # ★ [SA V0.15.3] 工具不存在/服务起不来也要落 mcp 失败证据，
+                #   否则 evidence 为空，调用方与自反馈看不到失败类型。
+                _ev_missing = {"type": "mcp", "server": _srv, "tool": _tn,
+                               "ok": False, "verified": None,
+                               "error": "tool_not_found",
+                               "summary": "MCP 工具不存在：%s" % _full}
+                return (False, "MCP 工具不存在：%s" % _full,
+                        [_ev_missing], [], risk)
             _r = _ext[_full]["call"](args.get("arguments") or {})
             _ok = bool(_r.get("ok"))
             _inner = {}

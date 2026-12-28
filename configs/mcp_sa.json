@@ -4,7 +4,7 @@
    "command": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
    "args": [
     "-m",
-    "dgtf_super_agent.src.sa_mcp_server"
+    "dgtf_engine.sa.sa_mcp_server"
    ],
    "cwd": "D:\\Meta-DGTF-道生三阶模型",
    "timeout": 90000,

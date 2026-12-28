@@ -133,7 +133,9 @@ class TestActionGovernor(unittest.TestCase):
         self.assertGreaterEqual(mocked.call_count, 2)
 
     def test_transient_cloud_error_detection(self):
-        self.assertTrue(ag._is_transient_cloud_error(
+        # ★ SA V0.15.3：2026-12-21 决策 402 余额不足是永久错误，不重试；
+        #   限流/临时故障才退避重试。判据随实现更新（原期待 402 True 已过时）。
+        self.assertFalse(ag._is_transient_cloud_error(
             Exception("HTTP Error 402: Payment Required")))
         self.assertTrue(ag._is_transient_cloud_error(RuntimeError("429 rate limit")))
         self.assertFalse(ag._is_transient_cloud_error(RuntimeError("bad args")))

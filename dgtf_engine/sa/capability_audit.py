@@ -58,7 +58,7 @@ def audit(force: bool = False) -> dict:
               "mcp_client", "self_kernel", "next_actions", "self_cycle",
               "watchdog", "self_narrative", "memory_search", "memory_maintenance",
               "memory_graph", "daily_brief"):
-        checks["module:" + m] = _module("dgtf_super_agent.src." + m)
+        checks["module:" + m] = _module("dgtf_engine.sa." + m)
     for e in ("python", "git", "winget"):
         checks["exe:" + e] = _exe(e)
     checks["exe:edge"] = _candidate(

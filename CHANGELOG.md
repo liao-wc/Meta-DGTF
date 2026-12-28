@@ -1,3 +1,23 @@
+【SA V0.15.3（2026-12-29，自反馈 RL 不升级 answer 类 + 迁移残留清理）】· 引擎 V2.4.41
+
+- 根因：Q 表 answer|answer 的 native q=0.680（110 visits），
+  DynamicOrchestrator.optimize 的 feedback_rl 段只挡 action/research 降级，
+  没挡 answer 升级 ⇒ 简单问答被拖进 native 四层，答案还被包成
+  「研究结论：… / 最终决策：…」（test_sa_core 5 项红）。
+- 实现：feedback_rl 对 cls=="answer" 仅允许 answer / fast_tool；
+  action/research 规则不变，RL 仍可把 qa 类推成 native。
+- 迁移残留：github_desktop_guard.ALLOW_PREFIXES 由 dgtf_super_agent/src/
+  改 dgtf_engine/sa/；configs/mcp_desktop.json 与 configs/mcp_sa.json 的
+  模块路径改 dgtf_engine.sa.*；capability_audit 26 个模块检查改
+  dgtf_engine.sa.*（旧前缀全部 ModuleNotFoundError）。
+- 失败留痕：mcp_call 工具不存在时回传 mcp 失败证据（tool_not_found），
+  不再返回空 evidence。
+- 判据：test_action_governor 的 402 期望随 2026-12-21 永久错误策略更新；
+  test_version 更新到 0.15.3；新增
+  dgtf_super_agent/tests/test_sa_v0153_regressions.py（8 项）。
+- 验证：SA 单测 867/869 通过（1 失败为环境缺 WorkBuddy browser-mcp，
+  1 skipped）；fast_gate 63/63；CRLF 校验无 CRCRLF。
+
 【V2.4.41（2026-12-29）选择题直答分支原地共享 answer_summary】
 
 - 根因：save_result 的 choice_solver 分支用 dict(...) 复制

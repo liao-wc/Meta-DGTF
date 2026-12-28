@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STATE_PATH = ROOT / "dgtf_memory" / "self" / "github_desktop_guard.json"
 SHOT_PATH = ROOT / "dgtf_memory" / "self" / "github_desktop.png"
 ALLOW_PREFIXES = (
-    "dgtf_super_agent/src/", "dgtf_app/", "dgtf_engine/dgtf_v2/",
+    "dgtf_engine/sa/", "dgtf_app/", "dgtf_engine/dgtf_v2/",
     "scripts/", "docs/releases/", "docs/reports/", "docs/",
     ".gitignore", "README.md", "PROJECT_LAYOUT.md", "CHANGELOG.md",
     "headless_boot.py",

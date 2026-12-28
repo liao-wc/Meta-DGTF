@@ -253,6 +253,12 @@ class DynamicOrchestrator:
                     _skip = True
                 if cls == "research" and _act in ("answer", "fast_tool"):
                     _skip = True
+                if cls == "answer" and _act not in ("answer", "fast_tool"):
+                    # ★ [SA V0.15.3] answer 类由确定性优化器锁定在
+                    #   answer/fast_tool；RL 只可在这两者间选，不得把简单
+                    #   问答升级成 native（Q 表曾给出 answer|answer→native
+                    #   q=0.68，导致单次直答被拖进四层、答案被包成研究结论）。
+                    _skip = True
                 if not _skip and _act != str(p.get("mode") or ""):
                     p = dict(p)
                     if _act == "answer":
