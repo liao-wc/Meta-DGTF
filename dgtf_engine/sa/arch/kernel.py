@@ -72,7 +72,7 @@ def status() -> dict:
             out["imports"][name] = "%s: %s" % (type(exc).__name__,
                                                str(exc)[:160])
             bad.append(name)
-    engine = _port_root() / "engine" / "Meta-DGTF-V2.4.32.py"
+    engine = _port_root() / "engine" / "Meta-DGTF-V2.4.33.py"
     out["engine_exists"] = engine.is_file()
     # ★ 版本漂移显式化：kernel 跑的是移植快照，可能与主引擎不同步。
     #   只报数、不改执行路径（换执行路径需用户确认）。
@@ -166,7 +166,7 @@ def layer_contracts() -> dict:
 
 
 def engine_path() -> str:
-    return str(_port_root() / "engine" / "Meta-DGTF-V2.4.32.py")
+    return str(_port_root() / "engine" / "Meta-DGTF-V2.4.33.py")
 
 def _extract_answer(pack: dict) -> str:
     a = (pack or {}).get("answer_summary")

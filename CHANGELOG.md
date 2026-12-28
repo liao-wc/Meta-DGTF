@@ -1,3 +1,15 @@
+【V2.4.33（2026-12-28）合并展开阳视角 0 条对称补跑】
+
+- 根因：合并展开（actions.merge_expand=true）输出跑成散文时，
+  旧实现只在缺「===== 阴 =====」标记时补跑阴视角，阳视角解析
+  0 条却从不补跑 ⇒ V2.4.30 真跑连续两圈 0 候选 / 0 & / 空转。
+- 实现：新增纯函数 `_split_merged_segments(raw, label1, marker)`；
+  seg0 解析 0 条时对称补跑 prompt0/user0（stage 复用
+  expand_pair_merged_fixup）；仍无候选保持 0，不造候选。
+- 判据：`dgtf_engine/dgtf_v2/tests_merged_expand_fixup0.py`
+  （21 项，3 变异体）
+- 验证：V2 tests 110/110（1701 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.32（2026-12-28）本地端点上下文窗口自校准】
 
 - 根因：主配置 api.local_ctx_tokens=16384，本机 8080 llama-server 实起
