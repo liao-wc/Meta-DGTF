@@ -1,3 +1,16 @@
+【V2.4.36（2026-12-28）停止点契约占位词不拼进答案正文】
+
+- 根因：answer_at_stop._apply 无条件把模型回填的 contract
+  拼进答案尾部。真跑 20261228_034718 中文答案被拼上
+  「保留的张力/未判定：low\n残余风险：none」；20261228_040355
+  则是「保留的张力/未判定：无\n残余风险：无」。
+- 实现：新增 sanitize_contract 纯函数清空 low/none/无/不适用
+  等占位字段，保留具体句子与证伪条件，dropped 留痕备查；
+  SYSTEM 提示词明确禁止等级/占位词；schema required 不变。
+- 判据：`dgtf_engine/dgtf_v2/tests_stop_contract_placeholders.py`
+  （15 项，3 变异体）
+- 验证：V2 tests 113/113（1755 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.35（2026-12-28）最终答案冻结后重算卫生门读数】
 
 - 根因：打包期 _hyg_guard(packed, _ans0) 时答案尚未生成，

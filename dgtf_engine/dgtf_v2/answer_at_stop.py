@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SYSTEM = ("你是 Meta-DGTF 的停止点答案整合器。产物过程可能因预算/收敛提前停止，"
-          "但必须给出此刻可用的答案，不得留空；答案正文不得提及预算、系统或过程状态。只输出 JSON："
+          "但必须给出此刻可用的答案，不得留空；答案正文不得提及预算、系统或过程状态。"
+          "tension / residual_risk / falsifier 必须写具体句子，"
+          "禁止填 low / none / 无 / 不适用等等级词或占位词。只输出 JSON："
           "{\"answer\":\"完整回答\",\"tension\":\"保留的张力/未判定\","
           "\"residual_risk\":\"残余风险\",\"falsifier\":\"证伪条件\"}")
 
@@ -109,6 +111,41 @@ def _ledger_fallback_text(result):
     return ""
 
 
+_CONTRACT_KEYS = ("tension", "residual_risk", "falsifier")
+_CONTRACT_PLACEHOLDERS = frozenset({
+    "", "无", "没有", "暂无", "未知", "不适用", "不涉及", "无张力", "无风险",
+    "无未判定", "none", "null", "nil", "n/a", "na", "not applicable",
+    "low", "medium", "high", "0", "-", "--", "—",
+})
+_PLACEHOLDER_PUNCT = " .。!！;；:：,，、\t\n\r"
+
+
+def _norm_contract_value(v) -> str:
+    return str(v or "").strip().strip(_PLACEHOLDER_PUNCT).strip().lower()
+
+
+def sanitize_contract(contract):
+    """清掉停止点模型回填的等级/占位词（不改写任何具体句子）。
+
+    ★ [V2.4.36] 真跑 20261228_034718 的 answer_contract 里
+      tension="low"、residual_risk="none" 被 _apply 原样拼进中文答案尾部，
+      变成「保留的张力/未判定：low / 残余风险：none」这类机械占位。
+      这里只清空占位字段并留 dropped 读数，具体描述一字不改。
+    """
+    src = contract if isinstance(contract, dict) else {}
+    out = {}
+    dropped = []
+    for k in _CONTRACT_KEYS:
+        val = str(src.get(k) or "").strip()
+        if _norm_contract_value(val) in _CONTRACT_PLACEHOLDERS:
+            out[k] = ""
+            if val:
+                dropped.append({"field": k, "dropped": val[:120]})
+        else:
+            out[k] = val[:1000]
+    return out, dropped
+
+
 def _apply(result, text, source, contract):
     text = str(text or "").strip()
     if not text:
@@ -116,6 +153,8 @@ def _apply(result, text, source, contract):
     asum = result.get("answer_summary")
     if not isinstance(asum, dict):
         asum = {}
+    # ★ [V2.4.36] 先清洗 low/none/无 等占位词，不把它们拼进最终中文答案。
+    contract, _dropped = sanitize_contract(contract)
     # 让停止点答案自身包含契约字段，避免最终 route_answer_audit
     # 因“正文没写张力/风险/证伪”而把可用答案判成契约缺失。
     _suffix = []
@@ -134,6 +173,8 @@ def _apply(result, text, source, contract):
     asum["raw_answer_ready"] = True
     asum["answer_quality"] = "unverified"
     asum["answer_contract"] = contract
+    if _dropped:
+        asum["answer_contract_dropped"] = _dropped
     asum["answer_ready_reason"] = (
         "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。"
     )

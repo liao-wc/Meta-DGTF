@@ -7,7 +7,7 @@ SOURCE = "dgtf_engine/dgtf_v2"
 PORTED_AT = '2026-11-17T19:49:37'
 MODULE_COUNT = 133
 DATA_COUNT = 5
-ENGINE_FILE = 'engine/Meta-DGTF-V2.4.35.py'
+ENGINE_FILE = 'engine/Meta-DGTF-V2.4.36.py'
 MODULES = (
     '__init__.py',
     'agent_bridge.py',
