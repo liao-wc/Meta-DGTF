@@ -209,7 +209,11 @@ def _apply(result, text, source, contract):
             result["answer_quality"] = "verified_choice"
             result["answer_ready"] = True
         # 让后续 route_answer_audit / solve_decision 读到停止点最终答案。
-        q["answer_summary"] = dict(asum)
+        # ★ [V2.4.40] 直接共享同一对象，不再 dict(asum) 复制：复制会让
+        #   quality 指向新 dict，而 packed / decision_trace 仍指旧对象，
+        #   finalize 选中副本后旧对象残留 has_answer=False 等旧读数
+        #   （真跑 20261228_034718 的 dt 副本 reason 过期即由此产生）。
+        q["answer_summary"] = asum
         # ★ [Round 161] answer_gates 在 finalize 时可能因答案尚未生成而
         #   relevance=empty；停止点答案落盘后必须重算，避免“有答案却判空”。
         try:

@@ -1,3 +1,15 @@
+【V2.4.40（2026-12-29）停止点答案三出口共享同一 summary 对象】
+
+- 根因：answer_at_stop._apply 写 q["answer_summary"] =
+  dict(asum) 副本，quality 指向新 dict 而 packed/decision_trace
+  仍指旧对象；finalize 选中副本后旧对象残留 has_answer=False
+  与过期 answer_ready_reason（V2.4.39 只做了结果侧同步兜底）。
+- 实现：_apply 改为 q["answer_summary"] = asum 共享同一对象；
+  finalize 的 V2.4.39 同步块保留作防御。
+- 判据：`dgtf_engine/dgtf_v2/tests_answer_at_stop_single_summary.py`
+  （10 项，3 变异体）
+- 验证：V2 tests 117/117（1809 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.39（2026-12-29）decision_trace 答案副本三出口同源】
 
 - 根因：answer_at_stop 把 quality.answer_summary 写成
