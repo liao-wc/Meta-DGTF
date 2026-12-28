@@ -1,3 +1,16 @@
+【V2.4.34（2026-12-28）未触预算线不再误报预算截断】
+
+- 根因：`_budget_stop_reason` 默认分支无条件返回
+  「预算截断：本次运行未生成可用答案」。V2.4.30 真跑 packed
+  used=51767 / effective_stop=1940000（2.7%）、hard_hit=false、
+  有 1102 字完整回答，却同时带着假「预算截断」stop_reason。
+- 实现：新增 `_budget_hit(packed, llm)`；未触 ops 预留/硬上限时不扣
+  「预算截断」帽子；`finalize_answer_flags` 在产出正文后清掉
+  打包期留下的假截断读数（墙钟截断理由不受影响）。
+- 判据：`dgtf_engine/dgtf_v2/tests_budget_stop_reason_honest.py`
+  （21 项，3 变异体）
+- 验证：V2 tests 111/111（1723 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.33（2026-12-28）合并展开阳视角 0 条对称补跑】
 
 - 根因：合并展开（actions.merge_expand=true）输出跑成散文时，
