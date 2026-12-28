@@ -1,6 +1,6 @@
 # Meta-DGTF App
 
-- 版本：V2.4.36 · 引擎发布说明：docs/releases/V2.4.36.md
+- 版本：V2.4.37 · 引擎发布说明：docs/releases/V2.4.37.md
 - App：2.16.663（单实例护栏与 Super Agent 单密钥）
 - 发布说明：docs/releases/app-V2.16.663.md
 - Agent 接入：docs/agent_app_integration_20261109.md

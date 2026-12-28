@@ -1,3 +1,17 @@
+【V2.4.37（2026-12-29）最终答案冻结后补算直给归一】
+
+- 根因：打包期 answer_directness.extract(question, _ans0) 时
+  答案尚未生成。真跑 20261228_040355 记 original_chars=0、
+  direct_answer=""，最终正文却 155 字；显式「只给最终数字/
+  只给选项字母」类题目的直给归一路径被静默跳过。
+- 实现：answer_directness 新增 align_final(result, at)，按最终
+  正文重算；仅 wants_direct 且 applied 时归一正文（原文留
+  answer_full），其余只刷新读数；引擎在 answer_hierarchy.build
+  之前调用，层级/门禁/卫生都读归一后的正文。
+- 判据：`dgtf_engine/dgtf_v2/tests_answer_directness_final_align.py`
+  （15 项，3 变异体）
+- 验证：V2 tests 114/114（1771 checks）；fast_gate 63/63；audit70 71/0
+
 【V2.4.36（2026-12-28）停止点契约占位词不拼进答案正文】
 
 - 根因：answer_at_stop._apply 无条件把模型回填的 contract
