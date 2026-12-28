@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 REPORTS = DOCS / "reports"
-SRC = ROOT / "dgtf_super_agent" / "src"
+SRC = ROOT / "dgtf_engine" / "sa"
 APP = ROOT / "dgtf_app"
 KNOWLEDGE_PATH = ROOT / "dgtf_memory" / "self" / "project_knowledge.json"
 REPORT_PATH = ROOT / "docs" / "reports" / "SA项目全貌学习_20261123.md"

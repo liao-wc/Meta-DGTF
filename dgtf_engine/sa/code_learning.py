@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "dgtf_super_agent" / "src"
+SRC = ROOT / "dgtf_engine" / "sa"
 APP = ROOT / "dgtf_app"
 KNOWLEDGE_PATH = ROOT / "dgtf_memory" / "self" / "code_knowledge.json"
 REPORT_PATH = ROOT / "docs" / "reports" / "SA底层代码学习_20261123.md"

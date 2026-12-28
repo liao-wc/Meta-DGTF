@@ -14,6 +14,11 @@ def _root(root="."):
     return Path(root).resolve()
 
 
+def runner_path(root="."):
+    """隔离 worker 的引擎入口（SA V0.15.4：迁到 dgtf_engine/sa/）。"""
+    return _root(root) / "dgtf_engine" / "sa" / "autonomous_runner.py"
+
+
 def archive_root(root="."):
     p = _root(root) / "dgtf_memory" / "dsh_isolated_sessions"
     p.mkdir(parents=True, exist_ok=True)
@@ -39,7 +44,7 @@ def run_isolated(task, root=".", timeout=180, permission="read-only",
     sid = "iso-" + (session_id or uuid.uuid4().hex[:12])
     d = archive_root(root) / sid
     d.mkdir(parents=True, exist_ok=True)
-    runner = root / "dgtf_super_agent" / "src" / "autonomous_runner.py"
+    runner = runner_path(root)
     cmd = [sys.executable, str(runner), "--task", text[:4000],
            "--backend", "dgtf_super_agent", "--permission", str(permission),
            "--session-id", sid, "--outer-rounds", "0",

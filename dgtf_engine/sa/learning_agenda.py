@@ -457,7 +457,7 @@ def _probe_network() -> dict:
 
 
 def _probe_dgtf() -> dict:
-    py = len(list((ROOT / "dgtf_super_agent" / "src").rglob("*.py")))
+    py = len(list((ROOT / "dgtf_engine" / "sa").rglob("*.py")))
     reports = len(list((ROOT / "docs" / "reports").glob("*.json")))
     log = ""
     try:

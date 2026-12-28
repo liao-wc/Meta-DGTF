@@ -1,3 +1,15 @@
+【SA V0.15.4（2026-12-29，迁移后路径清扫二：学习/隔离 worker）】· 引擎 V2.4.41
+
+- isolated_worker.run_isolated 的 runner 仍是 dgtf_super_agent/src/
+  autonomous_runner.py（文件已不存在）→ 新增 runner_path() 指向
+  dgtf_engine/sa/autonomous_runner.py，隔离 worker 恢复可启动。
+- code_learning.SRC / project_learning.SRC 指向空的 dgtf_super_agent/src，
+  rglob 得到 0 个源码 → 改 dgtf_engine/sa（代码学习/项目学习扫描恢复）。
+- learning_agenda._probe_dgtf / self_curriculum._code 的 SA 源码计数同旧
+  路径（恒 0）→ 改 dgtf_engine/sa；curriculum evidence 同步新路径。
+- SA 版本 0.15.3 → 0.15.4；新增
+  dgtf_super_agent/tests/test_sa_v0154_paths.py（4 项）。
+
 【SA V0.15.3（2026-12-29，自反馈 RL 不升级 answer 类 + 迁移残留清理）】· 引擎 V2.4.41
 
 - 根因：Q 表 answer|answer 的 native q=0.680（110 visits），

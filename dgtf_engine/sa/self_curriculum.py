@@ -94,11 +94,11 @@ def _code() -> dict:
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=10)
         log = (r.stdout or "").strip().replace(chr(10), " | ")
-        py = len(list((ROOT / "dgtf_super_agent" / "src").rglob("*.py")))
+        py = len(list((ROOT / "dgtf_engine" / "sa").rglob("*.py")))
         reports = len(list((ROOT / "docs" / "reports").glob("*.json")))
         return {"summary": "代码/证据复查：%d 个 SA 源码文件、%d 份报告；最近提交 %s"
                 % (py, reports, log[:300]),
-                "evidence": ["dgtf_super_agent/src", "docs/reports"],
+                "evidence": ["dgtf_engine/sa", "docs/reports"],
                 "learned": "代码与证据新鲜度"}
     except Exception as exc:  # noqa: BLE001
         return {"summary": "代码复查失败：%s" % type(exc).__name__,
