@@ -1,3 +1,21 @@
+【SA V0.16.17（2026-12-30，L0/L2/L5 效率：plan 探测最小化 + 缓存 TTL 热更新 + 负缓存有界）】· 引擎 V2.4.41
+
+- plan() 探针放大：原实现先对 registry 全部后端调用 available()，再判断
+  exclude_backends / 熔断 / low_balance / dry_run；local_llm 会打 /props、remote
+  查余额、dsh 走 RPC、hybrid 多探针。现在先做纯本地排除/冷却/低余额/dry 短路，
+  这些后端不再触发探测；显式 backend 只探测目标本身；正常路径仍探测并记录
+  unavailable 原因。dry_run 不再为其余后端付探测成本。
+- L5 dispatch 缓存 TTL 热更新：原 _dispatch_cache 首次懒建后 TTL 固化；现在
+  env DGTF_SA_DISPATCH_CACHE_TTL / 配置 sa.dispatch_cache_ttl_s 变化时自动重建，
+  reset_dispatch_cache(ttl_s) 显式 TTL 仍优先（_explicit_ttl，不被自动刷新覆盖）；
+  缓存懒建改用模块级锁，避免首次并发创建多实例。
+- 负缓存有界：_NEG_CACHE 原按任务数无限增长；新 _NEG_CACHE_MAX=4096，
+  `_neg_fail` 插入时清过期键，超限按最早到期淘汰；任务级 TTL 语义不变。
+- 判据：新增 test_sa_v01617_plan_probe_cache_ttl.py（12 项：excluded/熔断/
+  低余额/dry 不探测 + 显式只探目标 + 正常探测/不可用原因 + 配置 TTL 热更新 +
+  显式 TTL 优先 + env 覆盖回退 + 负缓存超限淘汰/过期清理 + 版本）。
+- SA 版本 0.16.16 → 0.16.17。
+
 【SA V0.16.16（2026-12-30，App 统一入口：两条 unified 链共用 ctx 白名单 + 路由预热 + 开关透传）】· 引擎 V2.4.41
 
 - 两条入口漂移：`/api/super_agent/unified/run` 默认直调块与

@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import threading as _threading
 from dataclasses import dataclass, field
 
 # 能力：chat 只对话；tools 能动手；hybrid 两者都行
@@ -313,23 +314,6 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     _excluded = {str(x) for x in (c.get("exclude_backends") or [])
                  if str(x)}
     _low_bal = bool(c.get("low_balance"))
-    for b in registry.all():
-        ok, why = b.available(c)
-        if b.name in _excluded:
-            unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
-            continue
-        if ok and b.name in _blocked:
-            unavailable.append({"name": b.name,
-                                "why": "熔断中（backend_circuit open）"})
-            continue
-        if ok:
-            if _low_bal and _cost(b) >= COST_PAID:
-                unavailable.append({"name": b.name,
-                                    "why": "low_balance_paid_blocked"})
-                continue
-            usable.append(b)
-        else:
-            unavailable.append({"name": b.name, "why": str(why or "不可用")})
     if _blocked:
         reasons.append("熔断期跳过：" + ",".join(sorted(_blocked)))
     if _intents:
@@ -337,15 +321,31 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     if _low_bal:
         reasons.append("低余额保护：已排除按token计费的付费后端")
 
-    # 显式指定：只跑它一个，不偷偷降级到别的（用户要确定性时不能换后端）
+    # ★ [SA V0.16.17] 先做排除/熔断/低余额/显式/dry 的纯本地短路，再做
+    #   available() 探测：已排除/冷却/dry-run 的后端不应触发 HTTP 健康探测
+    #   （local_llm → /props、remote → 余额、dsh → RPC、hybrid → 多探针）。
+    #   显式指定也只探测目标后端，不再为其余 11 个后端付探测成本。
     want = str(c.get("backend") or "").strip()
     if want:
         b = registry.get(want)
         if b is None:
             return {"chain": [], "reasons": ["显式后端不存在：" + want],
                     "chosen": "", "unavailable": unavailable}
-        if not any(x.name == want for x in usable):
-            why = next((u["why"] for u in unavailable if u["name"] == want), "不可用")
+        why = ""
+        if want in _excluded:
+            why = "excluded_by_ctx"
+        elif want in _blocked:
+            why = "熔断中（backend_circuit open）"
+        elif _low_bal and _cost(b) >= COST_PAID:
+            why = "low_balance_paid_blocked"
+        if why:
+            unavailable.append({"name": want, "why": why})
+            return {"chain": [], "reasons": ["显式后端不可用：%s（%s）" % (want, why)],
+                    "chosen": "", "unavailable": unavailable}
+        ok, why = b.available(c)
+        if not ok:
+            why = str(why or "不可用")
+            unavailable.append({"name": want, "why": why})
             return {"chain": [], "reasons": ["显式后端不可用：%s（%s）" % (want, why)],
                     "chosen": "", "unavailable": unavailable}
         # ★ [SA V0.16.14] 显式指定也不能绕过带图硬约束：不支持 vision 的
@@ -365,6 +365,24 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         return {"chain": ["dry"], "reasons": reasons, "chosen": "dry",
                 "unavailable": unavailable,
                 "ownership": _ownership_map(registry)}
+
+    for b in registry.all():
+        if b.name in _excluded:
+            unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
+            continue
+        if b.name in _blocked:
+            unavailable.append({"name": b.name,
+                                "why": "熔断中（backend_circuit open）"})
+            continue
+        if _low_bal and _cost(b) >= COST_PAID:
+            unavailable.append({"name": b.name,
+                                "why": "low_balance_paid_blocked"})
+            continue
+        ok, why = b.available(c)
+        if ok:
+            usable.append(b)
+        else:
+            unavailable.append({"name": b.name, "why": str(why or "不可用")})
 
     # ★ 多模态硬约束：带图时只有声明 vision 的后端能接。
     #   否则降级到纯文本后端会「看不见图却照样给答案」= 假成功。
@@ -785,11 +803,31 @@ def timeline(events) -> list:
 
 _NEG_CACHE = {}
 _NEG_SKIP_NAMES = ("actions", "planned_actions", "dry")
+_NEG_CACHE_MAX = 4096
 
 
 def reset_negative_cache() -> None:
     """清空进程内负缓存（测试/运维用）。"""
     _NEG_CACHE.clear()
+
+
+def _neg_prune(now=None) -> None:
+    """有界负缓存：清过期键；仍超上限时按最早到期淘汰。"""
+    try:
+        import time as _t
+        ts = float(now if now is not None else _t.time())
+        for k in [k for k, v in _NEG_CACHE.items()
+                  if float(v or 0) <= ts]:
+            _NEG_CACHE.pop(k, None)
+        _max = max(1, int(_NEG_CACHE_MAX))
+        if len(_NEG_CACHE) > _max:
+            overflow = len(_NEG_CACHE) - _max
+            for k, _v in sorted(_NEG_CACHE.items(),
+                                key=lambda kv: float(kv[1] or 0)
+                                )[:overflow]:
+                _NEG_CACHE.pop(k, None)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _neg_key(root, name, cls, task=""):
@@ -825,8 +863,10 @@ def _neg_fail(root, name, cls, ttl_s, task=""):
         if ttl <= 0:
             return
         import time as _t
+        _now = float(_t.time())
         _NEG_CACHE[_neg_key(root, name, cls, task)] = (
-            float(_t.time()) + max(0.001, ttl))
+            _now + max(0.001, ttl))
+        _neg_prune(_now)
     except Exception:  # noqa: BLE001
         pass
 
@@ -1369,7 +1409,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
 
 
 _DISP_CACHE = None
-_DISP_CACHE_LOCK = None
+_DISP_CACHE_LOCK = _threading.Lock()
 
 # ★ [SA V0.16.14] L5 缓存指纹：凡可能改变答案的 ctx 字段都纳入，只剔除
 #   记账/调参/追踪等不影响答案的控制键。此前只列 13 个键，换 thinking /
@@ -1432,26 +1472,39 @@ def _cache_fingerprint(ctx: dict) -> str:
         return ""
 
 
+def _dispatch_cache_ttl() -> float:
+    """当前 env/配置的 dispatch 缓存 TTL 秒（0=关闭）。"""
+    try:
+        _raw = __import__("os").environ.get("DGTF_SA_DISPATCH_CACHE_TTL", "")
+        if str(_raw).strip() == "":
+            _raw = sa_config().get("dispatch_cache_ttl_s", 60)
+        return float(_raw or 0)
+    except (TypeError, ValueError):
+        return 60.0
+
+
 def _dispatch_cache():
-    """懒建 dispatch 专用 AnswerCache（默认 TTL 60s；env 可调，0 关闭）。"""
-    global _DISP_CACHE, _DISP_CACHE_LOCK
-    if _DISP_CACHE is None:
-        import threading as _th
-        from dgtf_engine.sa.cache import AnswerCache
-        if _DISP_CACHE_LOCK is None:
-            _DISP_CACHE_LOCK = _th.Lock()
-        with _DISP_CACHE_LOCK:
-            if _DISP_CACHE is None:
-                try:
-                    _raw = __import__("os").environ.get(
-                        "DGTF_SA_DISPATCH_CACHE_TTL", "")
-                    if str(_raw).strip() == "":
-                        _raw = sa_config().get("dispatch_cache_ttl_s", 60)
-                    ttl = float(_raw or 0)
-                except (TypeError, ValueError):
-                    ttl = 60.0
-                _DISP_CACHE = AnswerCache(ttl_s=ttl, max_items=200)
-    return _DISP_CACHE
+    """懒建 dispatch 专用 AnswerCache（默认 TTL 60s；env/配置可调，0 关闭）。
+
+    ★ [SA V0.16.17] env/配置 TTL 变化时热替换；`reset_dispatch_cache(ttl_s)`
+    显式指定的 TTL 标记 `_explicit_ttl=True`，不被自动刷新覆盖（测试/运维）。
+    模块级锁避免首次并发创建多个缓存实例。
+    """
+    global _DISP_CACHE
+    from dgtf_engine.sa.cache import AnswerCache
+    ttl = _dispatch_cache_ttl()
+    cur = _DISP_CACHE
+    if cur is not None and getattr(cur, "_explicit_ttl", False):
+        return cur
+    if cur is not None and abs(float(getattr(cur, "ttl_s", 0.0)) - ttl) < 1e-9:
+        return cur
+    with _DISP_CACHE_LOCK:
+        cur = _DISP_CACHE
+        if cur is not None and getattr(cur, "_explicit_ttl", False):
+            return cur
+        if cur is None or abs(float(getattr(cur, "ttl_s", 0.0)) - ttl) >= 1e-9:
+            _DISP_CACHE = AnswerCache(ttl_s=ttl, max_items=200)
+        return _DISP_CACHE
 
 
 def reset_dispatch_cache(ttl_s=None) -> None:
@@ -1462,6 +1515,7 @@ def reset_dispatch_cache(ttl_s=None) -> None:
         _DISP_CACHE = None
     else:
         _DISP_CACHE = AnswerCache(ttl_s=float(ttl_s), max_items=200)
+        _DISP_CACHE._explicit_ttl = True
 
 
 def dispatch_cache_stats() -> dict:
