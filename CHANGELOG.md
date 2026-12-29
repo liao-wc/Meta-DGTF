@@ -1,3 +1,15 @@
+【SA V0.15.9（2026-12-30，清除冗余后端 local 旧 8773 QA 校验器）】· 引擎 V2.4.41
+
+- 依据：LocalBackend 连 127.0.0.1:8773（固定提示词 QA 校验器，只回
+  suspicious_candidates JSON），available() 默认永假，真实运行 episodes
+  0 次使用；本地 8080 35B 已由 V0.15.5 的 local_llm 接住。
+- 清除：删除 backend_impls.LocalBackend 类与 legacy 注册分支；
+  backend_dispatch 中 mission/local 组里的死名字同步剔除。
+- 结果：SA 注册后端 13 → 12；chat 仍首选 local_llm，调度行为不变。
+- 判据：新增 dgtf_super_agent/tests/test_sa_v0159_local_removed.py（3 项）；
+  test_backend_impls 注册集合同步。
+- SA 版本 0.15.8 → 0.15.9。
+
 【SA V0.15.8（2026-12-29，搜索/上下文/内核回退残余旧路径终清）】· 引擎 V2.4.41
 
 - chat_actions 代码搜索首路径改 dgtf_engine/sa（旧 dgtf_super_agent/src

@@ -42,7 +42,7 @@ class TestBackendImpls(unittest.TestCase):
     def test_registry_has_all_backends(self):
         r = bi.build_registry()
         self.assertEqual(set(r.names()), {
-            "actions", "deepseek_web", "dry", "dsh", "local",
+            "actions", "deepseek_web", "dry", "dsh",
             "remote", "workbuddy_chat", "workbuddy_tools",
             "planned_actions", "mission", "workbuddy_web", "engine",
             "local_llm"})

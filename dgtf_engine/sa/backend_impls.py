@@ -347,32 +347,6 @@ class ActionsBackend(BackendPort):
                              output="\n".join(outputs), meta={"hybrid": _stage})
 
 
-class LocalBackend(BackendPort):
-    """本机 8773。注意：当前 8773 实为 QA 校验器，不是通用模型，默认关闭。"""
-    name = "local"
-    kind = KIND_CHAT
-    capabilities = ("chat",)
-    cost = COST_LOCAL
-    quality = 1
-
-    def available(self, ctx):
-        c = dict(ctx or {})
-        if c.get("allow_local_nonGeneral") is True:
-            return True, ""
-        return False, "本地 8773 不是通用模型（实测只回 QA 校验 JSON），默认关闭"
-
-    def run(self, task, ctx=None, emit=None):
-        from dgtf_engine.sa.llm import OpenAICompatibleClient
-        c = dict(ctx or {})
-        llm = OpenAICompatibleClient(
-            base_url=str(c.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
-            model=str(c.get("llm_model") or "local"),
-            api_key_env="DGTF_LOCAL_KEY", timeout=60.0)
-        ans = str(llm.chat(str(task or "")) or "").strip()
-        return BackendResult(bool(ans), answer=ans, progress=bool(ans),
-                             note="local 模型")
-
-
 class LocalHybridBackend(BackendPort):
     """纯本地 chat：按任务复杂度走 Forge 4B / wackMall 35B。"""
 
@@ -1155,7 +1129,4 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
         r.register(WorkBuddyToolsBackend())
         r.register(WorkBuddyWebBackend(wait_s=_wait))
         r.register(DSHBackend())
-    # LocalBackend(8773) 是旧 QA 校验器，不是通用 chat；只在 legacy 注册
-    if not _hm:
-        r.register(LocalBackend())
     return r

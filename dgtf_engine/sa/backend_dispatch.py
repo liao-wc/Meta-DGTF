@@ -294,10 +294,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                           "待办", "检查", "mission", "运行情况", "运行状态")
         _qt = str(task or "").lower()
         if not any(w in _qt for w in _mission_words):
-            _drop = [b.name for b in usable if b.name in ("mission", "local")]
+            _drop = [b.name for b in usable if b.name in ("mission",)]
             if _drop:
                 usable = [b for b in usable
-                          if b.name not in ("mission", "local")]
+                          if b.name not in ("mission",)]
                 reasons.append("纯对话：排除本地巡检/本地模型后端：" +
                                ",".join(_drop))
         # 个人/上下文问题不能交给联网检索：web 后端看不到会话历史，
@@ -334,9 +334,9 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                                  or _cfg("DGTF_LOCAL_BONUS", "2.0"))
         except (TypeError, ValueError):
             _local_bonus = 2.0
-    _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission", "local")
+    _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission")
     _BONUS_NAME = {"actions": 4.0, "planned_actions": 4.0,
-                   "engine": 2.0, "mission": 2.0, "local": 2.0,
+                   "engine": 2.0, "mission": 2.0,
                    "local_hybrid": 2.0}
     _offpeak = None
     try:
@@ -368,11 +368,11 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             #   本地只在前者全部不可用时才被选中。
             # 按**名字**判本地（不能按 quality：mission 与 dsh 同为 2，
             # 只比 quality 会让 mission 靠成本优势排到 dsh 前面）。
-            _low = 1 if b.name in ("mission", "local") else 0
+            _low = 1 if b.name in ("mission",) else 0
             score = (_low, 0 if b.name == preferred else 1, cost, -q, b.name)
         elif _mode == "premium":
             # 质量降序优先，同质量再比成本；本地同样垫底
-            _low = 1 if b.name in ("mission", "local") else 0
+            _low = 1 if b.name in ("mission",) else 0
             score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
         elif _mode in ("local_first", "local_only"):
             # 本地优先/仅本地：本地动作/引擎/任务/本地模型加权。
@@ -385,7 +385,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         else:
             # balanced：本地垫底 —— 本机只有 0.5B，任何模式下都不该抢在
             # 能真正执行的执行器前面。
-            _low = 1 if b.name in ("mission", "local") else 0
+            _low = 1 if b.name in ("mission",) else 0
             score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
         return score
 
@@ -407,7 +407,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   只靠 `_order()` 的 _low 位不够 —— 那只管 primary/backup **各自内部**的排序，
     #   合并后 mission(HYBRID→primary) 仍会排在 workbuddy_chat(CHAT→backup) 前面，
     #   而后者质量是 4、前者只有 2。这里把本地单独拎到最后追加。
-    _LOW = ("mission", "local")
+    _LOW = ("mission",)
     # ★ 2026-11-17 用户提醒「DeepSeek 网页版也是免费的」：
     #   frugal 是**省钱模式**，应该愿意接受"能力不完美但零成本"的后端。
     #   原来 chain 恒按 primary + backup 合并（工具任务优先 KIND_TOOLS/HYBRID），
@@ -415,7 +415,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   frugal 也就省不下钱。这里在 frugal 下**按纯成本重排** primary+backup。
     if _mode == "local_only":
         _LOCAL_ONLY = ("actions", "planned_actions", "engine", "mission",
-                       "local", "local_hybrid", "local_llm")
+                       "local_hybrid", "local_llm")
         chain = []
         for b in sorted(primary + backup, key=_order):
             if b.name == "local_hybrid" and want_tools:
