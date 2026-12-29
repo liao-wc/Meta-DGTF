@@ -1,3 +1,50 @@
+【SA V0.16.15（2026-12-30，L6/L4 收尾：relay 真实记账 + workbuddy_web 不参与对冲 + native 标记透传）】· 引擎 V2.4.41
+
+- relay 记账缺口：workbuddy_web 等返回 meta.reply_unreadable（shadow DOM 读不到正文）
+  后，原 relay 直接 nb.run 下一个 chat 后端——无超时、无熔断/负缓存检查、不写
+  attempts、不写 ActionStats/FeedbackMemory、成本沿用占位方的 0，返回
+  trace_arch 还会把接力方当新样本。现在 relay 与主循环同口径：负缓存/熔断跳过、
+  `_run_backend_with_timeout` 限时、dispatch_attempt(relay=True) 留痕、按真实成败
+  写统计/反馈/负缓存、成本取 relay 后端的 cost，并带 l6_accounting 标记。
+- L4 对冲排除不可读源：workbuddy_web 可能返回 reply_unreadable 占位，而对冲
+  早返回会绕过 relay 把提示语当答案。`_HEDGE_SAFE` 移除 workbuddy_web；它仍在
+  普通链里，由正常路径走 relay 取真实答案；同链的 local_llm 等可读伙伴仍可对冲。
+- native 可选后端标记：`OptionalBackendLayerExecutor._answer` 原只取 answer/name，
+  丢弃 dispatch 的 meta；dispatch 已逐尝试记账后 arch 仍会记
+  `backend|dgtf_native` 伪样本并重复 backend Q。现在保留 `_backend_meta` 与
+  `accounting`；`sa_core.run_core` 把 `l6_accounting` 写进最终 engine meta，
+  trace_arch/record_arch 据此去重。
+- 判据：新增 test_sa_v01615_relay_accounting.py（5 项：relay 两路 attempts/
+  统计/反馈/成本/l6 标记 / relay 负缓存候选跳过 / workbuddy_web 不参与对冲且
+  local_llm 可胜出 / optional executor 保留标记 / 版本）。
+- SA 版本 0.16.14 → 0.16.15。
+
+【SA V0.16.14（2026-12-30，L5/L4 安全：缓存指纹完整 + 显式 vision 硬约束 + 开关/负 TTL 语义）】· 引擎 V2.4.41
+
+- L5 缓存键错误复用：原指纹只列 13 个固定键；换 `thinking` / `reasoning_effort` /
+  `memory` / `llm_model` / `llm_base_url` / `reply_style` / `use_web_tools` /
+  `session_id` / `system_extra` 等仍命中旧答案，既有错误复用也有跨会话泄漏风险。
+  新增 `_cache_fingerprint`：纳入全部会改变答案的 ctx 字段（剔除 run_id/记账/
+  调参等控制键）+ 本地模型环境变量 + params 的 model/thinking/effort，只存 sha1；
+  run_id/record_stats/hedge_after_ms 等控制键不碎片化命中。默认缓存仍关闭。
+  带 attachments 的请求不再进入答案缓存。
+- 显式 backend + 图片绕过 vision：原显式分支在 vision 过滤之前 return，`backend=local_llm`
+  + images 会返回“看不见图却答了”的假成功。现在显式后端不声明 vision 时返回空链并
+  给出 reason；显式 remote（声明 vision）与自动视觉链保持可用。
+- 开关语义统一：`allow_web_fresh`/`allow_status_route`/`allow_research_route`/
+  `allow_desktop_route`/`allow_local_llm` 不再只认 Python False；新增
+  `_flag_off`/`_flag_on`，bool/0/1/"0"/"false"/"off"/"no"/"true" 等一致生效。
+  `dispatch_cache` / `ignore_dispatch_cache` / `ignore_circuit` /
+  `ignore_negative_cache` / `allow_relay` / `record_stats` / `record_feedback`
+  同样按字符串真值解析。
+- 负缓存 TTL：ctx/env/配置的 `negative_ttl_s=0` 统一表示关闭负缓存并重试失败
+  后端（此前 ctx/config 0 被 `or 20.0` 静默改成 20s、env 0 变 1s）；>0 保留。
+- 判据：新增 test_sa_v01614_cache_safety.py（13 项：9 个答案相关 ctx 字段逐一
+  miss + 6 个控制键不碎片化 / env 模型变化改指纹 / dispatch_cache 字符串布尔 /
+  路由与记统计开关字符串 / flag helper / 显式非视觉拒图 + 显式视觉可用 + 自动视觉 /
+  ctx·env·config 三路 negative_ttl=0 重试 / 版本）。
+- SA 版本 0.16.13 → 0.16.14。
+
 【SA V0.16.13（2026-12-30，L6 收尾：App 短直调不再双记 + sa 用户配置生效 + 反馈类别对齐）】· 引擎 V2.4.41
 
 - 短直调双记（默认路径）：App 短对话走 _bd.dispatch 后由 _sa_async_save 调

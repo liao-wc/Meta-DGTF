@@ -106,6 +106,28 @@ def _cfg_true(v) -> bool:
     return str(v or "").strip().lower() in ("1", "true", "on", "yes")
 
 
+def _flag_off(v) -> bool:
+    """统一“显式关闭”判定：False / 0 / "0" / "false" / "off" / "no" / ""。
+
+    ★ [SA V0.16.14] 此前 allow_web_fresh 等用 `is not False`、dispatch_cache
+    用 `is True/is False`，来自 YAML/HTTP 的字符串 "false"、0 不能关闭开关。
+    None 表示未显式设置，不算关闭。
+    """
+    if v is None:
+        return False
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, (int, float)):
+        return v == 0
+    return str(v).strip().lower() in ("0", "false", "off", "no", "")
+
+
+def _flag_on(v, default: bool = False) -> bool:
+    if v is None:
+        return bool(default)
+    return not _flag_off(v)
+
+
 # 任务里出现这些词就认为"要动手"，不是纯对话
 # 【写操作】改/删/建
 WRITE_WORDS = ("写文件", "写个文件", "写一份", "追加", "写入", "写到",
@@ -285,7 +307,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     _task_cls_pre = ("write" if _write_pre
                      else ("tool" if _want_tools_pre else "chat"))
     _blocked = set()
-    if not c.get("ignore_circuit"):
+    if not _flag_on(c.get("ignore_circuit")):
         _blocked = _br.circuit_blocked_names(
             str(c.get("root") or "."), _task_cls_pre)
     _excluded = {str(x) for x in (c.get("exclude_backends") or [])
@@ -325,6 +347,13 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         if not any(x.name == want for x in usable):
             why = next((u["why"] for u in unavailable if u["name"] == want), "不可用")
             return {"chain": [], "reasons": ["显式后端不可用：%s（%s）" % (want, why)],
+                    "chosen": "", "unavailable": unavailable}
+        # ★ [SA V0.16.14] 显式指定也不能绕过带图硬约束：不支持 vision 的
+        #   local_llm/remote 等会“看不见图却照样答”，属于假成功。
+        if c.get("images") and "vision" not in (
+                getattr(b, "capabilities", ()) or ()):
+            return {"chain": [],
+                    "reasons": reasons + ["显式后端不支持视觉：" + want],
                     "chosen": "", "unavailable": unavailable}
         reasons.append("显式指定：" + want)
         return {"chain": [want], "reasons": reasons, "chosen": want,
@@ -584,13 +613,13 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   detect_intents 已排除代码/上下文题，这里不再用 _want_tools_pre 二次否决。
     #   写操作仍绝不路由网页；隐私硬约束由 _intents/_ctx_q 控制。
     if ("web_fresh" in _intents and not _write_pre
-            and c.get("allow_web_fresh") is not False):
+            and not _flag_off(c.get("allow_web_fresh"))):
         _web_front = [x for x in _br.WEB_NAMES if x in chain]
         if _web_front and chain and chain[0] not in _web_front:
             chain = _web_front + [x for x in chain if x not in _web_front]
             reasons.append("实时信息：网页后端优先 " + ",".join(_web_front))
     if ("status" in _intents and "mission" in chain and not _want_tools_pre
-            and c.get("allow_status_route") is not False):
+            and not _flag_off(c.get("allow_status_route"))):
         if chain[0] != "mission":
             chain = ["mission"] + [x for x in chain if x != "mission"]
             reasons.append("状态/巡检：mission 优先")
@@ -598,12 +627,12 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   此前只有 web_fresh/status 两个分支消费 _intents，INTENT_MATRIX 闲置；
     #   “深度研究一下…”和“用浏览器打开网页并截图”会落到 remote。
     if ("research" in _intents and "engine" in chain
-            and c.get("allow_research_route") is not False):
+            and not _flag_off(c.get("allow_research_route"))):
         if chain[0] != "engine":
             chain = ["engine"] + [x for x in chain if x != "engine"]
             reasons.append("研究意图：engine 优先")
     if ("desktop_agent" in _intents and "dsh" in chain
-            and c.get("allow_desktop_route") is not False):
+            and not _flag_off(c.get("allow_desktop_route"))):
         _desk_action = any(w in str(task or "").lower() for w in (
             "打开", "访问", "截图", "点击", "输入", "填写", "登录", "下载",
             "抓取", "爬取", "爬", "操作", "控制", "自动化", "浏览网页",
@@ -792,9 +821,12 @@ def _neg_fail(root, name, cls, ttl_s, task=""):
     if str(name or "") in _NEG_SKIP_NAMES:
         return
     try:
+        ttl = float(ttl_s or 0)
+        if ttl <= 0:
+            return
         import time as _t
         _NEG_CACHE[_neg_key(root, name, cls, task)] = (
-            float(_t.time()) + max(1.0, float(ttl_s)))
+            float(_t.time()) + max(0.001, ttl))
     except Exception:  # noqa: BLE001
         pass
 
@@ -803,8 +835,11 @@ def _neg_ok(root, name, cls, task=""):
     _NEG_CACHE.pop(_neg_key(root, name, cls, task), None)
 
 
+# ★ [SA V0.16.15] workbuddy_web 不参与对冲：它可能只返回 reply_unreadable
+#   占位（shadow DOM 读不到正文），对冲早返回会绕过 relay，把提示语当答案。
+#   它仍在普通链里，由正常路径走 relay 取真实答案。
 _HEDGE_SAFE = ("local_llm", "remote", "workbuddy_chat",
-               "deepseek_web", "workbuddy_web", "local_hybrid")
+               "deepseek_web", "local_hybrid")
 
 
 def _hedge_after_s(ctx) -> float:
@@ -1049,7 +1084,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     _dcls = str((ctx or {}).get("task_class") or p.get("task_class") or "")
     _dstats = _br.backend_stats(_droot)
     _dblocked = set()
-    if not (ctx or {}).get("ignore_circuit"):
+    if not _flag_on((ctx or {}).get("ignore_circuit")):
         _dblocked = _br.circuit_blocked_names(_droot, _dcls)
     try:
         _nraw = (ctx or {}).get("negative_ttl_s")
@@ -1057,10 +1092,13 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             _nraw = __import__("os").environ.get("DGTF_SA_NEGATIVE_TTL", "")
         if _nraw in (None, ""):
             _nraw = sa_config().get("negative_ttl_s", 20.0)
-        _neg_ttl = float(_nraw or 20.0)
+        # ★ [SA V0.16.14] 0 在 ctx/env/配置统一表示“关闭负缓存”（原 ctx/config
+        #   0 被 or 20.0 静默改成 20s，env 0 又变 1s）。
+        _neg_ttl = max(0.0, float(20.0 if _nraw is None else _nraw))
     except (TypeError, ValueError):
         _neg_ttl = 20.0
-    _neg_on = not (ctx or {}).get("ignore_negative_cache")
+    _neg_on = _neg_ttl > 0 and not _flag_on(
+        (ctx or {}).get("ignore_negative_cache"))
     # ★ [SA V0.16.7] L6 审计回流：dispatch 真实尝试写 ActionStats
     #   显式 record_stats=True/False 优先；否则 ctx 显式带 root 且非 dry_run 才写，
     #   避免无 root 的临时调用把统计写进默认工作区。
@@ -1071,7 +1109,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
         _rec_stats = (_root_ok
                       and _cfg_true(sa_config().get("record_stats", True)))
     else:
-        _rec_stats = bool(_rec_flag)
+        _rec_stats = _flag_on(_rec_flag)
     if _rec_stats and not _dcls:
         try:
             from dgtf_engine.sa.arch.action_runtime import task_class as _tc
@@ -1083,7 +1121,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     _fb_flag = (ctx or {}).get("record_feedback")
     _cfg_fb = sa_config().get("record_feedback")
     if _fb_flag is not None:
-        _rec_fb = bool(_fb_flag)
+        _rec_fb = _flag_on(_fb_flag)
     elif not _root_ok:
         _rec_fb = False
     elif _cfg_fb is None:
@@ -1244,7 +1282,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             # ★ 兜底接力：某后端"发送成功但答案正文不可读"（如 WorkBuddy
             #   网页版 shadow DOM），则用链里下一个可用 chat 后端取真实答案。
             #   两者都留痕，不能把提示语当真答案静默交付。
-            if (ctx or {}).get("allow_relay", True) and \
+            if _flag_on((ctx or {}).get("allow_relay"), True) and \
                     (r.meta or {}).get("reply_unreadable"):
                 emit({"type": "dispatch_relay",
                       "from": name, "why": "答案正文不可读，转下一个后端"})
@@ -1252,16 +1290,64 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                     nb = reg.get(nxt)
                     if nb is None or nb.kind != KIND_CHAT:
                         continue
-                    try:
-                        nr = nb.run(task, ctx or {}, emit=emit)
-                    except Exception:  # noqa: BLE001
+                    if nxt in _dblocked or (_neg_on and negative_blocked(
+                            _droot, nxt, _dcls, task=task)):
                         continue
+                    _nbt = _br.backend_timeout_s(nxt, ctx or {}, root=_droot,
+                                                 stats=_dstats)
+                    _nto = False
+                    _nt0 = __import__("time").time()
+                    try:
+                        nr, _to_note = _run_backend_with_timeout(
+                            nb, task, ctx or {}, emit, _nbt)
+                        if _to_note:
+                            _nto = True
+                            nr = BackendResult(False, note=_to_note)
+                        elif nr is None:
+                            nr = BackendResult()
+                        if not isinstance(nr, BackendResult):
+                            nr = BackendResult(
+                                ok=bool(nr.get("ok")),
+                                answer=str(nr.get("answer") or ""),
+                                note=str(nr.get("note") or ""))
+                    except Exception as _rexc:  # noqa: BLE001
+                        nr = BackendResult(
+                            False, note="%s: %s" % (
+                                type(_rexc).__name__, str(_rexc)[:200]))
+                    # ★ [SA V0.16.15] relay 也是真实后端调用：超时、熔断/负缓存、
+                    #   dispatch_attempt 留痕、ActionStats/FeedbackMemory、成本
+                    #   与负缓存全部和主循环同口径，不再只记占位方。
+                    _nrow = {"backend": nxt, "ok": bool(nr.ok), "note": nr.note,
+                             "ms": int(max(0.0, __import__("time").time()
+                                           - _nt0) * 1000), "cost": (
+                                 int(nr.cost) if nr.cost >= 0 else _cost(nb)),
+                             "owner": str(getattr(nb, "owner", "SA") or "SA"),
+                             "managed_by": str(
+                                 getattr(nb, "managed_by", "sa") or "sa"),
+                             "identity": "SA/" + nxt, "timeout": bool(_nto),
+                             "timeout_s": round(float(_nbt), 1),
+                             "relay": True}
+                    attempts.append(_nrow)
+                    emit({"type": "dispatch_attempt", **_nrow})
+                    if _rec_stats and nr.note not in _SKIP_STAT_NOTES:
+                        _record_backend_stat(_droot, _dcls, nxt, nr.ok,
+                                             _nrow["ms"])
+                        if not nr.ok:
+                            _maybe_refresh_circuit(_droot, _dcls, nxt)
+                    if _rec_fb and nr.note not in _SKIP_STAT_NOTES:
+                        _record_feedback_episode(
+                            _droot, task, ctx or {}, nxt, nr.ok,
+                            _nrow["ms"], task_cls=_dcls)
+                    if nr.ok:
+                        _neg_ok(_droot, nxt, _dcls, task=task)
+                    else:
+                        _neg_fail(_droot, nxt, _dcls, _neg_ttl, task=task)
                     if nr and getattr(nr, "ok", False) and str(nr.answer or "").strip():
                         emit({"type": "dispatch_relay_done",
                               "from": name, "backend": nxt})
-                        # relay 的第二次调用目前不在本函数记账范围（后续版本
-                        # 单独处理），这里不声明接管，避免 arch 层连接力方也记丢。
-                        _rmeta = {"relayed_from": name, **(nr.meta or {})}
+                        _rmeta = _with_l6_accounting(
+                            {"relayed_from": name, **(nr.meta or {})},
+                            _rec_stats, _rec_fb)
                         return {"ok": True, "answer": nr.answer,
                                 "backend": nxt, "owner": "SA",
                                 "managed_by": "sa",
@@ -1269,7 +1355,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                                 "stop_reason": "relay",
                                 "plan": p, "attempts": attempts,
                                 "output": nr.output, "meta": _rmeta,
-                                "cost": row["cost"]}
+                                "cost": _nrow["cost"]}
             _rmeta = _with_l6_accounting(r.meta, _rec_stats, _rec_fb)
             return {"ok": True, "answer": r.answer, "backend": name,
                     "owner": "SA", "managed_by": "sa",
@@ -1284,6 +1370,66 @@ def _dispatch_uncached(task: str, ctx: dict = None,
 
 _DISP_CACHE = None
 _DISP_CACHE_LOCK = None
+
+# ★ [SA V0.16.14] L5 缓存指纹：凡可能改变答案的 ctx 字段都纳入，只剔除
+#   记账/调参/追踪等不影响答案的控制键。此前只列 13 个键，换 thinking /
+#   memory / llm_model / session_id 等仍命中旧答案，存在错误复用与跨会话泄漏。
+_CACHE_CTX_IGNORE = frozenset({
+    "dispatch_cache", "ignore_dispatch_cache", "ignore_negative_cache",
+    "ignore_circuit", "record_stats", "record_feedback", "hedge_after_ms",
+    "negative_ttl_s", "backend_timeout_s", "task_timeout_s", "allow_relay",
+    "run_id", "runId", "route_trace_id", "emit", "events",
+    "backend_registry", "_registry", "_orch_plan", "_orch_controller",
+    "_events", "_d_events",
+})
+_CACHE_ENV_KEYS = (
+    "DGTF_SA_LOCAL_LLM_MODEL", "DGTF_SA_LOCAL_LLM_URL",
+    "DGTF_SA_LOCAL_LLM_TIMEOUT", "DGTF_LLM_BASE_URL", "DGTF_LLM_MODEL",
+    "DGTF_BUDGET_MODE",
+)
+
+
+def _stable_cache_value(v, depth: int = 0):
+    """把 ctx 值规范化成可稳定序列化的结构（对象按类型名，避免 id 漂移）。"""
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    if depth > 8:
+        return "<deep:%s>" % type(v).__name__
+    if isinstance(v, (list, tuple)):
+        return [_stable_cache_value(x, depth + 1) for x in v]
+    if isinstance(v, dict):
+        items = sorted(v.items(), key=lambda kv: str(kv[0]))
+        return {str(k): _stable_cache_value(val, depth + 1)
+                for k, val in items}
+    return "<%s>" % type(v).__name__
+
+
+def _cache_fingerprint(ctx: dict) -> str:
+    """返回完整 ctx+影响答案的环境/引擎模型配置指纹（只存 sha1）。"""
+    try:
+        import hashlib as _h
+        import json as _json
+        c = dict(ctx or {})
+        clean = {str(k): _stable_cache_value(v)
+                 for k, v in c.items()
+                 if str(k) not in _CACHE_CTX_IGNORE}
+        import os as _os
+        env = {k: str(_os.environ.get(k) or "") for k in _CACHE_ENV_KEYS}
+        # remote 的模型/思考档来自 dgtf_config（params），prompt 会随其变化。
+        cfg = {}
+        try:
+            from dgtf_engine.sa import params as _sp
+            cfg = {"model": _sp.llm_model(),
+                   "thinking": _sp.llm_thinking(),
+                   "effort": _sp.llm_effort()}
+        except Exception:  # noqa: BLE001
+            cfg = {}
+        blob = _json.dumps({"ctx": clean, "env": env, "cfg": cfg},
+                           ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":"), default=str)
+        return _h.sha1(blob.encode("utf-8")).hexdigest()[:20]
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def _dispatch_cache():
@@ -1326,19 +1472,19 @@ def _dispatch_cache_eligible(task: str, ctx: dict) -> bool:
     c = dict(ctx or {})
     # ctx dispatch_cache=True/False > env DGTF_SA_DISPATCH_CACHE > 配置 sa.dispatch_cache；
     # 默认关，避免无配置场景下静默复用旧回答；ignore_dispatch_cache 优先关闭。
-    if c.get("dispatch_cache") is True:
-        _on = True
-    elif c.get("dispatch_cache") is False:
-        _on = False
+    # ★ [SA V0.16.14] 接受 bool / 0/1 / "true"/"false" 等，不再只认 Python bool。
+    if c.get("dispatch_cache") is not None:
+        _on = _flag_on(c.get("dispatch_cache"))
     else:
         _env = __import__("os").environ.get("DGTF_SA_DISPATCH_CACHE", "")
         if str(_env).strip() != "":
             _on = _cfg_true(_env)
         else:
             _on = _cfg_true(sa_config().get("dispatch_cache"))
-    if not _on or c.get("ignore_dispatch_cache"):
+    if not _on or _flag_on(c.get("ignore_dispatch_cache")):
         return False
-    if c.get("history") or c.get("images") or c.get("dry_run"):
+    if (c.get("history") or c.get("images") or c.get("attachments")
+            or c.get("dry_run")):
         return False
     try:
         from dgtf_engine.sa import backend_router as _br2
@@ -1360,17 +1506,9 @@ def _dispatch_cache_key(task: str, ctx: dict, planned: dict) -> str:
     chain = list((planned or {}).get("chain") or [])
     if not chain or chain[0] not in _HEDGE_SAFE:
         return ""
-    keys = ("root", "backend", "prefer_backend", "budget_mode", "need",
-            "permission", "system_extra", "allow_web",
-            "allow_web_fresh", "allow_planning", "allow_status_route",
-            "allow_local_llm")
-    fp = ";".join("%s=%s" % (k, str(c.get(k)))
-                  for k in keys if c.get(k) not in (None, ""))
-    try:
-        import hashlib as _h
-        ck = _h.sha1(fp.encode("utf-8")).hexdigest()[:16]
-    except Exception:  # noqa: BLE001
-        ck = ""
+    ck = _cache_fingerprint(c)
+    if not ck:
+        return ""
     from dgtf_engine.sa.cache import AnswerCache
     return AnswerCache.key("dispatch", ",".join(map(str, chain)),
                            str(task or ""), 0, ck)
