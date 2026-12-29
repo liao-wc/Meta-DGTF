@@ -522,6 +522,10 @@ class MissionBackend(BackendPort):
                              note=str(r.get("note") or ""))
 
 
+_DSH_AVAIL = {"ts": 0.0, "ok": False, "why": "DSH RPC 不可用（快速跳过）"}
+_DSH_AVAIL_TTL = 15.0
+
+
 class DSHBackend(BackendPort):
     name = "dsh"
     kind = KIND_HYBRID
@@ -533,16 +537,30 @@ class DSHBackend(BackendPort):
     quality = 4
 
     def available(self, ctx):
+        # ★ [SA V0.16.3] 15s 短缓存：原实现每次 plan 都跑 available(2s)+
+        #   healthy(4s)，DSH 挂住时每次调度白等 6s；force_probe 可强制重探。
+        c = dict(ctx or {})
         try:
-            from dgtf_engine.sa import dsh_client
-            ok = bool(dsh_client.available(timeout=2))
-            if ok:
-                # RPC 深度健康：DSH 界面在、RPC 挂住时必须快速跳过，
-                # 否则单次会白等 120s+ 才降级。
-                ok = bool(dsh_client.healthy(timeout=4.0))
+            import time as _t
+            now = float(_t.time())
+            if (not c.get("force_probe") and _DSH_AVAIL["ts"]
+                    and now - float(_DSH_AVAIL["ts"]) < _DSH_AVAIL_TTL):
+                return (bool(_DSH_AVAIL["ok"]),
+                        "" if _DSH_AVAIL["ok"] else str(_DSH_AVAIL["why"]))
+            try:
+                from dgtf_engine.sa import dsh_client
+                ok = bool(dsh_client.available(timeout=2))
+                if ok:
+                    # RPC 深度健康：DSH 界面在、RPC 挂住时必须快速跳过，
+                    # 否则单次会白等 120s+ 才降级。
+                    ok = bool(dsh_client.healthy(timeout=4.0))
+            except Exception:
+                ok = False
+            why = "" if ok else "DSH RPC 不可用（快速跳过）"
+            _DSH_AVAIL.update({"ts": now, "ok": bool(ok), "why": why})
+            return bool(ok), why
         except Exception:
-            ok = False
-        return ok, "" if ok else "DSH RPC 不可用（快速跳过）"
+            return False, "DSH RPC 不可用（快速跳过）"
 
     def run(self, task, ctx=None, emit=None):
         from dgtf_engine.sa import dsh_client

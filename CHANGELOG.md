@@ -1,3 +1,12 @@
+【SA V0.16.3（2026-12-30，多后端效率：统计健康位进同档排序 + DSH 探测短缓存）】· 引擎 V2.4.41
+
+- DSHBackend.available 原每次 plan 跑 available(2s)+healthy(4s)，DSH 挂住时每次
+  调度白等 6s；新增 15s 短缓存（force_probe 可强制重探）。
+- plan 的 _order 各模式评分键末尾插入统计健康位（n>=3 才生效：ok>=0.8 记 0、
+  ok<0.5 记 2、其余 1，再比 avg_ms），不动 quality/cost/首选主序，只做同档 tie-break。
+- 判据：新增 test_sa_v0163_health_stats.py（5 项）。
+- SA 版本 0.16.2 → 0.16.3。
+
 【SA V0.16.2（2026-12-30，自适应超时低延迟噪声防护）】· 引擎 V2.4.41
 
 - 实测 action_stats 里 remote.latency_ms=0.34（疑似缓存/单位噪声），

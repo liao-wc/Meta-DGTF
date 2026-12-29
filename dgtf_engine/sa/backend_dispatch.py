@@ -375,10 +375,27 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         reasons.append("local_first：忽略非本地首选后端 " + preferred)
         preferred = ""
 
+    # ★ [SA V0.16.3] 统计健康位：仅做同档 tie-break，不推翻 quality/cost/首选。
+    _bstats = {}
+    try:
+        _bstats = _br.backend_stats(str(c.get("root") or "."))
+    except Exception:  # noqa: BLE001
+        _bstats = {}
+
+    def _health(name):
+        row = _bstats.get(str(name) or "") or {}
+        n = int(row.get("n") or 0)
+        if n < 3:
+            return (1, 0.0)
+        okr = float(row.get("ok_rate") or 0)
+        rank = 0 if okr >= 0.8 else (2 if okr < 0.5 else 1)
+        return (rank, round(float(row.get("avg_ms") or 0), 1))
+
     def _order(b):
         # 首选后端最前；其余按模式加权：frugal 重成本、premium 重质量。
         q = int(getattr(b, "quality", 0) or 0)
         cost = _cost(b)
+        _h = _health(b.name)
         if _mode == "frugal":
             # ★ 2026-11-17 用户要求：**本地降为兜底**。
             #   原来 frugal 只看成本，会把 quality<=2 的本地路径（mission / local）
@@ -389,11 +406,11 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             # 按**名字**判本地（不能按 quality：mission 与 dsh 同为 2，
             # 只比 quality 会让 mission 靠成本优势排到 dsh 前面）。
             _low = 1 if b.name in ("mission",) else 0
-            score = (_low, 0 if b.name == preferred else 1, cost, -q, b.name)
+            score = (_low, 0 if b.name == preferred else 1, cost, -q, _h, b.name)
         elif _mode == "premium":
             # 质量降序优先，同质量再比成本；本地同样垫底
             _low = 1 if b.name in ("mission",) else 0
-            score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
+            score = (_low, 0 if b.name == preferred else 1, -q, cost, _h, b.name)
         elif _mode in ("local_first", "local_only"):
             # 本地优先/仅本地：本地动作/引擎/任务/本地模型加权。
             # local_only 在链组装阶段再做过滤，这里共用权重。
@@ -401,12 +418,12 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             if b.name == "local_hybrid" and want_tools:
                 _bonus = 0.0  # 纯本地 chat 后端不抢工具任务
             score = (0 if b.name == preferred else 1, -(q + _bonus),
-                     cost, b.name)
+                     cost, _h, b.name)
         else:
             # balanced：本地垫底 —— 本机只有 0.5B，任何模式下都不该抢在
             # 能真正执行的执行器前面。
             _low = 1 if b.name in ("mission",) else 0
-            score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
+            score = (_low, 0 if b.name == preferred else 1, -q, cost, _h, b.name)
         return score
 
     def _tool_rank(b):
