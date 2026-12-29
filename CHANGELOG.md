@@ -1,3 +1,15 @@
+【SA V0.15.6（2026-12-29，源码交付/规划白名单覆盖 dgtf_engine/sa/）】· 引擎 V2.4.41
+
+- 迁移后 SA 代码在 dgtf_engine/sa/，但 source_delivery.ALLOWED_ROOTS、
+  sa_core 安全规划读前缀/prompt/allowed/auto_project、agent_loop
+  裸文件名解析仍只列旧路径 dgtf_super_agent/src/；
+  SA 无法把补丁交付或读到自身当前源码树。
+- 实现：上述白名单追加 dgtf_engine/sa/（保留旧路径兼容既有判据与历史产物），
+  越界/扩展名检查不变。
+- 判据调整：旧版本精确断言改语义下界（避免每次升版改旧文件）；
+  新增 dgtf_super_agent/tests/test_sa_v0156_paths.py（4 项）。
+- SA 版本 0.15.5 → 0.15.6。
+
 【SA V0.15.5（2026-12-29，本地 8080 35B 接成 SA 正式后端 local_llm）】· 引擎 V2.4.41
 
 - 新增 dgtf_engine/sa/local_llm_backend.py：直连 8080 llama-server

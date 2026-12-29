@@ -956,8 +956,9 @@ def _parse_nl_long_steps(t: str):
     return merged if len(merged) >= 2 else []
 
 
-_PLAN_READ_PREFIX = ("docs/", "tmp/", "dgtf_super_agent/src/",
-                     "dgtf_super_agent/tests/", "scripts/")
+_PLAN_READ_PREFIX = ("docs/", "tmp/", "dgtf_engine/sa/",
+                     "dgtf_super_agent/src/", "dgtf_super_agent/tests/",
+                     "scripts/")
 _PLAN_WRITE_PREFIX = ("tmp/", "docs/", "artifacts/")
 _PLAN_OPS = ("read", "verify", "write", "py_compile", "test")
 
@@ -1325,7 +1326,7 @@ def _auto_project_result(task, c, emit=None):
     system = (
         "你是项目生成器。只输出 JSON：{\"files\":[{\"path\":\"...\","
         "\"content\":\"...\"}],\"tests\":[\"命令\"]}。"
-        "1-12 个文件；路径仅允许 dgtf_super_agent/src/、dgtf_super_agent/tests/、"
+        "1-12 个文件；路径仅允许 dgtf_engine/sa/、dgtf_super_agent/src/、dgtf_super_agent/tests/、"
         "scripts/、docs/；扩展名仅允许 .py/.js/.md/.json/.txt；"
         "测试命令仅允许 python -m unittest ... 或 "
         "python -m py_compile ...；文件内容为完整源码，不要省略。")
@@ -1352,7 +1353,8 @@ def _auto_project_result(task, c, emit=None):
             continue
         rel = str(f.get("path") or "").replace("\\", "/").lstrip("/")
         if (not rel or ".." in rel.split("/")
-                or not rel.startswith(("dgtf_super_agent/src/",
+                or not rel.startswith(("dgtf_engine/sa/",
+                                       "dgtf_super_agent/src/",
                                        "dgtf_super_agent/tests/",
                                        "scripts/", "docs/"))):
             errs.append("非法路径：" + rel[:80])
@@ -1479,7 +1481,7 @@ def _llm_plan_long_task_result(task, c, emit=None):
         "read {path}\nverify {path, expect_contains?}\n"
         "write {path, content}\npy_compile {path}\n"
         "test {target}\n"
-        "path 只允许 docs/ tmp/ dgtf_super_agent/src/ "
+        "path 只允许 docs/ tmp/ dgtf_engine/sa/ dgtf_super_agent/src/ "
         "dgtf_super_agent/tests/ scripts/；write 只允许 tmp/ docs/。\n"
         "test target 只允许 dgtf_super_agent.tests.* 或 scripts.*。\n"
         "禁止 shell、网络、merge、删除、读取密钥。只输出 JSON，不要解释。")
@@ -1563,8 +1565,9 @@ def _long_task_result(task: str, c: dict, emit=None):
             return None
         start = 0
         task_id = "lt-" + uuid.uuid4().hex[:8]
-    allowed = ("docs/", "tmp/", "dgtf_super_agent/src/",
-               "dgtf_super_agent/tests/", "scripts/")
+    allowed = ("docs/", "tmp/", "dgtf_engine/sa/",
+               "dgtf_super_agent/src/", "dgtf_super_agent/tests/",
+               "scripts/")
     write_allowed = ("docs/", "tmp/", "artifacts/")
     deny = ("token", "secret", "password", "api_key", "csrf")
     evidence = []

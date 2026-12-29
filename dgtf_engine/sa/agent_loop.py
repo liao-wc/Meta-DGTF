@@ -249,7 +249,8 @@ def _resolve_repo_path(path):
         return p
     sp = str(path or "")
     if "/" not in sp and "\\\\" not in sp:
-        for base in (ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+        for base in (ROOT / "dgtf_engine" / "sa",
+                     ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
                      ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"):
             c = base / sp
             if c.is_file() and _safe_repo_path(str(c.relative_to(ROOT))):
@@ -378,7 +379,8 @@ def _exec_search_code(args):
         if p0 is not None:
             bases = [p0]
         else:
-            bases = [ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
+            bases = [ROOT / "dgtf_engine" / "sa",
+                     ROOT / "dgtf_super_agent" / "src", ROOT / "dgtf_app",
                      ROOT / "scripts", ROOT / "dgtf_super_agent" / "tests"]
         seen = 0
         truncated = False
