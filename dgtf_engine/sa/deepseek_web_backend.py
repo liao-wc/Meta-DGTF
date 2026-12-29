@@ -34,8 +34,32 @@ POLL_S = 1.5
 DEFAULT_WAIT_S = 45.0   # 必须低于 App HTTP 客户端超时，否则线程会泄漏占住 tab
 
 
+def _mcp_version_key(p: Path) -> tuple:
+    """从 1.3.2 这样的目录名提取可比较的版本元组。"""
+    import re as _re
+    name = str(p.parents[1].name if len(p.parents) > 1 else "")
+    nums = tuple(int(x) for x in _re.findall(r"\d+", name))
+    return nums or (0,)
+
+
 def mcp_exe() -> Path:
-    return Path(os.path.expanduser(MCP_REL))
+    """定位 browser-mcp：显式 env > 最新安装版本 > 旧固定路径。
+
+    ★ [SA V0.15.7] MCP_REL 钉死 1.2.1，插件已升到 1.3.x，
+      旧实现让 deepseek_web / workbuddy_web 永久「不可用」。
+    """
+    override = str(os.getenv("DGTF_BROWSER_MCP_EXE") or "").strip()
+    if override:
+        p = Path(os.path.expanduser(override))
+        if p.is_file():
+            return p
+    pinned = Path(os.path.expanduser(MCP_REL))
+    root = pinned.parents[2] if len(pinned.parents) > 2 else None
+    if root and root.is_dir():
+        found = [p for p in root.glob("*/bin/browser-mcp.exe") if p.is_file()]
+        if found:
+            return max(found, key=_mcp_version_key)
+    return pinned
 
 
 _FLAG_PATH = Path(__file__).resolve().parents[2] / "dgtf_memory" / "deepseek_web_flags.json"

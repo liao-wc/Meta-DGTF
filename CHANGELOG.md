@@ -1,3 +1,16 @@
+【SA V0.15.7（2026-12-29，browser-mcp 版本自适应，网页版后端恢复）】· 引擎 V2.4.41
+
+- 根因：deepseek_web_backend.MCP_REL 钉死 browser-use/1.2.1，
+  本机实际安装 1.3.0 / 1.3.1 / 1.3.2 ⇒ deepseek_web 与
+  workbuddy_web 的 available() 恒报「WorkBuddy browser-mcp 不存在」，
+  SA 全量单测仅剩的 test_workbuddy_web_backend.test_available 判红。
+- 实现：mcp_exe() 支持 DGTF_BROWSER_MCP_EXE 覆盖，按版本号从
+  browser-use/*/bin/browser-mcp.exe 选最新，缺失回落旧固定路径。
+  实测解析 1.3.2，deepseek_web / workbuddy_web available=True。
+- 判据：新增 dgtf_super_agent/tests/test_sa_v0157_mcp_discovery.py（5 项）；
+  旧版本精确断言改语义下界。
+- SA 版本 0.15.6 → 0.15.7。
+
 【SA V0.15.6（2026-12-29，源码交付/规划白名单覆盖 dgtf_engine/sa/）】· 引擎 V2.4.41
 
 - 迁移后 SA 代码在 dgtf_engine/sa/，但 source_delivery.ALLOWED_ROOTS、
