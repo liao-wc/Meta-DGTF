@@ -55,6 +55,50 @@ def _cfg(name: str, default: str = "") -> str:
         pass
     return default
 
+
+# ★ [SA V0.16.9] 多后端效率开关统一读 dgtf_config.yaml 的 sa 段：
+#   优先级 显式 ctx > 环境变量 > 配置 > 内置默认；按 (path, mtime) 缓存。
+_SA_CFG_FILE = None
+_SA_CFG_CACHE = {"path": "", "mtime": -1.0, "data": {}}
+
+
+def reset_sa_config_cache() -> None:
+    _SA_CFG_CACHE.update({"path": "", "mtime": -1.0, "data": {}})
+
+
+def sa_config(path=None) -> dict:
+    """读取 dgtf_config.yaml 的 sa 段（dict）；失败/缺段返回 {}。"""
+    try:
+        import pathlib as _pl
+        if path:
+            pth = _pl.Path(path)
+        elif _SA_CFG_FILE:
+            pth = _pl.Path(_SA_CFG_FILE)
+        else:
+            pth = _pl.Path(__file__).resolve().parents[2] / "dgtf_config.yaml"
+        mt = pth.stat().st_mtime if pth.is_file() else -1.0
+        if (_SA_CFG_CACHE.get("path") == str(pth)
+                and _SA_CFG_CACHE.get("mtime") == mt):
+            return dict(_SA_CFG_CACHE.get("data") or {})
+        data = {}
+        if pth.is_file():
+            import yaml as _yaml
+            cfg = _yaml.safe_load(pth.read_text(encoding="utf-8",
+                                                 errors="replace")) or {}
+            sec = cfg.get("sa") if isinstance(cfg, dict) else None
+            data = dict(sec) if isinstance(sec, dict) else {}
+        _SA_CFG_CACHE.update({"path": str(pth), "mtime": mt, "data": data})
+        return dict(data)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _cfg_true(v) -> bool:
+    if isinstance(v, bool):
+        return v
+    return str(v or "").strip().lower() in ("1", "true", "on", "yes")
+
+
 # 任务里出现这些词就认为"要动手"，不是纯对话
 # 【写操作】改/删/建
 WRITE_WORDS = ("写文件", "写个文件", "写一份", "追加", "写入", "写到",
@@ -736,6 +780,8 @@ def _hedge_after_s(ctx) -> float:
     raw = (ctx or {}).get("hedge_after_ms")
     if raw in (None, ""):
         raw = __import__("os").environ.get("DGTF_SA_HEDGE_MS", "")
+    if raw in (None, ""):
+        raw = sa_config().get("hedge_after_ms", 0)
     try:
         return max(0.0, float(raw or 0) / 1000.0)
     except (TypeError, ValueError):
@@ -935,9 +981,12 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     if not (ctx or {}).get("ignore_circuit"):
         _dblocked = _br.circuit_blocked_names(_droot, _dcls)
     try:
-        _neg_ttl = float((ctx or {}).get("negative_ttl_s")
-                         or __import__("os").environ.get("DGTF_SA_NEGATIVE_TTL", "")
-                         or 20.0)
+        _nraw = (ctx or {}).get("negative_ttl_s")
+        if _nraw in (None, ""):
+            _nraw = __import__("os").environ.get("DGTF_SA_NEGATIVE_TTL", "")
+        if _nraw in (None, ""):
+            _nraw = sa_config().get("negative_ttl_s", 20.0)
+        _neg_ttl = float(_nraw or 20.0)
     except (TypeError, ValueError):
         _neg_ttl = 20.0
     _neg_on = not (ctx or {}).get("ignore_negative_cache")
@@ -945,9 +994,11 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     #   显式 record_stats=True/False 优先；否则 ctx 显式带 root 且非 dry_run 才写，
     #   避免无 root 的临时调用把统计写进默认工作区。
     _rec_flag = (ctx or {}).get("record_stats")
+    _root_ok = (bool((ctx or {}).get("root"))
+                and not (ctx or {}).get("dry_run"))
     if _rec_flag is None:
-        _rec_stats = (bool((ctx or {}).get("root"))
-                      and not (ctx or {}).get("dry_run"))
+        _rec_stats = (_root_ok
+                      and _cfg_true(sa_config().get("record_stats", True)))
     else:
         _rec_stats = bool(_rec_flag)
     if _rec_stats and not _dcls:
@@ -959,7 +1010,15 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     # ★ [SA V0.16.8] dispatch 尝试回流 FeedbackMemory（episode + backend Q）；
     #   缺省跟随 record_stats，可用 ctx record_feedback=False/True 单独关开。
     _fb_flag = (ctx or {}).get("record_feedback")
-    _rec_fb = _rec_stats if _fb_flag is None else bool(_fb_flag)
+    _cfg_fb = sa_config().get("record_feedback")
+    if _fb_flag is not None:
+        _rec_fb = bool(_fb_flag)
+    elif not _root_ok:
+        _rec_fb = False
+    elif _cfg_fb is None:
+        _rec_fb = _rec_stats
+    else:
+        _rec_fb = _cfg_true(_cfg_fb)
     # ★ [SA V0.16.5] L4 只读 chat 延迟对冲（默认关，hedge_after_ms>0 才启用）
     _hedge_s = _hedge_after_s(ctx)
     _hedge_partner = ""
@@ -1149,8 +1208,11 @@ def _dispatch_cache():
         with _DISP_CACHE_LOCK:
             if _DISP_CACHE is None:
                 try:
-                    ttl = float(__import__("os").environ.get(
-                        "DGTF_SA_DISPATCH_CACHE_TTL", "60") or 0)
+                    _raw = __import__("os").environ.get(
+                        "DGTF_SA_DISPATCH_CACHE_TTL", "")
+                    if str(_raw).strip() == "":
+                        _raw = sa_config().get("dispatch_cache_ttl_s", 60)
+                    ttl = float(_raw or 0)
                 except (TypeError, ValueError):
                     ttl = 60.0
                 _DISP_CACHE = AnswerCache(ttl_s=ttl, max_items=200)
@@ -1173,11 +1235,18 @@ def dispatch_cache_stats() -> dict:
 
 def _dispatch_cache_eligible(task: str, ctx: dict) -> bool:
     c = dict(ctx or {})
-    # 默认显式开启（ctx dispatch_cache=True 或 env DGTF_SA_DISPATCH_CACHE=1），
-    # 避免无配置场景下静默复用旧回答；ignore_dispatch_cache 优先关闭。
-    _on = (c.get("dispatch_cache") is True or str(
-        __import__("os").environ.get("DGTF_SA_DISPATCH_CACHE", "")
-    ).lower() in ("1", "true", "on", "yes"))
+    # ctx dispatch_cache=True/False > env DGTF_SA_DISPATCH_CACHE > 配置 sa.dispatch_cache；
+    # 默认关，避免无配置场景下静默复用旧回答；ignore_dispatch_cache 优先关闭。
+    if c.get("dispatch_cache") is True:
+        _on = True
+    elif c.get("dispatch_cache") is False:
+        _on = False
+    else:
+        _env = __import__("os").environ.get("DGTF_SA_DISPATCH_CACHE", "")
+        if str(_env).strip() != "":
+            _on = _cfg_true(_env)
+        else:
+            _on = _cfg_true(sa_config().get("dispatch_cache"))
     if not _on or c.get("ignore_dispatch_cache"):
         return False
     if c.get("history") or c.get("images") or c.get("dry_run"):

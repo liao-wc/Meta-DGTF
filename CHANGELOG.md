@@ -1,3 +1,27 @@
+【SA V0.16.9（2026-12-30，多后端效率：开关接入 dgtf_config.yaml sa 段）】· 引擎 V2.4.41
+
+- 此前 hedge_after_ms / dispatch_cache / dispatch_cache_ttl_s / negative_ttl_s /
+  record_stats / record_feedback 只能靠 ctx 或环境变量传，配置面没有入口，
+  L4 对冲与 L5 答案缓存实际处于「默认关且没人开」的状态。
+- backend_dispatch 新增 sa_config()：读 dgtf_config.yaml 的 sa 段（按
+  path+mtime 缓存，reset_sa_config_cache() 可清），优先级：
+  显式 ctx > 环境变量 > 配置 > 内置默认。
+- 覆盖开关：_hedge_after_s（对冲阈值 ms）、_dispatch_cache_eligible（缓存开关）、
+  _dispatch_cache（TTL）、负缓存 TTL、record_stats / record_feedback。
+  record_stats / record_feedback 仍守住「ctx 显式带 root 且非 dry_run」护栏，
+  配置只能关闭默认开启，不能强制写无 root 的临时调用。
+- dgtf_config.yaml 追加 sa 段六键（默认：对冲 0 / 缓存 false / TTL 60s /
+  负缓存 20s / record_stats true / record_feedback true）。
+- dgtf_app/params.py _KEY_CN 补 sa.* 六个中文标签（dgtf_config 全量键标签覆盖
+  判据仍 16/0 全绿）。
+- 判据：新增 test_sa_v0169_sa_config.py（7 项：读段+失效重读 / hedge 优先级 /
+  cache 优先级+TTL / record_stats 配置可关不绕护栏 / record_feedback 单独关 /
+  仓库配置六键+标签 / 版本）。
+- 配置键卫生门禁：audit_config_keys.py / audit_main_config_keys.py 的源码扫描
+  扩到 dgtf_engine/sa（原只扫引擎 + dgtf_v2，会把 sa 段合法键误判成陈旧；
+  扩后 preset 0 陈旧 / main 0 陈旧）。
+- SA 版本 0.16.8 → 0.16.9。
+
 【SA V0.16.8（2026-12-30，多后端效率：L6 dispatch 结果回流 FeedbackMemory）】· 引擎 V2.4.41
 
 - 此前 FeedbackMemory 只由 arch 路径 record_arch 写入；sa_core 用

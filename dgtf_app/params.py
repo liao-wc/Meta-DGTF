@@ -92,6 +92,14 @@ CLI_SECTION = "cli"        # 用户配置里的段名（`cli:` → 上面这 12 
 #   「元 DGTF · v1.23…」这种噪声），格式反而更乱。这张表一一对应，改配置时同步改。
 _KEY_CN: dict[str, str] = {
 
+    # ★ SA 多后端效率开关（V0.16.9，dgtf_config.yaml sa 段）
+    "sa.hedge_after_ms": "SA 多后端 · 只读 chat 延迟对冲阈值毫秒；0 关闭",
+    "sa.dispatch_cache": "SA 多后端 · dispatch 纯 chat 答案缓存开关；默认关",
+    "sa.dispatch_cache_ttl_s": "SA 多后端 · dispatch 答案缓存 TTL 秒",
+    "sa.negative_ttl_s": "SA 多后端 · 负缓存 TTL 秒；失败后端短时跳过",
+    "sa.record_stats": "SA 多后端 · dispatch 尝试写 ActionStats 开关；ctx 带 root 才生效",
+    "sa.record_feedback": "SA 多后端 · dispatch 尝试写 FeedbackMemory 开关；ctx 带 root 才生效",
+
     # ★ [app 同步] 下面是**补录**的键（原先 `_KEY_CN` 里没有）——
     #   25 个 `api.thinking.stages.*`（一直没补）+ 30 个
     #   `web_search.stages.*`（v1.23.36 新增的环节开关）。

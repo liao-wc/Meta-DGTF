@@ -3015,3 +3015,17 @@ spiral:
 #
 # ============================================================
 
+
+# ============================================================
+# SA 多后端效率开关（V0.16.9）
+#   优先级：显式 ctx > 环境变量 > 本段 > 内置默认
+#   record_stats / record_feedback 只在调用方 ctx 显式带 root 且非 dry_run 时
+#   才写盘（配置不能绕过这条护栏，避免临时调用污染工作区统计）。
+# ============================================================
+sa:
+  hedge_after_ms: 0            # L4 只读 chat 延迟对冲阈值(ms)，0=关；写/工具永不并发
+  dispatch_cache: false        # L5 纯 chat 答案缓存（默认关）
+  dispatch_cache_ttl_s: 60     # 答案缓存 TTL 秒
+  negative_ttl_s: 20           # L5 负缓存 TTL 秒（失败后端短时跳过）
+  record_stats: true           # L6 dispatch 真实尝试写 ActionStats（健康位/超时/熔断数据源）
+  record_feedback: true        # L6 dispatch 真实尝试写 FeedbackMemory episode + backend Q

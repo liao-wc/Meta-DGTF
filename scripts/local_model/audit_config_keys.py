@@ -51,6 +51,14 @@ def main() -> int:
                 encoding="utf-8", errors="replace")
         except OSError:
             pass
+    # ★ [SA V0.16.9] SA 多后端效率开关读 dgtf_config.yaml 的 sa 段（sa_config 在
+    #   dgtf_engine/sa/backend_dispatch.py），只扫引擎+dgtf_v2 会把合法键误判成陈旧。
+    for _m in sorted((ROOT / "dgtf_engine" / "sa").rglob("*.py")):
+        try:
+            src += chr(10) + _m.read_text(
+                encoding="utf-8", errors="replace")
+        except OSError:
+            pass
     eng = lga.load_engine(eng_path)
     known = set(_flat(eng.DEFAULT_CONFIG))
     rows = []
