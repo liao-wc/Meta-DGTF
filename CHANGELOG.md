@@ -662,6 +662,23 @@
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
 
+【App 2.16.664｜2026-12-30｜App 版本解冻；SA 统一入口上下文与开关透传】
+
+- **版本解冻**：用户明确解冻 App 版本；恢复按改动递增 `APP_VERSION` 与发布说明，
+  可继续构建/发布 App Release。V2 判据 B4 从「冻结 2.16.663」改为
+  「已解冻且 ≥ 2.16.664 + 当前版本有 docs/releases/app-V<版本>.md」。
+- 根因：`/api/super_agent/unified/run` 的默认直调块与
+  `_super_agent_unified_run_impl`（webhook/retry/dispatch=false/审批回放）
+  各维护一份 payload→ctx 白名单，impl 缺 task_class/prefer_backend/exclude/
+  autonomy/native/orchestration/feedback 参数且无路由预热；两条链均不透传
+  sa.*（hedge/dispatch_cache/negative_ttl/record_*）与 allow_*/ignore_* 开关。
+- 修复：新增 `dgtf_engine/sa/app_context.py`（唯一 `build_ctx` 白名单 +
+  `prepare_routing` 路由预热）；两条入口共用；impl run 记录 route_trace_id/
+  task_class/permission；显式 prefer_backend 不被统计偏好覆盖；dry_run/
+  perf_probe 不写 trace/统计/熔断。
+- 判据：`test_sa_v01616_app_context.py` 9 项；SA 版本 V0.16.16。
+- 版本：APP_VERSION=2.16.664，静态缓存串 2.16.664-release。
+
 【App 2.16.663｜2026-12-26｜补回 selectSignoff，修复待签署产物点不开 + 派发表判据】
 
 - 根因：2.16.606 删孤儿函数时误删 selectSignoff（仅由
