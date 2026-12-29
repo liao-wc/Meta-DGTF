@@ -117,6 +117,9 @@ def group_a():
     _FakeOA.REC.clear()
     orig = ENG.openai.OpenAI
     ENG.openai.OpenAI = _FakeOA
+    # ★ 测试隔离：llm2 在 monkeypatch 之前已构造，其 client 指向真实 SDK；
+    #   不替换会把“本地 8080 恰好在线”当成通过条件，CI 无本地服务必红。
+    llm2.client = _FakeOA()
     recs = []
 
     class _H(logging.Handler):

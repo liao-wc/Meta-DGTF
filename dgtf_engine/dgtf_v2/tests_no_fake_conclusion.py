@@ -12,11 +12,13 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import types
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -179,8 +181,14 @@ def group_d():
 
     old = EP._local_llm_target
     EP._local_llm_target = lambda: None
+    # ★ 测试隔离：云端分支必须有 key 才会走 OpenAI 分支；不能依赖本地 .env
+    #   （CI 无 .env → solve 直接 no_api_key，rec[-1] 仍是 D2 的本地请求）。
+    _cloud_env = {"DGTF_API_KEY": "test-key",
+                  "DEEPSEEK_API_KEY": "test-key",
+                  "DGTF_BASE_URL": "https://api.deepseek.com/v1",
+                  "DEEPSEEK_BASE_URL": "https://api.deepseek.com/v1"}
     try:
-        with _fake_openai(rec):
+        with mock.patch.dict(os.environ, _cloud_env), _fake_openai(rec):
             CS.solve("\nA. 一\nB. 二\nC. 三\nD. 四\n" + "水" * 8000)
     finally:
         EP._local_llm_target = old
