@@ -1,3 +1,13 @@
+【SA V0.16.4（2026-12-30，多后端效率：dispatch 负缓存短时跳过刚失败后端）】· 引擎 V2.4.41
+
+- dispatch 新增进程内负缓存 {(root,name,class,task_sha12): expire_ts}，默认 20s
+  （ctx negative_ttl_s / env DGTF_SA_NEGATIVE_TTL 可调；ignore_negative_cache 关闭）。
+- 后端失败（含超时/异常）后，同一任务在 TTL 内直接跳过并留 attempt
+  note=negative_cache_open；成功清除记录；actions/planned_actions/dry 不记负缓存
+  （失败多为任务级非法输入）。键含任务指纹，避免失败连坐不同任务。
+- 判据：新增 test_sa_v0164_negative_cache.py（2 项）；旧版本精确断言改语义下界。
+- SA 版本 0.16.3 → 0.16.4。
+
 【SA V0.16.3（2026-12-30，多后端效率：统计健康位进同档排序 + DSH 探测短缓存）】· 引擎 V2.4.41
 
 - DSHBackend.available 原每次 plan 跑 available(2s)+healthy(4s)，DSH 挂住时每次

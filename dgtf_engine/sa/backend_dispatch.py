@@ -676,6 +676,55 @@ def timeline(events) -> list:
     return [x for i, x in enumerate(out) if i in keep]
 
 
+_NEG_CACHE = {}
+_NEG_SKIP_NAMES = ("actions", "planned_actions", "dry")
+
+
+def reset_negative_cache() -> None:
+    """清空进程内负缓存（测试/运维用）。"""
+    _NEG_CACHE.clear()
+
+
+def _neg_key(root, name, cls, task=""):
+    try:
+        import hashlib as _h
+        tk = _h.sha1(str(task or "").encode("utf-8")).hexdigest()[:12]
+    except Exception:  # noqa: BLE001
+        tk = ""
+    return (str(root or "."), str(name or ""), str(cls or ""), tk)
+
+
+def negative_blocked(root, name, cls, now=None, task="") -> bool:
+    if str(name or "") in _NEG_SKIP_NAMES:
+        return False
+    try:
+        import time as _t
+        ts = float(now if now is not None else _t.time())
+        exp = float(_NEG_CACHE.get(_neg_key(root, name, cls, task)) or 0)
+        if exp and ts < exp:
+            return True
+        if exp:
+            _NEG_CACHE.pop(_neg_key(root, name, cls, task), None)
+    except Exception:  # noqa: BLE001
+        pass
+    return False
+
+
+def _neg_fail(root, name, cls, ttl_s, task=""):
+    if str(name or "") in _NEG_SKIP_NAMES:
+        return
+    try:
+        import time as _t
+        _NEG_CACHE[_neg_key(root, name, cls, task)] = (
+            float(_t.time()) + max(1.0, float(ttl_s)))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _neg_ok(root, name, cls, task=""):
+    _NEG_CACHE.pop(_neg_key(root, name, cls, task), None)
+
+
 def _run_backend_with_timeout(b, task: str, ctx: dict, emit, timeout_s: float):
     """Run one backend with a hard timeout; keep chain alive on a stuck backend."""
     import queue as _q
@@ -730,7 +779,22 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
     _dblocked = set()
     if not (ctx or {}).get("ignore_circuit"):
         _dblocked = _br.circuit_blocked_names(_droot, _dcls)
+    try:
+        _neg_ttl = float((ctx or {}).get("negative_ttl_s")
+                         or __import__("os").environ.get("DGTF_SA_NEGATIVE_TTL", "")
+                         or 20.0)
+    except (TypeError, ValueError):
+        _neg_ttl = 20.0
+    _neg_on = not (ctx or {}).get("ignore_negative_cache")
     for name in p["chain"]:
+        if _neg_on and negative_blocked(_droot, name, _dcls, task=task):
+            attempts.append({"backend": name, "ok": False,
+                             "note": "negative_cache_open", "ms": 0,
+                             "cost": 0, "owner": "SA", "managed_by": "sa",
+                             "identity": "SA/" + name, "timeout": False,
+                             "timeout_s": 0.0})
+            emit({"type": "dispatch_attempt", **attempts[-1]})
+            continue
         if name in _dblocked:
             attempts.append({"backend": name, "ok": False,
                              "note": "circuit_open", "ms": 0,
@@ -773,6 +837,10 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                "timeout_s": round(float(_bt), 1)}
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
+        if r.ok:
+            _neg_ok(_droot, name, _dcls, task=task)
+        else:
+            _neg_fail(_droot, name, _dcls, _neg_ttl, task=task)
         if r.ok:
             # ★ 兜底接力：某后端"发送成功但答案正文不可读"（如 WorkBuddy
             #   网页版 shadow DOM），则用链里下一个可用 chat 后端取真实答案。
