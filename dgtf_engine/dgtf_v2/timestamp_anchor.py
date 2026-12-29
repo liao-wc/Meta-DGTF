@@ -79,11 +79,14 @@ class LANTSAProvider(TimestampProvider):
 
 def _rfc3161_certs(url: str):
     from pathlib import Path as _P
+    from urllib.parse import urlparse as _urlparse
     cert = _P(os.environ.get("DGTF_RFC3161_CERT") or "dgtf_memory/tsa_certs/freetsa_tsa.pem")
     ca = _P(os.environ.get("DGTF_RFC3161_CA") or "dgtf_memory/tsa_certs/freetsa_ca.pem")
     cert_b = cert.read_bytes() if cert.is_file() else None
     ca_b = ca.read_bytes() if ca.is_file() else None
-    if cert_b is None and "freetsa.org" in str(url):
+    host = (_urlparse(str(url)).hostname or "").lower()
+    is_freetsa_host = host == "freetsa.org" or host.endswith(".freetsa.org")
+    if cert_b is None and is_freetsa_host:
         try:
             import urllib.request as _u
             cert.parent.mkdir(parents=True, exist_ok=True)
