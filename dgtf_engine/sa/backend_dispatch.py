@@ -478,7 +478,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     # ★ [SA V0.16.3] 统计健康位：仅做同档 tie-break，不推翻 quality/cost/首选。
     _bstats = {}
     try:
-        _bstats = _br.backend_stats(str(c.get("root") or "."))
+        _bstats = _br.backend_stats(str(c.get("root") or "."),
+                                    task_cls=_task_cls_pre)
     except Exception:  # noqa: BLE001
         _bstats = {}
 
@@ -1122,7 +1123,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     from dgtf_engine.sa import backend_router as _br
     _droot = str((ctx or {}).get("root") or ".")
     _dcls = str((ctx or {}).get("task_class") or p.get("task_class") or "")
-    _dstats = _br.backend_stats(_droot)
+    _dstats = _br.backend_stats(_droot, task_cls=_dcls)
     _dblocked = set()
     if not _flag_on((ctx or {}).get("ignore_circuit")):
         _dblocked = _br.circuit_blocked_names(_droot, _dcls)

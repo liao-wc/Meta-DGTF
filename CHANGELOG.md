@@ -1,3 +1,21 @@
+【SA V0.16.18（2026-12-30，L2/L3 口径统一：健康位与自适应超时按任务类统计）】· 引擎 V2.4.41
+
+- 口径分裂：`failing_backends` 已按 `backend_class|name|class` 分层，但
+  `backend_stats()` / `plan()` 健康位 / dispatch 自适应超时只读聚合
+  `backend|name` 行。某后端只在 tool 类失败时，chat 任务也会被降低健康位/设长超时；
+  chat 类健康样本又会被 tool 失败稀释。
+- backend_stats(root, task_cls="") 新增 task_cls：非空时优先读
+  `backend_class|name|cls` 行（该类有样本即用，哪怕 n<3 由健康位按小样本中性处理）；
+  该类完全无样本才回退聚合；task_cls="" 保持只看聚合的旧行为。
+- plan() 的 _bstats 传当前 `_task_cls_pre`；dispatch 的 `_dstats` 传 `_dcls`，
+  L3 自适应超时与对冲/relay 超时同用该类统计；L2 健康位与 failing_backends
+  对同一任务类给出一致判断。正常无 class 数据的调用回退聚合，旧判据不变。
+- 判据：新增 test_sa_v01618_class_health.py（8 项：class 行优先/回退聚合/
+  部分覆盖不借聚合 + chat 健康位选优 + tool 无样本回退聚合 + class 与
+  failing_backends 同范围 + dispatch chat 超时 10s 而非聚合 180s + 无 class
+  行回退聚合 180s + 版本）。
+- SA 版本 0.16.17 → 0.16.18。
+
 【SA V0.16.17（2026-12-30，L0/L2/L5 效率：plan 探测最小化 + 缓存 TTL 热更新 + 负缓存有界）】· 引擎 V2.4.41
 
 - plan() 探针放大：原实现先对 registry 全部后端调用 available()，再判断

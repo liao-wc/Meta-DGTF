@@ -184,8 +184,13 @@ _DEFAULT_TIMEOUT = {
 STATS_MIN_N = 3
 
 
-def backend_stats(root: str = ".") -> dict:
-    """只读 action_stats.json 的 backend|name 行 → {name: {ok_rate, avg_ms, n}}。"""
+def backend_stats(root: str = ".", task_cls: str = "") -> dict:
+    """只读 action_stats.json → {name: {ok_rate, avg_ms, n}}。
+
+    ★ [SA V0.16.18] task_cls 非空时优先读 backend_class|name|class 行（与
+    failing_backends 的 class 口径一致）；该类没有样本时回退聚合 backend|name。
+    task_cls="" 保持旧行为（只看聚合行），兼容既有调用/测试。
+    """
     try:
         p = (Path(root or ".") / "dgtf_memory" / "sa_feedback"
              / "action_stats.json")
@@ -193,12 +198,27 @@ def backend_stats(root: str = ".") -> dict:
             return {}
         d = json.loads(p.read_text(encoding="utf-8"))
         rows = d.get("rows") if isinstance(d, dict) else {}
-        out = {}
+        cls = str(task_cls or "")
+        agg = {}
+        clsrows = {}
         for key, row in (rows or {}).items():
-            if not str(key).startswith("backend|"):
+            if not isinstance(row, dict):
                 continue
-            name = str(key).split("|", 1)[1]
-            if not name or not isinstance(row, dict):
+            key = str(key)
+            if key.startswith("backend|"):
+                name = key.split("|", 1)[1]
+                if name:
+                    agg[name] = row
+            elif cls and key.startswith("backend_class|"):
+                parts = key.split("|", 2)
+                if len(parts) == 3 and parts[1] and parts[2] == cls:
+                    clsrows[parts[1]] = row
+        out = {}
+        for name in set(agg) | set(clsrows):
+            # class 行存在即用（哪怕 n<3，健康位会按小样本中性处理）；
+            # 该类完全无样本时才回退聚合，避免别的任务类样本污染本类决策。
+            row = clsrows.get(name) if name in clsrows else agg.get(name)
+            if not isinstance(row, dict):
                 continue
             n = int(row.get("n") or 0)
             ok = float(row.get("ok") or 0)
