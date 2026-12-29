@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.663"
+APP_VERSION = "2.16.664"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9949,20 +9949,11 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             text = ((chr(10) * 2).join(_parts) + (chr(10) * 2)
                     + "---" + (chr(10) * 2) + text)
     # 3) context + history
-    _ctx = {"root": str(_root), "mode": str(payload.get("mode") or "auto"),
-            "run_id": _rid}
-    for _k in ("backend", "engine", "route", "rounds", "use_kernel_engine",
-               "permission", "full_power",
-               "output_mode", "actions", "dry_run", "needs_tools",
-               "allow_workbuddy", "allow_deepseek_web", "mcp_config",
-               "allowed_tools", "web_wait_s", "images", "image_detail",
-               "thinking", "reasoning_effort", "budget_mode",
-               "deepseek_web_mode", "task_timeout_s", "allow_web",
-               "full_power", "review_repairs", "native_control",
-               "native_policy", "native_retrieval", "native_retrieval_n",
-               "native_backend_policy", "optional_backends"):
-        if _k in payload:
-            _ctx[_k] = payload.get(_k)
+    # ★ [SA V0.16.16] 与默认直调块共用同一白名单/构建器：impl 链（webhook/
+    #   retry/dispatch=false 等）此前缺 task_class/prefer/exclude/autonomy/
+    #   feedback 与 sa.* / allow_* 开关，两条 unified 入口行为不一致。
+    from dgtf_engine.sa.app_context import build_ctx as _sa_build_ctx
+    _ctx = _sa_build_ctx(payload, _root, _rid)
     _sid = str(payload.get("session_id") or payload.get("local_session_id")
                or payload.get("sessionId") or "current")
     try:
@@ -10041,6 +10032,14 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     try:
         from dgtf_engine.sa.backend_impls import build_registry as _build_reg
         _reg = _build_reg(_ctx)
+        _prep_route = {}
+        try:
+            from dgtf_engine.sa.app_context import (
+                prepare_routing as _sa_prep_route)
+            _prep_route = _sa_prep_route(
+                _ctx, text, _root, _reg, payload)
+        except Exception:
+            _prep_route = {}
         _out = _sa_arch_run(text, _ctx, _reg, emit=lambda ev: _events.append(ev))
     except Exception as _exc:  # noqa: BLE001
         return {"ok": False, "error": "调度层异常：%s" % str(_exc)[:300]}
@@ -10068,6 +10067,9 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             "plan": _out.get("plan") or {},
             "arch": _out.get("arch") or {},
             "timeline": _timeline, "dispatch_events": _events[-40:],
+            "route_trace_id": str(_prep_route.get("route_trace_id") or ""),
+            "task_class": str(_ctx.get("task_class") or ""),
+            "permission": str(_ctx.get("permission") or ""),
             "session_id": _sid,
             "history_turns": (len(_ctx.get("history") or []) // 2)}
     try:
@@ -31477,8 +31479,12 @@ class Handler(BaseHTTPRequestHandler):
                         if _parts:
                             _d_task = ((chr(10) * 2).join(_parts)
                                        + (chr(10) * 2) + "---" + (chr(10) * 2) + _d_task)
-                    _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
-                              "mode": str(_payload_ur.get("mode") or "auto")}
+                    # ★ [SA V0.16.16] 两条 SA 入口共用 app_context.build_ctx
+                    #   白名单：补齐 sa.* / allow_* / prefer_backend 等透传。
+                    from dgtf_engine.sa.app_context import (
+                        build_ctx as _sa_build_ctx)
+                    _d_ctx = _sa_build_ctx(
+                        _payload_ur, Path(__file__).resolve().parent.parent)
                     # 「全部权限打开」默认：agent_console 配置声明
                     # danger-full-access 时，App 请求默认进入 full 动态模式；
                     # 纯对话仍由 oracle 走 backend_chain，不会无意义开工具。
@@ -31517,36 +31523,6 @@ class Handler(BaseHTTPRequestHandler):
                             _d_ctx["allowed_tools"] = ["*"]
                     except Exception:
                         pass
-                    # ★ 动态最优：不预设固定首选，交给 plan() 按「能力匹配 +
-                    #   quality 降序 + 成本」自动排序（remote 最高质最快，
-                    #   工具任务自动落到 tools/hybrid）。调用方显式传 backend
-                    #   时仍以显式为准（plan 里 backend 优先于一切）。
-                    if _payload_ur.get("prefer_backend"):
-                        _d_ctx["prefer_backend"] = str(_payload_ur["prefer_backend"])
-                    # 未显式指定时，由 route_preference 在 plan 候选链内做动态选择，
-                    # 避免把不在候选链里的全局最优后端塞进 ctx。
-                    for _k in ("backend", "engine", "route", "rounds",
-                               "use_kernel_engine", "output_mode",
-                               "actions", "dry_run", "needs_tools",
-                               "allow_workbuddy", "allow_deepseek_web",
-                               "mcp_config", "allowed_tools", "web_wait_s",
-                               # ★ 多模态：前端回形针上传的图片（base64/path/url）
-                               "images", "image_detail",
-                               "thinking", "reasoning_effort",
-                               "full_power", "review_repairs",
-                               "native_control", "native_policy",
-                               "native_retrieval", "native_retrieval_n",
-                               "native_tools", "permission",
-                               "autonomy", "autonomy_mode", "full_access",
-                               "allowed_tools", "allow_web",
-                               "orchestration", "orchestration_max_nodes",
-                               "orchestration_max_parallel",
-                               # ★ 动态最优：预算模式（frugal/balanced/premium）
-                               "budget_mode", "deepseek_web_mode",
-                               "task_timeout_s", "allow_web",
-                               "feedback_rl_explore", "feedback_rl_c"):
-                        if _k in _payload_ur:
-                            _d_ctx[_k] = _payload_ur.get(_k)
                     # ★ 多轮上下文：默认 current 会话；payload.session_id 可隔离。
                     # ★ 2026-11-17：前端传的是 `local_session_id`，这里原来只读
                     #   `session_id` ⇒ 永远落到占位符 "current"，导致每个 run 文件
@@ -31592,37 +31568,14 @@ class Handler(BaseHTTPRequestHandler):
                     #   执行后再由 pipeline 的 arch trace 记录最终结果。
                     _route_trace_id = ""
                     try:
-                        if (not bool(_payload_ur.get("dry_run"))
-                                and not bool(_payload_ur.get("perf_probe"))
-                                and not _payload_ur.get("prefer_backend")):
-                            from dgtf_engine.sa.arch.action_runtime import (
-                                route_preference as _route_pref)
-                            _rp = _route_pref(
-                                Path(__file__).resolve().parent.parent,
-                                _d_task, _d_ctx, _d_reg)
-                            if _rp:
-                                _d_ctx["prefer_backend"] = _rp
-                        if not bool(_payload_ur.get("dry_run")) and not bool(
-                                _payload_ur.get("perf_probe")):
-                            from dgtf_engine.sa.arch.action_runtime import (
-                                failing_backends as _bad_be,
-                                task_class as _task_cls)
-                            _d_cls = _task_cls(_d_task)
-                            _d_ctx["task_class"] = _d_cls
-                            _bad = _bad_be(
-                                Path(__file__).resolve().parent.parent,
-                                task_cls=_d_cls)
-                            if _bad:
-                                _ex0 = list(_d_ctx.get("exclude_backends") or [])
-                                _d_ctx["exclude_backends"] = sorted(
-                                    set([str(x) for x in _ex0] + _bad))
-                            from dgtf_engine.sa.arch.action_runtime import (
-                                trace_route as _trace_route)
-                            _rt = _trace_route(
-                                Path(__file__).resolve().parent.parent,
-                                _d_task, _d_ctx, _d_reg)
-                            _route_trace_id = str(_rt.get("trace_id") or "")
-                            _d_ctx["route_trace_id"] = _route_trace_id
+                        from dgtf_engine.sa.app_context import (
+                            prepare_routing as _sa_prep_route)
+                        _prep_route = _sa_prep_route(
+                            _d_ctx, _d_task,
+                            Path(__file__).resolve().parent.parent,
+                            _d_reg, _payload_ur)
+                        _route_trace_id = str(
+                            _prep_route.get("route_trace_id") or "")
                     except Exception:
                         _route_trace_id = ""
 
