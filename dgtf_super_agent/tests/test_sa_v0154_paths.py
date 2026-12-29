@@ -42,8 +42,8 @@ class TestMigratedPaths(unittest.TestCase):
 
     def test_version_bumped(self):
         from dgtf_engine.sa.version import SEMVER, VERSION
-        self.assertEqual(SEMVER, "0.15.4")
-        self.assertEqual(VERSION, "V0.15.4")
+        self.assertEqual(SEMVER, "0.15.5")
+        self.assertEqual(VERSION, "V0.15.5")
 
 
 if __name__ == "__main__":

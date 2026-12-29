@@ -1,3 +1,16 @@
+【SA V0.15.5（2026-12-29，本地 8080 35B 接成 SA 正式后端 local_llm）】· 引擎 V2.4.41
+
+- 新增 dgtf_engine/sa/local_llm_backend.py：直连 8080 llama-server
+  （qwen3.6-35b-a3b），kind=chat / cost=LOCAL(1) / quality=4；
+  可用性复用引擎 local_prompt_budget.probe_server_ctx（/props，300s 缓存），
+  提示词与 max_tokens 复用 char_budget，不造第二套预算口径。
+- build_registry 所有车道注册 local_llm（含 local_only）；
+  backend_dispatch._LOCAL_ONLY 同步纳入。当前实测 8080 在线，
+  chat 任务调度链首位即 local_llm（远端余额不足时）。
+- 真跑冒烟：`只回复 OK` ⇒ ok=True、answer='OK'、note='本地 8080（qwen3.6-35b-a3b）'。
+- SA 版本 0.15.4 → 0.15.5；新增
+  dgtf_super_agent/tests/test_local_llm_backend.py（7 项）。
+
 【SA V0.15.4（2026-12-29，迁移后路径清扫二：学习/隔离 worker）】· 引擎 V2.4.41
 
 - isolated_worker.run_isolated 的 runner 仍是 dgtf_super_agent/src/

@@ -44,7 +44,8 @@ class TestBackendImpls(unittest.TestCase):
         self.assertEqual(set(r.names()), {
             "actions", "deepseek_web", "dry", "dsh", "local",
             "remote", "workbuddy_chat", "workbuddy_tools",
-            "planned_actions", "mission", "workbuddy_web", "engine"})
+            "planned_actions", "mission", "workbuddy_web", "engine",
+            "local_llm"})
         for name in r.names():
             b = r.get(name)
             self.assertIn(b.kind, bd.KINDS)

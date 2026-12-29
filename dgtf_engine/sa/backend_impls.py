@@ -1128,11 +1128,15 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     from dgtf_engine.sa.deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
     from dgtf_engine.sa.planned_actions_backend import PlannedActionsBackend
     from dgtf_engine.sa.workbuddy_web_backend import WorkBuddyWebBackend
+    from dgtf_engine.sa.local_llm_backend import LocalLLMBackend
     _wait = float((ctx or {}).get("web_wait_s") or DEFAULT_WAIT_S)
     r.register(DryBackend())
     r.register(ActionsBackend())
     r.register(PlannedActionsBackend(wait_s=_wait))
     r.register(MissionBackend())
+    # ★ [SA V0.15.5] 本地 8080 35B 直连后端：所有车道可见，
+    #   available() 用 /props 探针判定服务端是否就绪，不引入假成功。
+    r.register(LocalLLMBackend())
     # ★ 2026-11-17：引擎后端。SA 终于能触发 DGTF 引擎（研究/对撞/元），
     #   产物落 outputs/ 并带 .sa_link.json 旁路 ⇒ 可反查触发它的会话。
     r.register(EngineBackend())

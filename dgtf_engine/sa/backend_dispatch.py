@@ -415,7 +415,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   frugal 也就省不下钱。这里在 frugal 下**按纯成本重排** primary+backup。
     if _mode == "local_only":
         _LOCAL_ONLY = ("actions", "planned_actions", "engine", "mission",
-                       "local", "local_hybrid")
+                       "local", "local_hybrid", "local_llm")
         chain = []
         for b in sorted(primary + backup, key=_order):
             if b.name == "local_hybrid" and want_tools:
