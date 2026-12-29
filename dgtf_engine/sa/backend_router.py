@@ -203,6 +203,8 @@ def backend_timeout_s(name: str, ctx: dict = None, root: str = ".",
     row = st.get(str(name) or "") or {}
     n = int(row.get("n") or 0)
     avg_ms = float(row.get("avg_ms") or 0)
-    if n >= STATS_MIN_N and avg_ms > 0:
+    # 统计的 latency_ms 极低（<500ms，如 remote 0.34ms 的疑似缓存/单位噪声）
+    # 不足以代表真实耗时，直接回落默认档，避免把远端超时误压到 10s。
+    if n >= STATS_MIN_N and avg_ms >= 500.0:
         return round(max(10.0, min(180.0, avg_ms * 3.0 / 1000.0)), 1)
     return default

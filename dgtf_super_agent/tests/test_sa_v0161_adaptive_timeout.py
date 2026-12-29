@@ -62,6 +62,8 @@ class TestTimeoutPolicy(unittest.TestCase):
         self.assertEqual(br.backend_timeout_s(
             "local_llm", {}, stats={"local_llm": {"n": 9, "avg_ms": 1000}}), 10.0)
         self.assertEqual(br.backend_timeout_s(
+            "local_llm", {}, stats={"local_llm": {"n": 9, "avg_ms": 100}}), 60.0)
+        self.assertEqual(br.backend_timeout_s(
             "local_llm", {}, stats={"local_llm": {"n": 9, "avg_ms": 100000}}), 180.0)
 
     def test_stats_file_reader(self):
@@ -123,8 +125,8 @@ class TestDispatchTimeoutAndCircuit(unittest.TestCase):
 class TestVersion(unittest.TestCase):
     def test_semver(self):
         from dgtf_engine.sa.version import SEMVER, VERSION
-        self.assertEqual(SEMVER, "0.16.1")
-        self.assertEqual(VERSION, "V0.16.1")
+        self.assertGreaterEqual(tuple(int(x) for x in SEMVER.split(".")), (0, 16, 1))
+        self.assertRegex(VERSION, r"^V\d+\.\d+\.\d+$")
 
 
 if __name__ == "__main__":

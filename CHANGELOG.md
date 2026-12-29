@@ -1,3 +1,11 @@
+【SA V0.16.2（2026-12-30，自适应超时低延迟噪声防护）】· 引擎 V2.4.41
+
+- 实测 action_stats 里 remote.latency_ms=0.34（疑似缓存/单位噪声），
+  旧 3×avg 公式会把 remote 超时夹到 10s（默认应 60s）。
+- backend_timeout_s：仅 avg_ms>=500 且 n>=3 才用统计；否则回落默认档。
+  实测 remote 超时恢复 60s，local_llm 仍 60s；补低延迟回落判据。
+- SA 版本 0.16.1 → 0.16.2。
+
 【SA V0.16.1（2026-12-30，多后端效率：统计驱动自适应超时 + 熔断兜底）】· 引擎 V2.4.41
 
 - backend_router 新增 backend_stats(root)（只读 action_stats.json backend|name）
