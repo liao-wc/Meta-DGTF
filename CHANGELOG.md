@@ -1,3 +1,19 @@
+【SA V0.16.7（2026-12-30，多后端效率：L6 dispatch 尝试回流 ActionStats）】· 引擎 V2.4.41
+
+- 此前只有 arch 编排路径写 ActionStats；直接走 backend_dispatch.dispatch 的尝试
+  （含对冲、缓存副作用）不写统计，健康位 / 自适应超时 / 熔断学不到 dispatch 的结果。
+- _dispatch_uncached 每次真实尝试后写 ActionStats（与 arch 同口径）：
+  backend|<name> 与 backend_class|<name>|<cls> 两行（ok + ms）。
+- 开关：ctx record_stats=True/False 显式优先；否则 ctx 显式带 root 且非 dry_run 才写，
+  避免无 root 的临时调用把统计写进默认工作区。
+- 只记录真实执行过的尝试：negative_cache_open / circuit_open /
+  backend_not_found / hedged_out（对冲败方占位）不写统计。
+- 判据：新增 test_sa_v0167_dispatch_stats.py（6 项：双行写入 / 开关语义 /
+  4 次失败→熔断开路→circuit_open 跳过不写 / 负缓存跳过不写 / 对冲败方不写）。
+- 旧判据随实现更新：v0164 TTL 用例钉住 planned 链序（a 2 败 vs b 3 成后
+  plan 健康位会把 b 排前）；v0166 版本断言改为语义下界。
+- SA 版本 0.16.6 → 0.16.7。
+
 【SA V0.16.6（2026-12-30，多后端效率：L5 dispatch 级答案缓存）】· 引擎 V2.4.41
 
 - 原 dispatch 改名 _dispatch_uncached，新增 dispatch 缓存外壳：复用

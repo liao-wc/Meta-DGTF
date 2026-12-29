@@ -67,8 +67,11 @@ class TestNegativeCache(unittest.TestCase):
             self.assertTrue(out3["ok"])
             self.assertEqual(a.calls, 2, "ignore_negative_cache 应重试")
 
+            # ★ V0.16.7 起 dispatch 尝试回流 ActionStats：a 已有 2 次失败、b 3 次成功，
+            #   plan 健康位会把 b 排前，a 不再被自然重试；这里钉住链序以单独验证负缓存 TTL。
+            planned = {"chain": ["a", "b"], "reasons": [], "unavailable": []}
             with mock.patch("time.time", return_value=9e12):
-                out4 = bd.dispatch("你好", ctx, reg)
+                out4 = bd.dispatch("你好", ctx, reg, planned=planned)
             self.assertTrue(out4["ok"])
             self.assertEqual(a.calls, 3, "TTL 过期后应恢复尝试")
 

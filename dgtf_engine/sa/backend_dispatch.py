@@ -854,6 +854,26 @@ def _run_backend_with_timeout(b, task: str, ctx: dict, emit, timeout_s: float):
     return res, ""
 
 
+# ★ [SA V0.16.7] L6 审计回流：只统计真实跑过的尝试，跳过占位行
+_SKIP_STAT_NOTES = ("negative_cache_open", "circuit_open",
+                    "backend_not_found", "hedged_out")
+
+
+def _record_backend_stat(root: str, cls: str, name: str, ok: bool,
+                         ms) -> None:
+    """把一次真实 dispatch 尝试写入 ActionStats，口径与 arch 路径一致。"""
+    try:
+        from dgtf_engine.sa.arch.action_runtime import ActionStats
+        c = str(cls or "chat")
+        lat = float(ms or 0.0)
+        ActionStats(root).record_many([
+            ("backend", str(name), bool(ok), lat),
+            ("backend_class", "%s|%s" % (str(name), c), bool(ok), lat),
+        ])
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _dispatch_uncached(task: str, ctx: dict = None,
                         registry: BackendRegistry = None,
                         emit=None, planned: dict = None) -> dict:
@@ -892,6 +912,21 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     except (TypeError, ValueError):
         _neg_ttl = 20.0
     _neg_on = not (ctx or {}).get("ignore_negative_cache")
+    # ★ [SA V0.16.7] L6 审计回流：dispatch 真实尝试写 ActionStats
+    #   显式 record_stats=True/False 优先；否则 ctx 显式带 root 且非 dry_run 才写，
+    #   避免无 root 的临时调用把统计写进默认工作区。
+    _rec_flag = (ctx or {}).get("record_stats")
+    if _rec_flag is None:
+        _rec_stats = (bool((ctx or {}).get("root"))
+                      and not (ctx or {}).get("dry_run"))
+    else:
+        _rec_stats = bool(_rec_flag)
+    if _rec_stats and not _dcls:
+        try:
+            from dgtf_engine.sa.arch.action_runtime import task_class as _tc
+            _dcls = _tc(task)
+        except Exception:  # noqa: BLE001
+            _dcls = "chat"
     # ★ [SA V0.16.5] L4 只读 chat 延迟对冲（默认关，hedge_after_ms>0 才启用）
     _hedge_s = _hedge_after_s(ctx)
     _hedge_partner = ""
@@ -937,6 +972,9 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             _hrows[_tag] = _row
             attempts.append(_row)
             emit({"type": "dispatch_attempt", **_row})
+            if _rec_stats and _rr.note not in _SKIP_STAT_NOTES:
+                _record_backend_stat(_droot, _dcls, _nm, _rr.ok,
+                                     _o.get("ms"))
             if _rr.ok:
                 _neg_ok(_droot, _nm, _dcls, task=task)
             else:
@@ -1013,6 +1051,8 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                "timeout_s": round(float(_bt), 1)}
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
+        if _rec_stats and r.note not in _SKIP_STAT_NOTES:
+            _record_backend_stat(_droot, _dcls, name, r.ok, row["ms"])
         if r.ok:
             _neg_ok(_droot, name, _dcls, task=task)
         else:
