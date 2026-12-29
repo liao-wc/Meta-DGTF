@@ -73,7 +73,7 @@ _RUN_ID_RE = re.compile(r"[^A-Za-z0-9_-]+")
 
 
 def default_root() -> Path:
-    """仓库根目录（dgtf_super_agent/src/dgtf_arch/contracts.py → parents[3]）。"""
+    """仓库根目录（dgtf_engine/sa/arch/contracts.py → parents[3]）。"""
     return Path(__file__).resolve().parents[3]
 
 

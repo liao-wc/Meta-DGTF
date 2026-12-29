@@ -1,3 +1,13 @@
+【SA V0.15.8（2026-12-29，搜索/上下文/内核回退残余旧路径终清）】· 引擎 V2.4.41
+
+- chat_actions 代码搜索首路径改 dgtf_engine/sa（旧 dgtf_super_agent/src
+  已空，原先必然退化成全仓 '.' 扫描）；
+- native/tool_broker.collect 上下文采集根改 dgtf_engine/sa；
+- arch/kernel._port_root 异常回退改当前 sa/v2_port；
+- dsh_reuse.sa_target 与 arch/contracts 文档串改新路径。
+- 判据：新增 dgtf_super_agent/tests/test_sa_v0158_paths.py（4 项）。
+- SA 版本 0.15.7 → 0.15.8。
+
 【SA V0.15.7（2026-12-29，browser-mcp 版本自适应，网页版后端恢复）】· 引擎 V2.4.41
 
 - 根因：deepseek_web_backend.MCP_REL 钉死 browser-use/1.2.1，

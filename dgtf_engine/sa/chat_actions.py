@@ -290,7 +290,7 @@ def _search_action(task: str):
     try:
         from dgtf_engine.sa.agent_loop import _exec_tool
         r = _exec_tool('search_code', {'pattern': pat,
-                                       'path': 'dgtf_super_agent/src',
+                                       'path': 'dgtf_engine/sa',
                                        'include': '*.py', 'max': 20,
                                        'scan_timeout': 3.0})
         if not (r.get('matches') or []):

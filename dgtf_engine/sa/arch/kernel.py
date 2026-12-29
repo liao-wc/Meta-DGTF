@@ -26,8 +26,7 @@ def _port_root() -> Path:
         from dgtf_engine.sa import v2_port as _port
         return Path(_port.__file__).resolve().parent
     except Exception:
-        return (Path(__file__).resolve().parents[3]
-                / "dgtf_super_agent" / "src" / "dgtf_v2_port")
+        return Path(__file__).resolve().parents[1] / "v2_port"
 
 
 def _engine_ver(name: str) -> tuple:

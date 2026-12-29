@@ -185,7 +185,7 @@ REUSE_MATRIX = [
         "dsh_packages": ["dsh-session", "dsh-session-format",
                          "dsh-session-persistence-jsonl", "dsh-session-query-sqlite",
                          "dsh-session-projection"],
-        "sa_target": ["dgtf_super_agent/src/runstore.py",
+        "sa_target": ["dgtf_engine/sa/runstore.py",
                       "dgtf_engine/sa/history.py"],
         "landed": ["session_projection.py: project_history / compact_history",
                    "agent_console.build_history_payload: 保留最近 8 条，旧历史压成稳定摘要",

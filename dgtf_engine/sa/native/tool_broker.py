@@ -67,7 +67,7 @@ def collect(task: str, root, max_items: int = 3,
         p = root_p / rel
         if p.is_file():
             candidates.append(p)
-    for base in (root_p / "docs", root_p / "dgtf_super_agent" / "src"):
+    for base in (root_p / "docs", root_p / "dgtf_engine" / "sa"):
         if not base.is_dir():
             continue
         for p in base.rglob("*"):
