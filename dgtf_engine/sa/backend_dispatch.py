@@ -725,6 +725,108 @@ def _neg_ok(root, name, cls, task=""):
     _NEG_CACHE.pop(_neg_key(root, name, cls, task), None)
 
 
+_HEDGE_SAFE = ("local_llm", "remote", "workbuddy_chat",
+               "deepseek_web", "workbuddy_web", "local_hybrid")
+
+
+def _hedge_after_s(ctx) -> float:
+    raw = (ctx or {}).get("hedge_after_ms")
+    if raw in (None, ""):
+        raw = __import__("os").environ.get("DGTF_SA_HEDGE_MS", "")
+    try:
+        return max(0.0, float(raw or 0) / 1000.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _hedge_race(b1, b2, task, ctx, emit, hedge_s, to1, to2):
+    """延迟对冲竞速：主后端 hedge_s 内未回则并发启动 partner，先成功者胜。
+
+    返回 {winner: 1|2|0, partner_started: bool, outcomes: {1:o, 2:o}}
+    outcome = {result: BackendResult, ms: int, timeout: bool}
+    """
+    import queue as _q
+    import threading as _th
+    import time as _tm
+    _qbox = _q.Queue()
+    start = _tm.time()
+    outcomes = {}
+
+    def _spawn(b, tag):
+        def _call():
+            t0 = _tm.time()
+            try:
+                r = b.run(task, ctx, emit=emit)
+                _qbox.put((tag, r, None, int((_tm.time() - t0) * 1000)))
+            except BaseException as exc:  # noqa: BLE001
+                _qbox.put((tag, None, exc, int((_tm.time() - t0) * 1000)))
+        th = _th.Thread(target=_call, daemon=True,
+                        name="hedge-" + str(getattr(b, "name", "?")))
+        th.start()
+        return th
+
+    def _take(item):
+        tag, r, err, ms = item
+        if err is not None or r is None:
+            note = ("%s: %s" % (type(err).__name__, str(err)[:200])
+                    if err is not None else "empty_result")
+            rr = BackendResult(False, note=note)
+        elif not isinstance(r, BackendResult):
+            d = r if isinstance(r, dict) else {}
+            rr = BackendResult(ok=bool(d.get("ok")),
+                               answer=str(d.get("answer") or ""),
+                               note=str(d.get("note") or ""))
+        else:
+            rr = r
+        outcomes[tag] = {"result": rr, "ms": int(ms), "timeout": False}
+
+    _spawn(b1, 1)
+    try:
+        _take(_qbox.get(timeout=max(0.01, float(hedge_s))))
+    except _q.Empty:
+        pass
+    partner_started = False
+    if 1 not in outcomes:
+        _spawn(b2, 2)
+        partner_started = True
+    dead1 = start + float(to1)
+    dead2 = (start + float(hedge_s) + float(to2)) if partner_started else 0.0
+    while True:
+        while True:
+            try:
+                _take(_qbox.get_nowait())
+            except _q.Empty:
+                break
+        for tag in (1, 2):
+            o = outcomes.get(tag)
+            if o and o.get("result") and o["result"].ok:
+                return {"winner": tag, "partner_started": partner_started,
+                        "outcomes": outcomes}
+        now = _tm.time()
+        if 1 not in outcomes and now >= dead1:
+            outcomes[1] = {"result": BackendResult(
+                False, note="backend_timeout: %.1fs" % float(to1)),
+                "ms": int((now - start) * 1000), "timeout": True}
+        if (partner_started and 2 not in outcomes and now >= dead2):
+            outcomes[2] = {"result": BackendResult(
+                False, note="backend_timeout: %.1fs" % float(to2)),
+                "ms": int((now - start - float(hedge_s)) * 1000),
+                "timeout": True}
+        tags = (1, 2) if partner_started else (1,)
+        if all(t in outcomes for t in tags):
+            return {"winner": 0, "partner_started": partner_started,
+                    "outcomes": outcomes}
+        waits = []
+        if 1 not in outcomes:
+            waits.append(max(0.01, dead1 - now))
+        if partner_started and 2 not in outcomes:
+            waits.append(max(0.01, dead2 - now))
+        try:
+            _take(_qbox.get(timeout=min(0.05, min(waits))))
+        except _q.Empty:
+            pass
+
+
 def _run_backend_with_timeout(b, task: str, ctx: dict, emit, timeout_s: float):
     """Run one backend with a hard timeout; keep chain alive on a stuck backend."""
     import queue as _q
@@ -786,7 +888,77 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
     except (TypeError, ValueError):
         _neg_ttl = 20.0
     _neg_on = not (ctx or {}).get("ignore_negative_cache")
+    # ★ [SA V0.16.5] L4 只读 chat 延迟对冲（默认关，hedge_after_ms>0 才启用）
+    _hedge_s = _hedge_after_s(ctx)
+    _hedge_partner = ""
+    _hedge_skip = set()
+    if _hedge_s > 0 and len(p["chain"]) > 1:
+        _h_p0 = p["chain"][0]
+        if (not needs_tools(task, ctx or {}) and not write_intent(task, ctx or {})
+                and _h_p0 in _HEDGE_SAFE and _h_p0 not in _dblocked):
+            for _hn in p["chain"][1:]:
+                if _hn not in _HEDGE_SAFE or _hn in _dblocked:
+                    continue
+                if _neg_on and negative_blocked(_droot, _hn, _dcls, task=task):
+                    continue
+                if reg.get(_hn) is None:
+                    continue
+                _hedge_partner = _hn
+                break
+    if _hedge_partner:
+        _hb1 = reg.get(p["chain"][0])
+        _hb2 = reg.get(_hedge_partner)
+        _ht1 = _br.backend_timeout_s(p["chain"][0], ctx or {}, root=_droot,
+                                     stats=_dstats)
+        _ht2 = _br.backend_timeout_s(_hedge_partner, ctx or {}, root=_droot,
+                                     stats=_dstats)
+        _hr = _hedge_race(_hb1, _hb2, task, ctx or {}, emit, _hedge_s, _ht1, _ht2)
+        _hrows = {}
+        for _tag, _nm, _hb, _ht in ((1, p["chain"][0], _hb1, _ht1),
+                                    (2, _hedge_partner, _hb2, _ht2)):
+            if _tag == 2 and not _hr.get("partner_started"):
+                continue
+            _o = (_hr.get("outcomes") or {}).get(_tag) or {
+                "result": BackendResult(False, note="hedged_out"),
+                "ms": 0, "timeout": False}
+            _rr = _o["result"]
+            _row = {"backend": _nm, "ok": bool(_rr.ok), "note": _rr.note,
+                    "ms": int(_o.get("ms") or 0),
+                    "cost": (int(_rr.cost) if _rr.cost >= 0 else _cost(_hb)),
+                    "owner": str(getattr(_hb, "owner", "SA") or "SA"),
+                    "managed_by": str(getattr(_hb, "managed_by", "sa") or "sa"),
+                    "identity": "SA/" + _nm,
+                    "timeout": bool(_o.get("timeout")),
+                    "timeout_s": round(float(_ht), 1), "hedged": True}
+            _hrows[_tag] = _row
+            attempts.append(_row)
+            emit({"type": "dispatch_attempt", **_row})
+            if _rr.ok:
+                _neg_ok(_droot, _nm, _dcls, task=task)
+            else:
+                _neg_fail(_droot, _nm, _dcls, _neg_ttl, task=task)
+        _win = int(_hr.get("winner") or 0)
+        if _win:
+            _wnm = p["chain"][0] if _win == 1 else _hedge_partner
+            _wr = (_hr["outcomes"][_win])["result"]
+            _wmeta = dict(getattr(_wr, "meta", {}) or {})
+            _wmeta["hedged"] = True
+            if _win == 1:
+                _wmeta["hedged_partner"] = _hedge_partner
+            else:
+                _wmeta["hedged_from"] = p["chain"][0]
+            return {"ok": True, "answer": _wr.answer, "backend": _wnm,
+                    "owner": "SA", "managed_by": "sa",
+                    "backend_identity": "SA/" + _wnm,
+                    "stop_reason": "ok", "plan": p, "attempts": attempts,
+                    "output": _wr.output, "meta": _wmeta,
+                    "cost": (_hrows.get(_win) or {}).get("cost", 0)}
+        _hedge_skip = {p["chain"][0]}
+        if _hr.get("partner_started"):
+            _hedge_skip.add(_hedge_partner)
     for name in p["chain"]:
+        if name in _hedge_skip:
+            continue
         if _neg_on and negative_blocked(_droot, name, _dcls, task=task):
             attempts.append({"backend": name, "ok": False,
                              "note": "negative_cache_open", "ms": 0,

@@ -1,3 +1,15 @@
+【SA V0.16.5（2026-12-30，多后端效率：L4 只读 chat 延迟对冲）】· 引擎 V2.4.41
+
+- dispatch 新增延迟对冲：主 chat 后端超过 hedge_after_ms 未回，则并发启动链上
+  下一个安全 chat 后端（local_llm/remote/workbuddy_chat/deepseek_web/
+  workbuddy_web/local_hybrid），先成功者胜出；attempts 记 hedged 行与
+  hedged_out，结果 meta 标 hedged_from/hedged_partner。
+- 默认关闭（hedge_after_ms 或 env DGTF_SA_HEDGE_MS>0 才启用），避免额外花费与并发副作用；
+  只对非 needs_tools / 非 write_intent 的对话任务生效，写/工具/agent 链不并发；
+  主后端在阈值内返回不启动 partner；两路都失败自动继续链上后续后端。
+- 判据：新增 test_sa_v0165_chat_hedge.py（5 项，含失败跳过 bug 回归）。
+- SA 版本 0.16.4 → 0.16.5。
+
 【SA V0.16.4（2026-12-30，多后端效率：dispatch 负缓存短时跳过刚失败后端）】· 引擎 V2.4.41
 
 - dispatch 新增进程内负缓存 {(root,name,class,task_sha12): expire_ts}，默认 20s
