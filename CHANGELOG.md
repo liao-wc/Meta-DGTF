@@ -1,3 +1,29 @@
+【SA V0.16.16（2026-12-30，App 统一入口：两条 unified 链共用 ctx 白名单 + 路由预热 + 开关透传）】· 引擎 V2.4.41
+
+- 两条入口漂移：`/api/super_agent/unified/run` 默认直调块与
+  `_super_agent_unified_run_impl`（webhook/retry/dispatch=false/审批回放）
+  各维护一份 payload→ctx 白名单；impl 缺 task_class/prefer_backend/exclude/
+  autonomy*/native_tools/orchestration*/feedback_rl_*，也无统计偏好/熔断排除/
+  route trace 预热；两条链均不透传 sa.* 与 allow_*/ignore_* 开关。
+- 新增 `dgtf_engine/sa/app_context.py`：`PAYLOAD_CTX_KEYS` + 纯函数
+  `build_ctx(payload, root, run_id)`（唯一白名单，不透传 task/source/actor/
+  未知键）；`prepare_routing(ctx, task, root, registry, payload)` 补
+  task_class、统计路由偏好、failing_backends 排除与 route trace；dry_run/
+  perf_probe 只补 task_class，不写统计/熔断/trace；已有 prefer_backend 不被
+  统计偏好覆盖。
+- `dgtf_app/server.py` 两条入口改调共用构建器/预热器；impl run 记录
+  route_trace_id/task_class/permission；显式 payload 的 hedge_after_ms /
+  dispatch_cache / negative_ttl_s / record_* / allow_* 等现在可透传到执行 ctx。
+- 说明：App 功能版本按仓库策略冻结在 2.16.663（V2 判据 B4），本版只做 SA
+  入口接线，不 bump App 版本、不新增 App Release 文档。
+- 判据：新增 test_sa_v01616_app_context.py（9 项：白名单/默认值/不泄未知键/
+  生产与 dry-run 预热/显式 prefer 优先/熔断排除/统计选优/两条入口共用静态契约/
+  版本）。
+- 随附 CI 修复（前一提交 1438e97f9）：V2 干净 checkout 的 4 个失败
+  （runtime 包 __init__ 漏跟踪 / choice 回放无 outputs / A7 真实 client 未隔离 /
+  D3 依赖 .env）+ Windows 环境变量大小写别名导致的双评用例；GitHub CI 恢复全绿。
+- SA 版本 0.16.15 → 0.16.16。
+
 【SA V0.16.15（2026-12-30，L6/L4 收尾：relay 真实记账 + workbuddy_web 不参与对冲 + native 标记透传）】· 引擎 V2.4.41
 
 - relay 记账缺口：workbuddy_web 等返回 meta.reply_unreadable（shadow DOM 读不到正文）
@@ -635,22 +661,6 @@
   云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
-
-【App 2.16.664｜2026-12-30｜SA 统一入口上下文与开关透传】
-
-- 根因：`/api/super_agent/unified/run` 的默认直调块与
-  `_super_agent_unified_run_impl`（webhook/retry/dispatch=false/审批回放）
-  各维护一份 payload→ctx 白名单，impl 缺 task_class/prefer_backend/exclude/
-  autonomy/native/orchestration/feedback 参数且无路由预热；两条链均不透传
-  sa.*（hedge/dispatch_cache/negative_ttl/record_*）与 allow_*/ignore_* 开关。
-- 修复：新增 `dgtf_engine/sa/app_context.py`（唯一 `build_ctx` 白名单 +
-  `prepare_routing` 路由预热）；两条入口共用；impl run 记录 route_trace_id/
-  task_class/permission；显式 prefer_backend 不被统计偏好覆盖；dry_run/
-  perf_probe 不写 trace/统计/熔断。
-- 判据：新增 `test_sa_v01616_app_context.py`（9 项：白名单/默认值/不泄未知键/
-  生产与 dry-run 预热/显式 prefer 优先/熔断排除/统计选优/两条入口共用静态契约/
-  版本）；SA 版本 V0.16.16。
-- 版本：APP_VERSION=2.16.664，静态缓存串 2.16.664-release。
 
 【App 2.16.663｜2026-12-26｜补回 selectSignoff，修复待签署产物点不开 + 派发表判据】
 
