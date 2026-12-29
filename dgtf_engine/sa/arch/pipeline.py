@@ -369,6 +369,14 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                 "claims": [str(x.get("claim") or x.get("title") or "")[:400]
                            for x in (_retrieval.get("items") or [])[:5]]}
     _ctx_engine = dict(ctx or {})
+    # ★ [SA V0.16.13] oracle 在自身拷贝上定 capability_class；把最终决策的
+    #   capability 注入执行上下文，dispatch 反馈与 sa_core/prefer_backend
+    #   才按同一 task_class/cap 口径记账。
+    _cap_plan = str(exec_plan.get("capability_class")
+                    or ((exec_plan.get("decision") or {}).get("capability_class"))
+                    or "")
+    if _cap_plan and not _ctx_engine.get("capability_class"):
+        _ctx_engine["capability_class"] = _cap_plan
     # 默认大脑可用的可选后端注册表：sa_core 在无 key / 主答案失败 / native
     # 失败时用 backend_dispatch 链兜底，DSH/WorkBuddy/网页版/本地真正参与。
     try:
@@ -698,12 +706,21 @@ def wrap_terminal_run(run: dict, root=None) -> dict:
     post = audit.post_input({"route": ["1", "all"], "engine": "backend_chain",
                              "decision": {"chain": []}, "budget": {},
                              "artifact_dir": str(publication.run_dir(root_p, run_id))})
+    _legacy_meta = dict(r.get("meta") or {})
+    if (not _legacy_meta.get("l6_accounting")
+            and str(r.get("owner") or "") == "backend_dispatch"):
+        _legacy_meta["l6_accounting"] = {"stats": True, "feedback": True}
     engine_result = engine_mod.engine_result(
         "legacy", ok=(str(r.get("status")) == "done"), answer=final,
         backend=str(r.get("backend") or ""),
         stop_reason=str(arch.get("stop_reason") or ""),
         attempts=list(r.get("attempts") or []),
         plan=dict(r.get("plan") or {}),
+        # ★ [SA V0.16.13] App 短对话直调 dispatch 后再经 wrap_terminal_run
+        #   补 legacy 信封：owner=backend_dispatch 表示真实尝试已由 dispatch
+        #   记账，必须带接管标记，否则 trace_arch/record_arch 会再记一遍
+        #   winner（n 翻倍、ms 被 0 拉低）。其他旧链仍按原路径记。
+        meta=_legacy_meta,
         lanes=({"1": {"lane": "1", "status": "done", "output": final}}
                if final else {}))
     out_res = output.schedule(engine_result, mode="hybrid")

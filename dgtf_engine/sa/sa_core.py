@@ -156,6 +156,11 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
             "optional_backend": str((out or {}).get("backend") or ""),
             "engine_intent": "backend_chain",
             "native_control": "optional_backend_fallback"}
+    # ★ [SA V0.16.11] 带上 dispatch 的 L6 接管标记，arch 层据此不再重复
+    #   记 backend 统计 / backend Q（失败尝试已在 dispatch 逐次记账）。
+    _l6 = dict(((out or {}).get("meta") or {}).get("l6_accounting") or {})
+    if _l6:
+        meta["l6_accounting"] = _l6
     if exclude_remote:
         meta["quality_escalation"] = True
     if _pref:
@@ -2294,6 +2299,10 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         if _fb:
             _fb["meta"]["native_quality_escalation"] = True
             return _fb
+    # ★ [SA V0.16.15] native 可选后端若已由 dispatch 逐尝试记账，把接管标记
+    #   回传 arch：trace_arch/record_arch 不再记 backend|dgtf_native 伪样本。
+    _native_exec = c.get("_native_executor") or executor
+    _native_l6 = dict(getattr(_native_exec, "accounting", {}) or {})
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
         "answer": answer, "backend": "sa_core",
@@ -2320,8 +2329,8 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                             ("status", "control_plane", "route", "steps",
                              "jump_count", "budget", "error")},
                  "optional_native_layers": list(
-                     getattr(c.get("_native_executor") or executor,
-                             "used", []) or [])},
+                     getattr(_native_exec, "used", []) or []),
+                 **({"l6_accounting": _native_l6} if _native_l6 else {})},
         "output": answer, "events": [],
         "ms": int((time.time() - t0) * 1000), "fallback_from": "",
     }

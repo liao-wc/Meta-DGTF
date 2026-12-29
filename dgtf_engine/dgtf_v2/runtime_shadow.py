@@ -86,8 +86,15 @@ def attach_runtime_contract(pack: dict) -> dict:
                            "stages": {}, "errors": []}
     try:
         _ensure_path()
-        from dgtf_runtime import (RuntimeContractError,  # noqa: PLC0415
-                                  validate_stage)
+        try:
+            from dgtf_runtime import (RuntimeContractError,  # noqa: PLC0415
+                                      validate_stage)
+        except ImportError:
+            # 干净 checkout 若缺 packages/dgtf_runtime/__init__.py（曾被
+            # 本地 .git/info/exclude 的 `_*` 误忽略），命名空间包仍可从
+            # runtime 子模块取到同一对象，避免 CI 假红。
+            from dgtf_runtime.runtime import (  # noqa: PLC0415
+                RuntimeContractError, validate_stage)
     except Exception as exc:  # noqa: BLE001
         out["errors"].append("import dgtf_runtime failed: %s" % exc)
         _d(pack)["runtime_contract"] = out

@@ -89,7 +89,9 @@ class FeedbackMemory:
     def add_episode(self, ep: dict) -> dict:
         row = dict(ep or {})
         row.setdefault("ts", time.time())
-        with self._lock:
+        # ★ [SA V0.16.11] 跨实例同路径串行：dispatch 每次新建 FeedbackMemory，
+        #   实例级 _lock 保护不到并发请求，append 可能交错、prune 可能丢行。
+        with _state.path_lock(self.episodes_path), self._lock:
             self._ensure()
             try:
                 with self.episodes_path.open("a", encoding="utf-8") as f:
@@ -288,6 +290,12 @@ class FeedbackMemory:
         r = self.reward(a)
         lesson = self._lesson(a, ok)
         hack_reasons = self.reward_hacking_risk(a)
+        # ★ [SA V0.16.11] 若本次 arch 的 backend 链已由 dispatch 逐尝试记账
+        #   （meta.l6_accounting.feedback=True），运行级 episode 仍保留，
+        #   但 backend Q 只由 dispatch 更新一次，避免一次真实尝试被记两遍。
+        _eng_meta = dict((a.get("engine") or {}).get("meta") or {})
+        _l6 = dict(_eng_meta.get("l6_accounting") or {})
+        _dispatch_fb_owned = bool(_l6.get("feedback"))
         ep = {"task": task[:2000], "task_class": cls, "capability": cap,
               "mode": mode,
               "backend": str((a.get("engine") or {}).get("backend") or ""),
@@ -299,6 +307,8 @@ class FeedbackMemory:
               "lesson": lesson,
               "reward_hacking": hack_reasons,
               "run_id": str(a.get("run_id") or "")}
+        if _dispatch_fb_owned:
+            ep["backend_accounted_by"] = "dispatch"
         n = self.episode_count()
         self.add_episode(ep)
         try:
@@ -306,7 +316,7 @@ class FeedbackMemory:
         except Exception:
             pass
         q = self.update_q(cls, cap, mode, r)
-        if ep.get("backend"):
+        if ep.get("backend") and not _dispatch_fb_owned:
             try:
                 self.update_backend_q(cls, cap, str(ep.get("backend")), r)
             except Exception:
@@ -652,6 +662,14 @@ class FeedbackMemory:
 
     def update_backend_q(self, task_class: str, cap: str,
                          backend: str, reward: float) -> dict:
+        # ★ [SA V0.16.11] 读-改-写整个 backend_q 事务持路径锁；dispatch 每次
+        #   新建实例，实例级锁保护不到并发请求，visits/Q 会丢更新。
+        with _state.path_lock(self.backend_q_path):
+            return self._update_backend_q_locked(
+                task_class, cap, backend, reward)
+
+    def _update_backend_q_locked(self, task_class: str, cap: str,
+                                 backend: str, reward: float) -> dict:
         state = str(task_class) + "|" + str(cap)
         action = "backend:" + str(backend)
         q = self.backend_q_table()
@@ -691,6 +709,10 @@ class FeedbackMemory:
         rows = {}
         for ep in self.episodes():
             if cls and str(ep.get("task_class") or "") != cls:
+                continue
+            # dispatch 尝试型 episode 已覆盖真实逐次结果；对应的运行级
+            # arch episode 只保留质量/摘要语义，不再重复计 backend 样本。
+            if str(ep.get("backend_accounted_by") or "") == "dispatch":
                 continue
             backend = str(ep.get("backend") or "")
             if not backend:

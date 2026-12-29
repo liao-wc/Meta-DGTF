@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -86,9 +87,16 @@ def group_b():
     ck("B2 label_for 内层长括号转中点",
        're.sub(r"（([^（）]{3,})）", r" · \\1", cn)' in src)
     ck("B3 引擎版本锚 V2.4.31 存在", ENG_PATH.is_file())
-    ck("B4 App 功能版本保持冻结 2.16.663",
-       'APP_VERSION = "2.16.663"' in (ROOT / "dgtf_app" / "server.py").read_text(
-           encoding="utf-8"))
+    # ★ 2026-12-30 用户明确解冻 App 版本：不再锚定 2.16.663；改为校验
+    #   版本单调向前（≥ 解冻起点 2.16.664）且当前版本有对应发布说明。
+    _srv = (ROOT / "dgtf_app" / "server.py").read_text(encoding="utf-8")
+    _m = re.search(r'APP_VERSION\s*=\s*"(\d+\.\d+\.\d+)"', _srv)
+    _ver = tuple(int(x) for x in _m.group(1).split(".")) if _m else (0, 0, 0)
+    ck("B4 App 版本已解冻且 ≥ 2.16.664（有发布说明）",
+       _ver >= (2, 16, 664)
+       and (ROOT / "docs" / "releases"
+            / ("app-V%s.md" % _m.group(1))).is_file(),
+       _m.group(1) if _m else "APP_VERSION missing")
 
 
 def group_c():

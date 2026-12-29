@@ -253,7 +253,12 @@ def decide(request: dict, registry, feedback=None) -> dict:
         budget=budget, why=why, confidence=confidence,
         action="decide", plan={"chain": chain, "chosen": p.get("chosen") or "",
                                "reasons": list(p.get("reasons") or []),
-                               "unavailable": list(p.get("unavailable") or [])})
+                               "unavailable": list(p.get("unavailable") or []),
+                               # ★ [SA V0.16.12] 把 plan 的意图/任务类带给
+                               #   dispatch：否则 planned 链执行时只能退回全类
+                               #   熔断/负缓存，展示的链与实际执行可能相反。
+                               "task_class": str(p.get("task_class") or ""),
+                               "intents": list(p.get("intents") or [])})
     if _native_policy == "shadow" and _native_eligible:
         rec["native_shadow"] = {
             "eligible": True,

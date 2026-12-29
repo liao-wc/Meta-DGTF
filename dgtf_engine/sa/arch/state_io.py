@@ -16,10 +16,13 @@ from __future__ import annotations
 import copy
 import json
 import os
+import tempfile
 import threading
 from pathlib import Path
 
 _LOCK = threading.RLock()
+_PATH_LOCKS: dict[str, threading.RLock] = {}
+_PATH_LOCKS_LOCK = threading.Lock()
 _DIR_CACHE: set = set()
 _JSON_CACHE: dict[str, tuple[tuple, object]] = {}
 _LINE_CACHE: dict[str, tuple[tuple, int]] = {}
@@ -28,6 +31,26 @@ _HITS = {"json": 0, "line": 0, "miss": 0}
 
 def _fingerprint(st) -> tuple:
     return (st.st_mtime_ns, st.st_size, getattr(st, "st_ino", 0) or 0)
+
+
+def path_lock(path) -> threading.RLock:
+    """同一路径的进程内读-改-写锁（可重入）。
+
+    账本类 JSON（action_stats / backend_q / backend_circuit）都是
+    load→改→store 事务；仅给 store_json 加锁不够，必须在整个事务外持有
+    同一把锁，否则并发线程仍会互相覆盖。锁按绝对路径共享，因此不同
+    FeedbackMemory/ActionStats 实例也互斥；RLock 允许多层封装复用。
+    """
+    try:
+        key = os.path.abspath(str(Path(path)))
+    except Exception:  # noqa: BLE001
+        key = str(path)
+    with _PATH_LOCKS_LOCK:
+        lock = _PATH_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _PATH_LOCKS[key] = lock
+        return lock
 
 
 def ensure_dir(path) -> None:
@@ -81,18 +104,32 @@ def read_json(path, default=None):
 
 
 def store_json(path, data, *, indent: int = 1) -> None:
-    """原子写 JSON 并同步缓存。"""
+    """原子写 JSON 并同步缓存。
+
+    每次写用唯一临时文件（线程/进程间不共享 .tmp），避免并发 os.replace
+    前的固定 tmp 互相覆盖或 PermissionError；事务一致性仍需调用方持
+    path_lock()。
+    """
     p = Path(path)
     ensure_dir(p.parent)
-    tmp = p.with_name(p.name + ".tmp")
+    tmp = None
     try:
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=indent),
-                       encoding="utf-8")
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
+        tmp = Path(tmp_name)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, ensure_ascii=False, indent=indent))
         os.replace(tmp, p)
     except FileNotFoundError:
         invalidate_dir(p.parent)
         ensure_dir(p.parent)
         raise
+    finally:
+        if tmp is not None:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
     try:
         key = _fingerprint(p.stat())
     except OSError:

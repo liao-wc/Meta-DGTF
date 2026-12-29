@@ -70,9 +70,11 @@ class TestDispatchFeedbackMemory(unittest.TestCase):
             self.assertTrue(ep["ok"])
             self.assertEqual(ep["reward"], 1.0)
             self.assertEqual(ep["mode"], "dispatch")
-            self.assertEqual(ep["task_class"], _task_class("你好", ""))
+            # V0.16.13 起 dispatch 在 ctx 无 capability_class 时按 task_cls
+            # 映射默认 capability（chat→answer），与 arch/sa_core 同口径。
+            self.assertEqual(ep["task_class"], _task_class("你好", "answer"))
             q = fm.backend_q_table().get("q") or {}
-            st = q.get(_task_class("你好", "") + "|")
+            st = q.get(_task_class("你好", "answer") + "|answer")
             self.assertIn("backend:local_llm", st or {})
             self.assertEqual(st["backend:local_llm"]["visits"], 1)
 

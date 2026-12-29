@@ -29,6 +29,8 @@ class OptionalBackendLayerExecutor:
                           self.ctx.get("native_backend_policy") or "auto").lower()
         self._backend_answer = ""
         self._backend_name = ""
+        self._backend_meta = {}
+        self.accounting = {}
         self._failed = False
         self._fallback0 = ReferenceExecutor()
         self._used = []
@@ -119,6 +121,13 @@ class OptionalBackendLayerExecutor:
             out = bd.dispatch(question, ctx, self.registry, planned=planned)
         except Exception:
             return "", ""
+        # ★ [SA V0.16.15] 保留 dispatch 的 L6 接管标记/元数据，供 sa_core
+        #   回传 arch；此前只取 answer/name，arch 会把这次 run 再记成
+        #   backend|dgtf_native 伪样本与重复 backend Q。
+        self._backend_meta = dict((out or {}).get("meta") or {})
+        _acct = dict(self._backend_meta.get("l6_accounting") or {})
+        if _acct:
+            self.accounting = _acct
         if not (out or {}).get("ok"):
             _local = self._local_deterministic_answer(question)
             return (_local, "local-deterministic") if _local else ("", "")

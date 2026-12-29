@@ -20,6 +20,7 @@ from dgtf_engine.sa.backend_dispatch import (
     BackendResult,
     COST_LOCAL,
     KIND_CHAT,
+    _flag_off,
 )
 
 DEFAULT_BASE = "http://127.0.0.1:8080/v1"
@@ -59,7 +60,7 @@ class LocalLLMBackend(BackendPort):
 
     def available(self, ctx):
         c = dict(ctx or {})
-        if c.get("allow_local_llm") is False:
+        if _flag_off(c.get("allow_local_llm")):
             return False, "调用方禁用本地 8080 LLM"
         base = _base_url(c)
         n = probe_server_ctx(base)

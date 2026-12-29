@@ -58,9 +58,32 @@ def _load_engine(name, src=None):
     return mod
 
 
+def _packed_candidates():
+    """outputs/ 不随仓库分发；干净 checkout 下为空。"""
+    return sorted(glob.glob(str(ROOT / "outputs" / "*.packed.json")),
+                  key=os.path.getmtime)
+
+
+def _synthetic_result():
+    """不依赖回放数据的真实字段形状，供 choice 代码块/变异体判据使用。"""
+    asum = {"answer": "", "has_answer": False, "no_answer": True}
+    return {
+        "id": "run_test_choice_v2441",
+        "question": "\nA. 选项一\nB. 选项二\nC. 选项三\nD. 选项四\n",
+        "question_text": "\nA. 选项一\nB. 选项二\nC. 选项三\nD. 选项四\n",
+        "choice_solver": {"answer": "B", "reason": "排除 A/C/D"},
+        "answer_summary": asum,
+        "quality": {"answer_summary": asum, "process_ready": True},
+        "decision_trace": {"answer_summary": asum,
+                           "answer_ready": False,
+                           "raw_answer_ready": False},
+    }
+
+
 def _base_result():
-    cands = sorted(glob.glob(str(ROOT / "outputs" / "*.packed.json")),
-                   key=os.path.getmtime)
+    cands = _packed_candidates()
+    if not cands:
+        raise FileNotFoundError("no outputs/*.packed.json replay data")
     base = json.loads(Path(cands[-1]).read_text(encoding="utf-8"))
     asum = {"answer": "", "has_answer": False, "no_answer": True}
     base["id"] = "run_test_choice_v2441"
@@ -76,6 +99,14 @@ def _base_result():
 
 
 def group_a():
+    if not _packed_candidates():
+        # 与 tests_all / tests_core / tests_l0 同约定：干净 checkout 显式 SKIP，
+        # 不能因本地回放数据缺失让 CI 红（--require-replay 时才判失败）。
+        if os.getenv("DGTF_REQUIRE_REPLAY") == "1":
+            ck("A0 真实 packed 回放数据存在", False, "no outputs/*.packed.json")
+        else:
+            print("  · SKIP 真实 save_result 选择题回放（无 outputs 回放数据）")
+        return
     eng = _load_engine("dgtf_v2441_eng")
     base = _base_result()
     out = eng.save_result(base, save_dir=tempfile.mkdtemp())
@@ -112,7 +143,7 @@ def group_b():
 
 
 def _run_block(src_block):
-    base = _base_result()
+    base = _synthetic_result()
     asum = base["answer_summary"]
     ns = {"result": base}
     exec(compile(textwrap.dedent(src_block), str(ENG_PATH), "exec"), ns)

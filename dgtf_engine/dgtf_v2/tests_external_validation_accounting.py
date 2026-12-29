@@ -139,8 +139,10 @@ def group_bcd():
         with _Env(DGTF_EXTERNAL_AI_LOCAL="0", DGTF_API_KEY="k1",
                   DEEPSEEK_API_KEY=None, DGTF_EXTERNAL_AI_BASE=None,
                   DGTF_BASE_URL="https://api.deepseek.com/v1",
-                  QWEN_API_KEY="qk", Qwen_API_key=None,
-                  QWEN_BASE_URL=None):
+                  # ★ 不能同时把别名 Qwen_API_key 设为 None：Windows 环境变量
+                  #   大小写不敏感，pop 别名会把刚设置的 QWEN_API_KEY 一起删掉，
+                  #   导致本用例在 Windows 上只剩 deepseek 兜底（CI Linux 才绿）。
+                  QWEN_API_KEY="qk", QWEN_BASE_URL=None):
             u = []
             dsh, qwen = ep._ai_review("1+1=?", "2", usage_out=u)
         models = sorted(x.get("model") for x in u)

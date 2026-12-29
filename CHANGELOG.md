@@ -1,3 +1,192 @@
+【SA V0.16.18（2026-12-30，L2/L3 口径统一：健康位与自适应超时按任务类统计）】· 引擎 V2.4.41
+
+- 口径分裂：`failing_backends` 已按 `backend_class|name|class` 分层，但
+  `backend_stats()` / `plan()` 健康位 / dispatch 自适应超时只读聚合
+  `backend|name` 行。某后端只在 tool 类失败时，chat 任务也会被降低健康位/设长超时；
+  chat 类健康样本又会被 tool 失败稀释。
+- backend_stats(root, task_cls="") 新增 task_cls：非空时优先读
+  `backend_class|name|cls` 行（该类有样本即用，哪怕 n<3 由健康位按小样本中性处理）；
+  该类完全无样本才回退聚合；task_cls="" 保持只看聚合的旧行为。
+- plan() 的 _bstats 传当前 `_task_cls_pre`；dispatch 的 `_dstats` 传 `_dcls`，
+  L3 自适应超时与对冲/relay 超时同用该类统计；L2 健康位与 failing_backends
+  对同一任务类给出一致判断。正常无 class 数据的调用回退聚合，旧判据不变。
+- 判据：新增 test_sa_v01618_class_health.py（8 项：class 行优先/回退聚合/
+  部分覆盖不借聚合 + chat 健康位选优 + tool 无样本回退聚合 + class 与
+  failing_backends 同范围 + dispatch chat 超时 10s 而非聚合 180s + 无 class
+  行回退聚合 180s + 版本）。
+- SA 版本 0.16.17 → 0.16.18。
+
+【SA V0.16.17（2026-12-30，L0/L2/L5 效率：plan 探测最小化 + 缓存 TTL 热更新 + 负缓存有界）】· 引擎 V2.4.41
+
+- plan() 探针放大：原实现先对 registry 全部后端调用 available()，再判断
+  exclude_backends / 熔断 / low_balance / dry_run；local_llm 会打 /props、remote
+  查余额、dsh 走 RPC、hybrid 多探针。现在先做纯本地排除/冷却/低余额/dry 短路，
+  这些后端不再触发探测；显式 backend 只探测目标本身；正常路径仍探测并记录
+  unavailable 原因。dry_run 不再为其余后端付探测成本。
+- L5 dispatch 缓存 TTL 热更新：原 _dispatch_cache 首次懒建后 TTL 固化；现在
+  env DGTF_SA_DISPATCH_CACHE_TTL / 配置 sa.dispatch_cache_ttl_s 变化时自动重建，
+  reset_dispatch_cache(ttl_s) 显式 TTL 仍优先（_explicit_ttl，不被自动刷新覆盖）；
+  缓存懒建改用模块级锁，避免首次并发创建多实例。
+- 负缓存有界：_NEG_CACHE 原按任务数无限增长；新 _NEG_CACHE_MAX=4096，
+  `_neg_fail` 插入时清过期键，超限按最早到期淘汰；任务级 TTL 语义不变。
+- 判据：新增 test_sa_v01617_plan_probe_cache_ttl.py（12 项：excluded/熔断/
+  低余额/dry 不探测 + 显式只探目标 + 正常探测/不可用原因 + 配置 TTL 热更新 +
+  显式 TTL 优先 + env 覆盖回退 + 负缓存超限淘汰/过期清理 + 版本）。
+- SA 版本 0.16.16 → 0.16.17。
+
+【SA V0.16.16（2026-12-30，App 统一入口：两条 unified 链共用 ctx 白名单 + 路由预热 + 开关透传）】· 引擎 V2.4.41
+
+- 两条入口漂移：`/api/super_agent/unified/run` 默认直调块与
+  `_super_agent_unified_run_impl`（webhook/retry/dispatch=false/审批回放）
+  各维护一份 payload→ctx 白名单；impl 缺 task_class/prefer_backend/exclude/
+  autonomy*/native_tools/orchestration*/feedback_rl_*，也无统计偏好/熔断排除/
+  route trace 预热；两条链均不透传 sa.* 与 allow_*/ignore_* 开关。
+- 新增 `dgtf_engine/sa/app_context.py`：`PAYLOAD_CTX_KEYS` + 纯函数
+  `build_ctx(payload, root, run_id)`（唯一白名单，不透传 task/source/actor/
+  未知键）；`prepare_routing(ctx, task, root, registry, payload)` 补
+  task_class、统计路由偏好、failing_backends 排除与 route trace；dry_run/
+  perf_probe 只补 task_class，不写统计/熔断/trace；已有 prefer_backend 不被
+  统计偏好覆盖。
+- `dgtf_app/server.py` 两条入口改调共用构建器/预热器；impl run 记录
+  route_trace_id/task_class/permission；显式 payload 的 hedge_after_ms /
+  dispatch_cache / negative_ttl_s / record_* / allow_* 等现在可透传到执行 ctx。
+- 说明：App 功能版本按仓库策略冻结在 2.16.663（V2 判据 B4），本版只做 SA
+  入口接线，不 bump App 版本、不新增 App Release 文档。
+- 判据：新增 test_sa_v01616_app_context.py（9 项：白名单/默认值/不泄未知键/
+  生产与 dry-run 预热/显式 prefer 优先/熔断排除/统计选优/两条入口共用静态契约/
+  版本）。
+- 随附 CI 修复（前一提交 1438e97f9）：V2 干净 checkout 的 4 个失败
+  （runtime 包 __init__ 漏跟踪 / choice 回放无 outputs / A7 真实 client 未隔离 /
+  D3 依赖 .env）+ Windows 环境变量大小写别名导致的双评用例；GitHub CI 恢复全绿。
+- SA 版本 0.16.15 → 0.16.16。
+
+【SA V0.16.15（2026-12-30，L6/L4 收尾：relay 真实记账 + workbuddy_web 不参与对冲 + native 标记透传）】· 引擎 V2.4.41
+
+- relay 记账缺口：workbuddy_web 等返回 meta.reply_unreadable（shadow DOM 读不到正文）
+  后，原 relay 直接 nb.run 下一个 chat 后端——无超时、无熔断/负缓存检查、不写
+  attempts、不写 ActionStats/FeedbackMemory、成本沿用占位方的 0，返回
+  trace_arch 还会把接力方当新样本。现在 relay 与主循环同口径：负缓存/熔断跳过、
+  `_run_backend_with_timeout` 限时、dispatch_attempt(relay=True) 留痕、按真实成败
+  写统计/反馈/负缓存、成本取 relay 后端的 cost，并带 l6_accounting 标记。
+- L4 对冲排除不可读源：workbuddy_web 可能返回 reply_unreadable 占位，而对冲
+  早返回会绕过 relay 把提示语当答案。`_HEDGE_SAFE` 移除 workbuddy_web；它仍在
+  普通链里，由正常路径走 relay 取真实答案；同链的 local_llm 等可读伙伴仍可对冲。
+- native 可选后端标记：`OptionalBackendLayerExecutor._answer` 原只取 answer/name，
+  丢弃 dispatch 的 meta；dispatch 已逐尝试记账后 arch 仍会记
+  `backend|dgtf_native` 伪样本并重复 backend Q。现在保留 `_backend_meta` 与
+  `accounting`；`sa_core.run_core` 把 `l6_accounting` 写进最终 engine meta，
+  trace_arch/record_arch 据此去重。
+- 判据：新增 test_sa_v01615_relay_accounting.py（5 项：relay 两路 attempts/
+  统计/反馈/成本/l6 标记 / relay 负缓存候选跳过 / workbuddy_web 不参与对冲且
+  local_llm 可胜出 / optional executor 保留标记 / 版本）。
+- SA 版本 0.16.14 → 0.16.15。
+
+【SA V0.16.14（2026-12-30，L5/L4 安全：缓存指纹完整 + 显式 vision 硬约束 + 开关/负 TTL 语义）】· 引擎 V2.4.41
+
+- L5 缓存键错误复用：原指纹只列 13 个固定键；换 `thinking` / `reasoning_effort` /
+  `memory` / `llm_model` / `llm_base_url` / `reply_style` / `use_web_tools` /
+  `session_id` / `system_extra` 等仍命中旧答案，既有错误复用也有跨会话泄漏风险。
+  新增 `_cache_fingerprint`：纳入全部会改变答案的 ctx 字段（剔除 run_id/记账/
+  调参等控制键）+ 本地模型环境变量 + params 的 model/thinking/effort，只存 sha1；
+  run_id/record_stats/hedge_after_ms 等控制键不碎片化命中。默认缓存仍关闭。
+  带 attachments 的请求不再进入答案缓存。
+- 显式 backend + 图片绕过 vision：原显式分支在 vision 过滤之前 return，`backend=local_llm`
+  + images 会返回“看不见图却答了”的假成功。现在显式后端不声明 vision 时返回空链并
+  给出 reason；显式 remote（声明 vision）与自动视觉链保持可用。
+- 开关语义统一：`allow_web_fresh`/`allow_status_route`/`allow_research_route`/
+  `allow_desktop_route`/`allow_local_llm` 不再只认 Python False；新增
+  `_flag_off`/`_flag_on`，bool/0/1/"0"/"false"/"off"/"no"/"true" 等一致生效。
+  `dispatch_cache` / `ignore_dispatch_cache` / `ignore_circuit` /
+  `ignore_negative_cache` / `allow_relay` / `record_stats` / `record_feedback`
+  同样按字符串真值解析。
+- 负缓存 TTL：ctx/env/配置的 `negative_ttl_s=0` 统一表示关闭负缓存并重试失败
+  后端（此前 ctx/config 0 被 `or 20.0` 静默改成 20s、env 0 变 1s）；>0 保留。
+- 判据：新增 test_sa_v01614_cache_safety.py（13 项：9 个答案相关 ctx 字段逐一
+  miss + 6 个控制键不碎片化 / env 模型变化改指纹 / dispatch_cache 字符串布尔 /
+  路由与记统计开关字符串 / flag helper / 显式非视觉拒图 + 显式视觉可用 + 自动视觉 /
+  ctx·env·config 三路 negative_ttl=0 重试 / 版本）。
+- SA 版本 0.16.13 → 0.16.14。
+
+【SA V0.16.13（2026-12-30，L6 收尾：App 短直调不再双记 + sa 用户配置生效 + 反馈类别对齐）】· 引擎 V2.4.41
+
+- 短直调双记（默认路径）：App 短对话走 _bd.dispatch 后由 _sa_async_save 调
+  wrap_terminal_run 补 legacy 信封；V0.16.11 的 l6_accounting 标记只覆盖真
+  arch 路径，wrap 构造的 engine_result meta 为空，trace_arch 仍追加一遍
+  backend|winner（ms=0、按整次 run 判 ok），n 翻倍并污染 L2/L3/L5。
+  wrap_terminal_run 现对 owner=backend_dispatch 的 run 注入
+  l6_accounting={stats,feedback}（dispatch 未记账时也不应让 legacy 再记）；
+  其他旧链 owner 行为不变。短直调经 wrap 后 backend 行 n=1、arch 行保留。
+- sa 配置单源：App 参数面板保存 sa.* 到 dgtf_config.user.yaml，但 sa_config()
+  只读工厂 dgtf_config.yaml，面板改 hedge/dispatch_cache 等显示已保存却不生效。
+  sa_config() 生产路径改读 dgtf_engine.sa.params.engine_flat()（factory+user
+  唯一合并实现）；显式 path / 测试钩子 _SA_CFG_FILE 仍只读指定文件。
+- 反馈类别对齐：App/arch 主路径 ctx 无 capability_class 时，dispatch episode
+  落空 cap → task_class=qa，而 sa_core.prefer_backend / record_arch 用
+  answer/tools 查表，V0.16.8 闭环在 App 主链基本空转。_record_feedback_episode
+  现在按 dispatch task_cls 默认映射 chat→answer、tool/write→tools（显式
+  capability_class 仍优先）；同时 pipeline 把 oracle decision 的最终
+  capability_class 注入执行 ctx，dispatch 与 arch 同口径。
+- 判据：新增 test_sa_v01613_ledger_closeout.py（7 项：短直调 wrap 后 backend n=1 /
+  其他 legacy owner 仍记账 / user yaml 覆盖 factory 且显式 path 只读文件 /
+  默认 capability 映射后 prefer_backend(answer) 命中 / 显式 capability 优先 /
+  版本）；旧 test_sa_v0168 的 task_class 断言随默认口径更新为 answer。
+- SA 版本 0.16.12 → 0.16.13。
+
+【SA V0.16.12（2026-12-30，多后端效率 L1：自然问法意图路由真正生效）】· 引擎 V2.4.41
+
+- 上下文误杀：detect_intents / plan 原用裸单字“我”（加上“刚才/之前/名字…”）
+  判个人上下文，导致“帮我查一下今天的天气”“帮我查询最新的黄金价格”被踢出
+  web_fresh 并删除网页后端。新增 backend_router.is_context_question，只认
+  自指/回指句式（我叫/我的名字/刚才我问/之前说过/对话历史/你叫什么 等）；
+  detect_intents 与 plan 共用，显式 ctx["intents"] 时不再被文本回指覆盖。
+- 实时联网路由：联网句式补“帮我查询/帮我搜/上网查/查询一下”等；plan 的
+  web_fresh 分支不再被泛化工具词（搜索/分析等）二次否决，写操作与代码/上下文
+  题仍硬排除。自然问法“搜索一下最新的 AI 新闻”现在链首 deepseek_web，
+  “搜索代码里的…/搜索 README…”仍走本地 engine；allow_web_fresh=False 可回退。
+- L1 从识别到生效：此前 plan 只消费 web_fresh/status 两个意图；research 仅认
+  “用引擎/need=research”，desktop_agent 只被 _dsh_required 标注却需 _must_act。
+  现在 research 意图把 engine 提到链首；“用浏览器打开网页并截图”走 dsh；
+  浏览器原理/怎么操作类解释问法（怎么/如何/是什么/区别/原理/教程）不触发 DSH；
+  新增 allow_research_route / allow_desktop_route=False 可回退。
+- planned 链类别一致：oracle decision.plan 原只带 chain/chosen/reasons/
+  unavailable，丢掉 task_class/intents；arch 传 planned 给 dispatch 时只能
+  退化成全类熔断（chat 类开路误杀 write 任务）。现 decision.plan 带
+  task_class 与 intents，dispatch 的熔断/负缓存/统计类别与 plan 一致。
+- 判据：新增 test_sa_v01612_intent_routing.py（13 项：帮我查/查询不被误杀 /
+  自然联网问法走网页 / 搜索新闻不再被工具词否决与 allow_web_fresh 回退 /
+  代码与 README 检索仍本地 / 写操作不路由网页 / 自指与回指识别 + 个人题
+  排除网页 / research→engine 与关闭开关 / desktop 操作→dsh 跨预算模式 +
+  关闭开关 / 浏览器解释问法不误触发 / oracle plan 类别与意图 / 版本）。
+- SA 版本 0.16.11 → 0.16.12。
+
+【SA V0.16.11（2026-12-30，L4/L6 账本一致性：并发写不丢 + arch 去重 + 对冲败方不写负缓存）】· 引擎 V2.4.41
+
+- 并发丢账（默认开启路径）：ActionStats.record_many、FeedbackMemory.update_backend_q、
+  add_episode、failing_backends/reset_circuit 都是「读→改→写」且无事务锁；dispatch
+  每次新建 FeedbackMemory 实例，实例锁保护不到并发请求。实测并发写 ActionStats 会
+  大量丢 n，backend Q 的 visits 也会丢。新增 state_io.path_lock（按绝对路径共享
+  的可重入锁）并在上述事务外层持有；store_json 改用唯一临时文件再 os.replace，
+  避免并发共用 xxx.tmp 的 PermissionError。锁只保证进程内，跨进程仍依赖原子替换。
+- L6 重复记账：dispatch 已按真实尝试写 ActionStats/FeedbackMemory 后，arch 收尾
+  trace_arch 又按「整次运行 ok × 计划候选」写一遍 backend 行，FeedbackMemory.record_arch
+  也再更新一次 backend Q；一次成功通常 n 翻倍，降级时失败尝试还会被整次 pass 改写成成功。
+  dispatch 结果 meta 新增 l6_accounting={stats,feedback}，sa_core 可选后端兜底原样携带；
+  trace_arch 在 stats 已被接管时只记运行级 arch 行；record_arch 保留运行级 episode
+  但打 backend_accounted_by=dispatch 且不再更新 backend Q；backend_scores 跳过这些
+  已由 dispatch 尝试覆盖的运行级 episode。无标记的旧 arch 路径保持原行为。
+- 熔断跨类保留：failing_backends 重建 books 时原按 backend 名判断是否保留，某个后端
+  在 tool 类失败会把 chat 类的既有冷却/退避记录一起删掉。改为按完整 class|name key
+  判断，只有本次真正重写的 key 被替换，其他类记录保留；读-判-写全程持路径锁。
+- L4 对冲负缓存：_hedge_race 早返回时仍在跑的另一路被写成 hedged_out 占位，统计/
+  feedback 已跳过，但 _neg_fail 没跳过，导致慢但健康的后端被封 20s；同时 hedge 入口
+  未检查主后端负缓存，会在负缓存期绕过 L5 再打一次。现在占位行不写负缓存，主后端在
+  负缓存期不启用对冲，由普通循环产 negative_cache_open 并继续降级。
+- 判据：新增 test_sa_v01611_ledger_consistency.py（10 项：并发 ActionStats/Q+episode
+  不丢 / dispatch 已记账时 arch 不重复且运行级 episode 仍保留 / 失败尝试不被改写成功 /
+  无标记旧 arch 兼容 / 跨 task_cls 冷却保留 / 主后端赢·partner 占位不写负缓存 /
+  partner 赢·primary 占位不写负缓存 / 主后端负缓存期 hedge 不绕过 / 版本）。
+- SA 版本 0.16.10 → 0.16.11。
+
 【SA V0.16.10（2026-12-30，多后端效率：dispatch 失败自动刷新熔断 + 保留其他后端冷却）】· 引擎 V2.4.41
 
 - V0.16.7 后 dispatch 失败会写 ActionStats，但熔断台账 backend_circuit.json
@@ -508,6 +697,23 @@
   云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
+
+【App 2.16.664｜2026-12-30｜App 版本解冻；SA 统一入口上下文与开关透传】
+
+- **版本解冻**：用户明确解冻 App 版本；恢复按改动递增 `APP_VERSION` 与发布说明，
+  可继续构建/发布 App Release。V2 判据 B4 从「冻结 2.16.663」改为
+  「已解冻且 ≥ 2.16.664 + 当前版本有 docs/releases/app-V<版本>.md」。
+- 根因：`/api/super_agent/unified/run` 的默认直调块与
+  `_super_agent_unified_run_impl`（webhook/retry/dispatch=false/审批回放）
+  各维护一份 payload→ctx 白名单，impl 缺 task_class/prefer_backend/exclude/
+  autonomy/native/orchestration/feedback 参数且无路由预热；两条链均不透传
+  sa.*（hedge/dispatch_cache/negative_ttl/record_*）与 allow_*/ignore_* 开关。
+- 修复：新增 `dgtf_engine/sa/app_context.py`（唯一 `build_ctx` 白名单 +
+  `prepare_routing` 路由预热）；两条入口共用；impl run 记录 route_trace_id/
+  task_class/permission；显式 prefer_backend 不被统计偏好覆盖；dry_run/
+  perf_probe 不写 trace/统计/熔断。
+- 判据：`test_sa_v01616_app_context.py` 9 项；SA 版本 V0.16.16。
+- 版本：APP_VERSION=2.16.664，静态缓存串 2.16.664-release。
 
 【App 2.16.663｜2026-12-26｜补回 selectSignoff，修复待签署产物点不开 + 派发表判据】
 
