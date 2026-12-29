@@ -151,3 +151,58 @@ def affinity(name: str, intents) -> float:
         return 0.0
     vals = [float(row.get(str(x)) or 0.0) for x in (intents or [])]
     return max(vals) if vals else 0.0
+
+
+_DEFAULT_TIMEOUT = {
+    "local_llm": 60.0, "deepseek_web": 75.0, "workbuddy_web": 75.0,
+    "workbuddy_chat": 90.0, "workbuddy_tools": 120.0, "dsh": 120.0,
+    "engine": 180.0, "mission": 120.0, "remote": 60.0,
+    "actions": 30.0, "planned_actions": 90.0, "dry": 5.0,
+}
+STATS_MIN_N = 3
+
+
+def backend_stats(root: str = ".") -> dict:
+    """只读 action_stats.json 的 backend|name 行 → {name: {ok_rate, avg_ms, n}}。"""
+    try:
+        p = (Path(root or ".") / "dgtf_memory" / "sa_feedback"
+             / "action_stats.json")
+        if not p.is_file():
+            return {}
+        d = json.loads(p.read_text(encoding="utf-8"))
+        rows = d.get("rows") if isinstance(d, dict) else {}
+        out = {}
+        for key, row in (rows or {}).items():
+            if not str(key).startswith("backend|"):
+                continue
+            name = str(key).split("|", 1)[1]
+            if not name or not isinstance(row, dict):
+                continue
+            n = int(row.get("n") or 0)
+            ok = float(row.get("ok") or 0)
+            out[name] = {"n": n,
+                         "ok_rate": round(ok / max(1, n), 4),
+                         "avg_ms": float(row.get("latency_ms") or 0)}
+        return out
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def backend_timeout_s(name: str, ctx: dict = None, root: str = ".",
+                      stats: dict = None) -> float:
+    """单后端调度超时：显式 ctx > 历史延迟×3（10~180s）> 后端默认档。"""
+    c = dict(ctx or {})
+    raw = c.get("backend_timeout_s")
+    if raw not in (None, ""):
+        try:
+            return max(1.0, min(600.0, float(raw)))
+        except (TypeError, ValueError):
+            pass
+    default = float(_DEFAULT_TIMEOUT.get(str(name) or "", 90.0))
+    st = stats if isinstance(stats, dict) else backend_stats(root)
+    row = st.get(str(name) or "") or {}
+    n = int(row.get("n") or 0)
+    avg_ms = float(row.get("avg_ms") or 0)
+    if n >= STATS_MIN_N and avg_ms > 0:
+        return round(max(10.0, min(180.0, avg_ms * 3.0 / 1000.0)), 1)
+    return default

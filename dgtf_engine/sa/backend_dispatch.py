@@ -703,20 +703,35 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                 "owner": "SA", "managed_by": "sa",
                 "stop_reason": "no_backend", "plan": p, "attempts": []}
     attempts = []
-    try:
-        _bt = float((ctx or {}).get("backend_timeout_s") or 90.0)
-    except (TypeError, ValueError):
-        _bt = 90.0
-    _bt = max(1.0, min(600.0, _bt))
+    # ★ [SA V0.16.1] 自适应超时 + 熔断兜底：
+    #   - 每个后端按历史延迟取超时（stats n>=3 ⇒ 3×avg，夹 10~180s）；
+    #   - 即使调用方传了 planned 链，冷却期内的后端也不执行（除非 ignore_circuit）。
+    from dgtf_engine.sa import backend_router as _br
+    _droot = str((ctx or {}).get("root") or ".")
+    _dcls = str((ctx or {}).get("task_class") or p.get("task_class") or "")
+    _dstats = _br.backend_stats(_droot)
+    _dblocked = set()
+    if not (ctx or {}).get("ignore_circuit"):
+        _dblocked = _br.circuit_blocked_names(_droot, _dcls)
     for name in p["chain"]:
+        if name in _dblocked:
+            attempts.append({"backend": name, "ok": False,
+                             "note": "circuit_open", "ms": 0,
+                             "cost": 0, "owner": "SA", "managed_by": "sa",
+                             "identity": "SA/" + name, "timeout": False,
+                             "timeout_s": 0.0})
+            emit({"type": "dispatch_attempt", **attempts[-1]})
+            continue
         b = reg.get(name)
         t0 = __import__("time").time()
         _timed_out = False
+        _bt = _br.backend_timeout_s(name, ctx or {}, root=_droot, stats=_dstats)
         if b is None:
             attempts.append({"backend": name, "ok": False,
                              "note": "backend_not_found", "ms": 0,
                              "cost": 0, "owner": "SA", "managed_by": "sa",
-                             "identity": "SA/" + name, "timeout": False})
+                             "identity": "SA/" + name, "timeout": False,
+                             "timeout_s": _bt})
             emit({"type": "dispatch_attempt", **attempts[-1]})
             continue
         try:
@@ -737,7 +752,8 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                "cost": (int(r.cost) if r.cost >= 0 else _cost(b)),
                "owner": str(getattr(b, "owner", "SA") or "SA"),
                "managed_by": str(getattr(b, "managed_by", "sa") or "sa"),
-               "identity": "SA/" + name, "timeout": bool(_timed_out)}
+               "identity": "SA/" + name, "timeout": bool(_timed_out),
+               "timeout_s": round(float(_bt), 1)}
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
         if r.ok:

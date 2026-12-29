@@ -1,3 +1,15 @@
+【SA V0.16.1（2026-12-30，多后端效率：统计驱动自适应超时 + 熔断兜底）】· 引擎 V2.4.41
+
+- backend_router 新增 backend_stats(root)（只读 action_stats.json backend|name）
+  与 backend_timeout_s(name, ctx, root)：显式 ctx 权威；有 n>=3 历史均耗时
+  ⇒ 3×均耗时并夹到 10~180s；否则按后端默认档（local_llm 60 / web 75 /
+  engine 180 / remote 60 等）。
+- dispatch 每次尝试按后端取超时，attempt 行落 timeout_s；
+  即使调用方传 planned 链，熔断冷却中的后端也兜底跳过（note=circuit_open），
+  ignore_circuit=True 可放行。
+- 判据：新增 test_sa_v0161_adaptive_timeout.py（8 项）。
+- SA 版本 0.16.0 → 0.16.1。
+
 【SA V0.16.0（2026-12-30，多后端效率：意图路由 + 熔断只读过滤）】· 引擎 V2.4.41
 
 - 新增 dgtf_engine/sa/backend_router.py：detect_intents（web_fresh /

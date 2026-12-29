@@ -161,8 +161,8 @@ class TestCircuitFilter(unittest.TestCase):
 class TestVersion(unittest.TestCase):
     def test_semver(self):
         from dgtf_engine.sa.version import SEMVER, VERSION
-        self.assertEqual(SEMVER, "0.16.0")
-        self.assertEqual(VERSION, "V0.16.0")
+        self.assertGreaterEqual(tuple(int(x) for x in SEMVER.split(".")), (0, 16, 0))
+        self.assertRegex(VERSION, r"^V\d+\.\d+\.\d+$")
 
 
 if __name__ == "__main__":
