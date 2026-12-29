@@ -226,6 +226,17 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     reasons = []
     unavailable = []
     usable = []
+    from dgtf_engine.sa import backend_router as _br
+    _intent_info = _br.detect_intents(task, c)
+    _intents = list(_intent_info.get("intents") or [])
+    _want_tools_pre = needs_tools(task, c)
+    _write_pre = write_intent(task, c)
+    _task_cls_pre = ("write" if _write_pre
+                     else ("tool" if _want_tools_pre else "chat"))
+    _blocked = set()
+    if not c.get("ignore_circuit"):
+        _blocked = _br.circuit_blocked_names(
+            str(c.get("root") or "."), _task_cls_pre)
     _excluded = {str(x) for x in (c.get("exclude_backends") or [])
                  if str(x)}
     _low_bal = bool(c.get("low_balance"))
@@ -233,6 +244,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         ok, why = b.available(c)
         if b.name in _excluded:
             unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
+            continue
+        if ok and b.name in _blocked:
+            unavailable.append({"name": b.name,
+                                "why": "熔断中（backend_circuit open）"})
             continue
         if ok:
             if _low_bal and _cost(b) >= COST_PAID:
@@ -242,6 +257,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             usable.append(b)
         else:
             unavailable.append({"name": b.name, "why": str(why or "不可用")})
+    if _blocked:
+        reasons.append("熔断期跳过：" + ",".join(sorted(_blocked)))
+    if _intents:
+        reasons.append("意图：" + ",".join(_intents))
     if _low_bal:
         reasons.append("低余额保护：已排除按token计费的付费后端")
 
@@ -334,10 +353,11 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                                  or _cfg("DGTF_LOCAL_BONUS", "2.0"))
         except (TypeError, ValueError):
             _local_bonus = 2.0
-    _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission")
+    _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission",
+                    "local_llm")
     _BONUS_NAME = {"actions": 4.0, "planned_actions": 4.0,
                    "engine": 2.0, "mission": 2.0,
-                   "local_hybrid": 2.0}
+                   "local_hybrid": 2.0, "local_llm": 2.0}
     _offpeak = None
     try:
         from dgtf_engine.sa.official_tools import is_offpeak as _is_off
@@ -486,6 +506,21 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         if chain[0] != "engine":
             chain = ["engine"] + [x for x in chain if x != "engine"]
             reasons.append("M2：研究/引擎任务 → Meta-DGTF 引擎优先")
+    # ★ [SA V0.16.0] 意图路由：
+    #   1) 实时/联网问题且非代码/非上下文题 → 免费网页后端优先，避免本地
+    #      35B 无新鲜信息还硬答；
+    #   2) 巡检/状态任务且非动手任务 → mission 优先，别让聊天模型写巡检报告。
+    if ("web_fresh" in _intents and not _want_tools_pre and not _write_pre
+            and c.get("allow_web_fresh") is not False):
+        _web_front = [x for x in _br.WEB_NAMES if x in chain]
+        if _web_front and chain and chain[0] not in _web_front:
+            chain = _web_front + [x for x in chain if x not in _web_front]
+            reasons.append("实时信息：网页后端优先 " + ",".join(_web_front))
+    if ("status" in _intents and "mission" in chain and not _want_tools_pre
+            and c.get("allow_status_route") is not False):
+        if chain[0] != "mission":
+            chain = ["mission"] + [x for x in chain if x != "mission"]
+            reasons.append("状态/巡检：mission 优先")
     _ownership = _ownership_map(registry)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))
@@ -495,7 +530,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         reasons.append("没有可用后端")
     return {"chain": chain, "reasons": reasons,
             "chosen": chain[0] if chain else "", "unavailable": unavailable,
-            "ownership": _ownership}
+            "ownership": _ownership, "intents": _intents,
+            "task_class": _task_cls_pre}
 
 
 def timeline(events) -> list:

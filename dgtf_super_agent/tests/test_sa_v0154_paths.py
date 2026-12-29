@@ -43,7 +43,7 @@ class TestMigratedPaths(unittest.TestCase):
     def test_version_bumped(self):
         from dgtf_engine.sa.version import SEMVER, VERSION
         self.assertGreaterEqual(tuple(int(x) for x in SEMVER.split(".")), (0, 15, 4))
-        self.assertTrue(VERSION.startswith("V0.15."))
+        self.assertRegex(VERSION, r"^V\d+\.\d+\.\d+$")
 
 
 if __name__ == "__main__":

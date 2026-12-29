@@ -110,9 +110,15 @@ class TestPlannedActions(unittest.TestCase):
         #   让判据回到它真正要锁的事——「规划后端不能抢走纯对话」。
         p2 = bd.plan("今天天气怎么样",
                      {"skip_balance_probe": True, "budget_mode": "balanced"}, r)
-        self.assertEqual(p2["chosen"], "remote",
-                         "纯对话按质量优先，不能被规划后端抢走")
+        # SA V0.16.0 意图路由：实时问题优先免费网页后端（若可用），
+        # 但无论哪种环境都不能被 planning 后端抢走。
         self.assertNotEqual(p2["chosen"], "planned_actions")
+        p3 = bd.plan("今天天气怎么样",
+                     {"skip_balance_probe": True, "budget_mode": "balanced",
+                      "allow_web_fresh": False}, r)
+        self.assertEqual(p3["chosen"], "remote",
+                         "关闭意图路由时纯对话按质量优先，不能被规划后端抢走")
+        self.assertNotEqual(p3["chosen"], "planned_actions")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,22 @@
+【SA V0.16.0（2026-12-30，多后端效率：意图路由 + 熔断只读过滤）】· 引擎 V2.4.41
+
+- 新增 dgtf_engine/sa/backend_router.py：detect_intents（web_fresh /
+  research / write_action / code_read / status / desktop_agent / chat）、
+  INTENT_MATRIX 亲和度表、circuit_blocked_names（只读 backend_circuit.json）。
+- plan() 接入：
+  1) 熔断冷却中的后端直接跳过并记 unavailable（不写文件、不探测）；
+  2) 实时/联网题（非代码/非上下文）→ 免费网页后端 deepseek_web /
+     workbuddy_web 优先；
+  3) 状态/巡检题（非动手）→ mission 优先；
+  4) local_first 补上 local_llm 加权与 preferred 白名单（V0.15.5 漏接）；
+  5) 返回 intents / task_class 供审计回放；开关 allow_web_fresh /
+     allow_status_route / ignore_circuit 可关。
+- 设计文档：docs/SA_多后端效率设计_20261230.md（L1 意图 → L2 健康 →
+  L3 动态超时 → L4 对冲 → L5 缓存 → L6 审计回流；本版落 L1 + L2 只读部分）。
+- 判据：新增 dgtf_super_agent/tests/test_sa_v0160_intent_router.py（12 项）；
+  test_planned_actions 实时题断言随意图路由更新。
+- SA 版本 0.15.9 → 0.16.0。
+
 【SA V0.15.9（2026-12-30，清除冗余后端 local 旧 8773 QA 校验器）】· 引擎 V2.4.41
 
 - 依据：LocalBackend 连 127.0.0.1:8773（固定提示词 QA 校验器，只回
