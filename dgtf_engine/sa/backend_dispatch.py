@@ -874,6 +874,35 @@ def _record_backend_stat(root: str, cls: str, name: str, ok: bool,
         pass
 
 
+def _record_feedback_episode(root: str, task: str, ctx: dict, name: str,
+                             ok: bool, ms) -> None:
+    """dispatch 真实尝试回流 FeedbackMemory：episode + backend Q 表。
+
+    task_class 用 feedback_memory 的 _task_class（与 prefer_backend/backend_scores
+    同口径），否则写进去的 episode 读不出来。reward 二值（1.0 / 0.0）。
+    """
+    try:
+        from dgtf_engine.sa.feedback_memory import FeedbackMemory, _task_class
+        c = dict(ctx or {})
+        cap = str(c.get("capability_class") or "")
+        cls = _task_class(str(task or ""), cap)
+        fm = FeedbackMemory(root)
+        r = 1.0 if ok else 0.0
+        fm.add_episode({
+            "task": str(task or "")[:2000], "task_class": cls,
+            "capability": cap, "mode": "dispatch",
+            "backend": str(name), "engine": "backend_dispatch",
+            "status": "pass" if ok else "fail", "ok": bool(ok),
+            "quality": 1.0 if ok else 0.0, "reward": r,
+            "ms": int(ms or 0), "summary": "",
+            "lesson": "dispatch 成功" if ok else "dispatch 失败",
+            "reward_hacking": [], "run_id": "",
+        })
+        fm.update_backend_q(cls, cap, str(name), r)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _dispatch_uncached(task: str, ctx: dict = None,
                         registry: BackendRegistry = None,
                         emit=None, planned: dict = None) -> dict:
@@ -927,6 +956,10 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             _dcls = _tc(task)
         except Exception:  # noqa: BLE001
             _dcls = "chat"
+    # ★ [SA V0.16.8] dispatch 尝试回流 FeedbackMemory（episode + backend Q）；
+    #   缺省跟随 record_stats，可用 ctx record_feedback=False/True 单独关开。
+    _fb_flag = (ctx or {}).get("record_feedback")
+    _rec_fb = _rec_stats if _fb_flag is None else bool(_fb_flag)
     # ★ [SA V0.16.5] L4 只读 chat 延迟对冲（默认关，hedge_after_ms>0 才启用）
     _hedge_s = _hedge_after_s(ctx)
     _hedge_partner = ""
@@ -975,6 +1008,9 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             if _rec_stats and _rr.note not in _SKIP_STAT_NOTES:
                 _record_backend_stat(_droot, _dcls, _nm, _rr.ok,
                                      _o.get("ms"))
+            if _rec_fb and _rr.note not in _SKIP_STAT_NOTES:
+                _record_feedback_episode(_droot, task, ctx or {}, _nm,
+                                         _rr.ok, _o.get("ms"))
             if _rr.ok:
                 _neg_ok(_droot, _nm, _dcls, task=task)
             else:
@@ -1053,6 +1089,9 @@ def _dispatch_uncached(task: str, ctx: dict = None,
         emit({"type": "dispatch_attempt", **row})
         if _rec_stats and r.note not in _SKIP_STAT_NOTES:
             _record_backend_stat(_droot, _dcls, name, r.ok, row["ms"])
+        if _rec_fb and r.note not in _SKIP_STAT_NOTES:
+            _record_feedback_episode(_droot, task, ctx or {}, name,
+                                     r.ok, row["ms"])
         if r.ok:
             _neg_ok(_droot, name, _dcls, task=task)
         else:

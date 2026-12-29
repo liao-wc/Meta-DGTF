@@ -1,3 +1,19 @@
+【SA V0.16.8（2026-12-30，多后端效率：L6 dispatch 结果回流 FeedbackMemory）】· 引擎 V2.4.41
+
+- 此前 FeedbackMemory 只由 arch 路径 record_arch 写入；sa_core 用
+  FeedbackMemory.prefer_backend 选首选后端，但普通 dispatch 的成功/失败从不进
+  episode / backend Q 表，偏好学不到 dispatch 的真实结果。
+- _dispatch_uncached 每次真实尝试（与 ActionStats 回流同一批、同一跳过规则）
+  另写一条 FeedbackMemory episode（mode=dispatch, backend, ok, reward=1/0,
+  task_class 用 feedback_memory._task_class 与 prefer_backend 同口径），
+  并 update_backend_q 更新 backend:<name> 的 Q 值。
+- 开关：record_feedback 缺省跟随 record_stats（ctx 显式带 root 且非 dry_run），
+  可用 ctx record_feedback=False/True 单独关开。
+- negative_cache_open / circuit_open / backend_not_found / hedged_out 仍不写。
+- 判据：新增 test_sa_v0168_dispatch_feedback.py（6 项：成功/失败 episode 与 Q 表 /
+  开关 / 负缓存跳过不写 / 两次成功后 prefer_backend 闭环选中 / 对冲败方不写）。
+- SA 版本 0.16.7 → 0.16.8。
+
 【SA V0.16.7（2026-12-30，多后端效率：L6 dispatch 尝试回流 ActionStats）】· 引擎 V2.4.41
 
 - 此前只有 arch 编排路径写 ActionStats；直接走 backend_dispatch.dispatch 的尝试
