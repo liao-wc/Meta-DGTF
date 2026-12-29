@@ -1,3 +1,23 @@
+【SA V0.16.19（2026-12-30，小SA 加固：状态/日志并发安全 + 自迭代审批门 + 健康读取容错）】· 引擎 V2.4.41
+
+- 小SA 状态并发：`refresh_state`（load→能力/目标/预算探测→save）与
+  `reflect_run`（load→去重→stats→journal→save）原只在单次 load/save 上持
+  `_LOCK`，并发时会互相覆盖 stats/recent_tasks/revision，同一 run 也可能双记。
+  现在两个事务全程持模块 RLock；identity=null 等损坏字段自动回退默认身份。
+- 小SA journal 有界：`append_journal` 原只写不裁（MAX_JOURNAL 仅用于读取）；
+  追加超过上限后保留最后 MAX_JOURNAL 行（临时文件 + os.replace），seq 连续。
+- 自迭代审批门：`self_iteration.decide(approve=True)` 原忽略
+  `ApprovalStore.decide` 的返回，审批记录缺失/已被拒绝/已消费时仍会 merge。
+  现在必须台账状态为 `approved` 才合并，否则返回 approval_not_approved 且
+  不落盘变更；正常批准/拒绝/测试失败/dirty-main 守卫不变。
+- 快照容错：`_memory_snapshot` 修顶层 list 分支误调 `d.get()` 的优先级 bug；
+  `_health` 读取 dsh_config.json 损坏/缺字段时不再让整个 refresh_state 崩溃。
+- 判据：新增 test_sa_v01619_xiaosa_hardening.py（12 项：并发 reflect 不丢 /
+  同 run 并发幂等 / refresh+reflect 不互相覆盖 / identity 修复 / journal 裁剪与
+  seq 连续 / global_memory list 与 items / 坏 dsh_config 不崩 / 审批缺失阻断 /
+  已拒绝审批阻断 / 正常审批仍合并 / 版本）。
+- SA 版本 0.16.18 → 0.16.19。
+
 【SA V0.16.18（2026-12-30，L2/L3 口径统一：健康位与自适应超时按任务类统计）】· 引擎 V2.4.41
 
 - 口径分裂：`failing_backends` 已按 `backend_class|name|class` 分层，但

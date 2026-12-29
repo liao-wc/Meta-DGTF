@@ -230,6 +230,12 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
         return {"ok": False, "error": "iteration_not_pending", "status": rec.get("status")}
     store = ApprovalStore(root)
     ap = store.decide(rec.get("approval_id"), bool(approve), decided_by=decided_by)
+    # ★ [SA V0.16.19] 批准合并必须以审批台账真的落到 approved 为前提：
+    #   原实现忽略 store.decide 结果，审批记录缺失/已被拒绝/已消费时
+    #   decide(approve=True) 仍会 merge，等于绕过人工审批门。
+    if approve and str((ap or {}).get("status") or "") != "approved":
+        return {"ok": False, "error": "approval_not_approved",
+                "iteration": rec, "approval": ap or {}}
     manager = WorktreeManager(root)
     if not approve:
         manager.discard(rec.get("worktree") or {})

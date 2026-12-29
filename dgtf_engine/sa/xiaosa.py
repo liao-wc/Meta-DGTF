@@ -137,7 +137,28 @@ def append_journal(event: dict) -> dict:
                 fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
         except Exception:
             pass
+        _trim_journal_locked()
         return rec
+
+
+def _trim_journal_locked() -> None:
+    """★ [SA V0.16.19] journal 旧只读不裁剪（MAX_JOURNAL 仅用于读取）；
+    追加后超过上限则保留最后 MAX_JOURNAL 行（原子替换，保留 seq 连续）。"""
+    try:
+        if not JOURNAL_PATH.is_file():
+            return
+        lines = JOURNAL_PATH.read_text(encoding="utf-8",
+                                       errors="replace").splitlines()
+        maxn = max(1, int(MAX_JOURNAL or 5000))
+        if len(lines) <= maxn:
+            return
+        keep = lines[-maxn:]
+        tmp = JOURNAL_PATH.with_name(
+            JOURNAL_PATH.name + ".trim-" + uuid.uuid4().hex[:8])
+        tmp.write_text(chr(10).join(keep) + chr(10), encoding="utf-8")
+        os.replace(str(tmp), str(JOURNAL_PATH))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _json_rows(path: Path, limit: int = 500) -> list:
@@ -203,7 +224,13 @@ def _memory_snapshot() -> dict:
     n_gm = 0
     try:
         d = json.loads(gm.read_text(encoding="utf-8"))
-        n_gm = len(d.get("items") or d if isinstance(d, list) else d.get("items") or [])
+        # ★ [SA V0.16.19] 修旧表达式优先级 bug（list 分支先调 d.get()）：
+        #   统一支持顶层 list 或 {"items": [...]}/{"items": {...}}。
+        if isinstance(d, list):
+            n_gm = len(d)
+        elif isinstance(d, dict):
+            items = d.get("items")
+            n_gm = len(items) if isinstance(items, (list, dict)) else 0
     except Exception:
         pass
     return {"global_memory": n_gm, "experience": len(_json_rows(exp, 500)),
@@ -379,13 +406,20 @@ def _health() -> dict:
             encoding="utf-8"))
     except Exception:
         pass
+    # ★ [SA V0.16.19] dsh_config.json 损坏/半写时不能让整个 refresh_state 崩；
+    #   权限读不到就留空，由上层把该健康项视为未知。
+    try:
+        _cfg_p = ROOT / "dgtf_memory" / "dsh_config.json"
+        _cfg = (json.loads(_cfg_p.read_text(encoding="utf-8"))
+                if _cfg_p.is_file() else {})
+        _perm = str((_cfg or {}).get("permission") or "") if isinstance(_cfg, dict) else ""
+    except Exception:  # noqa: BLE001
+        _perm = ""
     return {
         "app_version": _app_version(),
         "autonomy_state": auto.get("state") or "unknown",
         "autonomy_updated": auto.get("ts") or "",
-        "permissions": (json.loads((ROOT / "dgtf_memory" / "dsh_config.json").read_text(
-            encoding="utf-8")).get("permission")
-            if (ROOT / "dgtf_memory" / "dsh_config.json").is_file() else ""),
+        "permissions": _perm,
         "desktop": all(_has_module(m) for m in ("pyautogui", "PIL")),
         "browser": _has_module("selenium"),
         "recorder": _has_module("pynput"),
@@ -460,7 +494,19 @@ def continuity_snapshot() -> dict:
     }
 
 def refresh_state() -> dict:
+    """刷新并持久化自我状态。
+
+    ★ [SA V0.16.19] 整个 load→探测→merge→save 事务持模块 RLock：refresh
+    与 reflect_run / 并发 status 不再互相覆盖 stats/recent_tasks/revision。
+    """
+    with _LOCK:
+        return _refresh_state_locked()
+
+
+def _refresh_state_locked() -> dict:
     data = load_state()
+    if not isinstance(data.get("identity"), dict):
+        data["identity"] = _default_state()["identity"]
     data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
     # 20261130：小SA 与自我模型合并为单一身份；旧状态迁移到新显示名/身份名。
     data["identity"].setdefault("display_name", "小SA")
@@ -524,6 +570,17 @@ def refresh_state() -> dict:
 
 
 def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> dict:
+    """记录一次真实 run 的反思（幂等）。
+
+    ★ [SA V0.16.19] load→去重→append→stats→save 全程持 _LOCK，避免并发
+    反射丢计数或同一 run 双记。
+    """
+    with _LOCK:
+        return _reflect_run_locked(run, verdict=verdict, tool_events=tool_events)
+
+
+def _reflect_run_locked(run: dict, verdict: dict = None,
+                        tool_events: list = None) -> dict:
     run = dict(run or {})
     rid = str(run.get("id") or run.get("run_id") or "")
     if not rid:
