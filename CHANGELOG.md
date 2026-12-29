@@ -1,3 +1,83 @@
+【SA V0.16.13（2026-12-30，L6 收尾：App 短直调不再双记 + sa 用户配置生效 + 反馈类别对齐）】· 引擎 V2.4.41
+
+- 短直调双记（默认路径）：App 短对话走 _bd.dispatch 后由 _sa_async_save 调
+  wrap_terminal_run 补 legacy 信封；V0.16.11 的 l6_accounting 标记只覆盖真
+  arch 路径，wrap 构造的 engine_result meta 为空，trace_arch 仍追加一遍
+  backend|winner（ms=0、按整次 run 判 ok），n 翻倍并污染 L2/L3/L5。
+  wrap_terminal_run 现对 owner=backend_dispatch 的 run 注入
+  l6_accounting={stats,feedback}（dispatch 未记账时也不应让 legacy 再记）；
+  其他旧链 owner 行为不变。短直调经 wrap 后 backend 行 n=1、arch 行保留。
+- sa 配置单源：App 参数面板保存 sa.* 到 dgtf_config.user.yaml，但 sa_config()
+  只读工厂 dgtf_config.yaml，面板改 hedge/dispatch_cache 等显示已保存却不生效。
+  sa_config() 生产路径改读 dgtf_engine.sa.params.engine_flat()（factory+user
+  唯一合并实现）；显式 path / 测试钩子 _SA_CFG_FILE 仍只读指定文件。
+- 反馈类别对齐：App/arch 主路径 ctx 无 capability_class 时，dispatch episode
+  落空 cap → task_class=qa，而 sa_core.prefer_backend / record_arch 用
+  answer/tools 查表，V0.16.8 闭环在 App 主链基本空转。_record_feedback_episode
+  现在按 dispatch task_cls 默认映射 chat→answer、tool/write→tools（显式
+  capability_class 仍优先）；同时 pipeline 把 oracle decision 的最终
+  capability_class 注入执行 ctx，dispatch 与 arch 同口径。
+- 判据：新增 test_sa_v01613_ledger_closeout.py（7 项：短直调 wrap 后 backend n=1 /
+  其他 legacy owner 仍记账 / user yaml 覆盖 factory 且显式 path 只读文件 /
+  默认 capability 映射后 prefer_backend(answer) 命中 / 显式 capability 优先 /
+  版本）；旧 test_sa_v0168 的 task_class 断言随默认口径更新为 answer。
+- SA 版本 0.16.12 → 0.16.13。
+
+【SA V0.16.12（2026-12-30，多后端效率 L1：自然问法意图路由真正生效）】· 引擎 V2.4.41
+
+- 上下文误杀：detect_intents / plan 原用裸单字“我”（加上“刚才/之前/名字…”）
+  判个人上下文，导致“帮我查一下今天的天气”“帮我查询最新的黄金价格”被踢出
+  web_fresh 并删除网页后端。新增 backend_router.is_context_question，只认
+  自指/回指句式（我叫/我的名字/刚才我问/之前说过/对话历史/你叫什么 等）；
+  detect_intents 与 plan 共用，显式 ctx["intents"] 时不再被文本回指覆盖。
+- 实时联网路由：联网句式补“帮我查询/帮我搜/上网查/查询一下”等；plan 的
+  web_fresh 分支不再被泛化工具词（搜索/分析等）二次否决，写操作与代码/上下文
+  题仍硬排除。自然问法“搜索一下最新的 AI 新闻”现在链首 deepseek_web，
+  “搜索代码里的…/搜索 README…”仍走本地 engine；allow_web_fresh=False 可回退。
+- L1 从识别到生效：此前 plan 只消费 web_fresh/status 两个意图；research 仅认
+  “用引擎/need=research”，desktop_agent 只被 _dsh_required 标注却需 _must_act。
+  现在 research 意图把 engine 提到链首；“用浏览器打开网页并截图”走 dsh；
+  浏览器原理/怎么操作类解释问法（怎么/如何/是什么/区别/原理/教程）不触发 DSH；
+  新增 allow_research_route / allow_desktop_route=False 可回退。
+- planned 链类别一致：oracle decision.plan 原只带 chain/chosen/reasons/
+  unavailable，丢掉 task_class/intents；arch 传 planned 给 dispatch 时只能
+  退化成全类熔断（chat 类开路误杀 write 任务）。现 decision.plan 带
+  task_class 与 intents，dispatch 的熔断/负缓存/统计类别与 plan 一致。
+- 判据：新增 test_sa_v01612_intent_routing.py（13 项：帮我查/查询不被误杀 /
+  自然联网问法走网页 / 搜索新闻不再被工具词否决与 allow_web_fresh 回退 /
+  代码与 README 检索仍本地 / 写操作不路由网页 / 自指与回指识别 + 个人题
+  排除网页 / research→engine 与关闭开关 / desktop 操作→dsh 跨预算模式 +
+  关闭开关 / 浏览器解释问法不误触发 / oracle plan 类别与意图 / 版本）。
+- SA 版本 0.16.11 → 0.16.12。
+
+【SA V0.16.11（2026-12-30，L4/L6 账本一致性：并发写不丢 + arch 去重 + 对冲败方不写负缓存）】· 引擎 V2.4.41
+
+- 并发丢账（默认开启路径）：ActionStats.record_many、FeedbackMemory.update_backend_q、
+  add_episode、failing_backends/reset_circuit 都是「读→改→写」且无事务锁；dispatch
+  每次新建 FeedbackMemory 实例，实例锁保护不到并发请求。实测并发写 ActionStats 会
+  大量丢 n，backend Q 的 visits 也会丢。新增 state_io.path_lock（按绝对路径共享
+  的可重入锁）并在上述事务外层持有；store_json 改用唯一临时文件再 os.replace，
+  避免并发共用 xxx.tmp 的 PermissionError。锁只保证进程内，跨进程仍依赖原子替换。
+- L6 重复记账：dispatch 已按真实尝试写 ActionStats/FeedbackMemory 后，arch 收尾
+  trace_arch 又按「整次运行 ok × 计划候选」写一遍 backend 行，FeedbackMemory.record_arch
+  也再更新一次 backend Q；一次成功通常 n 翻倍，降级时失败尝试还会被整次 pass 改写成成功。
+  dispatch 结果 meta 新增 l6_accounting={stats,feedback}，sa_core 可选后端兜底原样携带；
+  trace_arch 在 stats 已被接管时只记运行级 arch 行；record_arch 保留运行级 episode
+  但打 backend_accounted_by=dispatch 且不再更新 backend Q；backend_scores 跳过这些
+  已由 dispatch 尝试覆盖的运行级 episode。无标记的旧 arch 路径保持原行为。
+- 熔断跨类保留：failing_backends 重建 books 时原按 backend 名判断是否保留，某个后端
+  在 tool 类失败会把 chat 类的既有冷却/退避记录一起删掉。改为按完整 class|name key
+  判断，只有本次真正重写的 key 被替换，其他类记录保留；读-判-写全程持路径锁。
+- L4 对冲负缓存：_hedge_race 早返回时仍在跑的另一路被写成 hedged_out 占位，统计/
+  feedback 已跳过，但 _neg_fail 没跳过，导致慢但健康的后端被封 20s；同时 hedge 入口
+  未检查主后端负缓存，会在负缓存期绕过 L5 再打一次。现在占位行不写负缓存，主后端在
+  负缓存期不启用对冲，由普通循环产 negative_cache_open 并继续降级。
+- 判据：新增 test_sa_v01611_ledger_consistency.py（10 项：并发 ActionStats/Q+episode
+  不丢 / dispatch 已记账时 arch 不重复且运行级 episode 仍保留 / 失败尝试不被改写成功 /
+  无标记旧 arch 兼容 / 跨 task_cls 冷却保留 / 主后端赢·partner 占位不写负缓存 /
+  partner 赢·primary 占位不写负缓存 / 主后端负缓存期 hedge 不绕过 / 版本）。
+- SA 版本 0.16.10 → 0.16.11。
+
 【SA V0.16.10（2026-12-30，多后端效率：dispatch 失败自动刷新熔断 + 保留其他后端冷却）】· 引擎 V2.4.41
 
 - V0.16.7 后 dispatch 失败会写 ActionStats，但熔断台账 backend_circuit.json

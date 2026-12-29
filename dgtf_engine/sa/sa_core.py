@@ -156,6 +156,11 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
             "optional_backend": str((out or {}).get("backend") or ""),
             "engine_intent": "backend_chain",
             "native_control": "optional_backend_fallback"}
+    # ★ [SA V0.16.11] 带上 dispatch 的 L6 接管标记，arch 层据此不再重复
+    #   记 backend 统计 / backend Q（失败尝试已在 dispatch 逐次记账）。
+    _l6 = dict(((out or {}).get("meta") or {}).get("l6_accounting") or {})
+    if _l6:
+        meta["l6_accounting"] = _l6
     if exclude_remote:
         meta["quality_escalation"] = True
     if _pref:

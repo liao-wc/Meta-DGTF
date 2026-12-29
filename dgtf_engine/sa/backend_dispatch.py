@@ -67,28 +67,35 @@ def reset_sa_config_cache() -> None:
 
 
 def sa_config(path=None) -> dict:
-    """读取 dgtf_config.yaml 的 sa 段（dict）；失败/缺段返回 {}。"""
+    """读取 SA 配置段（dict）；失败/缺段返回 {}。
+
+    优先级：显式 path / 测试钩子 _SA_CFG_FILE（只读该文件）→ 生产默认走
+    dgtf_engine.sa.params.engine_flat()（出厂 dgtf_config.yaml + 用户
+    dgtf_config.user.yaml 合并）。★ [SA V0.16.13] 此前只读工厂 yaml，App
+    参数面板保存到 user yaml 的 sa.* 永远不生效。
+    """
     try:
         import pathlib as _pl
-        if path:
-            pth = _pl.Path(path)
-        elif _SA_CFG_FILE:
-            pth = _pl.Path(_SA_CFG_FILE)
-        else:
-            pth = _pl.Path(__file__).resolve().parents[2] / "dgtf_config.yaml"
-        mt = pth.stat().st_mtime if pth.is_file() else -1.0
-        if (_SA_CFG_CACHE.get("path") == str(pth)
-                and _SA_CFG_CACHE.get("mtime") == mt):
-            return dict(_SA_CFG_CACHE.get("data") or {})
-        data = {}
-        if pth.is_file():
-            import yaml as _yaml
-            cfg = _yaml.safe_load(pth.read_text(encoding="utf-8",
-                                                 errors="replace")) or {}
-            sec = cfg.get("sa") if isinstance(cfg, dict) else None
-            data = dict(sec) if isinstance(sec, dict) else {}
-        _SA_CFG_CACHE.update({"path": str(pth), "mtime": mt, "data": data})
-        return dict(data)
+        if path or _SA_CFG_FILE:
+            pth = _pl.Path(path if path else _SA_CFG_FILE)
+            mt = pth.stat().st_mtime if pth.is_file() else -1.0
+            if (_SA_CFG_CACHE.get("path") == str(pth)
+                    and _SA_CFG_CACHE.get("mtime") == mt):
+                return dict(_SA_CFG_CACHE.get("data") or {})
+            data = {}
+            if pth.is_file():
+                import yaml as _yaml
+                cfg = _yaml.safe_load(pth.read_text(encoding="utf-8",
+                                                     errors="replace")) or {}
+                sec = cfg.get("sa") if isinstance(cfg, dict) else None
+                data = dict(sec) if isinstance(sec, dict) else {}
+            _SA_CFG_CACHE.update({"path": str(pth), "mtime": mt, "data": data})
+            return dict(data)
+        # 生产路径：与 App/引擎共用唯一合并实现（factory + user）。
+        from dgtf_engine.sa import params as _sp
+        flat = _sp.engine_flat()
+        return {str(k)[3:]: v for k, v in flat.items()
+                if str(k).startswith("sa.")}
     except Exception:  # noqa: BLE001
         return {}
 
@@ -365,8 +372,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                                ",".join(_drop))
         # 个人/上下文问题不能交给联网检索：web 后端看不到会话历史，
         # 会把“我叫什么名字”答成网上同名文章的证据。
-        _ctx_q = any(w in _qt for w in (
-            "我", "刚才", "之前", "上面", "名字", "记得", "对话", "聊天"))
+        # ★ [SA V0.16.12] 与 detect_intents 共用 is_context_question：只认
+        #   自指/回指句式，不再因裸“我”把“帮我查天气”误判成个人上下文。
+        _ctx_q = (not _intent_info.get("explicit")
+                  and _br.is_context_question(_qt))
         if _ctx_q:
             _web_drop = [b.name for b in usable
                          if b.name in ("deepseek_web", "workbuddy_web")]
@@ -571,7 +580,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   1) 实时/联网问题且非代码/非上下文题 → 免费网页后端优先，避免本地
     #      35B 无新鲜信息还硬答；
     #   2) 巡检/状态任务且非动手任务 → mission 优先，别让聊天模型写巡检报告。
-    if ("web_fresh" in _intents and not _want_tools_pre and not _write_pre
+    # ★ [SA V0.16.12] “搜索一下新闻”会带工具词，但语义是实时联网题：
+    #   detect_intents 已排除代码/上下文题，这里不再用 _want_tools_pre 二次否决。
+    #   写操作仍绝不路由网页；隐私硬约束由 _intents/_ctx_q 控制。
+    if ("web_fresh" in _intents and not _write_pre
             and c.get("allow_web_fresh") is not False):
         _web_front = [x for x in _br.WEB_NAMES if x in chain]
         if _web_front and chain and chain[0] not in _web_front:
@@ -582,6 +594,25 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         if chain[0] != "mission":
             chain = ["mission"] + [x for x in chain if x != "mission"]
             reasons.append("状态/巡检：mission 优先")
+    # ★ [SA V0.16.12] research / desktop_agent 意图真正接入 plan：
+    #   此前只有 web_fresh/status 两个分支消费 _intents，INTENT_MATRIX 闲置；
+    #   “深度研究一下…”和“用浏览器打开网页并截图”会落到 remote。
+    if ("research" in _intents and "engine" in chain
+            and c.get("allow_research_route") is not False):
+        if chain[0] != "engine":
+            chain = ["engine"] + [x for x in chain if x != "engine"]
+            reasons.append("研究意图：engine 优先")
+    if ("desktop_agent" in _intents and "dsh" in chain
+            and c.get("allow_desktop_route") is not False):
+        _desk_action = any(w in str(task or "").lower() for w in (
+            "打开", "访问", "截图", "点击", "输入", "填写", "登录", "下载",
+            "抓取", "爬取", "爬", "操作", "控制", "自动化", "浏览网页",
+            "上网", "截屏", "录屏", "浏览一下"))
+        _desk_question = any(w in str(task or "").lower() for w in (
+            "怎么", "如何", "为什么", "是什么", "区别", "原理", "教程"))
+        if _desk_action and not _desk_question and chain[0] != "dsh":
+            chain = ["dsh"] + [x for x in chain if x != "dsh"]
+            reasons.append("桌面/浏览器操作：DSH 优先")
     _ownership = _ownership_map(registry)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))
@@ -905,6 +936,18 @@ _SKIP_STAT_NOTES = ("negative_cache_open", "circuit_open",
                     "backend_not_found", "hedged_out")
 
 
+def _with_l6_accounting(meta, rec_stats: bool, rec_fb: bool) -> dict:
+    """把「本次 dispatch 已接管 L6 回流」的标记带进结果 meta。
+
+    arch 路径（trace_arch / FeedbackMemory.record_arch）看到该标记后只记
+    运行级汇总，不再把计划内/胜出后端重复计为真实尝试。
+    """
+    out = dict(meta or {})
+    out["l6_accounting"] = {"stats": bool(rec_stats),
+                            "feedback": bool(rec_fb)}
+    return out
+
+
 def _record_backend_stat(root: str, cls: str, name: str, ok: bool,
                          ms) -> None:
     """把一次真实 dispatch 尝试写入 ActionStats，口径与 arch 路径一致。"""
@@ -921,16 +964,23 @@ def _record_backend_stat(root: str, cls: str, name: str, ok: bool,
 
 
 def _record_feedback_episode(root: str, task: str, ctx: dict, name: str,
-                             ok: bool, ms) -> None:
+                             ok: bool, ms, task_cls: str = "") -> None:
     """dispatch 真实尝试回流 FeedbackMemory：episode + backend Q 表。
 
     task_class 用 feedback_memory 的 _task_class（与 prefer_backend/backend_scores
-    同口径），否则写进去的 episode 读不出来。reward 二值（1.0 / 0.0）。
+    同口径）；★ [SA V0.16.13] ctx 未带 capability_class 时按 dispatch 的
+    task_cls 映射 answer/tools（此前落空 cap="qa"），与 arch decision/
+    sa_core.prefer_backend 的 answer/tools 对齐。reward 二值（1.0 / 0.0）。
     """
     try:
         from dgtf_engine.sa.feedback_memory import FeedbackMemory, _task_class
         c = dict(ctx or {})
         cap = str(c.get("capability_class") or "")
+        if not cap:
+            cap = {"chat": "answer", "tool": "tools",
+                   "write": "tools"}.get(
+                       str(task_cls or c.get("task_class") or "chat"),
+                       "answer")
         cls = _task_class(str(task or ""), cap)
         fm = FeedbackMemory(root)
         r = 1.0 if ok else 0.0
@@ -1047,7 +1097,11 @@ def _dispatch_uncached(task: str, ctx: dict = None,
     if _hedge_s > 0 and len(p["chain"]) > 1:
         _h_p0 = p["chain"][0]
         if (not needs_tools(task, ctx or {}) and not write_intent(task, ctx or {})
-                and _h_p0 in _HEDGE_SAFE and _h_p0 not in _dblocked):
+                and _h_p0 in _HEDGE_SAFE and _h_p0 not in _dblocked
+                # ★ [SA V0.16.11] 主后端在负缓存期时不能绕过 L5 再打一次；
+                #   交给普通循环产出 negative_cache_open 并继续降级。
+                and not (_neg_on and negative_blocked(
+                    _droot, _h_p0, _dcls, task=task))):
             for _hn in p["chain"][1:]:
                 if _hn not in _HEDGE_SAFE or _hn in _dblocked:
                     continue
@@ -1092,8 +1146,13 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                     _maybe_refresh_circuit(_droot, _dcls, _nm)
             if _rec_fb and _rr.note not in _SKIP_STAT_NOTES:
                 _record_feedback_episode(_droot, task, ctx or {}, _nm,
-                                         _rr.ok, _o.get("ms"))
-            if _rr.ok:
+                                         _rr.ok, _o.get("ms"), task_cls=_dcls)
+            # ★ [SA V0.16.11] 占位行 hedged_out 不是真实失败（超时仍按真失败
+            #   记）；它只表示败方尚未返回，不能写负缓存，否则慢但健康的后端
+            #   会被错误封住 20s。
+            if _rr.note in _SKIP_STAT_NOTES:
+                pass
+            elif _rr.ok:
                 _neg_ok(_droot, _nm, _dcls, task=task)
             else:
                 _neg_fail(_droot, _nm, _dcls, _neg_ttl, task=task)
@@ -1107,6 +1166,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                 _wmeta["hedged_partner"] = _hedge_partner
             else:
                 _wmeta["hedged_from"] = p["chain"][0]
+            _wmeta = _with_l6_accounting(_wmeta, _rec_stats, _rec_fb)
             return {"ok": True, "answer": _wr.answer, "backend": _wnm,
                     "owner": "SA", "managed_by": "sa",
                     "backend_identity": "SA/" + _wnm,
@@ -1175,7 +1235,7 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                 _maybe_refresh_circuit(_droot, _dcls, name)
         if _rec_fb and r.note not in _SKIP_STAT_NOTES:
             _record_feedback_episode(_droot, task, ctx or {}, name,
-                                     r.ok, row["ms"])
+                                     r.ok, row["ms"], task_cls=_dcls)
         if r.ok:
             _neg_ok(_droot, name, _dcls, task=task)
         else:
@@ -1199,23 +1259,27 @@ def _dispatch_uncached(task: str, ctx: dict = None,
                     if nr and getattr(nr, "ok", False) and str(nr.answer or "").strip():
                         emit({"type": "dispatch_relay_done",
                               "from": name, "backend": nxt})
+                        # relay 的第二次调用目前不在本函数记账范围（后续版本
+                        # 单独处理），这里不声明接管，避免 arch 层连接力方也记丢。
+                        _rmeta = {"relayed_from": name, **(nr.meta or {})}
                         return {"ok": True, "answer": nr.answer,
                                 "backend": nxt, "owner": "SA",
                                 "managed_by": "sa",
                                 "backend_identity": "SA/" + nxt,
                                 "stop_reason": "relay",
                                 "plan": p, "attempts": attempts,
-                                "output": nr.output, "meta": {"relayed_from": name,
-                                                              **(nr.meta or {})},
+                                "output": nr.output, "meta": _rmeta,
                                 "cost": row["cost"]}
+            _rmeta = _with_l6_accounting(r.meta, _rec_stats, _rec_fb)
             return {"ok": True, "answer": r.answer, "backend": name,
                     "owner": "SA", "managed_by": "sa",
                     "backend_identity": "SA/" + name,
                     "stop_reason": "ok", "plan": p, "attempts": attempts,
-                    "output": r.output, "meta": r.meta, "cost": row["cost"]}
+                    "output": r.output, "meta": _rmeta, "cost": row["cost"]}
     return {"ok": False, "answer": "", "backend": "",
             "owner": "SA", "managed_by": "sa",
-            "stop_reason": "all_failed", "plan": p, "attempts": attempts}
+            "stop_reason": "all_failed", "plan": p, "attempts": attempts,
+            "meta": _with_l6_accounting({}, _rec_stats, _rec_fb)}
 
 
 _DISP_CACHE = None

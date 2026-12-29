@@ -90,18 +90,24 @@ class ActionStats:
         items = [x for x in (items or []) if x]
         if not items:
             return
-        d = self.load()
-        rows = dict(d.get("rows") or {})
-        for source, kind, ok, latency_ms in items:
-            key = "%s|%s" % (source, kind)
-            row = dict(rows.get(key) or {"n": 0, "ok": 0, "latency_ms": 0.0})
-            row["n"] = int(row.get("n") or 0) + 1
-            row["ok"] = int(row.get("ok") or 0) + (1 if ok else 0)
-            row["latency_ms"] = round(float(row.get("latency_ms") or 0) * 0.8
-                                      + float(latency_ms) * 0.2, 2)
-            rows[key] = row
-        _state.store_json(self.path, {"schema": "dgtf.sa.action_stats.v1",
-                                      "rows": rows, "updated_at": time.time()})
+        # ★ [SA V0.16.11] 整段 load→改→store 事务持同一路径锁；否则并发
+        #   dispatch/arch 各自读到旧 rows，后写者覆盖前写者，丢样本。
+        with _state.path_lock(self.path):
+            d = self.load()
+            rows = dict(d.get("rows") or {})
+            for source, kind, ok, latency_ms in items:
+                key = "%s|%s" % (source, kind)
+                row = dict(rows.get(key) or {"n": 0, "ok": 0, "latency_ms": 0.0})
+                row["n"] = int(row.get("n") or 0) + 1
+                row["ok"] = int(row.get("ok") or 0) + (1 if ok else 0)
+                row["latency_ms"] = round(
+                    float(row.get("latency_ms") or 0) * 0.8
+                    + float(latency_ms) * 0.2, 2)
+                rows[key] = row
+            _state.store_json(
+                self.path,
+                {"schema": "dgtf.sa.action_stats.v1", "rows": rows,
+                 "updated_at": time.time()})
 
     def record(self, source: str, kind: str, ok: bool,
                latency_ms: float = 0.0) -> dict:
@@ -472,6 +478,10 @@ def trace_arch(root, arch: dict) -> str:
     status = str(arch.get("status") or "")
     ok = status in ("pass", "warn", "degraded")
     _cls = task_class(str(arch.get("task") or ""))
+    # ★ [SA V0.16.11] dispatch 已按真实尝试逐条记账时，这里只补运行级
+    #   arch 汇总，不再按「整次运行状态 × 计划候选」重复记 backend 成败。
+    _l6 = dict(meta.get("l6_accounting") or {})
+    _dispatch_stats_owned = bool(_l6.get("stats"))
     candidates = [{"source": "arch", "kind": b, "score": None,
                    "reason": "backend_candidate"} for b in backends]
     if not candidates:
@@ -497,14 +507,15 @@ def trace_arch(root, arch: dict) -> str:
     _atomic_write(root / TRACE_DIR / (tid + ".json"), trace)
     try:
         _rows = [("arch", mode or "unknown", ok, ms)]
-        _brows = backends or [str(eng.get("backend") or mode or "unknown")]
-        for _b in _brows:
-            if _b:
-                _rows.append(("backend", str(_b), ok,
-                              ms / max(1, len(_brows))))
-                _rows.append(("backend_class",
-                              "%s|%s" % (str(_b), _cls), ok,
-                              ms / max(1, len(_brows))))
+        if not _dispatch_stats_owned:
+            _brows = backends or [str(eng.get("backend") or mode or "unknown")]
+            for _b in _brows:
+                if _b:
+                    _rows.append(("backend", str(_b), ok,
+                                  ms / max(1, len(_brows))))
+                    _rows.append(("backend_class",
+                                  "%s|%s" % (str(_b), _cls), ok,
+                                  ms / max(1, len(_brows))))
         ActionStats(root).record_many(_rows)
     except Exception:
         pass
@@ -630,6 +641,21 @@ def task_class(task: str) -> str:
 def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
                      cooldown_s: float = 600.0,
                      task_cls: str = "") -> list:
+    """熔断器（公开入口）：读-判-写全程持 backend_circuit.json 路径锁。
+
+    ★ [SA V0.16.11] 并发请求/自动刷新同时改熔断台账时，不再互相覆盖。
+    """
+    cpath = Path(root) / CIRCUIT_PATH
+    with _state.path_lock(cpath):
+        return _failing_backends_locked(
+            root, min_n=min_n, max_success=max_success,
+            cooldown_s=cooldown_s, task_cls=task_cls)
+
+
+def _failing_backends_locked(root=".", min_n: int = 4,
+                             max_success: float = 0.35,
+                             cooldown_s: float = 600.0,
+                             task_cls: str = "") -> list:
     """熔断器：样本足够且成功率过低的后端本轮 exclude。
 
     - 首次失败：打开熔断，立即排除；
@@ -672,12 +698,16 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
         if ok < float(max_success):
             fail[name] = {"n": n, "success": round(ok, 4), "class": cls}
     exclude = []
-    # ★ [SA V0.16.10] 保留未进入本次 fail 名单的既有冷却记录：
-    #   原实现每次重建 books 只留 fail 名单，其他后端已开的熔断会被顺手抹掉。
+    # ★ [SA V0.16.10] 保留未进入本次 fail 名单的既有冷却记录；
+    # ★ [SA V0.16.11] 按完整 key（含 task_cls）判断是否会被本次重写：
+    #   原来按 backend 名判断，某 backend 在 tool 类失败会把 chat 类既有
+    #   冷却/退避记录顺手删掉。现在别的 class 记录一律保留。
+    target_keys = set()
+    for _n0 in fail:
+        target_keys.add(("%s|%s" % (cls, _n0)) if cls else str(_n0))
     books_new = {}
     for _k0, _r0 in books.items():
-        _n0 = str(_k0).split("|", 1)[-1] if "|" in str(_k0) else str(_k0)
-        if _n0 not in fail:
+        if str(_k0) not in target_keys:
             books_new[str(_k0)] = _r0
     base_cd = max(1.0, float(cooldown_s or 600.0))
     for name, info in fail.items():
@@ -728,13 +758,14 @@ def circuit_status(root=".") -> dict:
 
 def reset_circuit(root=".", backend: str = "") -> dict:
     p = Path(root) / CIRCUIT_PATH
-    d = circuit_status(root)
-    books = dict(d.get("backends") or {})
-    if backend:
-        books.pop(str(backend), None)
-    else:
-        books = {}
-    d["backends"] = books
-    d["updated_at"] = time.time()
-    _atomic_write(p, d)
-    return d
+    with _state.path_lock(p):
+        d = circuit_status(root)
+        books = dict(d.get("backends") or {})
+        if backend:
+            books.pop(str(backend), None)
+        else:
+            books = {}
+        d["backends"] = books
+        d["updated_at"] = time.time()
+        _atomic_write(p, d)
+        return d

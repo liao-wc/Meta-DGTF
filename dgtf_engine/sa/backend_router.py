@@ -22,12 +22,24 @@ _FRESH_PATTERNS = (
     r"(今天|今日|现在|当前|实时|最新|最近|本周|今年).{0,8}"
     r"(天气|气温|新闻|热搜|股价|汇率|价格|金价|油价|比分|赛况|"
     r"版本|政策|消息|发生|发布|行情|大赛|票房)",
-    r"(查一下|查一查|搜一下|搜索一下|帮我查|联网|网上搜|百度|google)",
+    r"(查一下|查一查|查下|查询一下|搜一下|搜一搜|搜索一下|"
+    r"帮我查|帮我查询|帮我搜|帮我搜索|上网查|联网|网上搜|百度|google)",
     r"(天气怎么样|热搜|股价|汇率|比分|最新版本)",
 )
 _CODE_SIGNALS = ("代码", "文件", "仓库", "readme", ".py", "函数", "报错",
                  "bug", "测试", "脚本", "模块", "类", "接口")
-_CTX_SIGNALS = ("我", "刚才", "之前", "上面", "名字", "记得", "对话", "聊天")
+# ★ [SA V0.16.12] 个人/上下文信号必须限定为“自指/回指”，不能再用裸单字
+#   “我”：那会把“帮我查一下今天天气”这种最常见的联网问法误杀成个人上下文。
+_CTX_PATTERNS = (
+    r"我(?:叫|是|的名字|的(?:名字|身份|记忆|资料)|的(?:快递|订单|账单|账号)|"
+    r"刚才|之前|刚刚|上面|说过|记得|是谁|们刚才)",
+    r"还记得我", r"记得我",
+    r"你(?:叫|的)(?:什么)?名字", r"你叫什么", r"你是谁",
+    r"(?:刚才|之前|刚刚)(?:你|我们|咱们|我)(?:说|问|聊|提|回答)",
+    r"之前(?:说过|提过|问过|聊过|的(?:对话|问题|回答))",
+    r"上面(?:你|我们|咱们)?(?:说|提|写|问)",
+    r"对话(?:历史|记录|上下文)", r"聊天(?:历史|记录|上下文)",
+)
 _MISSION_WORDS = ("巡检", "状态", "体检", "自主", "待办", "检查",
                   "mission", "运行情况", "运行状态")
 _RESEARCH_WORDS = ("用引擎", "引擎跑", "跑引擎", "引擎研究",
@@ -76,7 +88,7 @@ def detect_intents(task: str, ctx: dict = None) -> dict:
         signals[name] = why
 
     has_code = any(w in low for w in _CODE_SIGNALS)
-    ctx_q = any(w in low for w in _CTX_SIGNALS)
+    ctx_q = is_context_question(text)
     fresh = False
     for pat in _FRESH_PATTERNS:
         if re.search(pat, low):
@@ -111,6 +123,16 @@ def detect_intents(task: str, ctx: dict = None) -> dict:
     primary = next((x for x in order if x in intents), intents[0])
     return {"intents": intents, "primary": primary, "signals": signals,
             "explicit": False}
+
+
+def is_context_question(task: str) -> bool:
+    """是否回指本次会话/个人上下文（应禁止路由到网页检索后端）。
+
+    与 detect_intents / plan 共用同一判定，避免一处放宽另一处仍误杀。
+    只认自指或回指句式；不把“帮我查/给我查”中的“我”当作上下文。
+    """
+    low = str(task or "").lower()
+    return any(re.search(pat, low) for pat in _CTX_PATTERNS)
 
 
 def circuit_blocked_names(root: str = ".", task_cls: str = "",

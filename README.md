@@ -130,7 +130,7 @@ answer_quality=verified / needs_evidence；答案门与过程门分离。
 - 主入口 `/api/super_agent/unified/run`（dispatch=true）走 11 层：
   哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 →
   发布前五段审计 → staging 发布 → 发布后验收 → 外部验证。
-- 实现：`dgtf_super_agent/src/dgtf_arch/`；内核：`dgtf_super_agent/src/dgtf_v2_port/`（133 模块完整移植 + V2.4.1 引擎快照）；文档：`docs/super_agent_architecture.md`。
+- 实现：`dgtf_engine/sa/arch/`；内核：`dgtf_engine/sa/v2_port/`（133 模块 + 最新引擎快照，随 `scripts/sync_kernel_engine_snapshot.py` 同步）；文档：`docs/super_agent_architecture.md`。当前 SA 版本与迭代见 `dgtf_super_agent/README.md`、`CHANGELOG.md`。
 - 纯对话最终答案与后端原答案逐字一致；审计不过不发布正式产物；外部验证默认 unverified。
 - 回滚：`DGTF_SA_ARCH=0`。
 
