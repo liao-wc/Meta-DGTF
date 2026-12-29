@@ -571,6 +571,9 @@ def timeline(events) -> list:
         elif t == "dispatch_attempt":
             note = str(e.get("note") or "")[:140]
             text = "尝试 " + str(e.get("backend") or "?") +                    (" ✓" if ok else " ✗") + ("：" + note if note else "")
+        elif t == "dispatch_cache_hit":
+            text = "调度缓存命中：" + str(e.get("backend") or "?")
+            ok = True
         elif t in ("action", "plan_action"):
             note = str(e.get("note") or "")[:140]
             text = "动作 " + str(e.get("op") or
@@ -851,8 +854,9 @@ def _run_backend_with_timeout(b, task: str, ctx: dict, emit, timeout_s: float):
     return res, ""
 
 
-def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
-              emit=None, planned: dict = None) -> dict:
+def _dispatch_uncached(task: str, ctx: dict = None,
+                        registry: BackendRegistry = None,
+                        emit=None, planned: dict = None) -> dict:
     """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。
 
     planned 由架构层 oracle 传入，避免同一 run 重复调用 available()/plan()。
@@ -1049,6 +1053,133 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
     return {"ok": False, "answer": "", "backend": "",
             "owner": "SA", "managed_by": "sa",
             "stop_reason": "all_failed", "plan": p, "attempts": attempts}
+
+
+_DISP_CACHE = None
+_DISP_CACHE_LOCK = None
+
+
+def _dispatch_cache():
+    """懒建 dispatch 专用 AnswerCache（默认 TTL 60s；env 可调，0 关闭）。"""
+    global _DISP_CACHE, _DISP_CACHE_LOCK
+    if _DISP_CACHE is None:
+        import threading as _th
+        from dgtf_engine.sa.cache import AnswerCache
+        if _DISP_CACHE_LOCK is None:
+            _DISP_CACHE_LOCK = _th.Lock()
+        with _DISP_CACHE_LOCK:
+            if _DISP_CACHE is None:
+                try:
+                    ttl = float(__import__("os").environ.get(
+                        "DGTF_SA_DISPATCH_CACHE_TTL", "60") or 0)
+                except (TypeError, ValueError):
+                    ttl = 60.0
+                _DISP_CACHE = AnswerCache(ttl_s=ttl, max_items=200)
+    return _DISP_CACHE
+
+
+def reset_dispatch_cache(ttl_s=None) -> None:
+    """测试/运维用：清空并可选重设 TTL。"""
+    from dgtf_engine.sa.cache import AnswerCache
+    global _DISP_CACHE
+    if ttl_s is None:
+        _DISP_CACHE = None
+    else:
+        _DISP_CACHE = AnswerCache(ttl_s=float(ttl_s), max_items=200)
+
+
+def dispatch_cache_stats() -> dict:
+    return _dispatch_cache().snapshot()
+
+
+def _dispatch_cache_eligible(task: str, ctx: dict) -> bool:
+    c = dict(ctx or {})
+    # 默认显式开启（ctx dispatch_cache=True 或 env DGTF_SA_DISPATCH_CACHE=1），
+    # 避免无配置场景下静默复用旧回答；ignore_dispatch_cache 优先关闭。
+    _on = (c.get("dispatch_cache") is True or str(
+        __import__("os").environ.get("DGTF_SA_DISPATCH_CACHE", "")
+    ).lower() in ("1", "true", "on", "yes"))
+    if not _on or c.get("ignore_dispatch_cache"):
+        return False
+    if c.get("history") or c.get("images") or c.get("dry_run"):
+        return False
+    try:
+        from dgtf_engine.sa import backend_router as _br2
+        ints = _br2.detect_intents(task, c).get("intents") or []
+    except Exception:  # noqa: BLE001
+        ints = []
+    if ints != ["chat"]:
+        return False
+    try:
+        if needs_tools(task, c) or write_intent(task, c):
+            return False
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def _dispatch_cache_key(task: str, ctx: dict, planned: dict) -> str:
+    c = dict(ctx or {})
+    chain = list((planned or {}).get("chain") or [])
+    if not chain or chain[0] not in _HEDGE_SAFE:
+        return ""
+    keys = ("root", "backend", "prefer_backend", "budget_mode", "need",
+            "permission", "system_extra", "allow_web",
+            "allow_web_fresh", "allow_planning", "allow_status_route",
+            "allow_local_llm")
+    fp = ";".join("%s=%s" % (k, str(c.get(k)))
+                  for k in keys if c.get(k) not in (None, ""))
+    try:
+        import hashlib as _h
+        ck = _h.sha1(fp.encode("utf-8")).hexdigest()[:16]
+    except Exception:  # noqa: BLE001
+        ck = ""
+    from dgtf_engine.sa.cache import AnswerCache
+    return AnswerCache.key("dispatch", ",".join(map(str, chain)),
+                           str(task or ""), 0, ck)
+
+
+def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
+             emit=None, planned: dict = None) -> dict:
+    """带 L5 答案缓存的调度入口；实际执行委托 _dispatch_uncached。"""
+    emit = emit or (lambda ev: None)
+    c = dict(ctx or {})
+    reg = registry or BackendRegistry()
+    p0 = planned if (isinstance(planned, dict)
+                     and planned.get("chain") is not None) else None
+    key = ""
+    if _dispatch_cache_eligible(task, c):
+        if p0 is None:
+            try:
+                p0 = plan(task, c, reg)
+            except Exception:  # noqa: BLE001
+                p0 = None
+        if p0 is not None:
+            key = _dispatch_cache_key(task, c, p0)
+    if key:
+        hit = _dispatch_cache().get(key)
+        if isinstance(hit, dict) and hit.get("ok"):
+            out = dict(hit)
+            out["stop_reason"] = "cache_hit"
+            meta = dict(out.get("meta") or {})
+            meta["cached"] = True
+            out["meta"] = meta
+            bname = str(out.get("backend") or "")
+            out["attempts"] = [{
+                "backend": bname, "ok": True, "note": "dispatch_cache_hit",
+                "ms": 0, "cost": int(out.get("cost") or 0),
+                "owner": "SA", "managed_by": "sa",
+                "identity": "SA/" + bname, "timeout": False, "cached": True}]
+            emit({"type": "dispatch_cache_hit", "backend": bname})
+            return out
+    out = _dispatch_uncached(task, c, reg, emit=emit,
+                             planned=(p0 if p0 is not None else planned))
+    if key and isinstance(out, dict) and out.get("ok"):
+        try:
+            _dispatch_cache().put(key, out)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
 
 
 def backend_ownership(registry: BackendRegistry = None) -> dict:

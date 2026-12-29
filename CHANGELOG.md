@@ -1,3 +1,17 @@
+【SA V0.16.6（2026-12-30，多后端效率：L5 dispatch 级答案缓存）】· 引擎 V2.4.41
+
+- 原 dispatch 改名 _dispatch_uncached，新增 dispatch 缓存外壳：复用
+  dgtf_engine.sa.cache.AnswerCache（独立实例，默认 TTL 60s，env
+  DGTF_SA_DISPATCH_CACHE_TTL；ctx ignore_dispatch_cache / dispatch_cache=False 关闭）。
+- 显式开启：ctx dispatch_cache=True 或 env DGTF_SA_DISPATCH_CACHE=1（默认关，
+  避免静默复用旧回答）；仅纯 chat 意图（intents==["chat"]）、非 tools/write、
+  无 history/images/dry_run、链首为安全 chat 后端时缓存；web_fresh/status/
+  research/code_read 不缓存。
+- 命中：stop_reason=cache_hit、meta.cached=True、attempts 记 dispatch_cache_hit、
+  发 dispatch_cache_hit 事件（timeline 有可读文案）。
+- 判据：新增 test_sa_v0166_dispatch_cache.py（3 项）。
+- SA 版本 0.16.5 → 0.16.6。
+
 【SA V0.16.5（2026-12-30，多后端效率：L4 只读 chat 延迟对冲）】· 引擎 V2.4.41
 
 - dispatch 新增延迟对冲：主 chat 后端超过 hedge_after_ms 未回，则并发启动链上
