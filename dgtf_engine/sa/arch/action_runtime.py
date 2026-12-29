@@ -672,7 +672,13 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
         if ok < float(max_success):
             fail[name] = {"n": n, "success": round(ok, 4), "class": cls}
     exclude = []
+    # ★ [SA V0.16.10] 保留未进入本次 fail 名单的既有冷却记录：
+    #   原实现每次重建 books 只留 fail 名单，其他后端已开的熔断会被顺手抹掉。
     books_new = {}
+    for _k0, _r0 in books.items():
+        _n0 = str(_k0).split("|", 1)[-1] if "|" in str(_k0) else str(_k0)
+        if _n0 not in fail:
+            books_new[str(_k0)] = _r0
     base_cd = max(1.0, float(cooldown_s or 600.0))
     for name, info in fail.items():
         ckey = "%s|%s" % (cls, name) if cls else name

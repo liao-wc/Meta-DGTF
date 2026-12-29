@@ -1,3 +1,19 @@
+【SA V0.16.10（2026-12-30，多后端效率：dispatch 失败自动刷新熔断 + 保留其他后端冷却）】· 引擎 V2.4.41
+
+- V0.16.7 后 dispatch 失败会写 ActionStats，但熔断台账 backend_circuit.json
+  只有外部调用 failing_backends 才更新；纯 dispatch 路径（sa_core 兜底/App 直调）
+  失败再多也不会自行开路。
+- backend_dispatch 新增 _maybe_refresh_circuit：真实失败且该后端统计 n>=4 时
+  调用 failing_backends(root, min_n=4, max_success=0.35, task_cls=cls) 刷新
+  熔断台账；主循环与对冲两路失败均接。是否开路仍由成功率判定。
+- 修 failing_backends 一个副作用：原实现每次重建 books 只留本次 fail 名单，
+  其他后端已开的冷却记录会被顺手抹掉（自动刷新后更易触发）。改为先保留
+  未进入 fail 名单的既有记录再叠加本次结果。
+- 判据：新增 test_sa_v01610_auto_circuit.py（4 项：4 次失败自动开路→下次
+  circuit_open 跳过 / 刷新不抹其他后端冷却 / failing_backends 恢复后端旧记录
+  保留 / 版本）。
+- SA 版本 0.16.9 → 0.16.10。
+
 【SA V0.16.9（2026-12-30，多后端效率：开关接入 dgtf_config.yaml sa 段）】· 引擎 V2.4.41
 
 - 此前 hedge_after_ms / dispatch_cache / dispatch_cache_ttl_s / negative_ttl_s /

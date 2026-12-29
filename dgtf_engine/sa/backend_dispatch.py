@@ -949,6 +949,27 @@ def _record_feedback_episode(root: str, task: str, ctx: dict, name: str,
         pass
 
 
+_CIRCUIT_MIN_N = 4
+
+
+def _maybe_refresh_circuit(root: str, cls: str, name: str) -> None:
+    """某后端失败且统计样本足够时刷新熔断台账（failing_backends 写 circuit）。
+
+    只有达到最小样本（n>=4）才触发，避免首次失败就重写 circuit 文件；
+    是否真的开路仍由 failing_backends 按成功率判定。
+    """
+    try:
+        from dgtf_engine.sa import backend_router as _br
+        st = (_br.backend_stats(root).get(str(name)) or {})
+        if int(st.get("n") or 0) < _CIRCUIT_MIN_N:
+            return
+        from dgtf_engine.sa.arch.action_runtime import failing_backends
+        failing_backends(root, min_n=_CIRCUIT_MIN_N, max_success=0.35,
+                         task_cls=str(cls or ""))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _dispatch_uncached(task: str, ctx: dict = None,
                         registry: BackendRegistry = None,
                         emit=None, planned: dict = None) -> dict:
@@ -1067,6 +1088,8 @@ def _dispatch_uncached(task: str, ctx: dict = None,
             if _rec_stats and _rr.note not in _SKIP_STAT_NOTES:
                 _record_backend_stat(_droot, _dcls, _nm, _rr.ok,
                                      _o.get("ms"))
+                if not _rr.ok:
+                    _maybe_refresh_circuit(_droot, _dcls, _nm)
             if _rec_fb and _rr.note not in _SKIP_STAT_NOTES:
                 _record_feedback_episode(_droot, task, ctx or {}, _nm,
                                          _rr.ok, _o.get("ms"))
@@ -1148,6 +1171,8 @@ def _dispatch_uncached(task: str, ctx: dict = None,
         emit({"type": "dispatch_attempt", **row})
         if _rec_stats and r.note not in _SKIP_STAT_NOTES:
             _record_backend_stat(_droot, _dcls, name, r.ok, row["ms"])
+            if not r.ok:
+                _maybe_refresh_circuit(_droot, _dcls, name)
         if _rec_fb and r.note not in _SKIP_STAT_NOTES:
             _record_feedback_episode(_droot, task, ctx or {}, name,
                                      r.ok, row["ms"])
