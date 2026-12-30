@@ -1,3 +1,17 @@
+【SA V0.16.27（2026-12-30，小SA Mission store 跨进程锁：tick 串行 + API 事务 + step 不阻塞 pause）】· 引擎 V2.4.41
+
+- autonomy_driver missions.json 从进程内锁补齐跨进程：
+  - `_store_tx`：`start/edit_goal/approve_plan/reject_plan/pause/resume/stop`
+    与 load_state/save_state/_commit_tick/_disarm 全部走 store 文件锁；
+  - `_tick_tx`：`_tick_once/_tick_all` 用独立 `.tick.lock` + RLock 串行，
+    两个进程同时 tick 同一 mission 不再重叠执行 step；
+  - tick 锁与 store 锁分离：step 执行期间（可 90s）pause/stop API 仍能取得
+    store 锁并写入，由 `_commit_tick` 保留人工控制态（V0.16.23 语义）。
+- 判据：新增 test_sa_v01627_mission_store_locks.py（4 项：3 进程各 save 4 任务
+  → 12 条；2 进程同时 tick → start/end 不重叠、共推进 2 步到 done；
+  step 期间 pause 不被 tick 锁阻塞且状态保留；版本）。
+- SA 版本 0.16.26 → 0.16.27。
+
 【SA V0.16.26（2026-12-30，小SA 跨进程文件锁：state/journal、budget、approvals）】· 引擎 V2.4.41
 
 - 新增 `dgtf_engine/sa/file_lock.py` 的 `exclusive(path)`：独立 `<path>.lock`

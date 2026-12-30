@@ -21,8 +21,10 @@ import os
 import threading
 import time
 import uuid
+import functools
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
 from dgtf_engine.sa import autonomy_loop as loop
 from dgtf_engine.sa import executor_port
 from dgtf_engine.sa import autonomy_templates as tpl
@@ -35,13 +37,37 @@ EVENTS_PATH = STATE_DIR / "events.jsonl"
 LEGACY_PATH = STATE_DIR / "latest.json"   # 2.11.258 前的单任务文件，首次启动时迁移
 
 _LOCK = threading.RLock()
-_TICK_LOCK = threading.Lock()
+_TICK_LOCK = threading.RLock()
 _THREAD = None
 _STOP = threading.Event()
 _LATEST_ID = {"id": ""}
 _MAX_CONCURRENT_RUNNING = 2
 _BOUNDARY = {"done": False}
 _BOUNDARY_AT = time.time()
+
+
+def _store_tx(func):
+    """API 读改写事务：进程内 _LOCK + 跨进程 store 文件锁（可重入）。"""
+    @functools.wraps(func)
+    def _wrapped(*args, **kwargs):
+        with _LOCK:
+            with exclusive(STORE_PATH, timeout=45.0):
+                return func(*args, **kwargs)
+    return _wrapped
+
+
+def _tick_lock_path():
+    return STORE_PATH.with_name(STORE_PATH.name + ".tick")
+
+
+def _tick_tx(func):
+    """跨进程 tick 串行（独立 .tick 锁，不占 store 锁，pause/stop 仍可进入）。"""
+    @functools.wraps(func)
+    def _wrapped(*args, **kwargs):
+        with _TICK_LOCK:
+            with exclusive(_tick_lock_path(), timeout=130.0):
+                return func(*args, **kwargs)
+    return _wrapped
 
 
 # ── 存储 ────────────────────────────────────────────────────────────
@@ -106,6 +132,7 @@ def _summ(st: dict) -> dict:
     return out
 
 
+@_store_tx
 def _disarm_restored_goals() -> bool:
     """进程/会话边界：恢复出来的 active goal 先 disarm，等待显式 resume。
 
@@ -142,6 +169,7 @@ def _disarm_restored_goals() -> bool:
         return changed
 
 
+@_store_tx
 def load_state(mid: str = "") -> dict:
     with _LOCK:
         _disarm_restored_goals()
@@ -156,6 +184,7 @@ def load_state(mid: str = "") -> dict:
         return {}
 
 
+@_store_tx
 def save_state(state: dict):
     if not state or not state.get("mission_id"):
         return
@@ -453,6 +482,7 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     return st
 
 
+@_store_tx
 def _commit_tick(st: dict, old_status: str) -> dict:
     """保存 tick 结果；若执行期间用户已 pause/stop，则保留人工控制态。
 
@@ -478,6 +508,7 @@ def _commit_tick(st: dict, old_status: str) -> dict:
     return st
 
 
+@_tick_tx
 def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
     """推进一个任务（默认最近那个）。保留给判据与调试用。"""
     now = float(now or time.time())
@@ -491,6 +522,7 @@ def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
         return st
 
 
+@_tick_tx
 def _tick_all(step_fn, env_probe, now=None) -> list:
     now = float(now or time.time())
     with _TICK_LOCK:
@@ -614,6 +646,7 @@ def _inline_readonly_actions(goal: str) -> list:
     return acts
 
 
+@_store_tx
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           tick_s: float = 5.0, step_timeout_s: float = 90.0,
           plan_budget_s: float = 25.0,
@@ -714,6 +747,7 @@ def _pick(action: str, mid: str = "") -> dict:
     return st
 
 
+@_store_tx
 def edit_goal(mid: str = "", goal: str = "", max_goal_rounds=None,
               expected_revision=None) -> dict:
     """编辑 goal 文本/上限；带 CAS 时拒绝陈旧 revision。"""
@@ -770,6 +804,7 @@ def plans(limit: int = 30) -> dict:
             "total": len(rows)}
 
 
+@_store_tx
 def approve_plan(mid: str = "", allow_write: bool = False,
                  max_steps: int = 0) -> dict:
     """把只出计划任务的结果作为已批准计划，启动一次执行任务。"""
@@ -803,6 +838,7 @@ def approve_plan(mid: str = "", allow_write: bool = False,
         return res
 
 
+@_store_tx
 def reject_plan(mid: str = "", reason: str = "") -> dict:
     with _LOCK:
         st = _pick("reject_plan", mid)
@@ -819,6 +855,7 @@ def reject_plan(mid: str = "", reason: str = "") -> dict:
         return {"ok": True, "state": _summ(st)}
 
 
+@_store_tx
 def pause(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("pause", mid)
@@ -834,6 +871,7 @@ def pause(mid: str = "") -> dict:
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
+@_store_tx
 def resume(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("resume", mid)
@@ -852,6 +890,7 @@ def resume(mid: str = "") -> dict:
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
+@_store_tx
 def stop(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("stop", mid)
