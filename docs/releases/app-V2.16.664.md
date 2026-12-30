@@ -53,4 +53,4 @@ README 的冻结口径同步改为解冻说明。
 ### 说明
 
 只统一 SA 入口上下文与开关透传；未启用 `hedge_after_ms` / `dispatch_cache` 默认值
-（仍为 0 / false），未改 App UI 结构。SA 版本同步到 V0.16.19。
+（仍为 0 / false），未改 App UI 结构。SA 版本同步到 V0.16.20。

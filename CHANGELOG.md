@@ -1,3 +1,27 @@
+【SA V0.16.20（2026-12-30，小SA 自迭代门禁：受保护路径规范化 + 稀疏测试树 + 回滚 abort + 并发审批）】· 引擎 V2.4.41
+
+- 受保护路径可绕过（高）：`_safe_rel` 原用未规范化字符串 startswith(PROTECTED)，
+  `./dgtf_engine/sa/autonomy/safety.py`、双斜杠、反斜杠、Windows 大小写、
+  `docs/../...`、中间 `.git` 组件均可改写审批/安全门自身。现在先反斜杠→斜杠、
+  posixpath.normpath、拒绝绝对路径/盘符/`..`，再按小写前缀校验；PROTECTED 增补
+  self_iteration.py / autonomy/worktree.py / self_budget.py，任意分量的
+  `.git` / `.env` / `.access_token` 一律拒绝。
+- 稀疏 worktree 测试门（高）：原 sparse 只检出改动文件的父目录，改
+  dgtf_engine/sa/x.py 时 test_cmd 找不到 dgtf_super_agent/tests/... 或同树模块，
+  “测试通过才可合并”形同虚设。现在自动并入顶层代码树（dgtf_engine/dgtf_app/
+  dgtf_super_agent/scripts/packages，仅存在的）与 dgtf_super_agent/tests、
+  scripts、packages。
+- rollback 冲突后不 abort（中高）：`git revert` 失败原直接返回，主仓库停在
+  REVERT_HEAD/未合并态，后续自迭代被 main_dirty 永久挡住。现在失败自动
+  `git revert --abort`，返回 aborted 状态；merge_head 增加 hex 校验。
+- 并发审批：`decide` 全程持模块 RLock；approve/reject 并发只允许一个成功，
+  reject 必须拿到审批台账 rejected（否则 approval_not_rejected），不再把已合并
+  记录改成 rejected；缺审批/已拒绝/已消费的 approve 仍被 V0.16.19 硬门阻断。
+- 判据：新增 test_sa_v01620_self_iteration_gate.py（8 项：13 种受保护路径变体
+  + 正常路径 + _apply_change 阻断 + propose 变体阻断 + 稀疏测试树/代码树 +
+  revert 冲突 abort 后工作区干净 + approve/reject 并发单赢家 + 版本）。
+- SA 版本 0.16.19 → 0.16.20。
+
 【SA V0.16.19（2026-12-30，小SA 加固：状态/日志并发安全 + 自迭代审批门 + 健康读取容错）】· 引擎 V2.4.41
 
 - 小SA 状态并发：`refresh_state`（load→能力/目标/预算探测→save）与

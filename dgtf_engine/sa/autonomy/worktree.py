@@ -148,9 +148,21 @@ class WorktreeManager:
                 _d = str(Path(str(_p)).parent).replace("\\", "/")
                 if _d and _d != "." and _d not in _dirs:
                     _dirs.append(_d)
+                # ★ [SA V0.16.20] 稀疏 worktree 必须带上测试与依赖目录，
+                #   否则 test_cmd 找不到 dgtf_super_agent/tests/... 或同树模块，
+                #   “测试通过才可合并”退化成只能跑不覆盖改动的窄测试。
+                _top = str(_p).replace("\\", "/").split("/", 1)[0]
+                if (_top in ("dgtf_engine", "dgtf_app", "dgtf_super_agent",
+                             "scripts", "packages")
+                        and _top not in _dirs
+                        and (self.root / _top).exists()):
+                    _dirs.append(_top)
             if not _dirs:
                 _dirs = ["dgtf_super_agent", "scripts", "docs",
                          "dgtf_app", "dgtf_engine"]
+            for _extra in ("dgtf_super_agent/tests", "scripts", "packages"):
+                if _extra not in _dirs and (self.root / _extra).exists():
+                    _dirs.append(_extra)
             ss = _run(path, ["sparse-checkout", "set"] + _dirs, 180)
             co = _run(path, ["checkout", "-f", "HEAD"], 300)
             if not (sc.get("ok") and ss.get("ok") and co.get("ok")):
