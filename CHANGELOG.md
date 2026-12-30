@@ -1,3 +1,20 @@
+【SA V0.16.28（2026-12-30，小SA 历史污染对账：12 条空转 validated 教训复位 + 10 个无证据 active 技能降级）】· 引擎 V2.4.41
+
+- V0.16.25 只阻断新增通胀；历史数据仍有 16 条 lessons（checks 最高 1069，0 条
+  check_evidence）和 21 个 active 技能（含“水的沸点/1+1”等失败教训派生垃圾）。
+- 新增 `scripts/reconcile_lesson_skills.py`：默认 dry-run；`--apply` 前把
+  failure_lessons.jsonl / skills.jsonl 备份到 `dgtf_memory/edit_backups/`；
+  对“validated 但 <2 条不同 check_evidence”的教训 → observing/checks=0
+  （保留 legacy_checks）；其 linked active 技能 → candidate/success_count=0/
+  evidence=[]（保留 legacy_success/legacy_evidence，需两条不同真实证据重新
+  晋升）；非 lesson 链接的 active、证据充足者不动；幂等。
+- 实测对账（2026-12-30 09:04）：lessons 12 条 validated→observing（余 4
+  recurring）；skills active 21→11、candidate 7→17；无证据 active lesson
+  技能 0。报告 docs/reports/lesson_skill_provenance_latest.json；备份两份。
+- 判据：新增 test_sa_v01628_skill_reconcile.py（3 项：dry-run 不改文件 +
+  apply 复位/降级/保留/备份 + 幂等；版本）。
+- SA 版本 0.16.27 → 0.16.28。
+
 【SA V0.16.27（2026-12-30，小SA Mission store 跨进程锁：tick 串行 + API 事务 + step 不阻塞 pause）】· 引擎 V2.4.41
 
 - autonomy_driver missions.json 从进程内锁补齐跨进程：
