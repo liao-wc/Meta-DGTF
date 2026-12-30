@@ -982,7 +982,11 @@ def answer_query(text: str) -> dict:
                      x.get("title") or x.get("id") for x in (g.get("pending") or [])) or "无")]
         return {"handled": True, "kind": "goals", "answer": chr(10).join(lines),
                 "evidence": [g.get("path") or str(STATE_PATH)]}
-    if re.search(r"(为什么做|为什么刚才|原因|理由|why)", low):
+    # ★ [SA V0.16.30] 只认自指 Why（为什么做/为什么刚才/你为什么/你的原因……），
+    #   不再用裸“原因/理由/why”截走“这个报错的原因是什么”等外部故障排查问题。
+    if (re.search(r"(为什么做|为什么刚才|你为什么|你的原因|你的理由|"
+                  r"why did you|why you)", low)
+            and not re.search(r"(报错|错误|失败|bug|异常|error|exception)", low)):
         if jr:
             last = jr[-1]
             return {"handled": True, "kind": "why",

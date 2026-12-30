@@ -1,3 +1,14 @@
+【SA V0.16.30（2026-12-30，小SA 自指 Why 收敛：不再用裸“原因/理由/why”截走外部故障排查）】· 引擎 V2.4.41
+
+- `answer_query` 的 Why 分支原正则 `(为什么做|为什么刚才|原因|理由|why)` 过宽：
+  “这个报错的原因是什么/接口失败的理由/why does the parser error”会被答成
+  “我最近记录的动作/反思是…”（小SA 自述）。现在只认自指句式
+  `为什么做|为什么刚才|你为什么|你的原因|你的理由|why did you|why you`，且
+  含 报错/错误/失败/bug/异常/error/exception 时不走 Why（外部排查交回其它层）。
+- 判据：新增 test_sa_v01630_why_scope.py（4 项：自指仍引用 journal /
+  外部故障排查不被截 / 含“你”但带报错仍不 why / 版本）；targeted 18 项通过。
+- SA 版本 0.16.29 → 0.16.30。
+
 【SA V0.16.29（2026-12-30，SA 缓存控制面：clear_cache_targets + App 缓存观测/清理）】· 引擎 V2.4.41
 
 - `backend_dispatch.clear_cache_targets(target, root)`：`dispatch` →

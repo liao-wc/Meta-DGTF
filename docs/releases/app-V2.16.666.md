@@ -17,7 +17,7 @@
 - `dgtf_engine.sa.backend_dispatch.clear_cache_targets(target, root)`：
   dispatch → `reset_dispatch_cache(None)`；negative → `reset_negative_cache()`；
   both/all 两者；bad_target 返回 400。
-- SA 版本 V0.16.29。
+- SA 版本 V0.16.30。
 
 ### 说明
 
