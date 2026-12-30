@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.664"
+APP_VERSION = "2.16.665"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -27949,6 +27949,23 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _bo_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_bo_exc)[:300]}, 500)
+        if p == "/api/sa/backends/health":
+            # ★ 2026-12-30 App 2.16.665 / SA V0.16.21：只读诊断聚合
+            #   health（class 优先）/ circuit active / 负缓存 / dispatch 缓存。
+            #   不调用 available()、不写统计/熔断、不懒建缓存。
+            try:
+                from dgtf_engine.sa.backend_dispatch import (
+                    sa_health_report as _shr)
+                from dgtf_engine.sa.backend_impls import (
+                    build_registry as _brh)
+                _hcls = str((q.get("task_class") or q.get("task_cls")
+                             or [""])[0] or "")
+                _rep = _shr(Path(__file__).resolve().parent.parent,
+                            task_cls=_hcls, registry=_brh({}))
+                return self._json(_rep)
+            except Exception as _hrep_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_hrep_exc)[:300]}, 500)
         if p == "/api/sa/autonomy/status":
             try:
                 return self._json(_sa_autonomy_status())
@@ -29496,7 +29513,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_lp3:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp3)[:300]}, 500)
         if p == "/api/self/learning":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -29518,7 +29535,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_lp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp)[:300]}, 500)
         if p == "/api/self/host/refresh":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 from dgtf_engine.sa import host_profile as _hp
@@ -29533,7 +29550,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_hr:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_hr)[:300]}, 500)
         if p == "/api/self/messages/push":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -29601,7 +29618,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_dx:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dx)[:300]}, 500)
         if p == "/api/self/chat":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -30246,7 +30263,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_sw2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sw2)[:400]}, 500)
         if p == "/api/self/deps":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -30276,7 +30293,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_dep:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dep)[:300]}, 500)
         if p == "/api/self/iterate":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -30304,7 +30321,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_si:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_si)[:300]}, 500)
         if p == "/api/self/learn":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -30336,7 +30353,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_sl:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sl)[:300]}, 500)
         if p == "/api/self/reflect":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -30348,7 +30365,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_sr:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sr)[:300]}, 500)
         if p == "/api/self/control":
-            if not self._guard():
+            if not self._guard(mutate=True):
                 return
             try:
                 self._post_body_read = False
@@ -32577,12 +32594,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/backends/circuit/reset":
+            if not self._guard(mutate=True):
+                return
             try:
                 _rc = self._read_json() or {}
                 from dgtf_engine.sa.arch.action_runtime import (
                     reset_circuit as _reset)
+                _rtc = str(_rc.get("task_cls") or _rc.get("task_class") or "")
                 _out = _reset(Path(__file__).resolve().parent.parent,
-                              str(_rc.get("backend") or ""))
+                              str(_rc.get("backend") or ""),
+                              task_cls=_rtc)
                 return self._json({"ok": True, "circuit": _out})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)

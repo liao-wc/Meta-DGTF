@@ -1,3 +1,23 @@
+【SA V0.16.22（2026-12-30，App 2.16.665 接线：SA 健康诊断 API + 熔断复位 + 小SA 写入口 CSRF）】· 引擎 V2.4.41
+
+- 新增 `GET /api/sa/backends/health?task_class=...`：只读返回每后端 aggregate/class
+  health、circuit_blocked/blocked、circuit active/expired/cooldown、负缓存条数、
+  dispatch 缓存（不懒建）与有效配置/env；不调用 available()、不写任何文件。
+- `POST /api/sa/backends/circuit/reset`：补 `_guard(mutate=True)`；透传
+  `task_cls`；按后端清所有 class 键或按任务类选择性复位；返回
+  `last_reset.removed`，不再静默空操作。
+- 小SA 写入口 CSRF：`/api/self/learning`、`/api/self/host/refresh`、
+  `/api/self/messages/push`、`/api/self/chat`、`/api/self/deps`、
+  `/api/self/iterate`、`/api/self/learn`、`/api/self/reflect`、
+  `/api/self/control` 统一 `_guard(mutate=True)`；前端 api() 已统一带
+  X-CSRF-Token，同源调用不受影响；`/api/self/iterate` 不再豁免 CSRF/Origin。
+- App 2.16.665（App 解冻后正常递增，缓存串 2.16.665-release；发布说明
+  docs/releases/app-V2.16.665.md）。
+- 判据：新增 test_sa_v01622_app_wiring.py（7 项：health 路由参数/registry、
+  reset guard+task_cls、9 个 self 写路由 mutate、iterate 专项、前端 CSRF、
+  App 版本+发布说明、SA 版本）。
+- SA 版本 0.16.21 → 0.16.22。
+
 【SA V0.16.21（2026-12-30，L2/L5 控制面与只读诊断：熔断复位 class 键 / ignore_circuit / 健康聚合）】· 引擎 V2.4.41
 
 - `reset_circuit` 按后端复位静默无效：写入侧键为 `class|backend`，原实现只 pop
@@ -766,6 +786,17 @@
   云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
+
+【App 2.16.665｜2026-12-30｜SA 控制面/诊断接线 + 小SA 写入口 CSRF 加固】
+
+- 新增 `GET /api/sa/backends/health?task_class=...`（只读健康聚合；
+  `dgtf_engine.sa.backend_dispatch.sa_health_report`）。
+- `POST /api/sa/backends/circuit/reset`：`_guard(mutate=True)` + `task_cls`
+  选择性复位 + `last_reset.removed`；修复按后端复位 class 键静默无效。
+- 9 个 `/api/self/*` 写入口统一 `_guard(mutate=True)`（含 iterate/chat/deps/
+  learn/reflect/control/learning/host refresh/messages push）；前端 api()
+  仍带 X-CSRF-Token。
+- App 版本 2.16.664 → 2.16.665；缓存串 2.16.665-release；SA 版本 V0.16.22。
 
 【App 2.16.664｜2026-12-30｜App 版本解冻；SA 统一入口上下文与开关透传】
 
