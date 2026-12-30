@@ -131,7 +131,14 @@ def link_skill(lesson_id: str, skill_id: str) -> dict:
     return {'ok': False, 'error': 'lesson_not_found'}
 
 
-def mark_check(lesson_id: str, recurring: bool = False) -> dict:
+def mark_check(lesson_id: str, recurring: bool = False,
+               evidence: str = "") -> dict:
+    """记录一次观察；★ [SA V0.16.25] 带 evidence 时同一证据只计一次。
+
+    evidence 由 monitor 传入真实成功任务的 id（如 task:abc）；重复轮询同一个
+    成功任务不会把 checks 刷到 2 而把“没再复发”当验证。无 evidence 的旧调用
+    保持原语义（selfcheck/既有判据）。
+    """
     rows = _rows()
     for r in rows:
         if str(r.get('id')) != str(lesson_id):
@@ -140,7 +147,16 @@ def mark_check(lesson_id: str, recurring: bool = False) -> dict:
             r['recurrence'] = int(r.get('recurrence') or 0) + 1
             r['status'] = 'recurring'
         else:
+            ev = str(evidence or '').strip()[:200]
+            _seen = list(r.get('check_evidence') or [])
+            if ev and ev in _seen:
+                r['last_checked'] = _now()
+                return {'ok': True, 'lesson': r, 'deduplicated': True}
             r['checks'] = int(r.get('checks') or 0) + 1
+            if ev:
+                _seen.append(ev)
+                r['check_evidence'] = _seen[-20:]
+                r['last_check_evidence'] = ev
             if int(r.get('recurrence') or 0) == 0 and int(r['checks']) >= 2:
                 r['status'] = 'validated'
         r['last_checked'] = _now()

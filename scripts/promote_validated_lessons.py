@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Promote validated failure-lesson skills via real evidence."""
+"""Promote validated failure-lesson skills via real evidence.
+
+★ [SA V0.16.25] validated 只代表“有 2 次相关成功观察且未复发”；晋升还必须
+拿到至少 2 条互不相同的观察证据（monitor 写入 check_evidence，如 task:<id>）。
+原实现无脑对同一份 lesson 摘要调两次 validate(passed=True)，把任意
+validated 教训（包括按轮次空转验证的）直接推成 active。
+"""
 from __future__ import annotations
 import json, sys, time
 from pathlib import Path
@@ -23,6 +29,16 @@ def main() -> int:
             out.append({'lesson': r.get('id'), 'ok': False,
                         'reason': 'no_skill_linked'})
             continue
+        evs = [str(x) for x in (r.get('check_evidence') or [])
+               if str(x).strip()]
+        # 去重保序
+        evs = list(dict.fromkeys(evs))
+        if len(evs) < 2:
+            out.append({'lesson': r.get('id'), 'skill': sid, 'ok': False,
+                        'reason': 'insufficient_distinct_evidence',
+                        'checks': r.get('checks'),
+                        'distinct_evidence': len(evs)})
+            continue
         try:
             _cur = next((x for x in (sl.summary(500).get('skills') or [])
                          if str(x.get('id')) == sid), {})
@@ -32,13 +48,11 @@ def main() -> int:
             out.append({'lesson': r.get('id'), 'skill': sid, 'ok': True,
                         'final_status': 'active', 'already_active': True})
             continue
-        ev = {'lesson': r.get('id'), 'status': r.get('status'),
-              'checks': r.get('checks'), 'recurrence': r.get('recurrence')}
         final = None
-        for i in range(2):
+        for i, ev_i in enumerate(evs[:2]):
             res = sl.validate(sid, passed=True,
-                              evidence=json.dumps(ev, ensure_ascii=False),
-                              note='validated lesson clean check #%d' % (i + 1))
+                              evidence='lesson:%s|%s' % (r.get('id'), ev_i),
+                              note='validated lesson distinct success #%d' % (i + 1))
             final = res
         skill = (final or {}).get('skill') or {}
         out.append({'lesson': r.get('id'), 'skill': sid,

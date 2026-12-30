@@ -55,18 +55,36 @@ def current_failures():
     return rows
 
 
+def current_successes():
+    """真实成功任务（用于“相关任务已成功”的验证检查；不是按时间空转）。"""
+    rows = []
+    try:
+        for t in get('/api/tasks').get('tasks') or []:
+            if str(t.get('status') or '') in ('done', 'success', 'ok', 'completed'):
+                rows.append({'id': str(t.get('id') or ''),
+                             'ts': _epoch(t.get('ended_at') or t.get('created_at')),
+                             'text': '%s %s' % (t.get('question'), t.get('final') or '')})
+    except Exception:  # noqa: BLE001
+        pass
+    return rows
+
+
 def main() -> int:
     rows = fr.summary(1000).get('lessons') or []
     fails = current_failures()
+    oks = current_successes()
     out = []
     for r in rows:
         lt = fr._tokens(str(r.get('symptom') or '') + ' ' + str(r.get('cause') or ''))
         _at = _epoch(r.get('at'))
+        # 复发检测与成功验证都只看“教训记录/最近修复之后”的新观察；修复后
+        # 需重新积累两类证据，不能拿修复前的旧成功当验证。
+        _since = max(_at, _epoch(r.get('last_remediated') or 0))
         recurring = False
         for f in fails:
             if f.get('id') and f.get('id') == str(r.get('source_id') or ''):
                 continue
-            if float(f.get('ts') or 0) <= _at:
+            if float(f.get('ts') or 0) <= _since:
                 continue
             if len(lt & fr._tokens(f.get('text') or '')) >= 2:
                 recurring = True
@@ -74,15 +92,37 @@ def main() -> int:
         if recurring:
             res = fr.on_recurrence(str(r.get('id') or ''), evidence='monitor detected recurrence')
         else:
-            res = fr.mark_check(str(r.get('id') or ''))
+            # ★ [SA V0.16.25] 只有“相关任务真实成功”才计一次 clean check；
+            #   原实现每轮对每条教训无条件 mark_check，2 轮后全部 validated。
+            hit = None
+            _seen = set(str(x) for x in (r.get('check_evidence') or []))
+            for s in oks:
+                if s.get('id') and s.get('id') == str(r.get('source_id') or ''):
+                    continue
+                if float(s.get('ts') or 0) <= _since:
+                    continue
+                if ('task:' + str(s.get('id') or '')) in _seen:
+                    continue
+                if len(lt & fr._tokens(s.get('text') or '')) >= 2:
+                    hit = s
+                    break
+            if hit:
+                res = fr.mark_check(str(r.get('id') or ''),
+                                    evidence='task:' + str(hit.get('id') or ''))
+            else:
+                res = {'ok': True, 'lesson': r, 'skipped': 'no_relevant_observation'}
         out.append({'id': r.get('id'), 'recurring': recurring,
                     'status': (res.get('lesson') or {}).get('status'),
                     'checks': (res.get('lesson') or {}).get('checks'),
                     'recurrence': (res.get('lesson') or {}).get('recurrence'),
-                    'skill_downgraded': bool(res.get('downgraded'))})
+                    'skill_downgraded': bool(res.get('downgraded')),
+                    'skipped': res.get('skipped') or '',
+                    'deduplicated': bool(res.get('deduplicated'))})
     rep = {'schema': 'dgtf.failure_lesson_monitor.v1',
            'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-           'current_failures': len(fails), 'lessons': len(rows),
+           'current_failures': len(fails), 'current_successes': len(oks),
+           'lessons': len(rows),
+           'skipped': sum(1 for x in out if x.get('skipped')),
            'results': out}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding='utf-8')

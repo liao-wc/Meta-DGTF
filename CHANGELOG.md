@@ -1,3 +1,26 @@
+【SA V0.16.25（2026-12-30，小SA 学习验证真实性：monitor 只计相关真实成功 + 证据去重 + 晋升需两条不同证据）】· 引擎 V2.4.41
+
+- 空转验证（高）：`monitor_failure_lessons.py` 每轮对所有 lesson 无条件
+  `mark_check`（只看全局没有新失败），2 轮后全部 validated，checks 已涨到
+  1000+；`promote_validated_lessons.py` 再对同一份 lesson 摘要连调两次
+  `validate(passed=True)`，把任意 validated 教训直接推成 active。
+- monitor：新增 `current_successes()` 从 `/api/tasks` 取 done/success/ok；
+  仅当教训之后（last_remediated 之后）存在**与症状/原因 token 重叠 ≥2 的真实
+  成功任务**才计一次 clean check，证据为 `task:<id>`；没有相关成功则
+  skipped/no_relevant_observation，不再按时间轮次刷 checks。
+- `failure_reflection.mark_check(..., evidence=...)`：同一 evidence 只计一次
+  （check_evidence 保留最近 20 条）；monitor 跳过已计过的成功任务；无 evidence
+  的旧调用保持原语义（selfcheck/既有判据）。
+- promote：lesson 必须带 ≥2 条不同的 `check_evidence` 才允许晋升；用这两条
+  不同观察分别 validate（evidence = lesson:<id>|<obs>），不再用同一份 lesson
+  摘要双 validate；证据不足输出 insufficient_distinct_evidence 且 skill 保持
+  candidate；已 active 且证据充足则幂等 already_active。
+- 判据：新增 test_sa_v01625_learning_validation.py（7 项：同证据只计一次 /
+  旧无证据语义 / monitor 相关成功计数+同成功不重复+第二条才 validated /
+  无相关成功 skipped 不刷 / 证据不足不晋升 / 两条不同证据→active 且幂等 /
+  版本）。
+- SA 版本 0.16.24 → 0.16.25。
+
 【SA V0.16.24（2026-12-30，小SA 自述真实性：在线双心跳 / 文件未知不宣称可用 / 状态新鲜 / 技能单一口径 / 能力问句）】· 引擎 V2.4.41
 
 - 在线过度宣称：原 `_ok` 只看 daemon 心跳，guardian 缺失仍答“在线”；现在
