@@ -20,6 +20,8 @@ import threading
 import time
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
+
 # 不可逆 / 高危操作特征。命中即 require_approval（不是拒绝，是等人拍板）。
 IRREVERSIBLE_PATTERNS = [
     r"\brm\s+-rf\b", r"\bdel\s+/[sSfFqQ]", r"\bshutil\.rmtree\b",
@@ -102,25 +104,26 @@ class ApprovalStore:
         sig = hashlib.sha1((gid + "|" + str(cls.get("matches") or [])).encode(
             "utf-8")).hexdigest()[:12]
         with self._lock:
-            obj = self._load()
-            # 幂等：同 goal + 同 sig 的 pending/approved 不重复建。
-            for x in obj.get("items", []):
-                if (str(x.get("goal_id")) == gid
-                        and str(x.get("sig")) == sig
-                        and x.get("status") in ("pending", "approved")):
-                    return dict(x)
-            rec = {"approval_id": "ap-" + os.urandom(6).hex(),
-                   "goal_id": gid,
-                   "goal_title": str((goal or {}).get("title") or "")[:200],
-                   "sig": sig, "status": "pending",
-                   "risk": str(cls.get("risk") or "high"),
-                   "matches": list(cls.get("matches") or []),
-                   "reason": "irreversible operation requires human approval",
-                   "command": str((action or {}).get("command") or "")[:1000],
-                   "created": time.time(), "decided_at": 0, "decided_by": ""}
-            obj["items"].append(rec)
-            _atomic_write(self.path, obj)
-            return dict(rec)
+            with exclusive(self.path):
+                obj = self._load()
+                # 幂等：同 goal + 同 sig 的 pending/approved 不重复建。
+                for x in obj.get("items", []):
+                    if (str(x.get("goal_id")) == gid
+                            and str(x.get("sig")) == sig
+                            and x.get("status") in ("pending", "approved")):
+                        return dict(x)
+                rec = {"approval_id": "ap-" + os.urandom(6).hex(),
+                       "goal_id": gid,
+                       "goal_title": str((goal or {}).get("title") or "")[:200],
+                       "sig": sig, "status": "pending",
+                       "risk": str(cls.get("risk") or "high"),
+                       "matches": list(cls.get("matches") or []),
+                       "reason": "irreversible operation requires human approval",
+                       "command": str((action or {}).get("command") or "")[:1000],
+                       "created": time.time(), "decided_at": 0, "decided_by": ""}
+                obj["items"].append(rec)
+                _atomic_write(self.path, obj)
+                return dict(rec)
 
     def get(self, approval_id: str) -> dict:
         with self._lock:
@@ -136,28 +139,30 @@ class ApprovalStore:
 
     def decide(self, approval_id: str, approve: bool, decided_by: str = "") -> dict:
         with self._lock:
-            obj = self._load()
-            x = self._find(obj, approval_id)
-            if not x:
-                return {}
-            if x.get("status") != "pending":
+            with exclusive(self.path):
+                obj = self._load()
+                x = self._find(obj, approval_id)
+                if not x:
+                    return {}
+                if x.get("status") != "pending":
+                    return dict(x)
+                x["status"] = "approved" if approve else "rejected"
+                x["decided_at"] = time.time()
+                x["decided_by"] = str(decided_by or "human")[:120]
+                _atomic_write(self.path, obj)
                 return dict(x)
-            x["status"] = "approved" if approve else "rejected"
-            x["decided_at"] = time.time()
-            x["decided_by"] = str(decided_by or "human")[:120]
-            _atomic_write(self.path, obj)
-            return dict(x)
 
     def consume(self, approval_id: str) -> dict:
         with self._lock:
-            obj = self._load()
-            x = self._find(obj, approval_id)
-            if not x or x.get("status") != "approved":
-                return dict(x or {})
-            x["status"] = "consumed"
-            x["consumed_at"] = time.time()
-            _atomic_write(self.path, obj)
-            return dict(x)
+            with exclusive(self.path):
+                obj = self._load()
+                x = self._find(obj, approval_id)
+                if not x or x.get("status") != "approved":
+                    return dict(x or {})
+                x["status"] = "consumed"
+                x["consumed_at"] = time.time()
+                _atomic_write(self.path, obj)
+                return dict(x)
 
     def pending(self) -> list:
         with self._lock:

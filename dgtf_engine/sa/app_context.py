@@ -38,6 +38,17 @@ PAYLOAD_CTX_KEYS = (
 )
 
 
+def _truthy(v) -> bool:
+    """与 backend_dispatch._flag_on 同口径的开关真值（bool/0/1/"false"）。"""
+    if isinstance(v, bool):
+        return v
+    if v is None:
+        return False
+    if isinstance(v, (int, float)):
+        return v != 0
+    return str(v).strip().lower() in ("1", "true", "yes", "on", "y")
+
+
 def build_ctx(payload: dict, root, run_id: str = "") -> dict:
     """把 App payload 归一成 SA 执行 ctx（纯函数；不探测、不写盘）。"""
     p = dict(payload or {})
@@ -62,7 +73,7 @@ def prepare_routing(ctx: dict, task: str, root, registry,
     """
     p = dict(payload or {})
     out = {"task_class": "", "route_trace_id": "", "preferred": "",
-           "excluded": [], "skipped": ""}
+           "excluded": [], "auto_circuit": [], "skipped": ""}
     try:
         from dgtf_engine.sa.arch import action_runtime as _ar
         _cls = str(_ar.task_class(str(task or "")))
@@ -81,17 +92,28 @@ def prepare_routing(ctx: dict, task: str, root, registry,
             if _pref:
                 ctx["prefer_backend"] = _pref
                 out["preferred"] = _pref
-        try:
-            _bad = list(_ar.failing_backends(
-                root, task_cls=_cls) or [])
-        except Exception:  # noqa: BLE001
-            _bad = []
+        # ★ [SA V0.16.21] ignore_circuit 必须在这里也生效：原实现无条件把
+        #   failing_backends 塞进 exclude_backends，plan 的 excluded 又优先于
+        #   ignore_circuit，导致 App/运维显式 ignore_circuit=true 仍被自动排除，
+        #   且被误标为调用方 excluded_by_ctx。
+        _bad = []
+        if not _truthy(ctx.get("ignore_circuit")):
+            try:
+                _bad = list(_ar.failing_backends(
+                    root, task_cls=_cls) or [])
+            except Exception:  # noqa: BLE001
+                _bad = []
+        _old = [str(x) for x in (ctx.get("exclude_backends") or [])
+                if str(x)]
         if _bad:
-            _old = [str(x) for x in (ctx.get("exclude_backends") or [])
-                    if str(x)]
-            _merged = sorted(set(_old + [str(x) for x in _bad]))
+            ctx["auto_circuit_backends"] = sorted(
+                set(str(x) for x in _bad))
+            out["auto_circuit"] = list(ctx["auto_circuit_backends"])
+            _merged = sorted(set(_old + list(ctx["auto_circuit_backends"])))
             ctx["exclude_backends"] = _merged
             out["excluded"] = _merged
+        elif _old:
+            out["excluded"] = sorted(set(_old))
         try:
             _rt = _ar.trace_route(root, str(task or ""), ctx, registry) or {}
         except Exception:  # noqa: BLE001

@@ -313,6 +313,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             str(c.get("root") or "."), _task_cls_pre)
     _excluded = {str(x) for x in (c.get("exclude_backends") or [])
                  if str(x)}
+    _auto_circuit = {str(x) for x in (c.get("auto_circuit_backends") or [])
+                     if str(x)}
     _low_bal = bool(c.get("low_balance"))
     if _blocked:
         reasons.append("熔断期跳过：" + ",".join(sorted(_blocked)))
@@ -333,7 +335,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                     "chosen": "", "unavailable": unavailable}
         why = ""
         if want in _excluded:
-            why = "excluded_by_ctx"
+            why = ("auto_circuit（failing_backends）"
+                   if want in _auto_circuit else "excluded_by_ctx")
         elif want in _blocked:
             why = "熔断中（backend_circuit open）"
         elif _low_bal and _cost(b) >= COST_PAID:
@@ -368,7 +371,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
 
     for b in registry.all():
         if b.name in _excluded:
-            unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
+            unavailable.append({
+                "name": b.name,
+                "why": ("auto_circuit（failing_backends）"
+                        if b.name in _auto_circuit else "excluded_by_ctx")})
             continue
         if b.name in _blocked:
             unavailable.append({"name": b.name,
@@ -1630,3 +1636,137 @@ def backend_ownership(registry: BackendRegistry = None) -> dict:
     return {"ok": True, "owner": "SA", "managed_by": "sa",
             "policy": "all_execution_backends_owned_by_sa",
             "count": len(rows), "backends": rows}
+
+
+def negative_cache_snapshot(root: str = ".", task_cls: str = "") -> dict:
+    """只读负缓存读数（不清理、不写入、不泄露 task 指纹）。"""
+    try:
+        import time as _t
+        now = _t.time()
+        entries = []
+        for (r, name, cls, _task), exp in list(_NEG_CACHE.items()):
+            try:
+                e = float(exp or 0)
+            except Exception:  # noqa: BLE001
+                continue
+            if e <= now:
+                continue
+            if root and str(r) != str(root):
+                continue
+            if task_cls and str(cls) != str(task_cls):
+                continue
+            entries.append({"backend": str(name), "class": str(cls),
+                            "remaining_s": round(e - now, 1)})
+        entries.sort(key=lambda x: (x["backend"], x["class"]))
+        return {"size": len(_NEG_CACHE), "max": int(_NEG_CACHE_MAX),
+                "active": len(entries), "entries": entries}
+    except Exception as exc:  # noqa: BLE001
+        return {"size": 0, "max": int(_NEG_CACHE_MAX), "active": 0,
+                "entries": [], "error": "%s: %s" % (type(exc).__name__,
+                                                    str(exc)[:120])}
+
+
+def dispatch_cache_snapshot() -> dict:
+    """只读 dispatch 缓存与有效开关；不懒建缓存（避免 GET 产生初始化副作用）。"""
+    try:
+        import os as _o
+        cfg = sa_config()
+        cur = _DISP_CACHE
+        out = {
+            "initialized": cur is not None,
+            "ttl_configured_s": _dispatch_cache_ttl(),
+            "config": {"dispatch_cache": bool(_flag_on(cfg.get("dispatch_cache"))),
+                       "dispatch_cache_ttl_s": cfg.get("dispatch_cache_ttl_s")},
+            "env": {
+                "DGTF_SA_DISPATCH_CACHE": _o.environ.get("DGTF_SA_DISPATCH_CACHE", ""),
+                "DGTF_SA_DISPATCH_CACHE_TTL": _o.environ.get("DGTF_SA_DISPATCH_CACHE_TTL", ""),
+            },
+            "switches": {
+                "hedge_after_ms": {"config": cfg.get("hedge_after_ms"),
+                                   "env": _o.environ.get("DGTF_SA_HEDGE_MS", "")},
+                "negative_ttl_s": {"config": cfg.get("negative_ttl_s"),
+                                   "env": _o.environ.get("DGTF_SA_NEGATIVE_TTL", "")},
+            },
+        }
+        if cur is not None:
+            out["cache"] = cur.snapshot()
+            out["explicit_ttl"] = bool(getattr(cur, "_explicit_ttl", False))
+        return out
+    except Exception as exc:  # noqa: BLE001
+        return {"initialized": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:120])}
+
+
+def clear_cache_targets(target: str = "both", root: str = ".") -> dict:
+    """清当前进程的 dispatch / negative cache；其他进程需各自清（API 返回说明）。
+
+    ★ [SA V0.16.29] 只清内存缓存，不动熔断台账/ActionStats/答案缓存策略。
+    """
+    t = str(target or "both").strip().lower()
+    if t in ("all", "both", ""):
+        t = "both"
+    if t not in ("dispatch", "negative", "both"):
+        return {"ok": False, "error": "bad_target", "allowed":
+                ["dispatch", "negative", "both"]}
+    cleared = []
+    if t in ("dispatch", "both"):
+        reset_dispatch_cache(None)
+        cleared.append("dispatch")
+    if t in ("negative", "both"):
+        reset_negative_cache()
+        cleared.append("negative")
+    return {"ok": True, "target": t, "cleared": cleared,
+            "scope": "current_process",
+            "dispatch_cache": dispatch_cache_snapshot(),
+            "negative_cache": negative_cache_snapshot(root)}
+
+
+def sa_health_report(root: str = ".", task_cls: str = "",
+                     registry: BackendRegistry = None) -> dict:
+    """SA 后端只读健康聚合：health（聚合+任务类）/ 熔断 active / 负缓存 / dispatch 缓存。
+
+    ★ [SA V0.16.21] 单一诊断入口，口径与 plan()/dispatch() 一致：
+    - health 的 task_class 行优先与回退规则同 backend_stats；
+    - circuit 用 circuit_blocked_names(root, task_cls) 的 active 判断；
+    - 不调用 available()、不写统计/熔断、不懒建缓存。
+    """
+    root = str(root or ".")
+    cls = str(task_cls or "")
+    from dgtf_engine.sa import backend_router as _br
+    from dgtf_engine.sa.arch import action_runtime as _ar
+    agg = _br.backend_stats(root)
+    scoped = _br.backend_stats(root, task_cls=cls) if cls else {}
+    circ = _ar.circuit_status(root)
+    blocked = _br.circuit_blocked_names(root, cls)
+    neg = negative_cache_snapshot(root, cls)
+    neg_by_name = {}
+    for e in neg.get("entries") or []:
+        neg_by_name[e["backend"]] = neg_by_name.get(e["backend"], 0) + 1
+    names = set(agg) | set(scoped) | set(blocked)
+    if registry is not None:
+        try:
+            names |= {str(b.name) for b in registry.all()}
+        except Exception:  # noqa: BLE001
+            pass
+    backends = {}
+    for name in sorted(names):
+        srow = scoped.get(name) or {}
+        _scoped = bool(srow.get("class_scoped"))
+        h = srow if _scoped else agg.get(name)
+        backends[name] = {
+            "health": h or {},
+            "aggregate_health": agg.get(name) or {},
+            "class_scoped": _scoped,
+            "circuit_blocked": name in blocked,
+            "negative_active": int(neg_by_name.get(name, 0)),
+        }
+    return {
+        "ok": True, "schema": "dgtf.sa.backend_health.v1",
+        "root": root, "task_class": cls,
+        "checked_at": __import__("time").time(),
+        "backends": backends,
+        "blocked": sorted(blocked),
+        "circuit": circ,
+        "negative_cache": neg,
+        "dispatch_cache": dispatch_cache_snapshot(),
+    }

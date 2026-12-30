@@ -1,3 +1,235 @@
+【SA V0.16.30（2026-12-30，小SA 自指 Why 收敛：不再用裸“原因/理由/why”截走外部故障排查）】· 引擎 V2.4.41
+
+- `answer_query` 的 Why 分支原正则 `(为什么做|为什么刚才|原因|理由|why)` 过宽：
+  “这个报错的原因是什么/接口失败的理由/why does the parser error”会被答成
+  “我最近记录的动作/反思是…”（小SA 自述）。现在只认自指句式
+  `为什么做|为什么刚才|你为什么|你的原因|你的理由|why did you|why you`，且
+  含 报错/错误/失败/bug/异常/error/exception 时不走 Why（外部排查交回其它层）。
+- 判据：新增 test_sa_v01630_why_scope.py（4 项：自指仍引用 journal /
+  外部故障排查不被截 / 含“你”但带报错仍不 why / 版本）；targeted 18 项通过。
+- SA 版本 0.16.29 → 0.16.30。
+
+【SA V0.16.29（2026-12-30，SA 缓存控制面：clear_cache_targets + App 缓存观测/清理）】· 引擎 V2.4.41
+
+- `backend_dispatch.clear_cache_targets(target, root)`：`dispatch` →
+  `reset_dispatch_cache(None)`；`negative` → `reset_negative_cache()`；
+  `both/all` 两者；bad_target 返回 bad_target；只清当前进程内存缓存，不动
+  熔断台账/ActionStats/cache_policy；返回 cleared + dispatch/negative 快照 +
+  scope=current_process。
+- App 2.16.666：`GET /api/sa/cache` 保留 LLM prompt 前缀缓存报告，新增
+  `dispatch`/`negative` 只读快照（不懒建）；新增
+  `POST /api/sa/cache/clear`（`_guard(mutate=True)`，body target）
+  dispatch/negative/both；bad target 400。
+- 判据：新增 test_sa_v01629_cache_control.py（5 项：dispatch-only 保留负缓存 /
+  negative-only 保留 dispatch / both+bad_target / GET 扩展静态契约 /
+  clear 路由 guard+调用 / App 2.16.666+发布说明 / SA 版本）。
+- SA 版本 0.16.28 → 0.16.29。
+
+【SA V0.16.28（2026-12-30，小SA 历史污染对账：12 条空转 validated 教训复位 + 10 个无证据 active 技能降级）】· 引擎 V2.4.41
+
+- V0.16.25 只阻断新增通胀；历史数据仍有 16 条 lessons（checks 最高 1069，0 条
+  check_evidence）和 21 个 active 技能（含“水的沸点/1+1”等失败教训派生垃圾）。
+- 新增 `scripts/reconcile_lesson_skills.py`：默认 dry-run；`--apply` 前把
+  failure_lessons.jsonl / skills.jsonl 备份到 `dgtf_memory/edit_backups/`；
+  对“validated 但 <2 条不同 check_evidence”的教训 → observing/checks=0
+  （保留 legacy_checks）；其 linked active 技能 → candidate/success_count=0/
+  evidence=[]（保留 legacy_success/legacy_evidence，需两条不同真实证据重新
+  晋升）；非 lesson 链接的 active、证据充足者不动；幂等。
+- 实测对账（2026-12-30 09:04）：lessons 12 条 validated→observing（余 4
+  recurring）；skills active 21→11、candidate 7→17；无证据 active lesson
+  技能 0。报告 docs/reports/lesson_skill_provenance_latest.json；备份两份。
+- 判据：新增 test_sa_v01628_skill_reconcile.py（3 项：dry-run 不改文件 +
+  apply 复位/降级/保留/备份 + 幂等；版本）。
+- SA 版本 0.16.27 → 0.16.28。
+
+【SA V0.16.27（2026-12-30，小SA Mission store 跨进程锁：tick 串行 + API 事务 + step 不阻塞 pause）】· 引擎 V2.4.41
+
+- autonomy_driver missions.json 从进程内锁补齐跨进程：
+  - `_store_tx`：`start/edit_goal/approve_plan/reject_plan/pause/resume/stop`
+    与 load_state/save_state/_commit_tick/_disarm 全部走 store 文件锁；
+  - `_tick_tx`：`_tick_once/_tick_all` 用独立 `.tick.lock` + RLock 串行，
+    两个进程同时 tick 同一 mission 不再重叠执行 step；
+  - tick 锁与 store 锁分离：step 执行期间（可 90s）pause/stop API 仍能取得
+    store 锁并写入，由 `_commit_tick` 保留人工控制态（V0.16.23 语义）。
+- 判据：新增 test_sa_v01627_mission_store_locks.py（4 项：3 进程各 save 4 任务
+  → 12 条；2 进程同时 tick → start/end 不重叠、共推进 2 步到 done；
+  step 期间 pause 不被 tick 锁阻塞且状态保留；版本）。
+- SA 版本 0.16.26 → 0.16.27。
+
+【SA V0.16.26（2026-12-30，小SA 跨进程文件锁：state/journal、budget、approvals）】· 引擎 V2.4.41
+
+- 新增 `dgtf_engine/sa/file_lock.py` 的 `exclusive(path)`：独立 `<path>.lock`
+  文件 + msvcrt/fcntl 非阻塞重试；同线程线程本地计数可重入（嵌套 load→save
+  不自锁）；超时报 file_lock_timeout。只保护读改写事务，不保护 step 执行
+  （Mission 仍可被 pause/stop 打断）。
+- xiaosa：load_state/save_state/journal/append_journal/refresh_state/reflect_run
+  全部接入跨进程锁；3 进程并发 reflect 不再丢 stats/seq 重复。
+- self_budget：load/save/consume 接入锁；多进程并发 consume 不丢额度。
+- ApprovalStore：request/decide/consume 接入锁；多进程/多实例并发建审批不丢条。
+- 判据：新增 test_sa_v01626_cross_process_locks.py（5 项：3 进程各 8 次 reflect →
+  runs=24 / journal=24 / seq 1..24；3 进程各 5 次 consume → used=15；3 进程各
+  3 次 request → 9 条；exclusive 同线程可重入 + lock 文件；版本）。
+- SA 版本 0.16.25 → 0.16.26。
+
+【SA V0.16.25（2026-12-30，小SA 学习验证真实性：monitor 只计相关真实成功 + 证据去重 + 晋升需两条不同证据）】· 引擎 V2.4.41
+
+- 空转验证（高）：`monitor_failure_lessons.py` 每轮对所有 lesson 无条件
+  `mark_check`（只看全局没有新失败），2 轮后全部 validated，checks 已涨到
+  1000+；`promote_validated_lessons.py` 再对同一份 lesson 摘要连调两次
+  `validate(passed=True)`，把任意 validated 教训直接推成 active。
+- monitor：新增 `current_successes()` 从 `/api/tasks` 取 done/success/ok；
+  仅当教训之后（last_remediated 之后）存在**与症状/原因 token 重叠 ≥2 的真实
+  成功任务**才计一次 clean check，证据为 `task:<id>`；没有相关成功则
+  skipped/no_relevant_observation，不再按时间轮次刷 checks。
+- `failure_reflection.mark_check(..., evidence=...)`：同一 evidence 只计一次
+  （check_evidence 保留最近 20 条）；monitor 跳过已计过的成功任务；无 evidence
+  的旧调用保持原语义（selfcheck/既有判据）。
+- promote：lesson 必须带 ≥2 条不同的 `check_evidence` 才允许晋升；用这两条
+  不同观察分别 validate（evidence = lesson:<id>|<obs>），不再用同一份 lesson
+  摘要双 validate；证据不足输出 insufficient_distinct_evidence 且 skill 保持
+  candidate；已 active 且证据充足则幂等 already_active。
+- 判据：新增 test_sa_v01625_learning_validation.py（7 项：同证据只计一次 /
+  旧无证据语义 / monitor 相关成功计数+同成功不重复+第二条才 validated /
+  无相关成功 skipped 不刷 / 证据不足不晋升 / 两条不同证据→active 且幂等 /
+  版本）。
+- SA 版本 0.16.24 → 0.16.25。
+
+【SA V0.16.24（2026-12-30，小SA 自述真实性：在线双心跳 / 文件未知不宣称可用 / 状态新鲜 / 技能单一口径 / 能力问句）】· 引擎 V2.4.41
+
+- 在线过度宣称：原 `_ok` 只看 daemon 心跳，guardian 缺失仍答“在线”；现在
+  必须 daemon+guardian 心跳都 <180s 才答“在线”，否则“未确认在线”，并逐项列出
+  心跳 age/ticks。控制文件/self state 读不到时答“未知（未读取/损坏）”，
+  不再答“可用（控制文件未读取/state 未读取）”。
+- 自指 state 过期：`answer_query` 在身份/目标/技能问答前检查 state：版本与
+  APP_VERSION 不一致、state 缺失或超过 120s 未刷新时先 `refresh_state()`，
+  避免答旧版本/旧目标；不再靠旧 JSON 编造。
+- 技能数量双口径：`_skills_snapshot.count` 原为 legacy `sa_skills.jsonl` 行数
+  + lifecycle total（57 vs 33）。现在 count 只取 lifecycle total（与学习闭环
+  状态/技能面板一致），legacy 单列 `legacy_count` 与 `legacy_path`。
+- 能力问句被学习事实截走：“会不会打开浏览器/能不能操作窗口”原在
+  learning_recall 被“会不会”命中，答成“已积累 N 条学习事实”。现在
+  learning_recall 跳过动作类能力问句；answer_query 新增 `capability_check`，
+  按对应能力（browser/desktop/files/shell）给出可用/不可用与证据，并明确
+  “探测可用不等同于保证本次成功、仍受权限/审批/环境影响”。
+- 判据：新增 test_sa_v01624_truthfulness.py（10 项：仅 daemon 不算在线 /
+  双心跳在线 / 过期 guardian 不算 / 缺失文件答未知 / 旧版本 state 先刷新 /
+  lifecycle 单一口径 + legacy 单列 / learning_recall 跳过动作类 / 浏览器不可用
+  能力答 / 桌面可用能力答 / 版本）。
+- SA 版本 0.16.23 → 0.16.24。
+
+【SA V0.16.23（2026-12-30，小SA 控制面：PAUSE/STOP 真正控制 Mission + tick 不覆盖人工控制态 + 超时不重跑）】· 引擎 V2.4.41
+
+- 全局 PAUSE/STOP 对 Mission 无效（高）：`xiaosa.pause()/stop()` 只写
+  `dgtf_memory/autonomy/PAUSE|STOP`，`autonomy_driver` 的 `_tick_all/_loop`
+  从不检查，后台 mission 仍可能写文件/跑命令。现在 `_tick_one` 在 step 之前
+  检查 marker：PAUSE → paused/manual_pause，STOP → paused/manual_stop，不执行
+  step；`start` 在 marker 存在时拒绝（global_paused/global_stopped）；`resume`
+  清 marker 后恢复；step 执行期间写入 marker 的非终态结果也转 paused。
+- tick 覆盖人工 pause（高）：step 可跑 90s，期间 pause/stop 写入的状态会被
+  tick 开始时读到的 RUNNING 结果在 save_state 时覆盖。现在 `_tick_once/_tick_all`
+  用 `_TICK_LOCK` 串行，保存时重新读当前状态：若已 paused/blocked，保留人工
+  控制态，仅携带本次 last_output/history 等产出。
+- 执行超时重复副作用：非首轮 step 超时后原线程无法取消，原逻辑按失败允许
+  下一 tick 重试，会与仍在运行的旧 step 并发。现在超时后直接
+  blocked(step_timeout)，需人工 resume 后再跑（首轮 plan_timeout 语义不变）。
+- 存储原子性：autonomy_driver `_atomic_json`、self_budget.save 固定 `.tmp`
+  改唯一临时文件；autonomy load/save/events、self_budget.save 加模块 RLock；
+  `save_state`/`load_state` 事务化，降低并发写丢任务/写坏的窗口。
+- 判据：新增 test_sa_v01623_mission_control.py（10 项：PAUSE/STOP 不执行 step /
+  xiaosa marker 控制 driver / start 拒绝 / resume 清 marker 并恢复 /
+  step 中 pause 不被覆盖 / step 中 marker 转 paused / 非首轮超时 blocked 不重试 /
+  并发 save 不丢任务且无残留 tmp / 版本）。
+- SA 版本 0.16.22 → 0.16.23。
+
+【SA V0.16.22（2026-12-30，App 2.16.665 接线：SA 健康诊断 API + 熔断复位 + 小SA 写入口 CSRF）】· 引擎 V2.4.41
+
+- 新增 `GET /api/sa/backends/health?task_class=...`：只读返回每后端 aggregate/class
+  health、circuit_blocked/blocked、circuit active/expired/cooldown、负缓存条数、
+  dispatch 缓存（不懒建）与有效配置/env；不调用 available()、不写任何文件。
+- `POST /api/sa/backends/circuit/reset`：补 `_guard(mutate=True)`；透传
+  `task_cls`；按后端清所有 class 键或按任务类选择性复位；返回
+  `last_reset.removed`，不再静默空操作。
+- 小SA 写入口 CSRF：`/api/self/learning`、`/api/self/host/refresh`、
+  `/api/self/messages/push`、`/api/self/chat`、`/api/self/deps`、
+  `/api/self/iterate`、`/api/self/learn`、`/api/self/reflect`、
+  `/api/self/control` 统一 `_guard(mutate=True)`；前端 api() 已统一带
+  X-CSRF-Token，同源调用不受影响；`/api/self/iterate` 不再豁免 CSRF/Origin。
+- App 2.16.665（App 解冻后正常递增，缓存串 2.16.665-release；发布说明
+  docs/releases/app-V2.16.665.md）。
+- 判据：新增 test_sa_v01622_app_wiring.py（7 项：health 路由参数/registry、
+  reset guard+task_cls、9 个 self 写路由 mutate、iterate 专项、前端 CSRF、
+  App 版本+发布说明、SA 版本）。
+- SA 版本 0.16.21 → 0.16.22。
+
+【SA V0.16.21（2026-12-30，L2/L5 控制面与只读诊断：熔断复位 class 键 / ignore_circuit / 健康聚合）】· 引擎 V2.4.41
+
+- `reset_circuit` 按后端复位静默无效：写入侧键为 `class|backend`，原实现只 pop
+  裸 backend；API 返回 ok=true 实际没清。现在支持 `task_cls` 选择性复位，按后端
+  （不传 task_cls）清除裸键+所有 class 键，`last_reset.removed` 返回实际删除键；
+  空 backend 仍全清。
+- `circuit_status` 原样返回 JSON：过期 `state=open` 仍显示“熔断中”，与
+  `circuit_blocked_names` 的 `now < next_probe_at` 不一致。现在计算
+  `active/blocked/expired/cooldown_remaining_s/active_count`，只读不写回；
+  reset 用 `_circuit_raw` 避免把诊断字段写盘。
+- `prepare_routing` 忽略 `ignore_circuit`：原无条件把 `failing_backends` 塞进
+  `exclude_backends`，而 plan 的 excluded 优先于 ignore_circuit，导致 App 显式
+  ignore_circuit=true 仍被自动排除且误标 `excluded_by_ctx`。现在 ignore 时不自动
+  排除；默认路径写 `auto_circuit_backends`，plan/explicit 原因标
+  `auto_circuit（failing_backends）`，可区分人工排除与自动熔断。
+- 只读诊断：新增 `sa_health_report(root, task_cls, registry)`：每后端
+  aggregate + class health（class_scoped 元数据来自 backend_stats）、circuit
+  blocked、负缓存条数；`negative_cache_snapshot`（不泄露 task 指纹、不清理）、
+  `dispatch_cache_snapshot`（不懒建缓存）；不调用 available()/不写文件。
+- 判据：新增 test_sa_v01621_circuit_diagnostics.py（11 项：按后端清所有 class 键 /
+  带 task_cls 选择性复位 / 全清 / active-expired-cooldown 且只读 / ignore_circuit
+  不排除且可进链 / 默认 auto_circuit 原因 / "false" 不绕过 / health 聚合与
+  class 口径 / 负缓存与 dispatch 缓存只读 / tool 回退聚合 / 版本）。
+- SA 版本 0.16.20 → 0.16.21。
+
+【SA V0.16.20（2026-12-30，小SA 自迭代门禁：受保护路径规范化 + 稀疏测试树 + 回滚 abort + 并发审批）】· 引擎 V2.4.41
+
+- 受保护路径可绕过（高）：`_safe_rel` 原用未规范化字符串 startswith(PROTECTED)，
+  `./dgtf_engine/sa/autonomy/safety.py`、双斜杠、反斜杠、Windows 大小写、
+  `docs/../...`、中间 `.git` 组件均可改写审批/安全门自身。现在先反斜杠→斜杠、
+  posixpath.normpath、拒绝绝对路径/盘符/`..`，再按小写前缀校验；PROTECTED 增补
+  self_iteration.py / autonomy/worktree.py / self_budget.py，任意分量的
+  `.git` / `.env` / `.access_token` 一律拒绝。
+- 稀疏 worktree 测试门（高）：原 sparse 只检出改动文件的父目录，改
+  dgtf_engine/sa/x.py 时 test_cmd 找不到 dgtf_super_agent/tests/... 或同树模块，
+  “测试通过才可合并”形同虚设。现在自动并入顶层代码树（dgtf_engine/dgtf_app/
+  dgtf_super_agent/scripts/packages，仅存在的）与 dgtf_super_agent/tests、
+  scripts、packages。
+- rollback 冲突后不 abort（中高）：`git revert` 失败原直接返回，主仓库停在
+  REVERT_HEAD/未合并态，后续自迭代被 main_dirty 永久挡住。现在失败自动
+  `git revert --abort`，返回 aborted 状态；merge_head 增加 hex 校验。
+- 并发审批：`decide` 全程持模块 RLock；approve/reject 并发只允许一个成功，
+  reject 必须拿到审批台账 rejected（否则 approval_not_rejected），不再把已合并
+  记录改成 rejected；缺审批/已拒绝/已消费的 approve 仍被 V0.16.19 硬门阻断。
+- 判据：新增 test_sa_v01620_self_iteration_gate.py（8 项：13 种受保护路径变体
+  + 正常路径 + _apply_change 阻断 + propose 变体阻断 + 稀疏测试树/代码树 +
+  revert 冲突 abort 后工作区干净 + approve/reject 并发单赢家 + 版本）。
+- SA 版本 0.16.19 → 0.16.20。
+
+【SA V0.16.19（2026-12-30，小SA 加固：状态/日志并发安全 + 自迭代审批门 + 健康读取容错）】· 引擎 V2.4.41
+
+- 小SA 状态并发：`refresh_state`（load→能力/目标/预算探测→save）与
+  `reflect_run`（load→去重→stats→journal→save）原只在单次 load/save 上持
+  `_LOCK`，并发时会互相覆盖 stats/recent_tasks/revision，同一 run 也可能双记。
+  现在两个事务全程持模块 RLock；identity=null 等损坏字段自动回退默认身份。
+- 小SA journal 有界：`append_journal` 原只写不裁（MAX_JOURNAL 仅用于读取）；
+  追加超过上限后保留最后 MAX_JOURNAL 行（临时文件 + os.replace），seq 连续。
+- 自迭代审批门：`self_iteration.decide(approve=True)` 原忽略
+  `ApprovalStore.decide` 的返回，审批记录缺失/已被拒绝/已消费时仍会 merge。
+  现在必须台账状态为 `approved` 才合并，否则返回 approval_not_approved 且
+  不落盘变更；正常批准/拒绝/测试失败/dirty-main 守卫不变。
+- 快照容错：`_memory_snapshot` 修顶层 list 分支误调 `d.get()` 的优先级 bug；
+  `_health` 读取 dsh_config.json 损坏/缺字段时不再让整个 refresh_state 崩溃。
+- 判据：新增 test_sa_v01619_xiaosa_hardening.py（12 项：并发 reflect 不丢 /
+  同 run 并发幂等 / refresh+reflect 不互相覆盖 / identity 修复 / journal 裁剪与
+  seq 连续 / global_memory list 与 items / 坏 dsh_config 不崩 / 审批缺失阻断 /
+  已拒绝审批阻断 / 正常审批仍合并 / 版本）。
+- SA 版本 0.16.18 → 0.16.19。
+
 【SA V0.16.18（2026-12-30，L2/L3 口径统一：健康位与自适应超时按任务类统计）】· 引擎 V2.4.41
 
 - 口径分裂：`failing_backends` 已按 `backend_class|name|class` 分层，但
@@ -697,6 +929,24 @@
   云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
+
+【App 2.16.666｜2026-12-30｜SA 缓存观测/清理控制】
+
+- `GET /api/sa/cache` 扩展 dispatch/negative 只读快照；
+  `POST /api/sa/cache/clear`（guard mutate=True）支持 dispatch/negative/both，
+  只清当前进程内存缓存。
+- 引擎 `clear_cache_targets`；App 2.16.665 → 2.16.666；SA V0.16.29。
+
+【App 2.16.665｜2026-12-30｜SA 控制面/诊断接线 + 小SA 写入口 CSRF 加固】
+
+- 新增 `GET /api/sa/backends/health?task_class=...`（只读健康聚合；
+  `dgtf_engine.sa.backend_dispatch.sa_health_report`）。
+- `POST /api/sa/backends/circuit/reset`：`_guard(mutate=True)` + `task_cls`
+  选择性复位 + `last_reset.removed`；修复按后端复位 class 键静默无效。
+- 9 个 `/api/self/*` 写入口统一 `_guard(mutate=True)`（含 iterate/chat/deps/
+  learn/reflect/control/learning/host refresh/messages push）；前端 api()
+  仍带 X-CSRF-Token。
+- App 版本 2.16.664 → 2.16.665；缓存串 2.16.665-release；SA 版本 V0.16.22。
 
 【App 2.16.664｜2026-12-30｜App 版本解冻；SA 统一入口上下文与开关透传】
 

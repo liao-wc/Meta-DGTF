@@ -17,6 +17,8 @@ import time
 import uuid
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
+
 ROOT = Path(__file__).resolve().parents[2]
 SELF_DIR = ROOT / "dgtf_memory" / "self"
 STATE_PATH = SELF_DIR / "state.json"
@@ -74,21 +76,22 @@ def _default_state() -> dict:
 def load_state() -> dict:
     SELF_DIR.mkdir(parents=True, exist_ok=True)
     with _LOCK:
-        try:
-            d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-            if not isinstance(d, dict):
-                raise ValueError("not object")
-        except Exception:
-            d = _default_state()
-        d.setdefault("schema", "meta_dgtf.self.v1")
-        d.setdefault("revision", 1)
-        d.setdefault("identity", _default_state()["identity"])
-        for k in ("capabilities", "limits", "recent_tasks", "uncertainty"):
-            d.setdefault(k, [])
-        for k in ("goals", "skills", "memory", "health"):
-            d.setdefault(k, {})
-        d.setdefault("stats", _default_state()["stats"])
-        return d
+        with exclusive(STATE_PATH):
+            try:
+                d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+                if not isinstance(d, dict):
+                    raise ValueError("not object")
+            except Exception:
+                d = _default_state()
+            d.setdefault("schema", "meta_dgtf.self.v1")
+            d.setdefault("revision", 1)
+            d.setdefault("identity", _default_state()["identity"])
+            for k in ("capabilities", "limits", "recent_tasks", "uncertainty"):
+                d.setdefault(k, [])
+            for k in ("goals", "skills", "memory", "health"):
+                d.setdefault(k, {})
+            d.setdefault("stats", _default_state()["stats"])
+            return d
 
 
 def _atomic_write(path: Path, data: dict) -> None:
@@ -100,25 +103,27 @@ def _atomic_write(path: Path, data: dict) -> None:
 
 def save_state(data: dict) -> dict:
     with _LOCK:
-        data = dict(data or {})
-        data["revision"] = int(data.get("revision") or 1) + 1
-        data["updated_at"] = _now()
-        data["schema"] = "meta_dgtf.self.v1"
-        SELF_DIR.mkdir(parents=True, exist_ok=True)
-        _atomic_write(STATE_PATH, data)
-        return data
+        with exclusive(STATE_PATH):
+            data = dict(data or {})
+            data["revision"] = int(data.get("revision") or 1) + 1
+            data["updated_at"] = _now()
+            data["schema"] = "meta_dgtf.self.v1"
+            SELF_DIR.mkdir(parents=True, exist_ok=True)
+            _atomic_write(STATE_PATH, data)
+            return data
 
 
 def journal(limit: int = 50) -> list:
     rows = []
     try:
-        if JOURNAL_PATH.is_file():
-            for line in JOURNAL_PATH.read_text(
-                    encoding="utf-8", errors="replace").splitlines()[-max(1, int(limit or 50)):]:
-                try:
-                    rows.append(json.loads(line))
-                except Exception:
-                    pass
+        with exclusive(JOURNAL_PATH, timeout=8.0):
+            if JOURNAL_PATH.is_file():
+                for line in JOURNAL_PATH.read_text(
+                        encoding="utf-8", errors="replace").splitlines()[-max(1, int(limit or 50)):]:
+                    try:
+                        rows.append(json.loads(line))
+                    except Exception:
+                        pass
     except Exception:
         pass
     return rows
@@ -126,18 +131,40 @@ def journal(limit: int = 50) -> list:
 
 def append_journal(event: dict) -> dict:
     with _LOCK:
-        rows = journal(1)
-        seq = int(rows[-1].get("seq") or 0) + 1 if rows else 1
-        rec = dict(event or {})
-        rec.setdefault("ts", _now())
-        rec["seq"] = seq
-        SELF_DIR.mkdir(parents=True, exist_ok=True)
-        try:
-            with JOURNAL_PATH.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
-        except Exception:
-            pass
-        return rec
+        with exclusive(JOURNAL_PATH):
+            rows = journal(1)
+            seq = int(rows[-1].get("seq") or 0) + 1 if rows else 1
+            rec = dict(event or {})
+            rec.setdefault("ts", _now())
+            rec["seq"] = seq
+            SELF_DIR.mkdir(parents=True, exist_ok=True)
+            try:
+                with JOURNAL_PATH.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+            except Exception:
+                pass
+            _trim_journal_locked()
+            return rec
+
+
+def _trim_journal_locked() -> None:
+    """★ [SA V0.16.19] journal 旧只读不裁剪（MAX_JOURNAL 仅用于读取）；
+    追加后超过上限则保留最后 MAX_JOURNAL 行（原子替换，保留 seq 连续）。"""
+    try:
+        if not JOURNAL_PATH.is_file():
+            return
+        lines = JOURNAL_PATH.read_text(encoding="utf-8",
+                                       errors="replace").splitlines()
+        maxn = max(1, int(MAX_JOURNAL or 5000))
+        if len(lines) <= maxn:
+            return
+        keep = lines[-maxn:]
+        tmp = JOURNAL_PATH.with_name(
+            JOURNAL_PATH.name + ".trim-" + uuid.uuid4().hex[:8])
+        tmp.write_text(chr(10).join(keep) + chr(10), encoding="utf-8")
+        os.replace(str(tmp), str(JOURNAL_PATH))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _json_rows(path: Path, limit: int = 500) -> list:
@@ -187,13 +214,19 @@ def _skills_snapshot() -> dict:
         for r in (_sum.get("skills") or [])[-20:]:
             if r.get("status") == "active":
                 names.append("active:" + str(r.get("name") or "")[:100])
-        return {"count": len(rows) + int(_sum.get("total") or 0),
+        # ★ [SA V0.16.24] 技能库数量单一口径：以 lifecycle 为准（与
+        #   learning_loop_status / 技能面板一致）；legacy sa_skills.jsonl
+        #   只作历史输入单列 legacy_count，不再混加出 57 vs 33 两套数字。
+        return {"count": int(_sum.get("total") or 0),
                 "active": int(_sum.get("active") or 0),
                 "candidate": int(_sum.get("candidate") or 0),
+                "legacy_count": len(rows),
                 "recent": [x for x in names if x][:12],
-                "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
+                "path": str(_sum.get("path") or (ROOT / "dgtf_memory" / "sa_skills.jsonl")),
+                "legacy_path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
     except Exception:
-        return {"count": len(rows), "recent": [x for x in names if x][:10],
+        return {"count": len(rows), "legacy_count": len(rows),
+                "recent": [x for x in names if x][:10],
                 "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
 
 
@@ -203,7 +236,13 @@ def _memory_snapshot() -> dict:
     n_gm = 0
     try:
         d = json.loads(gm.read_text(encoding="utf-8"))
-        n_gm = len(d.get("items") or d if isinstance(d, list) else d.get("items") or [])
+        # ★ [SA V0.16.19] 修旧表达式优先级 bug（list 分支先调 d.get()）：
+        #   统一支持顶层 list 或 {"items": [...]}/{"items": {...}}。
+        if isinstance(d, list):
+            n_gm = len(d)
+        elif isinstance(d, dict):
+            items = d.get("items")
+            n_gm = len(items) if isinstance(items, (list, dict)) else 0
     except Exception:
         pass
     return {"global_memory": n_gm, "experience": len(_json_rows(exp, 500)),
@@ -379,13 +418,20 @@ def _health() -> dict:
             encoding="utf-8"))
     except Exception:
         pass
+    # ★ [SA V0.16.19] dsh_config.json 损坏/半写时不能让整个 refresh_state 崩；
+    #   权限读不到就留空，由上层把该健康项视为未知。
+    try:
+        _cfg_p = ROOT / "dgtf_memory" / "dsh_config.json"
+        _cfg = (json.loads(_cfg_p.read_text(encoding="utf-8"))
+                if _cfg_p.is_file() else {})
+        _perm = str((_cfg or {}).get("permission") or "") if isinstance(_cfg, dict) else ""
+    except Exception:  # noqa: BLE001
+        _perm = ""
     return {
         "app_version": _app_version(),
         "autonomy_state": auto.get("state") or "unknown",
         "autonomy_updated": auto.get("ts") or "",
-        "permissions": (json.loads((ROOT / "dgtf_memory" / "dsh_config.json").read_text(
-            encoding="utf-8")).get("permission")
-            if (ROOT / "dgtf_memory" / "dsh_config.json").is_file() else ""),
+        "permissions": _perm,
         "desktop": all(_has_module(m) for m in ("pyautogui", "PIL")),
         "browser": _has_module("selenium"),
         "recorder": _has_module("pynput"),
@@ -460,7 +506,20 @@ def continuity_snapshot() -> dict:
     }
 
 def refresh_state() -> dict:
+    """刷新并持久化自我状态。
+
+    ★ [SA V0.16.19] 整个 load→探测→merge→save 事务持模块 RLock：refresh
+    与 reflect_run / 并发 status 不再互相覆盖 stats/recent_tasks/revision。
+    """
+    with _LOCK:
+        with exclusive(STATE_PATH):
+            return _refresh_state_locked()
+
+
+def _refresh_state_locked() -> dict:
     data = load_state()
+    if not isinstance(data.get("identity"), dict):
+        data["identity"] = _default_state()["identity"]
     data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
     # 20261130：小SA 与自我模型合并为单一身份；旧状态迁移到新显示名/身份名。
     data["identity"].setdefault("display_name", "小SA")
@@ -524,6 +583,19 @@ def refresh_state() -> dict:
 
 
 def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> dict:
+    """记录一次真实 run 的反思（幂等）。
+
+    ★ [SA V0.16.19] load→去重→append→stats→save 全程持 _LOCK，避免并发
+    反射丢计数或同一 run 双记。
+    """
+    with _LOCK:
+        with exclusive(STATE_PATH):
+            return _reflect_run_locked(run, verdict=verdict,
+                                       tool_events=tool_events)
+
+
+def _reflect_run_locked(run: dict, verdict: dict = None,
+                        tool_events: list = None) -> dict:
     run = dict(run or {})
     rid = str(run.get("id") or run.get("run_id") or "")
     if not rid:
@@ -605,6 +677,19 @@ def answer_query(text: str) -> dict:
     if not t:
         return {"handled": False}
     data = load_state()
+    # ★ [SA V0.16.24] 自指问答前检查状态新鲜度：版本变化或 state 超过 120s
+    #   未刷新则先刷新，避免“你是谁/现在目标”答旧版本/旧目标（不编造也不装新）。
+    try:
+        _st_mtime = STATE_PATH.stat().st_mtime if STATE_PATH.is_file() else 0.0
+        _ver_state = str((data.get("identity") or {}).get("version") or "")
+        _ver_now = _app_version()
+        _stale = (not STATE_PATH.is_file()
+                  or bool(_ver_now and _ver_state != _ver_now)
+                  or (time.time() - _st_mtime > 120))
+        if _stale:
+            data = refresh_state()
+    except Exception:  # noqa: BLE001
+        pass
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
@@ -712,7 +797,7 @@ def answer_query(text: str) -> dict:
         import json as _json_st
         import time as _time_st
         from pathlib import Path as _Path_st
-        _mem = _Path_st(__file__).resolve().parents[2] / "dgtf_memory"
+        _mem = _Path_st(ROOT) / "dgtf_memory"
         def _hb(name):
             try:
                 _d = _json_st.loads((_mem / "autonomy" / name)
@@ -723,7 +808,11 @@ def answer_query(text: str) -> dict:
                 return {}, None
         _d, _age = _hb("daemon_heartbeat.json")
         _g, _gage = _hb("guardian_heartbeat.json")
-        _ok = bool(_age is not None and _age < 180)
+        # ★ [SA V0.16.24] 只有 daemon + guardian 心跳都新鲜才算在线；原实现
+        #   只看 daemon，guardian 缺失也会报“在线”。未知/缺失不宣称可用。
+        _daemon_ok = bool(_age is not None and _age < 180)
+        _guard_ok = bool(_gage is not None and _gage < 180)
+        _ok = bool(_daemon_ok and _guard_ok)
         # 对话链路：App 统一对话最近一次 run
         _dlg = "未读取"
         try:
@@ -732,13 +821,13 @@ def answer_query(text: str) -> dict:
                                       encoding="utf-8"))
             _lat = _uc.get("latest") or {}
             if _lat:
-                _dlg = "可用（最近 run %s，owner=%s，status=%s）" % (
+                _dlg = "可读（最近 run %s，owner=%s，status=%s）" % (
                     str(_lat.get("id") or "?")[:24],
                     _lat.get("owner") or "?", _lat.get("status") or "?")
             else:
-                _dlg = "可用（暂无最近 run）"
+                _dlg = "可读（暂无最近 run；实际可用性未由本文件证明）"
         except Exception:  # noqa: BLE001
-            _dlg = "可用（控制文件未读取）"
+            _dlg = "未知（控制文件未读取/损坏）"
         # 小SA 链路：self state 的 learning/feedback
         _xs = "未读取"
         try:
@@ -746,18 +835,19 @@ def answer_query(text: str) -> dict:
                 encoding="utf-8"))
             _lrn = _ss.get("learning") or {}
             _fb = _ss.get("feedback") or {}
-            _xs = "可用（learning %s轮 / feedback %s轮）" % (
+            _xs = "可读（learning %s轮 / feedback %s轮）" % (
                 _lrn.get("runs") if _lrn.get("runs") is not None else "?",
                 _fb.get("runs") if _fb.get("runs") is not None else "?")
         except Exception:  # noqa: BLE001
-            _xs = "可用（state 未读取）"
+            _xs = "未知（state 未读取/损坏）"
         _ans = ("SA 在线状态：%s。"
                 "\n对话链路：%s"
                 "\n守护链路：autonomy 心跳 %s 秒前（ticks=%s），guard 心跳 %s 秒前（ticks=%s）。"
                 "\n小SA链路：%s"
                 "\n建议检查：打开 App /api/health 看 warnings；"
                 "或运行 python scripts/mcp_acceptance_suite.py。"
-                % ("在线" if _ok else "心跳异常/离线", _dlg,
+                % ("在线（daemon+guardian 心跳均 <180s）" if _ok
+                   else "未确认在线（daemon/guardian 心跳缺失或过期）", _dlg,
                    _age if _age is not None else "?",
                    _d.get("ticks"),
                    _gage if _gage is not None else "?",
@@ -790,15 +880,48 @@ def answer_query(text: str) -> dict:
         return {"handled": True, "kind": "hybrid_concept",
                 "answer": _ans_hy,
                 "evidence": ["dgtf_engine/sa/backend_dispatch.py"]}
-    try:
-        from dgtf_engine.sa import host_profile as _host_ans
-        _h = _host_ans.answer(t)
-        if _h.get("handled"):
-            return {"handled": True, "kind": "host",
-                    "answer": str(_h.get("answer") or ""),
-                    "evidence": _h.get("evidence") or []}
-    except Exception:
-        pass
+    _cap_q = bool(
+        re.search(r"(浏览器|窗口|桌面|文件|Excel|Word|Office|电脑|本机)", t)
+        and re.search(r"(会不会|能不能|可不可以|会用|能否|能|可以)", t)
+        and re.search(r"(打开|操作|控制|使用|用|读写|截图|点击|输入|"
+                      r"查看|处理|吗|么|？|\?)", t))
+    if not _cap_q:
+        try:
+            from dgtf_engine.sa import host_profile as _host_ans
+            _h = _host_ans.answer(t)
+            if _h.get("handled"):
+                return {"handled": True, "kind": "host",
+                        "answer": str(_h.get("answer") or ""),
+                        "evidence": _h.get("evidence") or []}
+        except Exception:
+            pass
+    # ★ [SA V0.16.24] 具体能力问句（会不会打开浏览器/能不能操作窗口/能否读写文件）
+    #   先答能力探测结果，不再被 learning_recall 截成“已积累 N 条学习事实”。
+    if _cap_q:
+        _want = set()
+        if re.search(r"(浏览器|browser)", t, re.I):
+            _want.add("browser")
+        if re.search(r"(窗口|桌面|点击|输入|截图|uia)", t, re.I):
+            _want.update(("desktop", "local_eyes", "local_hands", "uia"))
+        if re.search(r"(文件|Excel|Word|Office|读写)", t, re.I):
+            _want.add("files")
+        if re.search(r"(电脑|本机)", t):
+            _want.update(("shell", "files"))
+        _rows = [c for c in caps if str(c.get("id")) in _want] or [
+            c for c in caps if str(c.get("id")) in
+            ("browser", "desktop", "files", "shell")]
+        _lines = ["能力判断（来自当前能力探测，不等同于保证本次成功）："]
+        for c in _rows:
+            _lines.append("- %s：%s（%s）" % (
+                c.get("label") or c.get("id"),
+                "可用" if c.get("available") else "不可用/未安装依赖",
+                c.get("evidence") or ""))
+        _lines.append("说明：可用仅表示依赖/接线探测通过；实际执行仍受权限、"
+                      "人工审批和当前环境影响。")
+        return {"handled": True, "kind": "capability_check",
+                "answer": chr(10).join(_lines),
+                "evidence": [str(STATE_PATH)] + [str(c.get("evidence") or "")
+                                                  for c in _rows]}
     if re.search(r"(你是谁|你叫什么|介绍一下你自己|自我介绍)", t):
         ident = data.get("identity") or {}
         ans = ("我是 %s。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，"
@@ -859,7 +982,11 @@ def answer_query(text: str) -> dict:
                      x.get("title") or x.get("id") for x in (g.get("pending") or [])) or "无")]
         return {"handled": True, "kind": "goals", "answer": chr(10).join(lines),
                 "evidence": [g.get("path") or str(STATE_PATH)]}
-    if re.search(r"(为什么做|为什么刚才|原因|理由|why)", low):
+    # ★ [SA V0.16.30] 只认自指 Why（为什么做/为什么刚才/你为什么/你的原因……），
+    #   不再用裸“原因/理由/why”截走“这个报错的原因是什么”等外部故障排查问题。
+    if (re.search(r"(为什么做|为什么刚才|你为什么|你的原因|你的理由|"
+                  r"why did you|why you)", low)
+            and not re.search(r"(报错|错误|失败|bug|异常|error|exception)", low)):
         if jr:
             last = jr[-1]
             return {"handled": True, "kind": "why",

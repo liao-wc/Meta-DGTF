@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -24,7 +26,11 @@ ITER_DIR = ROOT / "dgtf_memory" / "self" / "iterations"
 NO_WINDOW = 0x08000000 if sys.platform.startswith("win") else 0
 PROTECTED = ("dgtf_engine/sa/autonomy/safety.py",
              "dgtf_engine/sa/autonomy/approval",
+             "dgtf_engine/sa/autonomy/worktree.py",
+             "dgtf_engine/sa/self_iteration.py",
+             "dgtf_engine/sa/self_budget.py",
              "dgtf_memory/.access_token", ".env")
+_LOCK = threading.RLock()
 
 
 def _now() -> str:
@@ -85,11 +91,20 @@ def _run(root: Path, cmd: str, timeout=300) -> dict:
 
 
 def _safe_rel(rel: str) -> str:
-    s = str(rel or "").replace("\\", "/").strip().lstrip("/")
-    parts = s.split("/")
-    if not s or ".." in parts or s.startswith(".git"):
+    raw = str(rel or "").replace("\\", "/").strip()
+    # ★ [SA V0.16.20] 规范化后再做保护前缀校验：原实现用未规范化字符串
+    #   startswith(PROTECTED)，可被 "./"、"//"、Windows 大小写绕过，
+    #   从而让自我迭代改写审批/安全门自身。
+    if not raw or raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
         raise ValueError("bad_path")
-    if any(s.startswith(x) for x in PROTECTED):
+    s = posixpath.normpath(raw)
+    parts = [p for p in s.split("/") if p]
+    if not s or s in (".", "..") or s.startswith("../") or ".." in parts:
+        raise ValueError("bad_path")
+    if any(p in (".git", ".env", ".access_token") for p in parts):
+        raise ValueError("protected_path:" + s)
+    _low = s.lower()
+    if any(_low.startswith(str(x).lower().rstrip("/")) for x in PROTECTED):
         raise ValueError("protected_path:" + s)
     return s
 
@@ -222,6 +237,14 @@ def propose(root=None, hypothesis: str = "", changes=None,
 
 def decide(root=None, iteration_id: str = "", approve: bool = False,
            decided_by: str = "human") -> dict:
+    """人工审批入口；同一迭代的 approve/reject 串行化（线程级 CAS 替代）。"""
+    with _LOCK:
+        return _decide_locked(root=root, iteration_id=iteration_id,
+                              approve=approve, decided_by=decided_by)
+
+
+def _decide_locked(root=None, iteration_id: str = "", approve: bool = False,
+                   decided_by: str = "human") -> dict:
     root = Path(root or ROOT).resolve()
     rec = _load(root, iteration_id)
     if not rec:
@@ -230,6 +253,18 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
         return {"ok": False, "error": "iteration_not_pending", "status": rec.get("status")}
     store = ApprovalStore(root)
     ap = store.decide(rec.get("approval_id"), bool(approve), decided_by=decided_by)
+    # ★ [SA V0.16.19] 批准合并必须以审批台账真的落到 approved 为前提：
+    #   原实现忽略 store.decide 结果，审批记录缺失/已被拒绝/已消费时
+    #   decide(approve=True) 仍会 merge，等于绕过人工审批门。
+    if approve and str((ap or {}).get("status") or "") != "approved":
+        return {"ok": False, "error": "approval_not_approved",
+                "iteration": rec, "approval": ap or {}}
+    # ★ [SA V0.16.20] 反向同理：并发 approve 已成功后，reject 不得把已合并
+    #   的迭代记录改成 rejected；审批缺失/已批准时拒绝返回 approval_not_rejected。
+    if (not approve
+            and str((ap or {}).get("status") or "") != "rejected"):
+        return {"ok": False, "error": "approval_not_rejected",
+                "iteration": rec, "approval": ap or {}}
     manager = WorktreeManager(root)
     if not approve:
         manager.discard(rec.get("worktree") or {})
@@ -273,6 +308,11 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
 
 
 def rollback(root=None, iteration_id: str = "") -> dict:
+    with _LOCK:
+        return _rollback_locked(root=root, iteration_id=iteration_id)
+
+
+def _rollback_locked(root=None, iteration_id: str = "") -> dict:
     root = Path(root or ROOT).resolve()
     rec = _load(root, iteration_id)
     if not rec or rec.get("status") != "merged":
@@ -280,9 +320,15 @@ def rollback(root=None, iteration_id: str = "") -> dict:
     head = str(rec.get("merge_head") or "")
     if not head:
         return {"ok": False, "error": "merge_head_missing"}
+    if not re.match(r"^[0-9a-fA-F]{7,40}$", head):
+        return {"ok": False, "error": "merge_head_invalid"}
     r = _run(root, "git -c commit.gpgsign=false revert --no-edit -m 1 " + head, timeout=180)
     if not r.get("ok"):
-        return {"ok": False, "error": "revert_failed", "output": r.get("output")}
+        # ★ [SA V0.16.20] revert 冲突必须 abort，别把主仓库留在 REVERT_HEAD
+        #   未合并态（否则后续自迭代被 main_dirty 永久挡住）。
+        ab = _run(root, "git revert --abort", timeout=60)
+        return {"ok": False, "error": "revert_failed", "output": r.get("output"),
+                "aborted": bool(ab.get("ok")), "abort_output": ab.get("output")}
     rec["status"] = "rolled_back"
     rec["rolled_back_at"] = _now()
     _save(root, rec)

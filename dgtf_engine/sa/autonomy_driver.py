@@ -20,8 +20,11 @@ import json
 import os
 import threading
 import time
+import uuid
+import functools
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
 from dgtf_engine.sa import autonomy_loop as loop
 from dgtf_engine.sa import executor_port
 from dgtf_engine.sa import autonomy_templates as tpl
@@ -34,6 +37,7 @@ EVENTS_PATH = STATE_DIR / "events.jsonl"
 LEGACY_PATH = STATE_DIR / "latest.json"   # 2.11.258 前的单任务文件，首次启动时迁移
 
 _LOCK = threading.RLock()
+_TICK_LOCK = threading.RLock()
 _THREAD = None
 _STOP = threading.Event()
 _LATEST_ID = {"id": ""}
@@ -42,12 +46,58 @@ _BOUNDARY = {"done": False}
 _BOUNDARY_AT = time.time()
 
 
+def _store_tx(func):
+    """API 读改写事务：进程内 _LOCK + 跨进程 store 文件锁（可重入）。"""
+    @functools.wraps(func)
+    def _wrapped(*args, **kwargs):
+        with _LOCK:
+            with exclusive(STORE_PATH, timeout=45.0):
+                return func(*args, **kwargs)
+    return _wrapped
+
+
+def _tick_lock_path():
+    return STORE_PATH.with_name(STORE_PATH.name + ".tick")
+
+
+def _tick_tx(func):
+    """跨进程 tick 串行（独立 .tick 锁，不占 store 锁，pause/stop 仍可进入）。"""
+    @functools.wraps(func)
+    def _wrapped(*args, **kwargs):
+        with _TICK_LOCK:
+            with exclusive(_tick_lock_path(), timeout=130.0):
+                return func(*args, **kwargs)
+    return _wrapped
+
+
 # ── 存储 ────────────────────────────────────────────────────────────
 def _atomic_json(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    # ★ [SA V0.16.23] 唯一临时文件 + os.replace；固定 .tmp 在并发/跨进程
+    #   写入时会互相踩，导致 replace 失败或 JSON 半写。
+    tmp = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex[:8])
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(str(tmp), str(path))
+
+
+def _control_marker() -> str:
+    """读全局 PAUSE/STOP marker（xiaosa.pause/stop 写入同一 autonomy 目录）。"""
+    try:
+        if (STATE_DIR / "STOP").exists():
+            return "STOP"
+        if (STATE_DIR / "PAUSE").exists():
+            return "PAUSE"
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
+def _clear_control_markers() -> None:
+    for name in ("STOP", "PAUSE"):
+        try:
+            (STATE_DIR / name).unlink(missing_ok=True)
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _load_store() -> dict:
@@ -82,6 +132,7 @@ def _summ(st: dict) -> dict:
     return out
 
 
+@_store_tx
 def _disarm_restored_goals() -> bool:
     """进程/会话边界：恢复出来的 active goal 先 disarm，等待显式 resume。
 
@@ -118,30 +169,34 @@ def _disarm_restored_goals() -> bool:
         return changed
 
 
+@_store_tx
 def load_state(mid: str = "") -> dict:
-    _disarm_restored_goals()
-    store = _load_store()
-    if mid:
-        return dict(store["missions"].get(mid) or {})
-    order = store.get("order") or []
-    if _LATEST_ID["id"] and _LATEST_ID["id"] in store["missions"]:
-        return dict(store["missions"][_LATEST_ID["id"]])
-    if order:
-        return dict(store["missions"].get(order[-1]) or {})
-    return {}
+    with _LOCK:
+        _disarm_restored_goals()
+        store = _load_store()
+        if mid:
+            return dict(store["missions"].get(mid) or {})
+        order = store.get("order") or []
+        if _LATEST_ID["id"] and _LATEST_ID["id"] in store["missions"]:
+            return dict(store["missions"][_LATEST_ID["id"]])
+        if order:
+            return dict(store["missions"].get(order[-1]) or {})
+        return {}
 
 
+@_store_tx
 def save_state(state: dict):
     if not state or not state.get("mission_id"):
         return
-    store = _load_store()
-    mid = str(state["mission_id"])
-    store["missions"][mid] = state
-    order = [x for x in (store.get("order") or []) if x != mid]
-    order.append(mid)
-    store["order"] = order[-200:]
-    _save_store(store)
-    _LATEST_ID["id"] = mid
+    with _LOCK:
+        store = _load_store()
+        mid = str(state["mission_id"])
+        store["missions"][mid] = state
+        order = [x for x in (store.get("order") or []) if x != mid]
+        order.append(mid)
+        store["order"] = order[-200:]
+        _save_store(store)
+        _LATEST_ID["id"] = mid
 
 
 def list_missions(limit: int = 30) -> list:
@@ -159,8 +214,9 @@ def list_missions(limit: int = 30) -> list:
 def _log(event: dict):
     try:
         EVENTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with EVENTS_PATH.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(event, ensure_ascii=False) + "\n")
+        with _LOCK:
+            with EVENTS_PATH.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(event, ensure_ascii=False) + "\n")
     except Exception:
         pass
 
@@ -283,6 +339,16 @@ def _record_mission_outcome(st: dict) -> None:
 def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     status = str(st.get("status") or "")
     _was_terminal = status in loop.TERMINAL
+    # ★ [SA V0.16.23] 全局 PAUSE/STOP（xiaosa.pause/stop 写入）必须先于任何
+    #   step 执行生效；原实现它们只对 loop.GoalStore 生效，Mission 线程继续写文件。
+    if status in (loop.STATUS_RUNNING, loop.STATUS_WAITING):
+        _mk = _control_marker()
+        if _mk:
+            st["status"] = loop.STATUS_PAUSED
+            st["stop_reason"] = ("manual_stop" if _mk == "STOP"
+                                 else "manual_pause")
+            st["updated_at"] = float(now or 0.0)
+            return st
     if status == loop.STATUS_WAITING:
         if float(st.get("next_run_at") or 0) <= float(now):
             st["status"] = loop.STATUS_RUNNING
@@ -349,7 +415,8 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
             else:
                 res = {"ok": False, "progress": False,
                        "note": "执行超时（%.0fs）已放弃本次返回" % _step_to,
-                       "plan_ms": int(_step_to * 1000)}
+                       "plan_ms": int(_step_to * 1000),
+                       "step_timeout": True}
         else:
             res = dict(_res_box)
         st["plan_used"] = True
@@ -364,6 +431,14 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
             st["status"] = loop.STATUS_BLOCKED
         if str(st.get("stop_reason") or "") in ("", "budget_steps_failed"):
             st["stop_reason"] = "plan_timeout"
+    elif res.get("step_timeout"):
+        # ★ [SA V0.16.23] 非首轮执行超时：原线程无法强杀，若继续按失败重试，
+        #   下一 tick 会与仍在运行的旧 step 并发重复写文件/跑命令。这里直接
+        #   blocked(step_timeout)，要求人工 resume 后才再跑。
+        if st.get("status") not in loop.TERMINAL:
+            st["status"] = loop.STATUS_BLOCKED
+        if str(st.get("stop_reason") or "") in ("", "budget_steps_failed"):
+            st["stop_reason"] = "step_timeout"
     if res.get("output"):
         st["last_output"] = str(res.get("output"))[:8000]
     if g and act["action"] == loop.ACTION_CONTINUE:
@@ -388,6 +463,15 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
                 st["goal_rounds"] = gr.update(g, "pause", now=now)
         except ValueError:
             pass
+    # 执行期间用户写入 PAUSE/STOP：本次 step 已完成，但非终态结果必须让位给
+    # 人工控制态，避免下一 tick 已 RUNNING 继续跑（step 可能耗时 90s）。
+    _mk_end = _control_marker()
+    if (_mk_end and str(st.get("status") or "")
+            in (loop.STATUS_RUNNING, loop.STATUS_WAITING)):
+        st["status"] = loop.STATUS_PAUSED
+        st["stop_reason"] = ("manual_stop" if _mk_end == "STOP"
+                             else "manual_pause")
+        st["updated_at"] = now
     st = _rearm_if_recurring(st, now)
     if (not _was_terminal
             and str(st.get("status") or "") in loop.TERMINAL):
@@ -398,42 +482,73 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     return st
 
 
-def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
-    """推进一个任务（默认最近那个）。保留给判据与调试用。"""
-    now = float(now or time.time())
-    st = load_state(mid)
-    if not st:
-        return {}
-    st = _tick_one(st, step_fn, env_probe, now)
-    save_state(st)
+@_store_tx
+def _commit_tick(st: dict, old_status: str) -> dict:
+    """保存 tick 结果；若执行期间用户已 pause/stop，则保留人工控制态。
+
+    ★ [SA V0.16.23] 原实现 save_state(st) 会用 tick 开始时读到的 RUNNING
+    覆盖刚写入的 paused/blocked（step 可跑 90s，窗口很大）。这里重新读当前
+    状态：若已是 paused/blocked，保留其控制态，仅把本次执行产出/历史带过去。
+    """
+    mid = str(st.get("mission_id") or "")
+    with _LOCK:
+        cur = (_load_store().get("missions") or {}).get(mid) or {}
+        try:
+            if (cur and str(cur.get("status") or "")
+                    in (loop.STATUS_PAUSED, loop.STATUS_BLOCKED)
+                    and str(cur.get("status") or "") != str(old_status or "")):
+                for k in ("last_output", "history", "step", "plan_ms",
+                          "plan_backend", "last_note", "updated_at"):
+                    if k in st:
+                        cur[k] = st[k]
+                st = cur
+        except Exception:  # noqa: BLE001
+            pass
+        save_state(st)
     return st
 
 
+@_tick_tx
+def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
+    """推进一个任务（默认最近那个）。保留给判据与调试用。"""
+    now = float(now or time.time())
+    with _TICK_LOCK:
+        st = load_state(mid)
+        if not st:
+            return {}
+        _before = str(st.get("status") or "")
+        st = _tick_one(st, step_fn, env_probe, now)
+        st = _commit_tick(st, _before)
+        return st
+
+
+@_tick_tx
 def _tick_all(step_fn, env_probe, now=None) -> list:
     now = float(now or time.time())
-    _disarm_restored_goals()
-    store = _load_store()
-    order = store.get("order") or []
-    running = 0
-    out = []
-    for mid in order:
-        st = dict(store["missions"].get(mid) or {})
-        if not st:
-            continue
-        stt = str(st.get("status") or "")
-        if stt not in (loop.STATUS_RUNNING, loop.STATUS_WAITING):
+    with _TICK_LOCK:
+        _disarm_restored_goals()
+        store = _load_store()
+        order = store.get("order") or []
+        running = 0
+        out = []
+        for mid in order:
+            st = dict(store["missions"].get(mid) or {})
+            if not st:
+                continue
+            stt = str(st.get("status") or "")
+            if stt not in (loop.STATUS_RUNNING, loop.STATUS_WAITING):
+                out.append(st)
+                continue
+            if stt == loop.STATUS_RUNNING and running >= _MAX_CONCURRENT_RUNNING:
+                out.append(st)
+                continue
+            before = stt
+            st = _tick_one(st, step_fn, env_probe, now)
+            if before == loop.STATUS_RUNNING or str(st.get("status")) == loop.STATUS_RUNNING:
+                running += 1
+            st = _commit_tick(st, before)
             out.append(st)
-            continue
-        if stt == loop.STATUS_RUNNING and running >= _MAX_CONCURRENT_RUNNING:
-            out.append(st)
-            continue
-        before = stt
-        st = _tick_one(st, step_fn, env_probe, now)
-        if before == loop.STATUS_RUNNING or str(st.get("status")) == loop.STATUS_RUNNING:
-            running += 1
-        save_state(st)
-        out.append(st)
-    return out
+        return out
 
 
 def _loop(stop_event, step_fn, env_probe, tick_s):
@@ -531,6 +646,7 @@ def _inline_readonly_actions(goal: str) -> list:
     return acts
 
 
+@_store_tx
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           tick_s: float = 5.0, step_timeout_s: float = 90.0,
           plan_budget_s: float = 25.0,
@@ -577,6 +693,13 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         # 写权限必须显式确认，避免"顺手点一下"就把工作区改了。
         return {"ok": False, "error": "写权限需要 allow_write=true（显式确认）"}
     with _LOCK:
+        _mk = _control_marker()
+        if _mk:
+            return {"ok": False,
+                    "error": ("global_paused" if _mk == "PAUSE"
+                              else "global_stopped"),
+                    "marker": _mk,
+                    "hint": "先 xiaosa/autonomy_driver.resume() 清除全局暂停/停止"}
         _steps = len(_acts) if _acts else max(1, int(max_steps or 3))
         st = loop.new_state(goal, max_steps=max(1, int(_steps)))
         st["mission_id"] = "%s-%d" % (st["mission_id"], int(time.time() * 1000) % 100000)
@@ -624,6 +747,7 @@ def _pick(action: str, mid: str = "") -> dict:
     return st
 
 
+@_store_tx
 def edit_goal(mid: str = "", goal: str = "", max_goal_rounds=None,
               expected_revision=None) -> dict:
     """编辑 goal 文本/上限；带 CAS 时拒绝陈旧 revision。"""
@@ -680,6 +804,7 @@ def plans(limit: int = 30) -> dict:
             "total": len(rows)}
 
 
+@_store_tx
 def approve_plan(mid: str = "", allow_write: bool = False,
                  max_steps: int = 0) -> dict:
     """把只出计划任务的结果作为已批准计划，启动一次执行任务。"""
@@ -713,6 +838,7 @@ def approve_plan(mid: str = "", allow_write: bool = False,
         return res
 
 
+@_store_tx
 def reject_plan(mid: str = "", reason: str = "") -> dict:
     with _LOCK:
         st = _pick("reject_plan", mid)
@@ -729,6 +855,7 @@ def reject_plan(mid: str = "", reason: str = "") -> dict:
         return {"ok": True, "state": _summ(st)}
 
 
+@_store_tx
 def pause(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("pause", mid)
@@ -744,11 +871,15 @@ def pause(mid: str = "") -> dict:
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
+@_store_tx
 def resume(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("resume", mid)
         if not st.get("mission_id"):
             return st
+        # ★ [SA V0.16.23] 恢复任务时清掉全局 PAUSE/STOP；否则下一 tick 立刻
+        #   又会被 marker 暂停，出现“resume 了但永远不跑”。
+        _clear_control_markers()
         if st.get("goal_rounds"):
             try:
                 st["goal_rounds"] = gr.update(st["goal_rounds"], "resume")
@@ -759,6 +890,7 @@ def resume(mid: str = "") -> dict:
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
+@_store_tx
 def stop(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("stop", mid)

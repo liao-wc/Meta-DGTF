@@ -1,0 +1,185 @@
+{
+ "schema": "dgtf.lesson_skill_provenance.v1",
+ "at": "2026-12-30T09:04:08",
+ "applied": true,
+ "backups": [
+  "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\edit_backups\\failure_lessons_before_reconcile_20261230_090408.jsonl",
+  "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\edit_backups\\skills_before_reconcile_20261230_090408.jsonl"
+ ],
+ "fixed_lessons": [
+  "lesson-7cd4a980f53ae8dc",
+  "lesson-d03b826da0dcd85c",
+  "lesson-8c50d5b06191b2fa",
+  "lesson-d2286db8e434c0d1",
+  "lesson-a897118597e36095",
+  "lesson-ddba53ef37164b4f",
+  "lesson-328a6ba20395eff7",
+  "lesson-bb1c2ac024f96967",
+  "lesson-faf11fd5864ac52b",
+  "lesson-241d8f13453eb2ae",
+  "lesson-968cf4afc83d40e0",
+  "lesson-f527fef51d7d74ed"
+ ],
+ "fixed_skills": [
+  "skill-06ef5b4039",
+  "skill-7b3572ed9c",
+  "skill-e1e9b8ef5a",
+  "skill-6161331239",
+  "skill-066ec9861b",
+  "skill-605e0b4d50",
+  "skill-ac0164e5b7",
+  "skill-305704c371",
+  "skill-7f157d4d9c",
+  "skill-5f8275b12d"
+ ],
+ "audit": {
+  "fixed_lessons": [
+   {
+    "id": "lesson-7cd4a980f53ae8dc",
+    "skill": "skill-06ef5b4039",
+    "checks": 1069,
+    "distinct_evidence": 0,
+    "symptom": "rejected：App184 self-iteration probe 20261130 (harmless)"
+   },
+   {
+    "id": "lesson-d03b826da0dcd85c",
+    "skill": "skill-7b3572ed9c",
+    "checks": 1068,
+    "distinct_evidence": 0,
+    "symptom": "failed：App184 self-iteration probe 20261130"
+   },
+   {
+    "id": "lesson-8c50d5b06191b2fa",
+    "skill": "skill-7b3572ed9c",
+    "checks": 1068,
+    "distinct_evidence": 0,
+    "symptom": "failed：App184 self-iteration probe 20261130"
+   },
+   {
+    "id": "lesson-d2286db8e434c0d1",
+    "skill": "skill-e1e9b8ef5a",
+    "checks": 1068,
+    "distinct_evidence": 0,
+    "symptom": "rejected：reject path e2e"
+   },
+   {
+    "id": "lesson-a897118597e36095",
+    "skill": "skill-6161331239",
+    "checks": 1068,
+    "distinct_evidence": 0,
+    "symptom": "rejected：M3 API probe: add harmless evidence note"
+   },
+   {
+    "id": "lesson-ddba53ef37164b4f",
+    "skill": "skill-066ec9861b",
+    "checks": 1067,
+    "distinct_evidence": 0,
+    "symptom": "failed：M3 API probe: add harmless evidence note"
+   },
+   {
+    "id": "lesson-328a6ba20395eff7",
+    "skill": "skill-066ec9861b",
+    "checks": 1067,
+    "distinct_evidence": 0,
+    "symptom": "failed：M3 API probe: add harmless evidence note"
+   },
+   {
+    "id": "lesson-bb1c2ac024f96967",
+    "skill": "skill-605e0b4d50",
+    "checks": 1042,
+    "distinct_evidence": 0,
+    "symptom": "dispatch 未知后端触发 AttributeError"
+   },
+   {
+    "id": "lesson-faf11fd5864ac52b",
+    "skill": "skill-ac0164e5b7",
+    "checks": 1037,
+    "distinct_evidence": 0,
+    "symptom": "答案门数字锚用子串比较导致数值误判"
+   },
+   {
+    "id": "lesson-241d8f13453eb2ae",
+    "skill": "skill-305704c371",
+    "checks": 1030,
+    "distinct_evidence": 0,
+    "symptom": "LLM DAG 计划引用不存在脚本且忽略先后依赖"
+   },
+   {
+    "id": "lesson-968cf4afc83d40e0",
+    "skill": "skill-7f157d4d9c",
+    "checks": 1026,
+    "distinct_evidence": 0,
+    "symptom": "MCP stdio 中文参数与回复乱码"
+   },
+   {
+    "id": "lesson-f527fef51d7d74ed",
+    "skill": "skill-5f8275b12d",
+    "checks": 67,
+    "distinct_evidence": 0,
+    "symptom": "cancelled：水的沸点是多少摄氏度"
+   }
+  ],
+  "fixed_skills": [
+   {
+    "id": "skill-06ef5b4039",
+    "name": "失败教训：rejected：App184 self-iteration probe 20261130 (harmless)",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-7b3572ed9c",
+    "name": "失败教训：failed：App184 self-iteration probe 20261130",
+    "success_count": 4,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-e1e9b8ef5a",
+    "name": "失败教训：rejected：reject path e2e",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-6161331239",
+    "name": "失败教训：rejected：M3 API probe: add harmless evidence note",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-066ec9861b",
+    "name": "失败教训：failed：M3 API probe: add harmless evidence note",
+    "success_count": 4,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-605e0b4d50",
+    "name": "修复教训：未知后端不应触发 AttributeError",
+    "success_count": 6,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-ac0164e5b7",
+    "name": "修复教训：答案门数字锚按数值比较",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-305704c371",
+    "name": "修复教训：DAG 计划必须校验资源存在与依赖语义",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-7f157d4d9c",
+    "name": "修复教训：MCP stdio 必须强制 UTF-8",
+    "success_count": 2,
+    "fail_count": 0
+   },
+   {
+    "id": "skill-5f8275b12d",
+    "name": "失败教训：cancelled：水的沸点是多少摄氏度",
+    "success_count": 2,
+    "fail_count": 0
+   }
+  ]
+ }
+}
