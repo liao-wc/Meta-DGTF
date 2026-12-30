@@ -1,3 +1,19 @@
+【SA V0.16.29（2026-12-30，SA 缓存控制面：clear_cache_targets + App 缓存观测/清理）】· 引擎 V2.4.41
+
+- `backend_dispatch.clear_cache_targets(target, root)`：`dispatch` →
+  `reset_dispatch_cache(None)`；`negative` → `reset_negative_cache()`；
+  `both/all` 两者；bad_target 返回 bad_target；只清当前进程内存缓存，不动
+  熔断台账/ActionStats/cache_policy；返回 cleared + dispatch/negative 快照 +
+  scope=current_process。
+- App 2.16.666：`GET /api/sa/cache` 保留 LLM prompt 前缀缓存报告，新增
+  `dispatch`/`negative` 只读快照（不懒建）；新增
+  `POST /api/sa/cache/clear`（`_guard(mutate=True)`，body target）
+  dispatch/negative/both；bad target 400。
+- 判据：新增 test_sa_v01629_cache_control.py（5 项：dispatch-only 保留负缓存 /
+  negative-only 保留 dispatch / both+bad_target / GET 扩展静态契约 /
+  clear 路由 guard+调用 / App 2.16.666+发布说明 / SA 版本）。
+- SA 版本 0.16.28 → 0.16.29。
+
 【SA V0.16.28（2026-12-30，小SA 历史污染对账：12 条空转 validated 教训复位 + 10 个无证据 active 技能降级）】· 引擎 V2.4.41
 
 - V0.16.25 只阻断新增通胀；历史数据仍有 16 条 lessons（checks 最高 1069，0 条
@@ -902,6 +918,13 @@
   云端路径逐字不变；DGTF_EXTERNAL_AI_CTX 可覆盖窗口
 - 判据：`dgtf_engine/dgtf_v2/tests_local_prompt_budget.py`（20 项，含 5 变异体）
 - 验证：V2 tests 96/96（1421 checks）；fast_gate 63/63；audit70 71/0
+
+【App 2.16.666｜2026-12-30｜SA 缓存观测/清理控制】
+
+- `GET /api/sa/cache` 扩展 dispatch/negative 只读快照；
+  `POST /api/sa/cache/clear`（guard mutate=True）支持 dispatch/negative/both，
+  只清当前进程内存缓存。
+- 引擎 `clear_cache_targets`；App 2.16.665 → 2.16.666；SA V0.16.29。
 
 【App 2.16.665｜2026-12-30｜SA 控制面/诊断接线 + 小SA 写入口 CSRF 加固】
 

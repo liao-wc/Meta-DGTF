@@ -1697,6 +1697,30 @@ def dispatch_cache_snapshot() -> dict:
             type(exc).__name__, str(exc)[:120])}
 
 
+def clear_cache_targets(target: str = "both", root: str = ".") -> dict:
+    """清当前进程的 dispatch / negative cache；其他进程需各自清（API 返回说明）。
+
+    ★ [SA V0.16.29] 只清内存缓存，不动熔断台账/ActionStats/答案缓存策略。
+    """
+    t = str(target or "both").strip().lower()
+    if t in ("all", "both", ""):
+        t = "both"
+    if t not in ("dispatch", "negative", "both"):
+        return {"ok": False, "error": "bad_target", "allowed":
+                ["dispatch", "negative", "both"]}
+    cleared = []
+    if t in ("dispatch", "both"):
+        reset_dispatch_cache(None)
+        cleared.append("dispatch")
+    if t in ("negative", "both"):
+        reset_negative_cache()
+        cleared.append("negative")
+    return {"ok": True, "target": t, "cleared": cleared,
+            "scope": "current_process",
+            "dispatch_cache": dispatch_cache_snapshot(),
+            "negative_cache": negative_cache_snapshot(root)}
+
+
 def sa_health_report(root: str = ".", task_cls: str = "",
                      registry: BackendRegistry = None) -> dict:
     """SA 后端只读健康聚合：health（聚合+任务类）/ 熔断 active / 负缓存 / dispatch 缓存。

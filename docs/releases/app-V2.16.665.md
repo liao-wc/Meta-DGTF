@@ -33,7 +33,7 @@
 ### 说明
 
 - App 版本解冻后正常递增：2.16.664 → **2.16.665**（缓存串 2.16.665-release）。
-- 引擎 SA 版本 V0.16.28；小SA 自迭代审批硬门/路径保护/rollback abort 在
+- 引擎 SA 版本 V0.16.29；小SA 自迭代审批硬门/路径保护/rollback abort 在
   V0.16.19–V0.16.20，熔断控制/健康诊断在 V0.16.21。
 - 验证：SA 全套 1062+ tests；App 健康检查/version_check/file_integrity 通过；
   远端 CI 为准。

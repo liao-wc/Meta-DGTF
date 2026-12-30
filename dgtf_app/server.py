@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.665"
+APP_VERSION = "2.16.666"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -28326,7 +28326,17 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_engine.sa.cache_policy import (
                     cache_report as _cache_report)
-                return self._json({"ok": True, "cache": _cache_report()})
+                from dgtf_engine.sa.backend_dispatch import (
+                    dispatch_cache_snapshot as _dcs,
+                    negative_cache_snapshot as _ncs)
+                _root_c = Path(__file__).resolve().parent.parent
+                _tcls_c = str((q.get("task_class") or q.get("task_cls")
+                               or [""])[0] or "")
+                return self._json({
+                    "ok": True, "cache": _cache_report(),
+                    "dispatch": _dcs(),
+                    "negative": _ncs(str(_root_c), _tcls_c),
+                })
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/backends/circuit":
@@ -32605,6 +32615,20 @@ class Handler(BaseHTTPRequestHandler):
                               str(_rc.get("backend") or ""),
                               task_cls=_rtc)
                 return self._json({"ok": True, "circuit": _out})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/cache/clear":
+            # ★ 2026-12-30 App 2.16.666 / SA V0.16.29：只清当前进程内存缓存。
+            if not self._guard(mutate=True):
+                return
+            try:
+                _cc = self._read_json() or {}
+                _cc_t = str(_cc.get("target") or "both").strip().lower()
+                from dgtf_engine.sa.backend_dispatch import (
+                    clear_cache_targets as _clear_caches)
+                _cc_out = _clear_caches(
+                    _cc_t, root=str(Path(__file__).resolve().parent.parent))
+                return self._json(_cc_out, 200 if _cc_out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/approve":
