@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 import threading
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,12 +53,15 @@ def load(root=None):
 
 
 def save(d, root=None):
-    d["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    p = _path(root)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(p)
-    return d
+    with _LOCK:
+        d["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        p = _path(root)
+        # ★ [SA V0.16.23] 唯一临时文件（固定 .tmp 并发会互相踩）。
+        tmp = p.with_name(p.name + ".tmp-" + uuid.uuid4().hex[:8])
+        tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        tmp.replace(p)
+        return d
 
 
 def status(root=None):

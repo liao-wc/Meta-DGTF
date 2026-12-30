@@ -1,3 +1,27 @@
+【SA V0.16.23（2026-12-30，小SA 控制面：PAUSE/STOP 真正控制 Mission + tick 不覆盖人工控制态 + 超时不重跑）】· 引擎 V2.4.41
+
+- 全局 PAUSE/STOP 对 Mission 无效（高）：`xiaosa.pause()/stop()` 只写
+  `dgtf_memory/autonomy/PAUSE|STOP`，`autonomy_driver` 的 `_tick_all/_loop`
+  从不检查，后台 mission 仍可能写文件/跑命令。现在 `_tick_one` 在 step 之前
+  检查 marker：PAUSE → paused/manual_pause，STOP → paused/manual_stop，不执行
+  step；`start` 在 marker 存在时拒绝（global_paused/global_stopped）；`resume`
+  清 marker 后恢复；step 执行期间写入 marker 的非终态结果也转 paused。
+- tick 覆盖人工 pause（高）：step 可跑 90s，期间 pause/stop 写入的状态会被
+  tick 开始时读到的 RUNNING 结果在 save_state 时覆盖。现在 `_tick_once/_tick_all`
+  用 `_TICK_LOCK` 串行，保存时重新读当前状态：若已 paused/blocked，保留人工
+  控制态，仅携带本次 last_output/history 等产出。
+- 执行超时重复副作用：非首轮 step 超时后原线程无法取消，原逻辑按失败允许
+  下一 tick 重试，会与仍在运行的旧 step 并发。现在超时后直接
+  blocked(step_timeout)，需人工 resume 后再跑（首轮 plan_timeout 语义不变）。
+- 存储原子性：autonomy_driver `_atomic_json`、self_budget.save 固定 `.tmp`
+  改唯一临时文件；autonomy load/save/events、self_budget.save 加模块 RLock；
+  `save_state`/`load_state` 事务化，降低并发写丢任务/写坏的窗口。
+- 判据：新增 test_sa_v01623_mission_control.py（10 项：PAUSE/STOP 不执行 step /
+  xiaosa marker 控制 driver / start 拒绝 / resume 清 marker 并恢复 /
+  step 中 pause 不被覆盖 / step 中 marker 转 paused / 非首轮超时 blocked 不重试 /
+  并发 save 不丢任务且无残留 tmp / 版本）。
+- SA 版本 0.16.22 → 0.16.23。
+
 【SA V0.16.22（2026-12-30，App 2.16.665 接线：SA 健康诊断 API + 熔断复位 + 小SA 写入口 CSRF）】· 引擎 V2.4.41
 
 - 新增 `GET /api/sa/backends/health?task_class=...`：只读返回每后端 aggregate/class
