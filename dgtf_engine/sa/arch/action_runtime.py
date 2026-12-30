@@ -748,24 +748,87 @@ def _failing_backends_locked(root=".", min_n: int = 4,
     return sorted(exclude)
 
 
-def circuit_status(root=".") -> dict:
+def _circuit_raw(root=".") -> dict:
     p = Path(root) / CIRCUIT_PATH
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d, dict):
+            raise ValueError("not object")
+        return d
     except Exception:
         return {"schema": "dgtf.sa.backend_circuit.v1", "backends": {}}
 
 
-def reset_circuit(root=".", backend: str = "") -> dict:
+def circuit_status(root=".", now=None) -> dict:
+    """只读熔断台账 + 实时 active/blocked/剩余冷却（与 circuit_blocked_names 同口径）。
+
+    ★ [SA V0.16.21] 原实现原样返回 JSON：过期的 state=open 仍被读成“熔断中”，
+    与 backend_router.circuit_blocked_names 的 now < next_probe_at 判断不一致。
+    """
+    d = _circuit_raw(root)
+    books = d.get("backends") if isinstance(d.get("backends"), dict) else {}
+    ts = float(now if now is not None else time.time())
+    out = {}
+    active = 0
+    for key, rec in books.items():
+        if not isinstance(rec, dict):
+            out[key] = rec
+            continue
+        r = dict(rec)
+        try:
+            npa = float(r.get("next_probe_at") or 0)
+        except Exception:  # noqa: BLE001
+            npa = 0.0
+        is_open = str(r.get("state") or "") == "open"
+        is_active = bool(is_open and npa and ts < npa)
+        r["active"] = is_active
+        r["blocked"] = is_active
+        r["expired"] = bool(is_open and npa and ts >= npa)
+        r["cooldown_remaining_s"] = (
+            round(max(0.0, npa - ts), 1) if is_active else 0.0)
+        out[key] = r
+        if is_active:
+            active += 1
+    d["backends"] = out
+    d["checked_at"] = ts
+    d["active_count"] = active
+    return d
+
+
+def reset_circuit(root=".", backend: str = "", task_cls: str = "") -> dict:
+    """复位熔断台账；支持 class 键（chat|remote）与按 task_cls 选择性复位。
+
+    ★ [SA V0.16.21] 写入侧键是 "{task_cls}|{backend}"，原实现只 pop 裸 backend，
+    HTTP 按后端复位静默无效却返回 ok=true。现在：
+    - backend 空：清空全部；
+    - backend 非空、task_cls 空：清除该后端的所有键（裸键 + 所有 class 键）；
+    - backend 非空、task_cls 非空：只清 "{task_cls}|{backend}"（及裸键）。
+    last_reset.removed 返回实际删除的键。
+    """
     p = Path(root) / CIRCUIT_PATH
     with _state.path_lock(p):
-        d = circuit_status(root)
+        d = _circuit_raw(root)
         books = dict(d.get("backends") or {})
+        removed = []
         if backend:
-            books.pop(str(backend), None)
+            b = str(backend)
+            c = str(task_cls or "")
+            if c:
+                cand = [b, c + "|" + b]
+            else:
+                cand = [k for k in books
+                        if k == b or str(k).rsplit("|", 1)[-1] == b]
+            for k in cand:
+                if k in books:
+                    books.pop(k, None)
+                    removed.append(k)
         else:
+            removed = list(books.keys())
             books = {}
         d["backends"] = books
         d["updated_at"] = time.time()
+        d["last_reset"] = {"backend": str(backend or ""),
+                           "task_cls": str(task_cls or ""),
+                           "removed": removed, "at": time.time()}
         _atomic_write(p, d)
         return d

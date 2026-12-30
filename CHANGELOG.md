@@ -1,3 +1,28 @@
+【SA V0.16.21（2026-12-30，L2/L5 控制面与只读诊断：熔断复位 class 键 / ignore_circuit / 健康聚合）】· 引擎 V2.4.41
+
+- `reset_circuit` 按后端复位静默无效：写入侧键为 `class|backend`，原实现只 pop
+  裸 backend；API 返回 ok=true 实际没清。现在支持 `task_cls` 选择性复位，按后端
+  （不传 task_cls）清除裸键+所有 class 键，`last_reset.removed` 返回实际删除键；
+  空 backend 仍全清。
+- `circuit_status` 原样返回 JSON：过期 `state=open` 仍显示“熔断中”，与
+  `circuit_blocked_names` 的 `now < next_probe_at` 不一致。现在计算
+  `active/blocked/expired/cooldown_remaining_s/active_count`，只读不写回；
+  reset 用 `_circuit_raw` 避免把诊断字段写盘。
+- `prepare_routing` 忽略 `ignore_circuit`：原无条件把 `failing_backends` 塞进
+  `exclude_backends`，而 plan 的 excluded 优先于 ignore_circuit，导致 App 显式
+  ignore_circuit=true 仍被自动排除且误标 `excluded_by_ctx`。现在 ignore 时不自动
+  排除；默认路径写 `auto_circuit_backends`，plan/explicit 原因标
+  `auto_circuit（failing_backends）`，可区分人工排除与自动熔断。
+- 只读诊断：新增 `sa_health_report(root, task_cls, registry)`：每后端
+  aggregate + class health（class_scoped 元数据来自 backend_stats）、circuit
+  blocked、负缓存条数；`negative_cache_snapshot`（不泄露 task 指纹、不清理）、
+  `dispatch_cache_snapshot`（不懒建缓存）；不调用 available()/不写文件。
+- 判据：新增 test_sa_v01621_circuit_diagnostics.py（11 项：按后端清所有 class 键 /
+  带 task_cls 选择性复位 / 全清 / active-expired-cooldown 且只读 / ignore_circuit
+  不排除且可进链 / 默认 auto_circuit 原因 / "false" 不绕过 / health 聚合与
+  class 口径 / 负缓存与 dispatch 缓存只读 / tool 回退聚合 / 版本）。
+- SA 版本 0.16.20 → 0.16.21。
+
 【SA V0.16.20（2026-12-30，小SA 自迭代门禁：受保护路径规范化 + 稀疏测试树 + 回滚 abort + 并发审批）】· 引擎 V2.4.41
 
 - 受保护路径可绕过（高）：`_safe_rel` 原用未规范化字符串 startswith(PROTECTED)，

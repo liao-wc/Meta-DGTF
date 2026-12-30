@@ -224,7 +224,10 @@ def backend_stats(root: str = ".", task_cls: str = "") -> dict:
             ok = float(row.get("ok") or 0)
             out[name] = {"n": n,
                          "ok_rate": round(ok / max(1, n), 4),
-                         "avg_ms": float(row.get("latency_ms") or 0)}
+                         "avg_ms": float(row.get("latency_ms") or 0),
+                         "class_scoped": bool(cls and name in clsrows),
+                         "scope": ("class" if (cls and name in clsrows)
+                                   else "aggregate")}
         return out
     except Exception:  # noqa: BLE001
         return {}
