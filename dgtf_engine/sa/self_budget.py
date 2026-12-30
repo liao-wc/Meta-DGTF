@@ -8,6 +8,8 @@ import threading
 import uuid
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
+
 ROOT = Path(__file__).resolve().parents[2]
 _LOCK = threading.RLock()
 DEFAULTS = {
@@ -36,12 +38,13 @@ def _blank():
 
 def load(root=None):
     p = _path(root)
-    try:
-        d = json.loads(p.read_text(encoding="utf-8"))
-        if not isinstance(d, dict):
-            raise ValueError("bad")
-    except Exception:
-        d = _blank()
+    with exclusive(p, timeout=8.0):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(d, dict):
+                raise ValueError("bad")
+        except Exception:
+            d = _blank()
     if d.get("date") != _today():
         d = _blank()
     d.setdefault("used", {})
@@ -54,14 +57,15 @@ def load(root=None):
 
 def save(d, root=None):
     with _LOCK:
-        d["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         p = _path(root)
-        # ★ [SA V0.16.23] 唯一临时文件（固定 .tmp 并发会互相踩）。
-        tmp = p.with_name(p.name + ".tmp-" + uuid.uuid4().hex[:8])
-        tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1),
-                       encoding="utf-8")
-        tmp.replace(p)
-        return d
+        with exclusive(p):
+            d["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            # ★ [SA V0.16.23] 唯一临时文件（固定 .tmp 并发会互相踩）。
+            tmp = p.with_name(p.name + ".tmp-" + uuid.uuid4().hex[:8])
+            tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            tmp.replace(p)
+            return d
 
 
 def status(root=None):
@@ -85,17 +89,19 @@ def check(kind, amount=1, root=None):
 
 def consume(kind, amount=1, root=None):
     with _LOCK:
-        d = load(root)
-        limit = float(d["limits"].get(kind) or 0)
-        used = float(d["used"].get(kind) or 0)
-        amount = float(amount or 1)
-        if used + amount > limit:
-            return {"ok": False, "error": "budget_exceeded", "kind": kind,
-                    "used": used, "amount": amount, "limit": limit}
-        d["used"][kind] = used + amount
-        save(d, root)
-        return {"ok": True, "kind": kind, "used": d["used"][kind],
-                "limit": limit, "remaining": max(0.0, limit - d["used"][kind])}
+        with exclusive(_path(root)):
+            d = load(root)
+            limit = float(d["limits"].get(kind) or 0)
+            used = float(d["used"].get(kind) or 0)
+            amount = float(amount or 1)
+            if used + amount > limit:
+                return {"ok": False, "error": "budget_exceeded", "kind": kind,
+                        "used": used, "amount": amount, "limit": limit}
+            d["used"][kind] = used + amount
+            save(d, root)
+            return {"ok": True, "kind": kind, "used": d["used"][kind],
+                    "limit": limit,
+                    "remaining": max(0.0, limit - d["used"][kind])}
 
 
 __all__ = ["load", "save", "status", "check", "consume", "DEFAULTS"]

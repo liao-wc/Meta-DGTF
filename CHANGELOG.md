@@ -1,3 +1,18 @@
+【SA V0.16.26（2026-12-30，小SA 跨进程文件锁：state/journal、budget、approvals）】· 引擎 V2.4.41
+
+- 新增 `dgtf_engine/sa/file_lock.py` 的 `exclusive(path)`：独立 `<path>.lock`
+  文件 + msvcrt/fcntl 非阻塞重试；同线程线程本地计数可重入（嵌套 load→save
+  不自锁）；超时报 file_lock_timeout。只保护读改写事务，不保护 step 执行
+  （Mission 仍可被 pause/stop 打断）。
+- xiaosa：load_state/save_state/journal/append_journal/refresh_state/reflect_run
+  全部接入跨进程锁；3 进程并发 reflect 不再丢 stats/seq 重复。
+- self_budget：load/save/consume 接入锁；多进程并发 consume 不丢额度。
+- ApprovalStore：request/decide/consume 接入锁；多进程/多实例并发建审批不丢条。
+- 判据：新增 test_sa_v01626_cross_process_locks.py（5 项：3 进程各 8 次 reflect →
+  runs=24 / journal=24 / seq 1..24；3 进程各 5 次 consume → used=15；3 进程各
+  3 次 request → 9 条；exclusive 同线程可重入 + lock 文件；版本）。
+- SA 版本 0.16.25 → 0.16.26。
+
 【SA V0.16.25（2026-12-30，小SA 学习验证真实性：monitor 只计相关真实成功 + 证据去重 + 晋升需两条不同证据）】· 引擎 V2.4.41
 
 - 空转验证（高）：`monitor_failure_lessons.py` 每轮对所有 lesson 无条件

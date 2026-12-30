@@ -17,6 +17,8 @@ import time
 import uuid
 from pathlib import Path
 
+from dgtf_engine.sa.file_lock import exclusive
+
 ROOT = Path(__file__).resolve().parents[2]
 SELF_DIR = ROOT / "dgtf_memory" / "self"
 STATE_PATH = SELF_DIR / "state.json"
@@ -74,21 +76,22 @@ def _default_state() -> dict:
 def load_state() -> dict:
     SELF_DIR.mkdir(parents=True, exist_ok=True)
     with _LOCK:
-        try:
-            d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-            if not isinstance(d, dict):
-                raise ValueError("not object")
-        except Exception:
-            d = _default_state()
-        d.setdefault("schema", "meta_dgtf.self.v1")
-        d.setdefault("revision", 1)
-        d.setdefault("identity", _default_state()["identity"])
-        for k in ("capabilities", "limits", "recent_tasks", "uncertainty"):
-            d.setdefault(k, [])
-        for k in ("goals", "skills", "memory", "health"):
-            d.setdefault(k, {})
-        d.setdefault("stats", _default_state()["stats"])
-        return d
+        with exclusive(STATE_PATH):
+            try:
+                d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+                if not isinstance(d, dict):
+                    raise ValueError("not object")
+            except Exception:
+                d = _default_state()
+            d.setdefault("schema", "meta_dgtf.self.v1")
+            d.setdefault("revision", 1)
+            d.setdefault("identity", _default_state()["identity"])
+            for k in ("capabilities", "limits", "recent_tasks", "uncertainty"):
+                d.setdefault(k, [])
+            for k in ("goals", "skills", "memory", "health"):
+                d.setdefault(k, {})
+            d.setdefault("stats", _default_state()["stats"])
+            return d
 
 
 def _atomic_write(path: Path, data: dict) -> None:
@@ -100,25 +103,27 @@ def _atomic_write(path: Path, data: dict) -> None:
 
 def save_state(data: dict) -> dict:
     with _LOCK:
-        data = dict(data or {})
-        data["revision"] = int(data.get("revision") or 1) + 1
-        data["updated_at"] = _now()
-        data["schema"] = "meta_dgtf.self.v1"
-        SELF_DIR.mkdir(parents=True, exist_ok=True)
-        _atomic_write(STATE_PATH, data)
-        return data
+        with exclusive(STATE_PATH):
+            data = dict(data or {})
+            data["revision"] = int(data.get("revision") or 1) + 1
+            data["updated_at"] = _now()
+            data["schema"] = "meta_dgtf.self.v1"
+            SELF_DIR.mkdir(parents=True, exist_ok=True)
+            _atomic_write(STATE_PATH, data)
+            return data
 
 
 def journal(limit: int = 50) -> list:
     rows = []
     try:
-        if JOURNAL_PATH.is_file():
-            for line in JOURNAL_PATH.read_text(
-                    encoding="utf-8", errors="replace").splitlines()[-max(1, int(limit or 50)):]:
-                try:
-                    rows.append(json.loads(line))
-                except Exception:
-                    pass
+        with exclusive(JOURNAL_PATH, timeout=8.0):
+            if JOURNAL_PATH.is_file():
+                for line in JOURNAL_PATH.read_text(
+                        encoding="utf-8", errors="replace").splitlines()[-max(1, int(limit or 50)):]:
+                    try:
+                        rows.append(json.loads(line))
+                    except Exception:
+                        pass
     except Exception:
         pass
     return rows
@@ -126,19 +131,20 @@ def journal(limit: int = 50) -> list:
 
 def append_journal(event: dict) -> dict:
     with _LOCK:
-        rows = journal(1)
-        seq = int(rows[-1].get("seq") or 0) + 1 if rows else 1
-        rec = dict(event or {})
-        rec.setdefault("ts", _now())
-        rec["seq"] = seq
-        SELF_DIR.mkdir(parents=True, exist_ok=True)
-        try:
-            with JOURNAL_PATH.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
-        except Exception:
-            pass
-        _trim_journal_locked()
-        return rec
+        with exclusive(JOURNAL_PATH):
+            rows = journal(1)
+            seq = int(rows[-1].get("seq") or 0) + 1 if rows else 1
+            rec = dict(event or {})
+            rec.setdefault("ts", _now())
+            rec["seq"] = seq
+            SELF_DIR.mkdir(parents=True, exist_ok=True)
+            try:
+                with JOURNAL_PATH.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+            except Exception:
+                pass
+            _trim_journal_locked()
+            return rec
 
 
 def _trim_journal_locked() -> None:
@@ -506,7 +512,8 @@ def refresh_state() -> dict:
     与 reflect_run / 并发 status 不再互相覆盖 stats/recent_tasks/revision。
     """
     with _LOCK:
-        return _refresh_state_locked()
+        with exclusive(STATE_PATH):
+            return _refresh_state_locked()
 
 
 def _refresh_state_locked() -> dict:
@@ -582,7 +589,9 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
     反射丢计数或同一 run 双记。
     """
     with _LOCK:
-        return _reflect_run_locked(run, verdict=verdict, tool_events=tool_events)
+        with exclusive(STATE_PATH):
+            return _reflect_run_locked(run, verdict=verdict,
+                                       tool_events=tool_events)
 
 
 def _reflect_run_locked(run: dict, verdict: dict = None,
