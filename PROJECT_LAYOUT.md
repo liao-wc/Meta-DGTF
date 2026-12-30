@@ -102,7 +102,7 @@
 - V2 生产入口：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.41.py
 - App：2.16.665（DSH 健康状态 + 熔断降级 + 自动拉起 + profile 预检 + 本地链路两段守护 + /api/health local_chain 读数 + 本地档预设 + 道生专属模式 + 三体动态计划 + 预算守卫 + DSH 实时视图 + 读数缓存 + V2 帕累托图 + BGE 缓存 + 动作执行器（六件套 + run_cmd 白名单命令））
 - Engine：2.4.41（停止点答案三出口共享同一 summary 等；见 V2.4.41 发布报告）
-- SA：V0.16.23（L4/L6 账本一致性 + L1 意图路由 + L2/L3 按任务类健康/超时 + L5 缓存指纹/vision/TTL 热更新/负缓存有界 + relay 记账 + App 统一入口 ctx/开关透传 + plan 探测最小化 + 小SA 状态/日志并发、审批硬门 + 自迭代门禁加固 + 熔断复位/ignore_circuit/只读健康诊断 + App 2.16.665 诊断/CSRF 接线 + Mission PAUSE/STOP 控制/超时不重跑/原子写；见 dgtf_super_agent/README.md、CHANGELOG.md）
+- SA：V0.16.24（L4/L6 账本一致性 + L1 意图路由 + L2/L3 按任务类健康/超时 + L5 缓存指纹/vision/TTL 热更新/负缓存有界 + relay 记账 + App 统一入口 ctx/开关透传 + plan 探测最小化 + 小SA 状态/日志并发、审批硬门 + 自迭代门禁加固 + 熔断复位/ignore_circuit/只读健康诊断 + App 2.16.665 诊断/CSRF 接线 + Mission PAUSE/STOP 控制/超时不重跑/原子写 + 自述真实性（在线双心跳/技能单一口径/能力问句）；见 dgtf_super_agent/README.md、CHANGELOG.md）
 - V2 tests：118 个测试文件（tests.py + tests_*.py，逐文件独立子进程；覆盖 stage 登记 / 四层目标契约 / 题型判定 / 元层清算 / 判定审计 / 帕累托判据）
 - F5：生成机制完成
 - 历史融合：178 个版本 / 17 条能力轴 / readiness 1.00

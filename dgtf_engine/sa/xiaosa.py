@@ -208,13 +208,19 @@ def _skills_snapshot() -> dict:
         for r in (_sum.get("skills") or [])[-20:]:
             if r.get("status") == "active":
                 names.append("active:" + str(r.get("name") or "")[:100])
-        return {"count": len(rows) + int(_sum.get("total") or 0),
+        # ★ [SA V0.16.24] 技能库数量单一口径：以 lifecycle 为准（与
+        #   learning_loop_status / 技能面板一致）；legacy sa_skills.jsonl
+        #   只作历史输入单列 legacy_count，不再混加出 57 vs 33 两套数字。
+        return {"count": int(_sum.get("total") or 0),
                 "active": int(_sum.get("active") or 0),
                 "candidate": int(_sum.get("candidate") or 0),
+                "legacy_count": len(rows),
                 "recent": [x for x in names if x][:12],
-                "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
+                "path": str(_sum.get("path") or (ROOT / "dgtf_memory" / "sa_skills.jsonl")),
+                "legacy_path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
     except Exception:
-        return {"count": len(rows), "recent": [x for x in names if x][:10],
+        return {"count": len(rows), "legacy_count": len(rows),
+                "recent": [x for x in names if x][:10],
                 "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
 
 
@@ -662,6 +668,19 @@ def answer_query(text: str) -> dict:
     if not t:
         return {"handled": False}
     data = load_state()
+    # ★ [SA V0.16.24] 自指问答前检查状态新鲜度：版本变化或 state 超过 120s
+    #   未刷新则先刷新，避免“你是谁/现在目标”答旧版本/旧目标（不编造也不装新）。
+    try:
+        _st_mtime = STATE_PATH.stat().st_mtime if STATE_PATH.is_file() else 0.0
+        _ver_state = str((data.get("identity") or {}).get("version") or "")
+        _ver_now = _app_version()
+        _stale = (not STATE_PATH.is_file()
+                  or bool(_ver_now and _ver_state != _ver_now)
+                  or (time.time() - _st_mtime > 120))
+        if _stale:
+            data = refresh_state()
+    except Exception:  # noqa: BLE001
+        pass
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
@@ -769,7 +788,7 @@ def answer_query(text: str) -> dict:
         import json as _json_st
         import time as _time_st
         from pathlib import Path as _Path_st
-        _mem = _Path_st(__file__).resolve().parents[2] / "dgtf_memory"
+        _mem = _Path_st(ROOT) / "dgtf_memory"
         def _hb(name):
             try:
                 _d = _json_st.loads((_mem / "autonomy" / name)
@@ -780,7 +799,11 @@ def answer_query(text: str) -> dict:
                 return {}, None
         _d, _age = _hb("daemon_heartbeat.json")
         _g, _gage = _hb("guardian_heartbeat.json")
-        _ok = bool(_age is not None and _age < 180)
+        # ★ [SA V0.16.24] 只有 daemon + guardian 心跳都新鲜才算在线；原实现
+        #   只看 daemon，guardian 缺失也会报“在线”。未知/缺失不宣称可用。
+        _daemon_ok = bool(_age is not None and _age < 180)
+        _guard_ok = bool(_gage is not None and _gage < 180)
+        _ok = bool(_daemon_ok and _guard_ok)
         # 对话链路：App 统一对话最近一次 run
         _dlg = "未读取"
         try:
@@ -789,13 +812,13 @@ def answer_query(text: str) -> dict:
                                       encoding="utf-8"))
             _lat = _uc.get("latest") or {}
             if _lat:
-                _dlg = "可用（最近 run %s，owner=%s，status=%s）" % (
+                _dlg = "可读（最近 run %s，owner=%s，status=%s）" % (
                     str(_lat.get("id") or "?")[:24],
                     _lat.get("owner") or "?", _lat.get("status") or "?")
             else:
-                _dlg = "可用（暂无最近 run）"
+                _dlg = "可读（暂无最近 run；实际可用性未由本文件证明）"
         except Exception:  # noqa: BLE001
-            _dlg = "可用（控制文件未读取）"
+            _dlg = "未知（控制文件未读取/损坏）"
         # 小SA 链路：self state 的 learning/feedback
         _xs = "未读取"
         try:
@@ -803,18 +826,19 @@ def answer_query(text: str) -> dict:
                 encoding="utf-8"))
             _lrn = _ss.get("learning") or {}
             _fb = _ss.get("feedback") or {}
-            _xs = "可用（learning %s轮 / feedback %s轮）" % (
+            _xs = "可读（learning %s轮 / feedback %s轮）" % (
                 _lrn.get("runs") if _lrn.get("runs") is not None else "?",
                 _fb.get("runs") if _fb.get("runs") is not None else "?")
         except Exception:  # noqa: BLE001
-            _xs = "可用（state 未读取）"
+            _xs = "未知（state 未读取/损坏）"
         _ans = ("SA 在线状态：%s。"
                 "\n对话链路：%s"
                 "\n守护链路：autonomy 心跳 %s 秒前（ticks=%s），guard 心跳 %s 秒前（ticks=%s）。"
                 "\n小SA链路：%s"
                 "\n建议检查：打开 App /api/health 看 warnings；"
                 "或运行 python scripts/mcp_acceptance_suite.py。"
-                % ("在线" if _ok else "心跳异常/离线", _dlg,
+                % ("在线（daemon+guardian 心跳均 <180s）" if _ok
+                   else "未确认在线（daemon/guardian 心跳缺失或过期）", _dlg,
                    _age if _age is not None else "?",
                    _d.get("ticks"),
                    _gage if _gage is not None else "?",
@@ -847,15 +871,48 @@ def answer_query(text: str) -> dict:
         return {"handled": True, "kind": "hybrid_concept",
                 "answer": _ans_hy,
                 "evidence": ["dgtf_engine/sa/backend_dispatch.py"]}
-    try:
-        from dgtf_engine.sa import host_profile as _host_ans
-        _h = _host_ans.answer(t)
-        if _h.get("handled"):
-            return {"handled": True, "kind": "host",
-                    "answer": str(_h.get("answer") or ""),
-                    "evidence": _h.get("evidence") or []}
-    except Exception:
-        pass
+    _cap_q = bool(
+        re.search(r"(浏览器|窗口|桌面|文件|Excel|Word|Office|电脑|本机)", t)
+        and re.search(r"(会不会|能不能|可不可以|会用|能否|能|可以)", t)
+        and re.search(r"(打开|操作|控制|使用|用|读写|截图|点击|输入|"
+                      r"查看|处理|吗|么|？|\?)", t))
+    if not _cap_q:
+        try:
+            from dgtf_engine.sa import host_profile as _host_ans
+            _h = _host_ans.answer(t)
+            if _h.get("handled"):
+                return {"handled": True, "kind": "host",
+                        "answer": str(_h.get("answer") or ""),
+                        "evidence": _h.get("evidence") or []}
+        except Exception:
+            pass
+    # ★ [SA V0.16.24] 具体能力问句（会不会打开浏览器/能不能操作窗口/能否读写文件）
+    #   先答能力探测结果，不再被 learning_recall 截成“已积累 N 条学习事实”。
+    if _cap_q:
+        _want = set()
+        if re.search(r"(浏览器|browser)", t, re.I):
+            _want.add("browser")
+        if re.search(r"(窗口|桌面|点击|输入|截图|uia)", t, re.I):
+            _want.update(("desktop", "local_eyes", "local_hands", "uia"))
+        if re.search(r"(文件|Excel|Word|Office|读写)", t, re.I):
+            _want.add("files")
+        if re.search(r"(电脑|本机)", t):
+            _want.update(("shell", "files"))
+        _rows = [c for c in caps if str(c.get("id")) in _want] or [
+            c for c in caps if str(c.get("id")) in
+            ("browser", "desktop", "files", "shell")]
+        _lines = ["能力判断（来自当前能力探测，不等同于保证本次成功）："]
+        for c in _rows:
+            _lines.append("- %s：%s（%s）" % (
+                c.get("label") or c.get("id"),
+                "可用" if c.get("available") else "不可用/未安装依赖",
+                c.get("evidence") or ""))
+        _lines.append("说明：可用仅表示依赖/接线探测通过；实际执行仍受权限、"
+                      "人工审批和当前环境影响。")
+        return {"handled": True, "kind": "capability_check",
+                "answer": chr(10).join(_lines),
+                "evidence": [str(STATE_PATH)] + [str(c.get("evidence") or "")
+                                                  for c in _rows]}
     if re.search(r"(你是谁|你叫什么|介绍一下你自己|自我介绍)", t):
         ident = data.get("identity") or {}
         ans = ("我是 %s。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，"

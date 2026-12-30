@@ -1,3 +1,26 @@
+【SA V0.16.24（2026-12-30，小SA 自述真实性：在线双心跳 / 文件未知不宣称可用 / 状态新鲜 / 技能单一口径 / 能力问句）】· 引擎 V2.4.41
+
+- 在线过度宣称：原 `_ok` 只看 daemon 心跳，guardian 缺失仍答“在线”；现在
+  必须 daemon+guardian 心跳都 <180s 才答“在线”，否则“未确认在线”，并逐项列出
+  心跳 age/ticks。控制文件/self state 读不到时答“未知（未读取/损坏）”，
+  不再答“可用（控制文件未读取/state 未读取）”。
+- 自指 state 过期：`answer_query` 在身份/目标/技能问答前检查 state：版本与
+  APP_VERSION 不一致、state 缺失或超过 120s 未刷新时先 `refresh_state()`，
+  避免答旧版本/旧目标；不再靠旧 JSON 编造。
+- 技能数量双口径：`_skills_snapshot.count` 原为 legacy `sa_skills.jsonl` 行数
+  + lifecycle total（57 vs 33）。现在 count 只取 lifecycle total（与学习闭环
+  状态/技能面板一致），legacy 单列 `legacy_count` 与 `legacy_path`。
+- 能力问句被学习事实截走：“会不会打开浏览器/能不能操作窗口”原在
+  learning_recall 被“会不会”命中，答成“已积累 N 条学习事实”。现在
+  learning_recall 跳过动作类能力问句；answer_query 新增 `capability_check`，
+  按对应能力（browser/desktop/files/shell）给出可用/不可用与证据，并明确
+  “探测可用不等同于保证本次成功、仍受权限/审批/环境影响”。
+- 判据：新增 test_sa_v01624_truthfulness.py（10 项：仅 daemon 不算在线 /
+  双心跳在线 / 过期 guardian 不算 / 缺失文件答未知 / 旧版本 state 先刷新 /
+  lifecycle 单一口径 + legacy 单列 / learning_recall 跳过动作类 / 浏览器不可用
+  能力答 / 桌面可用能力答 / 版本）。
+- SA 版本 0.16.23 → 0.16.24。
+
 【SA V0.16.23（2026-12-30，小SA 控制面：PAUSE/STOP 真正控制 Mission + tick 不覆盖人工控制态 + 超时不重跑）】· 引擎 V2.4.41
 
 - 全局 PAUSE/STOP 对 Mission 无效（高）：`xiaosa.pause()/stop()` 只写
